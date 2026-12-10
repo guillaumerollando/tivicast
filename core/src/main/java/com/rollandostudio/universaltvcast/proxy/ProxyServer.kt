@@ -304,7 +304,7 @@ class ProxyServer(private val ctx: Context) {
                         ext == "m4s" || ext == "mp4" -> "video/mp4"
                         else -> "video/mp2t"
                     }
-                    if (type == "video/mp2t") bytes = Hls.syncTs(bytes)
+                    if (type == "video/mp2t") bytes = KeyEcho.process(r.url, Hls.syncTs(bytes))
                     sendBytes(req, out, bytes, type)
                 }
                 Kind.KEY -> sendBytes(req, out, conn.inputStream.use { it.readBytes() }, "application/octet-stream")
@@ -519,6 +519,7 @@ class ProxyServer(private val ctx: Context) {
                 }
                 val (seg, fut) = queue.removeFirst()
                 val data = try { fut.get(90, TimeUnit.SECONDS) } catch (_: Exception) { null }
+                    ?.let { if (plan.fmp4) it else KeyEcho.process(seg.url, it) }
                 if (data == null) {
                     if (++failures > 8) break
                     continue
@@ -588,6 +589,7 @@ class ProxyServer(private val ctx: Context) {
             val e = buf.await(seq) ?: break
             seq = e.seg.seq + 1
             val data = runCatching { e.file?.readBytes() }.getOrNull() ?: continue // effacé entre-temps : suivant
+                .let { if (plan.fmp4) it else KeyEcho.process(e.seg.url, it) }
             val map = e.seg.map
             if (map != null && e.seg.mapId != currentMap) {
                 out.write(Hls.bytes(map, e.seg.mapRange, r.headers))

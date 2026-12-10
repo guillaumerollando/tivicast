@@ -63,7 +63,7 @@ internal object Album {
             // La connexion Cast (le lecteur s'ouvre sur la télé, plusieurs secondes la première fois) se fait pendant
             // que le flux se prépare, au lieu d'après.
             val ready = TvCast.scope.async { runCatching { CastControl.prepare(chosen) } }
-            kotlinx.coroutines.withContext(Dispatchers.IO) { st.awaitSegments(3, 8000) }
+            kotlinx.coroutines.withContext(Dispatchers.IO) { st.awaitSegments(2, 8000) }
             try {
                 ready.await().getOrThrow()
                 AmbLog.add("envoi du flux par Google Cast à ${chosen.name}")

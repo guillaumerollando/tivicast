@@ -417,7 +417,8 @@ object Ambiance {
             }
         }
         if (f != null) {
-            st.enableAudio(f.streamType); feed = f
+            // Google Cast : son converti en AAC (essai sans appareil Cast : adb shell setprop log.tag.TvCastAac DEBUG).
+            st.enableAudio(f.streamType, toAac = chosen?.cast == true || Log.isLoggable("TvCastAac", Log.DEBUG)); feed = f
             // Le morceau qui passe : sur le téléphone et, discrètement, sur la télé (pas le nom de la radio redit).
             f.onTitle = { t ->
                 // Un indicatif de la radio (pas un morceau) : on garde le titre d'avant.
@@ -457,7 +458,7 @@ object Ambiance {
         Album.useStream(st)
         if (chosen == null) {
             // Télé : on lit soi-même le flux de l'ambiance (le même que celui envoyé aux autres télés).
-            withContext(Dispatchers.IO) { st.awaitSegments(3, 8000) }
+            withContext(Dispatchers.IO) { st.awaitSegments(2, 8000) }
             val url = TvCast.proxy.baseUrl() + "/s/live.m3u8"
             PhoneEngine.play(app, Media(url = url, title = app.getString(R.string.amb_title), mime = "application/x-mpegurl"), 0.0, null, true, null)
             TvCast._state.update { it.copy(onPhone = true) }

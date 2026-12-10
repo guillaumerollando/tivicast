@@ -60,6 +60,18 @@ class MainActivity : ComponentActivity(), SensorEventListener {
             intent?.getStringExtra("linktv")?.split(':', limit = 4)?.takeIf { it.size == 4 }?.let { (h, p, id, n) ->
                 PhoneLink.addByAddress(h, p.toInt(), id, n)
             }
+        // Essais (version de débogage) : une télé DLNA par son adresse, puis une ambiance visualiseur du style donné
+        // (`--es addtv 10.0.2.2 --es ambiance HIPHOP`), sans passer par les écrans.
+        if (applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE != 0) {
+            intent?.getStringExtra("addtv")?.let { TvCast.addByIp(it) }
+            intent?.getStringExtra("ambiance")?.let { m ->
+                runCatching { com.rollandostudio.universaltvcast.cast.Ambiance.Mood.valueOf(m) }.getOrNull()?.let { mood ->
+                    com.rollandostudio.universaltvcast.cast.Ambiance.setTheme(com.rollandostudio.universaltvcast.cast.Ambiance.Theme.VISUALIZER)
+                    com.rollandostudio.universaltvcast.cast.Ambiance.setMood(mood)
+                    window.decorView.postDelayed({ com.rollandostudio.universaltvcast.cast.Ambiance.start() }, 6000)
+                }
+            }
+        }
         if (savedInstanceState == null) handle(intent)
         setContent { TvCastTheme { TvCastApp() } }
         if (TvCast.state.value.renderers.isEmpty()) TvCast.discover()

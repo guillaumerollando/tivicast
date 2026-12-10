@@ -33,7 +33,13 @@ class SlideStream private constructor(private val codec: MediaCodec, private val
         const val W = 1920
         const val H = 1080
         private const val FPS = 25
-        private const val KEEP = 4
+        /**
+         * Morceaux HLS gardés (~2 s chacun) : ~24 s de réserve. Avec 4 morceaux d'1 s, le lecteur Google Cast d'une
+         * télé LG (webOS) était sans cesse à court : une image toutes les deux secondes.
+         */
+        private const val KEEP = 12
+        /** Durée visée d'un morceau HLS (90 kHz) : une image clé par seconde, un morceau toutes les deux. */
+        private const val SEG_PTS = 2 * 90_000L - 4500
 
         /** Démarre l'encodeur ; null si le téléphone ne sait pas encoder en H.264. */
         fun start(): SlideStream? = runCatching {
@@ -79,6 +85,7 @@ class SlideStream private constructor(private val codec: MediaCodec, private val
     fun stop() {
         running = false
         spectrum?.stop()
+        aac?.release()
         subscribers.forEach { it.offer(ByteArray(0)) }
     }
 
@@ -88,6 +95,8 @@ class SlideStream private constructor(private val codec: MediaCodec, private val
         Thread({ drawLoop() }, "slides-draw").start()
         Thread({ drainLoop() }, "slides-encode").start()
     }
+
+    private var frameCount = 0
 
     private fun drawLoop() {
         val paint = Paint(Paint.FILTER_BITMAP_FLAG or Paint.ANTI_ALIAS_FLAG)
@@ -113,6 +122,11 @@ class SlideStream private constructor(private val codec: MediaCodec, private val
                     surface.unlockCanvasAndPost(canvas)
                 }
                 stats(System.nanoTime() - drawStart)
+                // Une vraie image clé (IDR) chaque seconde, demandée : certains encodeurs (celui de l'émulateur) ne font
+                // sinon que des images I ordinaires, et la télé ne peut prendre le flux qu'à une IDR toutes les 40 s.
+                if (++frameCount % FPS == 0) runCatching {
+                    codec.setParameters(android.os.Bundle().apply { putInt(MediaCodec.PARAMETER_KEY_REQUEST_SYNC_FRAME, 0) })
+                }
                 next += frameNs
                 val wait = next - System.nanoTime()
                 if (wait > 0) Thread.sleep(wait / 1_000_000, (wait % 1_000_000).toInt()) else next = System.nanoTime()
@@ -174,7 +188,9 @@ class SlideStream private constructor(private val codec: MediaCodec, private val
                 if (info.flags and MediaCodec.BUFFER_FLAG_END_OF_STREAM != 0) break
                 if (info.flags and MediaCodec.BUFFER_FLAG_CODEC_CONFIG != 0) { config = data; continue }
                 if (firstPts < 0) { firstPts = info.presentationTimeUs; firstPtsUs = firstPts }
-                val key = info.flags and MediaCodec.BUFFER_FLAG_KEY_FRAME != 0
+                // Image clé : signalée par l'encodeur, ou reconnue à son contenu (IDR) ; l'encodeur de l'émulateur
+                // en produit une par seconde mais ne la signale qu'une fois toutes les 40 s.
+                val key = info.flags and MediaCodec.BUFFER_FLAG_KEY_FRAME != 0 || hasIdr(data)
                 val pts90k = (info.presentationTimeUs - firstPts) * 9 / 100 + 90_000 // départ à 1 s
                 onFrame(if (key) config + data else data, pts90k, key)
             }
@@ -191,6 +207,18 @@ class SlideStream private constructor(private val codec: MediaCodec, private val
         }
     }
 
+    /** L'image (Annex-B) contient une tranche IDR (type 5) : elle se décode seule. */
+    private fun hasIdr(d: ByteArray): Boolean {
+        var i = 0
+        while (i + 3 < d.size) {
+            if (d[i].toInt() == 0 && d[i + 1].toInt() == 0 && d[i + 2].toInt() == 1) {
+                when (d[i + 3].toInt() and 0x1F) { 5 -> return true; 1 -> return false }
+                i += 3
+            } else i++
+        }
+        return false
+    }
+
     // ------------------------------------------------------------------ son (radio de l'ambiance)
 
     /** Horloge de la vidéo : instant (µs, base de l'encodeur) de la première image. */
@@ -203,13 +231,27 @@ class SlideStream private constructor(private val codec: MediaCodec, private val
     @Volatile var audioEnd = -1L
 
     /** Ajoute une piste son au flux (MP3 : 0x03, AAC ADTS : 0x0F), annoncée dès les prochaines tables. */
-    fun enableAudio(streamType: Int) { ts.audioType = streamType }
+    fun enableAudio(streamType: Int, toAac: Boolean = false) {
+        if (toAac && streamType == 0x03) {
+            aac = AacTranscoder(); ts.audioType = 0x0F
+            AmbLog.add("son converti en AAC (Google Cast)")
+        } else ts.audioType = streamType
+    }
+
+    /** Conversion MP3 → AAC pour Google Cast (null : le son passe tel quel). */
+    @Volatile private var aac: AacTranscoder? = null
 
     /** Une trame son (déjà encodée) à l'instant [pts] (90 kHz). */
     fun audio(frame: ByteArray, pts: Long) {
         if (!running || ts.audioType == 0) return
         spectrum?.feed(frame, pts)
         lastAudioPts = pts
+        val t = aac
+        if (t != null) t.push(frame, pts, ::emitAudio) else emitAudio(frame, pts)
+    }
+
+    private fun emitAudio(frame: ByteArray, pts: Long) {
+        if (!running) return
         val packets = ts.audio(frame, pts)
         synchronized(lock) { if (segStartPts >= 0) seg.write(packets) }
         for (q in subscribers) {
@@ -235,7 +277,9 @@ class SlideStream private constructor(private val codec: MediaCodec, private val
         val tables = if (key) ts.tables() else null
         val packets = ts.frame(annexB, pts, key)
         synchronized(lock) {
-            if (key) {
+            // Un morceau HLS par tranche de ~2 s, coupé sur une image clé (il y en a une par seconde).
+            val cut = key && (segStartPts < 0 || pts - segStartPts >= SEG_PTS)
+            if (cut) {
                 if (segStartPts >= 0 && seg.size() > 0) {
                     segments.addLast(seq to seg.toByteArray())
                     durations[seq] = (pts - segStartPts) / 90_000.0
@@ -276,7 +320,7 @@ class SlideStream private constructor(private val codec: MediaCodec, private val
     }
 
     fun playlist(): String = synchronized(lock) {
-        val sb = StringBuilder("#EXTM3U\n#EXT-X-VERSION:3\n#EXT-X-TARGETDURATION:2\n")
+        val sb = StringBuilder("#EXTM3U\n#EXT-X-VERSION:3\n#EXT-X-TARGETDURATION:3\n")
         sb.append("#EXT-X-MEDIA-SEQUENCE:").append(segments.firstOrNull()?.first ?: 0).append('\n')
         for ((n, _) in segments) {
             sb.append("#EXTINF:").append(String.format(java.util.Locale.ROOT, "%.3f", durations[n] ?: 1.0)).append(",\n")
