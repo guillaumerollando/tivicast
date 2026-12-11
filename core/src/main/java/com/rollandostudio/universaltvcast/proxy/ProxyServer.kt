@@ -304,7 +304,9 @@ class ProxyServer(private val ctx: Context) {
                         ext == "m4s" || ext == "mp4" -> "video/mp4"
                         else -> "video/mp2t"
                     }
-                    if (type == "video/mp2t") bytes = KeyEcho.process(r.url, Hls.syncTs(bytes))
+                    // « video/MP2T » chez beaucoup de diffuseurs (6ter) : la comparaison ignore la casse, sinon rien
+                    // n'était corrigé pour Google Cast (le doublon d'image de 6ter passait tel quel).
+                    if (type.equals("video/mp2t", ignoreCase = true)) bytes = KeyEcho.process(r.url, Hls.syncTs(bytes))
                     sendBytes(req, out, bytes, type)
                 }
                 Kind.KEY -> sendBytes(req, out, conn.inputStream.use { it.readBytes() }, "application/octet-stream")

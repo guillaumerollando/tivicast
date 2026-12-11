@@ -262,6 +262,14 @@ class SlideStream private constructor(private val codec: MediaCodec, private val
             aac = AacTranscoder(); ts.audioType = 0x0F
             AmbLog.add("son converti en AAC (Google Cast)")
         } else ts.audioType = streamType
+        // Les morceaux HLS déjà faits n'ont pas de son (la radio s'ouvre après le départ de l'image) : on les oublie, et
+        // le premier morceau publié commence à la prochaine image clé, son déclaré. Un lecteur Google Cast « navigateur »
+        // (LG webOS) règle ses pistes sur le premier morceau qu'il lit : image seule = aucun son, jamais (les lecteurs
+        // des télés DLNA, eux, suivent le changement en route).
+        synchronized(lock) {
+            segments.clear(); durations.clear()
+            segStartPts = -1L; seg = ByteArrayOutputStream()
+        }
     }
 
     /** Conversion MP3 → AAC pour Google Cast (null : le son passe tel quel). */
