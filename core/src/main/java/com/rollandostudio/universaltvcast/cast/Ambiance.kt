@@ -403,6 +403,14 @@ object Ambiance {
         shownClock = effClock()
         runningRadioUrl = myRadio.value?.url.takeIf { md == Mood.MY_RADIO }
         st.overlay = overlay()
+        // Version d'essai, télé Google Cast : une façon différente de présenter le flux à chaque lancement (A → D).
+        if (chosen?.cast == true && runCatching { app.packageManager.getPackageInfo(app.packageName, 0).versionName }.getOrNull()?.contains("-test-") == true) {
+            val n = prefs.getInt("trial", 0)
+            prefs.edit().putInt("trial", n + 1).apply()
+            st.trial = "ABCD"[n % 4]
+            AmbLog.add("essai ${st.trial}")
+            Log.i(TAG, "essai ${st.trial}")
+        }
         current = st
         val images = Images(th)
         // La radio d'abord : le flux annonce sa piste son dès le départ (la télé ne la découvrirait pas en route).

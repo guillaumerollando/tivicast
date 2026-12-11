@@ -74,6 +74,17 @@ class SlideStream private constructor(private val codec: MediaCodec, private val
     @Volatile var overlay: ((Canvas) -> Unit)? = null
     @Volatile private var previousStart = 0L
 
+    /**
+     * Version d'essai seulement : façon de présenter le flux à un lecteur Google Cast (A, B, C) ou passage par le DLNA
+     * de la télé (D), écrite en haut à gauche de l'image (télé LG sans son en Google Cast, 11/12/2026).
+     */
+    @Volatile var trial: Char? = null
+    private val trialPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.WHITE; textSize = 44f; setShadowLayer(8f, 0f, 2f, Color.BLACK) }
+
+    /** Essais B et C : liste principale qui déclare des codecs sûrs (comme les chaînes qui ont le son sur la LG). */
+    fun master(): String = "#EXTM3U\n#EXT-X-VERSION:3\n#EXT-X-INDEPENDENT-SEGMENTS\n" +
+        "#EXT-X-STREAM-INF:BANDWIDTH=6500000,CODECS=\"avc1.640028,mp4a.40.2\",RESOLUTION=${W}x$H\nmedia.m3u8\n"
+
     /** Affiche cette photo (fondu depuis la précédente). */
     fun show(bmp: Bitmap) {
         previous = current
@@ -118,6 +129,7 @@ class SlideStream private constructor(private val codec: MediaCodec, private val
                     current?.takeIf { !it.isRecycled }?.let { draw(canvas, it, paint, (255 * e).toInt(), now - fadeStart) }
                     }
                     overlay?.let { o -> runCatching { o(canvas) } }
+                    trial?.let { t -> canvas.drawText("Essai $t", 40f, 70f, trialPaint) }
                 } finally {
                     surface.unlockCanvasAndPost(canvas)
                 }
