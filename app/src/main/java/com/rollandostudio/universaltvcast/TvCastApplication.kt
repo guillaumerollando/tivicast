@@ -11,6 +11,7 @@ import com.rollandostudio.universaltvcast.ui.WidgetKit
 class TvCastApplication : Application() {
     override fun onCreate() {
         super.onCreate()
+        com.rollandostudio.universaltvcast.data.CrashLog.install(this)
         TvCast.init(this)
         PhoneLink.init(this)
         SupportStore.prepare(this)

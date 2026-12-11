@@ -27,6 +27,8 @@ object Report {
             s.media?.takeIf { s.isHls || s.live }?.let { append("Flux : ").append(it.url.substringBefore('?').take(160)).append("\n") }
             append("État : ").append(s.phase).append(if (s.isHls) " · HLS" + (if (s.continuous) " continu" else " direct") else "").append("\n")
             append("Dernier message : ").append(last).append("\n")
+            // Fermetures et dernier plantage (gardés sur le téléphone seulement) : de quoi comprendre un plantage à distance.
+            append(runCatching { com.rollandostudio.universaltvcast.data.CrashLog.report(ctx) }.getOrDefault(""))
         }
         val i = Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:")).apply {
             putExtra(Intent.EXTRA_EMAIL, arrayOf(TO))

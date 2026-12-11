@@ -57,8 +57,23 @@ internal object Album {
     }
 
     /** Ouvre le flux du diaporama sur la télé (une seule fois par album). */
-    suspend fun sendStreamToTv(chosen: Renderer, st: SlideStream, title: String = TvCast.app.getString(R.string.home_photos)): Renderer {
+    suspend fun sendStreamToTv(chosen: Renderer, st: SlideStream, title: String = TvCast.app.getString(R.string.home_photos),
+                               dlnaTried: Boolean = false): Renderer {
         val base = TvCast.proxy.baseUrl()
+        // Télé qui a aussi le DLNA : le flux fabriqué par l'appli (ambiance, diaporama) passe par lui. Mesuré sur une LG
+        // (décembre 2026) : son lecteur Google Cast lit films et chaînes, mais notre flux en direct sans son et moins
+        // fluide, alors que son lecteur DLNA lit très bien ce même genre de flux (6ter en flux continu), comme la Philips.
+        // Google Cast reste pour les appareils qui n'ont que lui (Chromecast, Google TV), ou si le DLNA refuse.
+        if (chosen.cast && chosen.fallback != null && !dlnaTried) {
+            try {
+                CastControl.disconnect()
+                return sendStreamToTv(chosen.fallback, st, title, dlnaTried = true)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                AmbLog.add("DLNA de ${chosen.name} refuse le flux (${e.message}) : Google Cast")
+            }
+        }
         if (chosen.cast) {
             // La connexion Cast (le lecteur s'ouvre sur la télé, plusieurs secondes la première fois) se fait pendant
             // que le flux se prépare, au lieu d'après.
@@ -84,9 +99,9 @@ internal object Album {
                 throw e
             } catch (e: Exception) {
                 AmbLog.add("Google Cast refuse (${e.message})${if (chosen.fallback != null) " : passage en DLNA" else ""}")
-                val fb = chosen.fallback ?: throw e
+                val fb = chosen.fallback?.takeIf { !dlnaTried } ?: throw e
                 CastControl.disconnect()
-                return sendStreamToTv(fb, st, title)
+                return sendStreamToTv(fb, st, title, dlnaTried = true)
             }
         }
         AmbLog.add("envoi du flux en DLNA à ${chosen.name}")
@@ -161,7 +176,7 @@ internal object Album {
 
         // Diaporama en flux vidéo : la télé garde le même lecteur ouvert, la photo change par un fondu.
         if (!streamFailed && Library.smoothSlides.value) {
-            val st = stream?.takeIf { it.alive } ?: SlideStream.start(hd720 = chosen.cast)?.also {
+            val st = stream?.takeIf { it.alive } ?: SlideStream.start(hd720 = chosen.cast && chosen.fallback == null)?.also {
                 stopStream(); stream = it; TvCast.proxy.slides = it
             }
             if (st != null) {

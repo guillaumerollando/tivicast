@@ -393,7 +393,7 @@ object Ambiance {
             it.copy(media = null, slides = null, phase = Phase.SENDING, idle = false, notice = null, position = 0.0, duration = 0.0,
                 ambiance = Now(th, md, null, null))
         }
-        val st = SlideStream.start(hd720 = chosen?.cast == true || Log.isLoggable("TvCastAac", Log.DEBUG)) ?: run {
+        val st = SlideStream.start(hd720 = (chosen?.cast == true && chosen.fallback == null) || Log.isLoggable("TvCastAac", Log.DEBUG)) ?: run {
             TvCast._state.update { it.copy(phase = Phase.IDLE, ambiance = null, notice = Notice(R.string.amb_failed, null, true)) }
             return
         }
@@ -418,7 +418,7 @@ object Ambiance {
         }
         if (f != null) {
             // Google Cast : son converti en AAC (essai sans appareil Cast : adb shell setprop log.tag.TvCastAac DEBUG).
-            st.enableAudio(f.streamType, toAac = chosen?.cast == true || Log.isLoggable("TvCastAac", Log.DEBUG)); feed = f
+            st.enableAudio(f.streamType, toAac = (chosen?.cast == true && chosen.fallback == null) || Log.isLoggable("TvCastAac", Log.DEBUG)); feed = f
             // Le morceau qui passe : sur le téléphone et, discrètement, sur la télé (pas le nom de la radio redit).
             f.onTitle = { t ->
                 // Un indicatif de la radio (pas un morceau) : on garde le titre d'avant.

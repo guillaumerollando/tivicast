@@ -233,7 +233,25 @@ private fun BackupRows() {
     }
     val open = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri -> restoreUri = uri }
     val date = remember { java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US).format(java.util.Date()) }
-    SettingRow(stringResource(R.string.backup_save), sub = stringResource(R.string.backup_save_sub), icon = Icons.Rounded.Save) { save.launch("universal-tv-cast-$date.zip") }
+    SettingRow(stringResource(R.string.backup_save), sub = stringResource(R.string.backup_save_sub), icon = Icons.Rounded.Save) {
+        // Android 10 et plus : directement dans Téléchargements, sans ouvrir le sélecteur de fichiers. Sur un petit
+        // téléphone, Android ferme l'appli pendant que le sélecteur est au premier plan : elle repartait de zéro.
+        if (android.os.Build.VERSION.SDK_INT >= 29) scope.launch {
+            val ok = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                runCatching {
+                    val values = android.content.ContentValues().apply {
+                        put(android.provider.MediaStore.MediaColumns.DISPLAY_NAME, "universal-tv-cast-$date.zip")
+                        put(android.provider.MediaStore.MediaColumns.MIME_TYPE, "application/zip")
+                        put(android.provider.MediaStore.MediaColumns.RELATIVE_PATH, android.os.Environment.DIRECTORY_DOWNLOADS)
+                    }
+                    val uri = ctx.contentResolver.insert(android.provider.MediaStore.Downloads.EXTERNAL_CONTENT_URI, values)
+                        ?: throw java.io.IOException("Téléchargements indisponible")
+                    try { Backup.export(ctx, uri) } catch (e: Exception) { ctx.contentResolver.delete(uri, null, null); throw e }
+                }.isSuccess
+            }
+            if (ok) toast(R.string.backup_done) else save.launch("universal-tv-cast-$date.zip")
+        } else save.launch("universal-tv-cast-$date.zip")
+    }
     SettingRow(stringResource(R.string.backup_restore), sub = stringResource(R.string.backup_restore_sub), icon = Icons.Rounded.Restore) { open.launch(arrayOf("application/zip", "application/octet-stream")) }
     restoreUri?.let { uri ->
         AlertDialog(
