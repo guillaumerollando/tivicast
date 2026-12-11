@@ -186,7 +186,7 @@ class SlideStream private constructor(private val codec: MediaCodec, private val
                 buf.position(info.offset); buf.get(data)
                 codec.releaseOutputBuffer(i, false)
                 if (info.flags and MediaCodec.BUFFER_FLAG_END_OF_STREAM != 0) break
-                if (info.flags and MediaCodec.BUFFER_FLAG_CODEC_CONFIG != 0) { config = data; continue }
+                if (info.flags and MediaCodec.BUFFER_FLAG_CODEC_CONFIG != 0) { config = data; avcCodec(data)?.let { avc = it }; continue }
                 if (firstPts < 0) { firstPts = info.presentationTimeUs; firstPtsUs = firstPts }
                 // Image clé : signalée par l'encodeur, ou reconnue à son contenu (IDR) ; l'encodeur de l'émulateur
                 // en produit une par seconde mais ne la signale qu'une fois toutes les 40 s.
@@ -205,6 +205,32 @@ class SlideStream private constructor(private val codec: MediaCodec, private val
             Log.i(TAG, "flux du diaporama arrêté")
             AmbLog.add("flux arrêté")
         }
+    }
+
+    /** Code « avc1.PPCCLL » tiré du SPS (profil, contraintes, niveau), pour la liste HLS principale. */
+    @Volatile private var avc = "avc1.640028"
+
+    private fun avcCodec(d: ByteArray): String? {
+        var i = 0
+        while (i + 6 < d.size) {
+            if (d[i].toInt() == 0 && d[i + 1].toInt() == 0 && d[i + 2].toInt() == 1 && (d[i + 3].toInt() and 0x1F) == 7)
+                return "avc1.%02X%02X%02X".format(d[i + 4].toInt() and 0xFF, d[i + 5].toInt() and 0xFF, d[i + 6].toInt() and 0xFF)
+            i++
+        }
+        return null
+    }
+
+    /** Le son du flux est de l'AAC (radio AAC, ou MP3 converti pour Google Cast). */
+    val hasAac: Boolean get() = ts.audioType == 0x0F
+
+    /**
+     * Liste HLS principale : une seule version, avec ses codecs déclarés (comme les chaînes de télé). Sans elle, un
+     * lecteur Google Cast « navigateur » (LG webOS) devine le contenu, et peut ne pas trouver le son.
+     */
+    fun master(): String {
+        val audio = when (ts.audioType) { 0x0F -> ",mp4a.40.2"; 0x03 -> ",mp4a.40.34"; else -> "" }
+        return "#EXTM3U\n#EXT-X-VERSION:3\n#EXT-X-INDEPENDENT-SEGMENTS\n" +
+            "#EXT-X-STREAM-INF:BANDWIDTH=6500000,CODECS=\"$avc$audio\",RESOLUTION=${W}x$H,FRAME-RATE=$FPS.000\nmedia.m3u8\n"
     }
 
     /** L'image (Annex-B) contient une tranche IDR (type 5) : elle se décode seule. */
@@ -320,7 +346,7 @@ class SlideStream private constructor(private val codec: MediaCodec, private val
     }
 
     fun playlist(): String = synchronized(lock) {
-        val sb = StringBuilder("#EXTM3U\n#EXT-X-VERSION:3\n#EXT-X-TARGETDURATION:3\n")
+        val sb = StringBuilder("#EXTM3U\n#EXT-X-VERSION:3\n#EXT-X-TARGETDURATION:2\n")
         sb.append("#EXT-X-MEDIA-SEQUENCE:").append(segments.firstOrNull()?.first ?: 0).append('\n')
         for ((n, _) in segments) {
             sb.append("#EXTINF:").append(String.format(java.util.Locale.ROOT, "%.3f", durations[n] ?: 1.0)).append(",\n")

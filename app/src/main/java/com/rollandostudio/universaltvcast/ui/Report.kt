@@ -22,6 +22,9 @@ object Report {
             append("Android ").append(Build.VERSION.RELEASE).append(" · ").append(Build.MANUFACTURER).append(' ').append(Build.MODEL).append("\n")
             append("TV : ").append(tv).append("\n")
             append("Source : ").append(source).append("\n")
+            // Chaînes et directs : l'adresse du flux (sans ses paramètres) dit d'où vient la chaîne (6ter saccadée sur
+            // une LG : il fallait savoir laquelle des listes la donnait).
+            s.media?.takeIf { s.isHls || s.live }?.let { append("Flux : ").append(it.url.substringBefore('?').take(160)).append("\n") }
             append("État : ").append(s.phase).append(if (s.isHls) " · HLS" + (if (s.continuous) " continu" else " direct") else "").append("\n")
             append("Dernier message : ").append(last).append("\n")
         }
