@@ -20,7 +20,7 @@ object CastControl {
     private fun absent(): Nothing = throw TvError("Google Cast absent de la version libre")
 
     suspend fun prepare(r: Renderer) {}
-    suspend fun load(r: Renderer, url: String, mime: String, title: String, poster: String?, sub: Sub?, startSec: Double, live: Boolean, autoplay: Boolean = true, tsAac: Boolean = false): Unit = absent()
+    suspend fun load(r: Renderer, url: String, mime: String, title: String, poster: String?, sub: Sub?, startSec: Double, live: Boolean, autoplay: Boolean = true): Unit = absent()
     suspend fun loadPhoto(r: Renderer, url: String, title: String): Unit = absent()
     suspend fun play(r: Renderer): Unit = absent()
     suspend fun pause(r: Renderer): Unit = absent()

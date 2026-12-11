@@ -68,7 +68,7 @@ internal object Album {
             try {
                 ready.await().getOrThrow()
                 AmbLog.add("envoi du flux par Google Cast à ${chosen.name}")
-                CastControl.load(chosen, "$base/s/live.m3u8", "application/x-mpegurl", title, null, null, 0.0, live = true, tsAac = st.hasAac)
+                CastControl.load(chosen, "$base/s/live.m3u8", "application/x-mpegurl", title, null, null, 0.0, live = true)
                 // Le lecteur Cast peut refuser le flux un peu plus tard : on revient alors aux photos.
                 TvCast.scope.launch {
                     delay(7000)
