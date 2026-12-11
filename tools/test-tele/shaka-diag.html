@@ -1,0 +1,13 @@
+<!doctype html><meta charset="utf-8">
+<!-- Shaka Player (version du récepteur Cast) en mode diagnostic : journal détaillé de ce qu'il refuse. -->
+<script src="https://ajax.googleapis.com/ajax/libs/shaka-player/4.15.56/shaka-player.compiled.debug.js"></script>
+<video id="v" muted autoplay></video>
+<script>
+window.journal = []; const note = (m) => journal.push((performance.now() / 1000).toFixed(1) + ' s ' + m);
+shaka.polyfill.installAll(); shaka.log.setLevel(shaka.log.Level.V2);
+const p = new shaka.Player(); p.attach(document.getElementById('v'));
+const prm = new URLSearchParams(location.search); if (prm.get('seq') === '1') { p.configure('manifest.hls.sequenceMode', true); note('mode séquence'); }
+p.addEventListener('error', (e) => note('ERREUR ' + e.detail.code + ' ' + JSON.stringify(e.detail.data).slice(0, 400)));
+window.charger = (u) => p.load(u).then(() => note('chargé ; pistes ' + JSON.stringify(p.getVariantTracks().map(t => [t.videoCodec, t.audioCodec, t.mimeType])))).catch((e) => note('refus ' + e.code + ' ' + JSON.stringify(e.data).slice(0, 600)));
+window.etat = () => { const v = document.getElementById('v'); return { t: +v.currentTime.toFixed(2), son: v.webkitAudioDecodedByteCount, image: v.webkitVideoDecodedByteCount }; };
+</script>

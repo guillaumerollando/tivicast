@@ -59,11 +59,6 @@ internal object Album {
     /** Ouvre le flux du diaporama sur la télé (une seule fois par album). */
     suspend fun sendStreamToTv(chosen: Renderer, st: SlideStream, title: String = TvCast.app.getString(R.string.home_photos)): Renderer {
         val base = TvCast.proxy.baseUrl()
-        // Essai D (version d'essai) : le DLNA de la télé plutôt que son Google Cast.
-        if (chosen.cast && st.trial == 'D' && chosen.fallback != null) {
-            AmbLog.add("essai D : DLNA de ${chosen.name}")
-            return sendStreamToTv(chosen.fallback, st, title)
-        }
         if (chosen.cast) {
             // La connexion Cast (le lecteur s'ouvre sur la télé, plusieurs secondes la première fois) se fait pendant
             // que le flux se prépare, au lieu d'après.
@@ -73,7 +68,7 @@ internal object Album {
             try {
                 ready.await().getOrThrow()
                 AmbLog.add("envoi du flux par Google Cast à ${chosen.name}")
-                CastControl.load(chosen, "$base/s/live.m3u8", "application/x-mpegurl", title, null, null, 0.0, live = true, hlsTs = st.trial == 'A' || st.trial == 'C')
+                CastControl.load(chosen, "$base/s/live.m3u8", "application/x-mpegurl", title, null, null, 0.0, live = true)
                 // Le lecteur Cast peut refuser le flux un peu plus tard : on revient alors aux photos.
                 TvCast.scope.launch {
                     delay(7000)
@@ -166,7 +161,7 @@ internal object Album {
 
         // Diaporama en flux vidéo : la télé garde le même lecteur ouvert, la photo change par un fondu.
         if (!streamFailed && Library.smoothSlides.value) {
-            val st = stream?.takeIf { it.alive } ?: SlideStream.start()?.also {
+            val st = stream?.takeIf { it.alive } ?: SlideStream.start(hd720 = chosen.cast)?.also {
                 stopStream(); stream = it; TvCast.proxy.slides = it
             }
             if (st != null) {

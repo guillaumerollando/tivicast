@@ -26,7 +26,7 @@ import kotlin.math.min
  * - HLS en direct (segments d'une seconde) pour Google Cast ;
  * - un flux MPEG-TS continu pour les télés DLNA.
  */
-class SlideStream private constructor(private val codec: MediaCodec, private val surface: Surface) {
+class SlideStream private constructor(private val codec: MediaCodec, private val surface: Surface, private val scale: Float = 1f) {
 
     companion object {
         private const val TAG = "TvCastSlides"
@@ -41,11 +41,18 @@ class SlideStream private constructor(private val codec: MediaCodec, private val
         /** Durée visée d'un morceau HLS (90 kHz) : une image clé par seconde, un morceau toutes les deux. */
         private const val SEG_PTS = 2 * 90_000L - 4500
 
-        /** Démarre l'encodeur ; null si le téléphone ne sait pas encoder en H.264. */
-        fun start(): SlideStream? = runCatching {
-            val f = MediaFormat.createVideoFormat(MediaFormat.MIMETYPE_VIDEO_AVC, W, H).apply {
+        /**
+         * Démarre l'encodeur ; null si le téléphone ne sait pas encoder en H.264.
+         * [hd720] (télés Google Cast) : image encodée en 1280 × 720, dessinée pareil puis réduite. Le lecteur Shaka
+         * du récepteur Cast refuse tout flux de plus de 1280 × 720 si la télé ne lui confirme pas savoir afficher mieux
+         * (règle de Shaka sur appareil Cast) : notre 1080p était refusé en entier. Les chaînes (6ter) sont en 720p.
+         */
+        fun start(hd720: Boolean = false): SlideStream? = runCatching {
+            val w = if (hd720) 1280 else W
+            val h = if (hd720) 720 else H
+            val f = MediaFormat.createVideoFormat(MediaFormat.MIMETYPE_VIDEO_AVC, w, h).apply {
                 setInteger(MediaFormat.KEY_COLOR_FORMAT, MediaCodecInfo.CodecCapabilities.COLOR_FormatSurface)
-                setInteger(MediaFormat.KEY_BIT_RATE, 6_000_000)
+                setInteger(MediaFormat.KEY_BIT_RATE, if (hd720) 4_000_000 else 6_000_000)
                 setInteger(MediaFormat.KEY_FRAME_RATE, FPS)
                 setInteger(MediaFormat.KEY_I_FRAME_INTERVAL, 1)
             }
@@ -53,7 +60,7 @@ class SlideStream private constructor(private val codec: MediaCodec, private val
             c.configure(f, null, null, MediaCodec.CONFIGURE_FLAG_ENCODE)
             val s = c.createInputSurface()
             c.start()
-            SlideStream(c, s).also { it.run() }
+            SlideStream(c, s, w.toFloat() / W).also { it.run() }
         }.onFailure { Log.w(TAG, "encodeur indisponible", it) }.getOrNull()
     }
 
@@ -73,17 +80,6 @@ class SlideStream private constructor(private val codec: MediaCodec, private val
     /** Dessiné par-dessus chaque image (horloge, crédit de la photo). */
     @Volatile var overlay: ((Canvas) -> Unit)? = null
     @Volatile private var previousStart = 0L
-
-    /**
-     * Version d'essai seulement : façon de présenter le flux à un lecteur Google Cast (A, B, C) ou passage par le DLNA
-     * de la télé (D), écrite en haut à gauche de l'image (télé LG sans son en Google Cast, 11/12/2026).
-     */
-    @Volatile var trial: Char? = null
-    private val trialPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.WHITE; textSize = 44f; setShadowLayer(8f, 0f, 2f, Color.BLACK) }
-
-    /** Essais B et C : liste principale qui déclare des codecs sûrs (comme les chaînes qui ont le son sur la LG). */
-    fun master(): String = "#EXTM3U\n#EXT-X-VERSION:3\n#EXT-X-INDEPENDENT-SEGMENTS\n" +
-        "#EXT-X-STREAM-INF:BANDWIDTH=6500000,CODECS=\"avc1.640028,mp4a.40.2\",RESOLUTION=${W}x$H\nmedia.m3u8\n"
 
     /** Affiche cette photo (fondu depuis la précédente). */
     fun show(bmp: Bitmap) {
@@ -118,6 +114,8 @@ class SlideStream private constructor(private val codec: MediaCodec, private val
                 val drawStart = System.nanoTime()
                 val canvas = runCatching { surface.lockHardwareCanvas() }.getOrElse { surface.lockCanvas(null) }
                 try {
+                    // Dessin toujours en 1920 × 1080, réduit si l'image encodée est plus petite (720p pour Google Cast).
+                    if (scale != 1f) canvas.scale(scale, scale)
                     canvas.drawColor(Color.BLACK)
                     val now = System.currentTimeMillis()
                     val viz = visual
@@ -129,7 +127,6 @@ class SlideStream private constructor(private val codec: MediaCodec, private val
                     current?.takeIf { !it.isRecycled }?.let { draw(canvas, it, paint, (255 * e).toInt(), now - fadeStart) }
                     }
                     overlay?.let { o -> runCatching { o(canvas) } }
-                    trial?.let { t -> canvas.drawText("Essai $t", 40f, 70f, trialPaint) }
                 } finally {
                     surface.unlockCanvasAndPost(canvas)
                 }
@@ -270,13 +267,37 @@ class SlideStream private constructor(private val codec: MediaCodec, private val
         if (t != null) t.push(frame, pts, ::emitAudio) else emitAudio(frame, pts)
     }
 
+    /**
+     * Trames son en attente de leur image. La radio arrive jusqu'à 1,5 s en avance sur l'image (et l'image sort de
+     * l'encodeur avec du retard) : écrites tout de suite, le son d'un morceau HLS appartenait au morceau suivant
+     * (mesuré : image 82,9 → 84,9 s, son 84,2 → 86,2 s). Le lecteur Google Cast d'une LG démarrait alors l'image sans
+     * son, et n'en jouait jamais. On range donc chaque trame juste avant l'image de son instant, comme dans une chaîne
+     * de télé (6ter : son et image d'un morceau au même instant, à 40 ms près).
+     */
+    private val pendingAudio = java.util.ArrayDeque<Pair<ByteArray, Long>>()
+
     private fun emitAudio(frame: ByteArray, pts: Long) {
         if (!running) return
-        val packets = ts.audio(frame, pts)
-        synchronized(lock) { if (segStartPts >= 0) seg.write(packets) }
-        for (q in subscribers) {
-            if (q in waiting) continue // un nouveau client commence sur une image clé
-            if (!q.offer(packets)) { q.clear(); waiting.add(q) } // en retard : rattrape à la prochaine image clé
+        synchronized(pendingAudio) {
+            pendingAudio.addLast(frame to pts)
+            while (pendingAudio.size > 500) pendingAudio.removeFirst() // plus d'image (encodeur arrêté) : on n'entasse pas
+        }
+    }
+
+    /** Écrit les trames son dont l'instant est atteint par l'image [videoPts] (fil de l'encodeur, comme l'image). */
+    private fun flushAudio(videoPts: Long) {
+        while (true) {
+            val (frame, pts) = synchronized(pendingAudio) {
+                val first = pendingAudio.peekFirst() ?: return
+                if (first.second > videoPts + 1800) return // pas avant l'image de son instant (20 ms de marge)
+                pendingAudio.removeFirst()
+            }
+            val packets = ts.audio(frame, pts)
+            synchronized(lock) { if (segStartPts >= 0) seg.write(packets) }
+            for (q in subscribers) {
+                if (q in waiting) continue // un nouveau client commence sur une image clé
+                if (!q.offer(packets)) { q.clear(); waiting.add(q) } // en retard : rattrape à la prochaine image clé
+            }
         }
     }
 
@@ -324,6 +345,7 @@ class SlideStream private constructor(private val codec: MediaCodec, private val
             if (key && q.size > 280) { q.clear(); catchUps++; Log.i(TAG, "client en retard de ~4 s : on repart de cette image clé"); AmbLog.add("télé en retard de ~4 s : petit saut au direct") }
             if (!q.offer(live)) { q.clear(); waiting.add(q); catchUps++; Log.i(TAG, "client en retard : on rattrape le direct"); AmbLog.add("télé en retard (file pleine) : on rattrape le direct") }
         }
+        flushAudio(pts)
     }
 
     /** Attend qu'il y ait au moins [n] segments prêts (au plus [maxMs]). */

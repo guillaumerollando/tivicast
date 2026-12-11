@@ -15,3 +15,14 @@
 
 Sur l'émulateur, Universal TV Cast trouve la fausse télé tout seul (sondage du réseau 10.0.2.x). Vidéo :
 `adb shell am start -a android.intent.action.VIEW -d http://10.0.2.2:8765/film.mp4 -t video/mp4 --esa headers "Referer,https://site.example/" -n com.rollandostudio.universaltvcast/.MainActivity`
+
+## Google Cast sans télé Cast : le vrai récepteur dans Chrome
+- `node castcheck.mjs <url.m3u8> [secondes] [shaka 0|1]` : lance le framework récepteur officiel de Google (CAF v3,
+  celui du « Default Media Receiver » des télés) dans Chrome sans fenêtre et muet (profil jetable), charge le flux en
+  direct et affiche chaque seconde la position, l'image et le **son** décodés. `shaka=1` : son lecteur Shaka (celui
+  des récepteurs récents), `0` : son lecteur par défaut. Les deux doivent marcher.
+- `DIAG=1` : Shaka de diagnostic dans le récepteur (journal détaillé) ; `PAGE=shaka-diag.html` : Shaka seul.
+- Valider le banc sur une chaîne qui marche (M6, 6ter) avant de conclure sur notre flux.
+- Ambiance sur l'émulateur sans les écrans : `adb shell setprop log.tag.TvCastAac DEBUG` (chemin Google Cast :
+  son AAC, 720p) puis `am start -n com.rollandostudio.universaltvcast/.MainActivity --es addtv 10.0.2.2 --es ambiance HIPHOP`.
+  Émulateur : `-gpu swiftshader_indirect` (le rendu matériel plantait pendant les visualiseurs).

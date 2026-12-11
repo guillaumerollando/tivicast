@@ -1,0 +1,53 @@
+<!doctype html>
+<!-- Récepteur Google Cast d'essai : le framework officiel (CAF v3, celui du « Default Media Receiver » des télés),
+     lancé dans Chrome sur l'ordinateur. Piloté par castcheck.mjs. -->
+<html><head><meta charset="utf-8">
+<script src="https://www.gstatic.com/cast/sdk/libs/caf_receiver/v3/cast_receiver_framework.js"></script>
+</head><body style="margin:0;background:#000">
+<cast-media-player></cast-media-player>
+<script>
+window.journal = [];
+const note = (m) => { journal.push(((performance.now() / 1000).toFixed(1)) + ' s ' + m); };
+window.onerror = (m) => note('erreur JS ' + m);
+try {
+  const ctx = cast.framework.CastReceiverContext.getInstance();
+  const pm = ctx.getPlayerManager();
+  const E = cast.framework.events.EventType;
+  for (const t of [E.LOAD_START, E.PLAYER_LOAD_COMPLETE, E.PLAYING, E.PAUSE, E.BUFFERING, E.WAITING, E.ENDED, E.MEDIA_FINISHED])
+    pm.addEventListener(t, (e) => note(t + (e.isBuffering !== undefined ? ' ' + e.isBuffering : '')));
+  pm.addEventListener(E.ERROR, (e) => note('ERREUR ' + e.detailedErrorCode + ' ' + (e.error ? JSON.stringify(e.error).slice(0, 300) : '')));
+  const o = new cast.framework.CastReceiverOptions();
+  o.disableIdleTimeout = true;
+  o.useShakaForHls = new URLSearchParams(location.search).get('shaka') === '1';
+  if (new URLSearchParams(location.search).get('diag') === '1') {
+    o.shakaVariant = cast.framework.ShakaVariant.DEBUG;
+    pm.setMediaPlaybackInfoHandler((req, cfg) => { note('config lecture ' + JSON.stringify(cfg).slice(0, 600)); return cfg; });
+    setInterval(() => { if (window.shaka && shaka.log && !window._lv) { shaka.log.setLevel(shaka.log.Level.V1); window._lv = 1; note('journal Shaka détaillé'); } }, 200);
+  }
+  ctx.start(o);
+  note('récepteur démarré (Shaka pour HLS : ' + o.useShakaForHls + ')');
+  window.charger = (url, extra) => {
+    const r = new cast.framework.messages.LoadRequestData();
+    r.media = new cast.framework.messages.MediaInformation();
+    r.media.contentId = url; r.media.contentUrl = url;
+    r.media.contentType = 'application/x-mpegurl';
+    r.media.streamType = cast.framework.messages.StreamType.LIVE;
+    Object.assign(r.media, extra || {});
+    r.autoplay = true;
+    note('chargement ' + url);
+    return pm.load(r).then(() => note('load ok'), (e) => note('load refusé ' + JSON.stringify(e).slice(0, 300)));
+  };
+  window.etat = () => {
+    const p = document.querySelector('cast-media-player');
+    const v = (p && p.shadowRoot && p.shadowRoot.querySelector('video')) || document.querySelector('video');
+    const b = v ? Array.from({ length: v.buffered.length }, (_, i) => [v.buffered.start(i).toFixed(1), v.buffered.end(i).toFixed(1)]) : [];
+    return {
+      t: v ? +v.currentTime.toFixed(2) : null, pause: v ? v.paused : null, pret: v ? v.readyState : null, tampon: b,
+      son: v ? v.webkitAudioDecodedByteCount : null, image: v ? v.webkitVideoDecodedByteCount : null,
+      images: v && v.getVideoPlaybackQuality ? v.getVideoPlaybackQuality().totalVideoFrames : null,
+      pistesSon: v && v.audioTracks ? v.audioTracks.length : null,
+      etatCast: pm.getPlayerState && pm.getPlayerState(),
+    };
+  };
+} catch (e) { note('démarrage impossible : ' + e); }
+</script></body></html>
