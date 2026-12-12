@@ -539,7 +539,11 @@ object Ambiance {
                 current = null
                 stopFeed()
                 _preview.value = null
-                TvCast._state.update { it.copy(ambiance = null) }
+                // Plus rien ne passe (pas de vidéo ni d'album à la place) : l'appli n'est plus « en lecture », la
+                // notification s'en va. Avant, elle restait (« Pause », 00:00) après une ambiance refusée par la télé.
+                val nothing = TvCast._state.value.let { it.media == null && it.slides == null }
+                TvCast._state.update { it.copy(ambiance = null, phase = if (nothing) Phase.STOPPED else it.phase) }
+                if (nothing) CastService.stop(app)
             }
         }
     }

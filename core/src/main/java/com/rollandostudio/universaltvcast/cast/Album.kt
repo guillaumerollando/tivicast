@@ -67,9 +67,9 @@ internal object Album {
             // La connexion Cast (le lecteur s'ouvre sur la télé, plusieurs secondes la première fois) se fait pendant
             // que le flux se prépare, au lieu d'après.
             val ready = TvCast.scope.async { runCatching { CastControl.prepare(chosen) } }
-            // Départ dès le premier morceau prêt : le lecteur Cast attend de toute façon d'avoir assez d'avance ; attendre
-            // ici en plus ne faisait qu'allonger le départ.
-            kotlinx.coroutines.withContext(Dispatchers.IO) { st.awaitSegments(1, 6000) }
+            // 3 morceaux (6 s) prêts avant l'envoi : parti dès le premier, le lecteur de la LG manquait d'avance et
+            // alternait chargement et lecture pendant ~30 s (une image toutes les 2-3 s, rapport du 12/12 15h16).
+            kotlinx.coroutines.withContext(Dispatchers.IO) { st.awaitSegments(3, 9000) }
             try {
                 ready.await().getOrThrow()
                 AmbLog.add("envoi du flux par Google Cast à ${chosen.name}")
@@ -83,8 +83,14 @@ internal object Album {
                     delay(7000)
                     if (stream === st && streamOnTv && CastControl.lastError() != null) {
                         Log.i("TvCastSlides", "flux refusé par le lecteur Cast : photos une par une")
+                        AmbLog.add("le lecteur Google Cast refuse le flux (erreur) : arrêt")
                         streamFailed = true
                         stopStream()
+                        // Ambiance (pas d'album) : la télé est libérée, et on le dit au lieu de rester « en lecture ».
+                        if (TvCast._state.value.slides == null) {
+                            CastControl.disconnect()
+                            TvCast._state.update { it.copy(notice = Notice(R.string.amb_failed, null, true)) }
+                        }
                         TvCast._state.value.slides?.let { sl -> TvCast.exec { showItem(sl.index) } }
                     }
                 }
