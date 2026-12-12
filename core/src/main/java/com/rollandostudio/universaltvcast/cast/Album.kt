@@ -73,7 +73,7 @@ internal object Album {
             try {
                 ready.await().getOrThrow()
                 AmbLog.add("envoi du flux par Google Cast à ${chosen.name}")
-                CastControl.load(chosen, "$base/s/live.m3u8", "application/x-mpegurl", title, null, null, 0.0, live = true)
+                CastControl.load(chosen, "$base/s/live.m3u8", "application/x-mpegurl", title, null, null, 0.0, live = true, hlsFormat = st.format)
                 // Journal : ce que le lecteur Cast dit de la lecture pendant la première minute.
                 TvCast.scope.launch {
                     for (k in 1..8) { delay(if (k == 1) 3000 else 8000); if (stream !== st) break; AmbLog.add("Cast : " + runCatching { CastControl.describe() }.getOrElse { "illisible (${it.message})" }) }

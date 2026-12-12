@@ -60,7 +60,17 @@ class SlideStream private constructor(private val codec: MediaCodec, private val
                 setInteger(MediaFormat.KEY_I_FRAME_INTERVAL, 1)
             }
             val c = MediaCodec.createEncoderByType(MediaFormat.MIMETYPE_VIDEO_AVC)
-            c.configure(f, null, null, MediaCodec.CONFIGURE_FLAG_ENCODE)
+            // Profil « High » niveau 3.1/4.0, sans images B : celui des chaînes de télé (les télés le déclarent toutes) ;
+            // l'encodeur qui le refuse garde ses réglages d'usine.
+            val high = MediaFormat(f).apply {
+                setInteger(MediaFormat.KEY_PROFILE, MediaCodecInfo.CodecProfileLevel.AVCProfileHigh)
+                setInteger(MediaFormat.KEY_LEVEL, if (hd720) MediaCodecInfo.CodecProfileLevel.AVCLevel31 else MediaCodecInfo.CodecProfileLevel.AVCLevel4)
+                if (android.os.Build.VERSION.SDK_INT >= 29) setInteger(MediaFormat.KEY_MAX_B_FRAMES, 0)
+            }
+            runCatching { c.configure(high, null, null, MediaCodec.CONFIGURE_FLAG_ENCODE) }.onFailure {
+                Log.i(TAG, "profil High refusé par l'encodeur : réglages d'usine (${it.message})")
+                c.reset(); c.configure(f, null, null, MediaCodec.CONFIGURE_FLAG_ENCODE)
+            }
             val s = c.createInputSurface()
             c.start()
             SlideStream(c, s, w.toFloat() / W).also { it.run() }
@@ -130,6 +140,7 @@ class SlideStream private constructor(private val codec: MediaCodec, private val
                     current?.takeIf { !it.isRecycled }?.let { draw(canvas, it, paint, (255 * e).toInt(), now - fadeStart) }
                     }
                     overlay?.let { o -> runCatching { o(canvas) } }
+                    label?.let { t -> canvas.drawText(t, 40f, 70f, labelPaint) }
                 } finally {
                     surface.unlockCanvasAndPost(canvas)
                 }
@@ -253,7 +264,7 @@ class SlideStream private constructor(private val codec: MediaCodec, private val
         // (LG webOS) règle ses pistes sur le premier morceau qu'il lit : image seule = aucun son, jamais (les lecteurs
         // des télés DLNA, eux, suivent le changement en route).
         synchronized(lock) {
-            segments.clear(); durations.clear()
+            segments.clear(); durations.clear(); segV.clear(); segA.clear(); segVts.clear(); curV.clear(); curA.clear(); curVts = ByteArrayOutputStream()
             segStartPts = -1L; seg = ByteArrayOutputStream()
         }
     }
@@ -296,7 +307,7 @@ class SlideStream private constructor(private val codec: MediaCodec, private val
                 pendingAudio.removeFirst()
             }
             val packets = ts.audio(frame, pts)
-            synchronized(lock) { if (segStartPts >= 0) seg.write(packets) }
+            synchronized(lock) { if (segStartPts >= 0) { seg.write(packets); curA += HlsPack.Sample(frame, pts, true) } }
             for (q in subscribers) {
                 if (q in waiting) continue // un nouveau client commence sur une image clé
                 if (!q.offer(packets)) { q.clear(); waiting.add(q) } // en retard : rattrape à la prochaine image clé
@@ -307,6 +318,29 @@ class SlideStream private constructor(private val codec: MediaCodec, private val
     // ------------------------------------------------------------------ segments HLS et flux continu
 
     private val ts = TsMuxer()
+
+    // Images et trames son de chaque morceau, gardées brutes pour les autres emballages (MP4 fragmenté, son séparé),
+    // et l'image seule en MPEG-TS (emballage C).
+    private val tsVideo = TsMuxer()
+    private val curV = ArrayList<HlsPack.Sample>()
+    private val curA = ArrayList<HlsPack.Sample>()
+    private var curVts = ByteArrayOutputStream()
+    private val segV = HashMap<Int, List<HlsPack.Sample>>()
+    private val segA = HashMap<Int, List<HlsPack.Sample>>()
+    private val segVts = HashMap<Int, ByteArray>()
+    private val segEnd = HashMap<Int, Long>()
+    @Volatile private var paramSets: Pair<ByteArray, ByteArray>? = null
+
+    /**
+     * Emballage HLS servi à la télé : A = MPEG-TS image + son (d'origine) ; B = MP4 fragmenté, image et son en pistes
+     * séparées ; C = image en MPEG-TS, son à part (« packed audio »).
+     */
+    @Volatile var format: Char = 'A'
+
+    /** Version d'essai : l'emballage écrit en haut à gauche de l'image (« Essai B »), pour savoir lequel a le son. */
+    @Volatile var label: String? = null
+    private val labelPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.WHITE; textSize = 44f; setShadowLayer(8f, 0f, 2f, Color.BLACK) }
+    
     private val segments = ArrayDeque<Pair<Int, ByteArray>>() // numéro → contenu
     private val durations = HashMap<Int, Double>()
     private var seq = 0
@@ -327,8 +361,10 @@ class SlideStream private constructor(private val codec: MediaCodec, private val
                 if (segStartPts >= 0 && seg.size() > 0) {
                     segments.addLast(seq to seg.toByteArray())
                     durations[seq] = (pts - segStartPts) / 90_000.0
+                    segV[seq] = ArrayList(curV); segA[seq] = ArrayList(curA); segVts[seq] = curVts.toByteArray(); segEnd[seq] = pts
+                    curV.clear(); curA.clear(); curVts = ByteArrayOutputStream()
                     seq++
-                    while (segments.size > KEEP) durations.remove(segments.removeFirst().first)
+                    while (segments.size > KEEP) segments.removeFirst().first.let { o -> durations.remove(o); segV.remove(o); segA.remove(o); segVts.remove(o); segEnd.remove(o) }
                     lock.notifyAll()
                 }
                 seg = ByteArrayOutputStream()
@@ -337,6 +373,11 @@ class SlideStream private constructor(private val codec: MediaCodec, private val
             }
             // Tables (PAT/PMT) à chaque image clé dans le morceau aussi : leurs compteurs se suivent sans trou.
             if (segStartPts >= 0) { if (tables != null && !cut) seg.write(tables); seg.write(packets) }
+            if (segStartPts >= 0) {
+                curV += HlsPack.Sample(annexB, pts, key)
+                if (key) { curVts.write(tsVideo.tables()); if (paramSets == null) paramSets = HlsPack.paramSets(annexB) }
+                curVts.write(tsVideo.frame(annexB, pts, key))
+            }
         }
         val live = if (tables != null) tables + packets else packets
         for (q in subscribers) {
@@ -401,6 +442,45 @@ class SlideStream private constructor(private val codec: MediaCodec, private val
     }
 
     fun segment(n: Int): ByteArray? = synchronized(lock) { segments.firstOrNull { it.first == n }?.second }
+
+    /** Code « avc1.… » du flux (SPS), une fois la première image clé passée. */
+    fun avcCodec(): String = paramSets?.first?.let { HlsPack.avcCodec(it) } ?: "avc1.64001F"
+
+    /** Liste principale des emballages B et C : une version image, la piste son à part (EXT-X-MEDIA). */
+    fun masterSplit(): String {
+        val v = if (format == 'B') 7 else 4
+        return "#EXTM3U\n#EXT-X-VERSION:$v\n#EXT-X-INDEPENDENT-SEGMENTS\n" +
+            "#EXT-X-MEDIA:TYPE=AUDIO,GROUP-ID=\"son\",NAME=\"Musique\",DEFAULT=YES,AUTOSELECT=YES,CHANNELS=\"2\",URI=\"audio.m3u8\"\n" +
+            "#EXT-X-STREAM-INF:BANDWIDTH=4500000,CODECS=\"${avcCodec()},mp4a.40.2\",RESOLUTION=${outW}x$outH,FRAME-RATE=25.000,AUDIO=\"son\"\n" +
+            "video.m3u8\n"
+    }
+
+    /** Liste des morceaux d'une piste ([audio]) pour l'emballage B ou C. */
+    fun splitPlaylist(audio: Boolean): String = synchronized(lock) {
+        val b = format == 'B'
+        val sb = StringBuilder("#EXTM3U\n#EXT-X-VERSION:${if (b) 7 else 3}\n#EXT-X-TARGETDURATION:2\n#EXT-X-INDEPENDENT-SEGMENTS\n")
+        sb.append("#EXT-X-MEDIA-SEQUENCE:").append(segments.firstOrNull()?.first ?: 0).append('\n')
+        if (b) sb.append("#EXT-X-MAP:URI=\"").append(if (audio) "ainit.mp4" else "vinit.mp4").append("\"\n")
+        for ((n, _) in segments) {
+            sb.append("#EXTINF:").append(String.format(java.util.Locale.ROOT, "%.3f", durations[n] ?: 2.0)).append(",\n")
+            sb.append(if (audio) "a" else "v").append(n).append(if (b) ".m4s" else if (audio) ".aac" else ".ts").append('\n')
+        }
+        sb.toString()
+    }
+
+    fun videoInit(): ByteArray? = paramSets?.let { (s, p) -> HlsPack.videoInit(s, p, outW, outH) }
+    fun audioInit(): ByteArray = HlsPack.audioInit()
+
+    /** Morceau [n] d'une piste : fragment MP4 (B), son « packed audio » ou image MPEG-TS (C). */
+    fun splitSegment(n: Int, audio: Boolean, mp4: Boolean): ByteArray? = synchronized(lock) {
+        val end = segEnd[n] ?: return null
+        when {
+            mp4 && audio -> HlsPack.fragment(HlsPack.AUDIO_TRACK, n + 1, segA[n] ?: return null, end)
+            mp4 -> HlsPack.fragment(HlsPack.VIDEO_TRACK, n + 1, segV[n] ?: return null, end)
+            audio -> HlsPack.packedAudio(segA[n] ?: return null)
+            else -> segVts[n]
+        }
+    }
 
     /** Flux continu : les paquets arrivent dans la file, en commençant à la prochaine image clé. Fin = tableau vide. */
     // Environ 30 s de marge (images et trames son) avant de devoir rattraper le direct.

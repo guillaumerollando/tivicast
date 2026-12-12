@@ -16,8 +16,10 @@ const srv = createServer((q, r) => { r.writeHead(200, { 'Content-Type': 'text/ht
 await new Promise((ok) => srv.on('listening', ok));
 const port = srv.address().port;
 const profile = mkdtempSync(join(tmpdir(), 'castcheck-'));
-const dbg = 9300 + Math.floor(Math.random() * 500);
-const chrome = spawn('google-chrome', [
+// CDP=<port> : utiliser un navigateur déjà lancé (ex. le simulateur LG webOS 23, Chromium 94) au lieu de Chrome.
+const external = process.env.CDP;
+const dbg = external ? +external : 9300 + Math.floor(Math.random() * 500);
+const chrome = external ? { kill() {} } : spawn('google-chrome', [
   '--headless=new', '--mute-audio', `--user-data-dir=${profile}`, `--remote-debugging-port=${dbg}`,
   '--autoplay-policy=no-user-gesture-required', '--no-first-run', '--disable-gpu',
   // Le framework se croit sur un appareil Cast.
@@ -30,7 +32,7 @@ for (let i = 0; i < 50 && !ws; i++) {
   await sleep(200);
   try {
     const t = await (await fetch(`http://127.0.0.1:${dbg}/json/list`)).json();
-    const p = t.find((x) => x.type === 'page');
+    const p = external ? t.find((x) => x.type === 'page' && !x.url.includes('devtools')) : t.find((x) => x.type === 'page');
     if (p) ws = new WebSocket(p.webSocketDebuggerUrl);
   } catch {}
 }
@@ -47,6 +49,8 @@ ws.addEventListener('message', (m) => {
 const cdp = (method, params = {}) => new Promise((ok) => { const n = ++id; wait.set(n, ok); ws.send(JSON.stringify({ id: n, method, params })); });
 const ev = async (expr) => (await cdp('Runtime.evaluate', { expression: expr, awaitPromise: true, returnByValue: true })).result?.result?.value;
 await cdp('Runtime.enable'); await cdp('Network.enable');
+// Le framework récepteur doit se croire sur un appareil Cast (même agent que le lancement de Chrome).
+if (external) await cdp('Network.setUserAgentOverride', { userAgent: 'Mozilla/5.0 (X11; Linux aarch64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/94.0.4606.81 Safari/537.36 CrKey/1.56.500000' });
 await cdp('Page.navigate', { url: `http://127.0.0.1:${port}/?shaka=${shaka}&seq=${process.env.SEQ || 0}&diag=${process.env.DIAG || 0}` });
 await sleep(4000);
 await ev(`charger(${JSON.stringify(url)}, ${extra})`);

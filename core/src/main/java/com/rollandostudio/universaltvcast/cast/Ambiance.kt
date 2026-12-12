@@ -339,6 +339,9 @@ object Ambiance {
     }
 
     /** Heure affichée sur la télé : celle choisie au lancement (ou au dernier « Appliquer »), pas en direct. */
+    /** Essais : emballage imposé (« --es format B » de la version de débogage). */
+    @Volatile var formatOverride: Char? = null
+
     @Volatile private var shownClock = true
     @Volatile private var runningRadioUrl: String? = null
 
@@ -403,6 +406,18 @@ object Ambiance {
         shownClock = effClock()
         runningRadioUrl = myRadio.value?.url.takeIf { md == Mood.MY_RADIO }
         st.overlay = overlay()
+        // Emballage pour Google Cast : MP4 fragmenté, image et son à part (B) — le seul que le moteur des télés LG (webOS
+        // 23, Chromium 94) lisait avec le son dans tous les lecteurs du récepteur Cast. Version d'essai : B, C, A tour à
+        // tour, la lettre à l'écran (un seul passage du testeur devant la télé). Télés DLNA : MPEG-TS (A), inchangé.
+        if (chosen?.cast == true || formatOverride != null) {
+            val test = runCatching { app.packageManager.getPackageInfo(app.packageName, 0).versionName }.getOrNull()?.contains("-test-") == true
+            st.format = formatOverride ?: if (test) {
+                val n = prefs.getInt("format_trial", 0)
+                prefs.edit().putInt("format_trial", n + 1).apply()
+                "BCA"[n % 3].also { st.label = "Essai $it" }
+            } else 'B'
+            AmbLog.add("emballage ${st.format}${if (st.label != null) " (essai)" else ""}")
+        }
         current = st
         val images = Images(th)
         // La radio d'abord : le flux annonce sa piste son dès le départ (la télé ne la découvrirait pas en route).

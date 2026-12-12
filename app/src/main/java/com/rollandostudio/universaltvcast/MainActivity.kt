@@ -66,9 +66,15 @@ class MainActivity : ComponentActivity(), SensorEventListener {
             intent?.getStringExtra("addtv")?.let { TvCast.addByIp(it) }
             intent?.getStringExtra("ambiance")?.let { m ->
                 runCatching { com.rollandostudio.universaltvcast.cast.Ambiance.Mood.valueOf(m) }.getOrNull()?.let { mood ->
-                    com.rollandostudio.universaltvcast.cast.Ambiance.setTheme(com.rollandostudio.universaltvcast.cast.Ambiance.Theme.VISUALIZER)
+                    // `--es theme LAKES` : une ambiance photos (plus légère à dessiner qu'un visualiseur sur émulateur).
+                    val th = intent.getStringExtra("theme")?.let { t -> runCatching { com.rollandostudio.universaltvcast.cast.Ambiance.Theme.valueOf(t) }.getOrNull() }
+                    com.rollandostudio.universaltvcast.cast.Ambiance.setTheme(th ?: com.rollandostudio.universaltvcast.cast.Ambiance.Theme.VISUALIZER)
                     com.rollandostudio.universaltvcast.cast.Ambiance.setMood(mood)
-                    window.decorView.postDelayed({ com.rollandostudio.universaltvcast.cast.Ambiance.start() }, 6000)
+                    // Départ dès que la télé est choisie (l'ajout par adresse prend parfois plus de 6 s au démarrage).
+                    intent.getStringExtra("format")?.firstOrNull()?.let { com.rollandostudio.universaltvcast.cast.Ambiance.formatOverride = it }
+                    kotlinx.coroutines.MainScope().launch {
+                        repeat(60) { if (TvCast.state.value.renderer != null) { kotlinx.coroutines.delay(1500); com.rollandostudio.universaltvcast.cast.Ambiance.start(); return@launch }; kotlinx.coroutines.delay(500) }
+                    }
                 }
             }
         }

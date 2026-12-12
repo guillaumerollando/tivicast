@@ -895,6 +895,19 @@ class ProxyServer(private val ctx: Context) {
         val st = slides ?: return empty(out, 404, "Not Found")
         val name = req.seg.getOrNull(1) ?: ""
         when {
+            // Emballages B et C (MP4 fragmenté, son à part) : liste principale, listes des pistes, init, morceaux.
+            name == "live.m3u8" && st.format != 'A' -> sendBytes(req, out, st.masterSplit().toByteArray(), "application/vnd.apple.mpegurl", listOf("Cache-Control" to "no-cache"))
+            name == "video.m3u8" || name == "audio.m3u8" ->
+                sendBytes(req, out, st.splitPlaylist(name == "audio.m3u8").toByteArray(), "application/vnd.apple.mpegurl", listOf("Cache-Control" to "no-cache"))
+            name == "vinit.mp4" -> st.videoInit()?.let { sendBytes(req, out, it, "video/mp4", emptyList()) } ?: empty(out, 404, "Not Found")
+            name == "ainit.mp4" -> sendBytes(req, out, st.audioInit(), "audio/mp4", emptyList())
+            (name.startsWith("v") || name.startsWith("a")) && name.substring(1).substringBefore('.').toIntOrNull() != null -> {
+                val n = name.substring(1).substringBefore('.').toInt()
+                val audio = name.startsWith("a")
+                val mp4 = name.endsWith(".m4s")
+                val b = st.splitSegment(n, audio, mp4) ?: return empty(out, 404, "Not Found")
+                sendBytes(req, out, b, when { mp4 && audio -> "audio/mp4"; mp4 -> "video/mp4"; audio -> "audio/aac"; else -> "video/mp2t" }, emptyList())
+            }
             name.endsWith(".m3u8") -> {
                 // Liste des morceaux, sans liste principale : avec une liste principale qui déclare « H.264 + AAC », le
                 // lecteur Google Cast d'une LG répondait « erreur » (état IDLE, raison ERROR) et n'affichait plus rien

@@ -9,6 +9,8 @@ import androidx.mediarouter.media.MediaRouteSelector
 import androidx.mediarouter.media.MediaRouter
 import com.google.android.gms.cast.CastDevice
 import com.google.android.gms.cast.CastMediaControlIntent
+import com.google.android.gms.cast.HlsSegmentFormat
+import com.google.android.gms.cast.HlsVideoSegmentFormat
 import com.google.android.gms.cast.MediaInfo
 import com.google.android.gms.cast.MediaLoadRequestData
 import com.google.android.gms.cast.MediaMetadata
@@ -182,7 +184,7 @@ object CastControl {
     data class Sub(val url: String, val name: String, val lang: String?)
 
     /** Envoie la vidéo au lecteur Cast, avec titre, affiche et piste de sous-titres. */
-    suspend fun load(r: Renderer, url: String, mime: String, title: String, poster: String?, sub: Sub?, startSec: Double, live: Boolean, autoplay: Boolean = true) =
+    suspend fun load(r: Renderer, url: String, mime: String, title: String, poster: String?, sub: Sub?, startSec: Double, live: Boolean, autoplay: Boolean = true, hlsFormat: Char = 'A') =
         withContext(Dispatchers.Main) {
             val c = client(r)
             val md = MediaMetadata(MediaMetadata.MEDIA_TYPE_MOVIE).apply {
@@ -206,6 +208,14 @@ object CastControl {
                 .setContentType(mime)
                 .setMetadata(md)
                 .setMediaTracks(tracks)
+                // Ambiance en MP4 fragmenté (B) ou son à part (C) : le format dit au lecteur Cast (sans quoi son lecteur
+                // par défaut refuse le MP4 fragmenté). A : rien (MPEG-TS, deviné).
+                .apply {
+                    when (hlsFormat) {
+                        'B' -> { setHlsSegmentFormat(HlsSegmentFormat.FMP4); setHlsVideoSegmentFormat(HlsVideoSegmentFormat.FMP4) }
+                        'C' -> { setHlsSegmentFormat(HlsSegmentFormat.AAC); setHlsVideoSegmentFormat(HlsVideoSegmentFormat.MPEG2_TS) }
+                    }
+                }
                 .build()
             val req = MediaLoadRequestData.Builder()
                 .setMediaInfo(info)

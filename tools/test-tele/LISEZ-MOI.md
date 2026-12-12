@@ -26,3 +26,13 @@ Sur l'émulateur, Universal TV Cast trouve la fausse télé tout seul (sondage d
 - Ambiance sur l'émulateur sans les écrans : `adb shell setprop log.tag.TvCastAac DEBUG` (chemin Google Cast :
   son AAC, 720p) puis `am start -n com.rollandostudio.universaltvcast/.MainActivity --es addtv 10.0.2.2 --es ambiance HIPHOP`.
   Émulateur : `-gpu swiftshader_indirect` (le rendu matériel plantait pendant les visualiseurs).
+
+## Le moteur des télés LG (webOS 23, Chromium 94)
+- Simulateur officiel LG : `~/Dev/Utils/webos-sim/webOS_TV_23_Simulator_1.4.1/squashfs-root/` (licence SDK LG acceptée
+  par Guillaume le 12/12/2026 ; hors dépôt). Lancement sans fenêtre et muet :
+  `./webos-tv-23-simulator --no-sandbox --enable-features=UseOzonePlatform --ozone-platform=headless --remote-debugging-port=9444 --mute-audio --disable-gpu`
+- `CDP=9444 node castcheck.mjs <url> [s] [shaka] [extra]` : le récepteur Cast tourne dans ce moteur. Validé : M6 joue
+  avec le son en Shaka (son lecteur par défaut refuse M6, erreur 110 → les LG utilisent Shaka). L'image s'y fige au
+  bout de ~10 s pour tout flux (lecture sans fenêtre) : juger sur le son et la position.
+- 4e argument de castcheck : champs de MediaInformation, ex. `'{"hlsSegmentFormat":"fmp4","hlsVideoSegmentFormat":"fmp4"}'`.
+- Ambiance d'essai : `--es format B|C|A` (emballage imposé), `--es theme LAKES` (photos, plus légères qu'un visualiseur).
