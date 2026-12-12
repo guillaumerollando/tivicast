@@ -879,6 +879,8 @@ class ProxyServer(private val ctx: Context) {
 
     /** Flux du diaporama en cours (une seule vidéo en direct pour tout l'album). */
     @Volatile var slides: SlideStream? = null
+    /** Type annoncé pour le flux continu du diaporama (celui que la télé déclare accepter pour du MPEG-TS). */
+    @Volatile var slidesMime: String = "video/mp2t"
 
     private fun serveSlides(req: Req, out: OutputStream) {
         val st = slides ?: return empty(out, 404, "Not Found")
@@ -895,7 +897,7 @@ class ProxyServer(private val ctx: Context) {
             else -> {
                 // Flux MPEG-TS continu (télés DLNA) : envoyé par blocs, sans fin, tant que la télé lit.
                 head(out, 200, "OK", listOf(
-                    "Content-Type" to "video/mpeg",
+                    "Content-Type" to slidesMime,
                     "Transfer-Encoding" to "chunked",
                     "transferMode.dlna.org" to "Streaming",
                     "contentFeatures.dlna.org" to "DLNA.ORG_OP=00;DLNA.ORG_CI=0;DLNA.ORG_FLAGS=01700000000000000000000000000000",

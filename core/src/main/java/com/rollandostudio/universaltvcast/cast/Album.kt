@@ -84,6 +84,10 @@ internal object Album {
                 ready.await().getOrThrow()
                 AmbLog.add("envoi du flux par Google Cast à ${chosen.name}")
                 CastControl.load(chosen, "$base/s/live.m3u8", "application/x-mpegurl", title, null, null, 0.0, live = true)
+                // Journal : ce que le lecteur Cast dit de la lecture pendant la première minute.
+                TvCast.scope.launch {
+                    for (k in 1..8) { delay(if (k == 1) 3000 else 8000); if (stream !== st) break; AmbLog.add("Cast : " + runCatching { CastControl.describe() }.getOrElse { "illisible (${it.message})" }) }
+                }
                 // Le lecteur Cast peut refuser le flux un peu plus tard : on revient alors aux photos.
                 TvCast.scope.launch {
                     delay(7000)
@@ -104,11 +108,22 @@ internal object Album {
                 return sendStreamToTv(fb, st, title, dlnaTried = true)
             }
         }
-        AmbLog.add("envoi du flux en DLNA à ${chosen.name}")
+        // Annoncé comme du MPEG-TS, sous le nom que la télé déclare accepter (video/mp2t, video/vnd.dlna.mpeg-tts…) :
+        // les LG lisent mal un TS annoncé « video/mpeg » (réservé au MPEG-PS chez elles).
+        val sinks = kotlinx.coroutines.withContext(Dispatchers.IO) { runCatching { Dlna.sinkMimes(chosen) }.getOrDefault(emptyList()) }
+        val mime = Dlna.adaptMime("video/mp2t", sinks)
+        TvCast.proxy.slidesMime = mime
+        AmbLog.add("envoi du flux en DLNA à ${chosen.name} (${chosen.manufacturer ?: "?"} ${chosen.model ?: ""}) en $mime ; la télé accepte : " +
+            sinks.filter { it.startsWith("video/") || it.startsWith("audio/") }.distinct().joinToString(" ").ifEmpty { "(liste vide)" })
         kotlinx.coroutines.withContext(Dispatchers.IO) { st.awaitSegments(1, 5000) }
         val url = "$base/s/live.ts"
-        TvSteps.replaceMedia(chosen, url, Dlna.didl(title, url, "video/mpeg", null, false))
+        TvSteps.replaceMedia(chosen, url, Dlna.didl(title, url, mime, null, false))
         Dlna.play(chosen)
+        // Journal : ce que la télé dit de la lecture pendant les 40 premières secondes.
+        TvCast.scope.launch(Dispatchers.IO) {
+            for (k in 1..5) { delay(8000); if (stream !== st) break
+                AmbLog.add("DLNA : état ${runCatching { Dlna.transportState(chosen) }.getOrElse { "illisible (${it.message})" }}, télés branchées ${st.clients}") }
+        }
         return chosen
     }
 

@@ -332,7 +332,8 @@ class SlideStream private constructor(private val codec: MediaCodec, private val
                 segStartPts = pts
                 seg.write(tables!!)
             }
-            if (segStartPts >= 0) seg.write(packets)
+            // Tables (PAT/PMT) à chaque image clé dans le morceau aussi : leurs compteurs se suivent sans trou.
+            if (segStartPts >= 0) { if (tables != null && !cut) seg.write(tables); seg.write(packets) }
         }
         val live = if (tables != null) tables + packets else packets
         for (q in subscribers) {
@@ -461,7 +462,10 @@ class TsMuxer {
         val out = ByteArrayOutputStream(pes.size + pes.size / 184 * 4 + 376)
         var off = 0
         var first = true
-        val pcr = (pts - 9000).coerceAtLeast(0) // PCR 100 ms avant l'affichage
+        // Horloge (PCR) 700 ms avant l'affichage : les données arrivent bien avant leur instant, comme dans un flux de
+        // télé (6ter : ~1 s). Avec 100 ms, une grosse image clé arrivait après son heure pour un lecteur de télé qui se
+        // cale sur cette horloge (modèle de décodage de la norme MPEG-TS).
+        val pcr = (pts - 63_000).coerceAtLeast(0)
         while (off < pes.size) {
             val p = ByteArray(188)
             p[0] = 0x47

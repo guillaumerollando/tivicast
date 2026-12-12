@@ -17,6 +17,9 @@ object AmbLog {
         file = runCatching { File(ctx.getExternalFilesDir(null) ?: ctx.filesDir, "ambiance-journal.txt") }.getOrNull()
     }
 
+    /** Les [n] dernières lignes (pour le mail « Signaler un problème »). */
+    @Synchronized fun tail(n: Int): String = runCatching { file?.readLines()?.takeLast(n)?.joinToString("\n") }.getOrNull().orEmpty()
+
     @Synchronized fun add(msg: String) {
         val f = file ?: return
         runCatching {

@@ -417,8 +417,8 @@ object Ambiance {
             }
         }
         if (f != null) {
-            // Google Cast : son converti en AAC (essai sans appareil Cast : adb shell setprop log.tag.TvCastAac DEBUG).
-            st.enableAudio(f.streamType, toAac = (chosen?.cast == true && chosen.fallback == null) || Log.isLoggable("TvCastAac", Log.DEBUG)); feed = f
+            // Son des radios MP3 converti en AAC pour toute télé (le plus sûr : LG en DLNA comme en Google Cast) (essai sans appareil Cast : adb shell setprop log.tag.TvCastAac DEBUG).
+            st.enableAudio(f.streamType, toAac = chosen != null || Log.isLoggable("TvCastAac", Log.DEBUG)); feed = f
             // Le morceau qui passe : sur le téléphone et, discrètement, sur la télé (pas le nom de la radio redit).
             f.onTitle = { t ->
                 // Un indicatif de la radio (pas un morceau) : on garde le titre d'avant.

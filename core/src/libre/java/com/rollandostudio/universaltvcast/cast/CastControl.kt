@@ -28,6 +28,7 @@ object CastControl {
     suspend fun seek(r: Renderer, sec: Double): Unit = absent()
     suspend fun snapshot(): Triple<Double, Double, String?> = Triple(0.0, 0.0, "STOPPED")
     suspend fun lastError(): Int? = null
+    suspend fun describe(): String = "pas de Google Cast"
     suspend fun volume(): Int = 0
     suspend fun setVolume(v: Int) {}
     fun disconnect() {}

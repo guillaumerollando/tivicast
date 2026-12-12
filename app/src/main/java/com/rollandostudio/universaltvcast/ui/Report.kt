@@ -29,6 +29,9 @@ object Report {
             append("Dernier message : ").append(last).append("\n")
             // Fermetures et dernier plantage (gardés sur le téléphone seulement) : de quoi comprendre un plantage à distance.
             append(runCatching { com.rollandostudio.universaltvcast.data.CrashLog.report(ctx) }.getOrDefault(""))
+            // Journal de l'Ambiance (envoi, réponse de la télé en DLNA ou Google Cast, pistes trouvées) : une télé qu'on
+            // ne peut pas essayer soi-même se comprend par là.
+            com.rollandostudio.universaltvcast.cast.AmbLog.tail(60).takeIf { it.isNotBlank() }?.let { append("Journal de l'Ambiance :\n").append(it).append("\n") }
         }
         val i = Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:")).apply {
             putExtra(Intent.EXTRA_EMAIL, arrayOf(TO))

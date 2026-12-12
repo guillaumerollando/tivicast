@@ -247,6 +247,21 @@ object CastControl {
         Triple(c.approximateStreamPosition / 1000.0, c.streamDuration.coerceAtLeast(0) / 1000.0, st)
     }
 
+    /**
+     * Ce que le lecteur Cast de la télé dit de la lecture : état, raison d'arrêt, pistes trouvées (image, son),
+     * piste active, volume et muet. Pour le journal de l'ambiance (comprendre une télé qu'on ne peut pas essayer).
+     */
+    suspend fun describe(): String = withContext(Dispatchers.Main) {
+        val s = session() ?: return@withContext "pas de session Cast"
+        val st = s.remoteMediaClient?.mediaStatus ?: return@withContext "session sans état de lecture"
+        val tracks = st.mediaInfo?.mediaTracks.orEmpty().joinToString { t ->
+            val type = when (t.type) { MediaTrack.TYPE_AUDIO -> "son"; MediaTrack.TYPE_VIDEO -> "image"; MediaTrack.TYPE_TEXT -> "texte"; else -> "?" }
+            "$type#${t.id}${t.contentType?.let { " $it" } ?: ""}"
+        }.ifEmpty { "aucune annoncée" }
+        "état ${st.playerState} raison ${st.idleReason} position ${st.streamPosition / 1000}s pistes [$tracks] actives ${st.activeTrackIds?.joinToString() ?: "-"}" +
+            " volume flux ${"%.2f".format(st.streamVolume)} muet ${st.isMute} volume télé ${"%.2f".format(s.volume)} muet télé ${s.isMute}"
+    }
+
     /** Erreur de lecture signalée par le lecteur Cast (format refusé…), sinon null. */
     suspend fun lastError(): Int? = withContext(Dispatchers.Main) {
         val s = session()?.remoteMediaClient?.mediaStatus ?: return@withContext null
