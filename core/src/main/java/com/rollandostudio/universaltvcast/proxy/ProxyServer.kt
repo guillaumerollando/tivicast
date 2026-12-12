@@ -896,8 +896,10 @@ class ProxyServer(private val ctx: Context) {
         val name = req.seg.getOrNull(1) ?: ""
         when {
             name.endsWith(".m3u8") -> {
-                // live.m3u8 : liste principale (codecs déclarés) ; media.m3u8 : les morceaux.
-                val body = if (name == "live.m3u8") st.master() else st.playlist()
+                // Liste des morceaux, sans liste principale : avec une liste principale qui déclare « H.264 + AAC », le
+                // lecteur Google Cast d'une LG répondait « erreur » (état IDLE, raison ERROR) et n'affichait plus rien
+                // (rapport du 12/12 15h09). Sans elle, il lit l'image (mais pas le son : à régler, voir journal).
+                val body = st.playlist()
                 sendBytes(req, out, body.toByteArray(), "application/vnd.apple.mpegurl", listOf("Cache-Control" to "no-cache"))
             }
             name.startsWith("seg") -> {
