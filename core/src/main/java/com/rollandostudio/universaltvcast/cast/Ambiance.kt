@@ -554,7 +554,19 @@ object Ambiance {
      */
     private fun watchTv(st: SlideStream, r: Renderer) {
         watch?.cancel()
-        if (r.cast) return // Google Cast : le lecteur de la télé lit le direct HLS et se signale lui-même
+        if (r.cast) {
+            // Google Cast : lecteur fermé ou lecture arrêtée sur la télé → l'ambiance s'arrête (sans relance).
+            watch = TvCast.scope.launch(Dispatchers.IO) {
+                var played = false
+                while (isActive && st.alive && current === st) {
+                    delay(5000)
+                    val t = runCatching { CastControl.snapshot().third }.getOrNull()
+                    if (t == "PLAYING") played = true
+                    if (played && (t == "CLOSED" || t == "QUIT")) { TvCast.stoppedOnTv("ambiance : ${if (t == "CLOSED") "lecteur Cast fermé" else "arrêtée sur la télé"}"); break }
+                }
+            }
+            return
+        }
         watch = TvCast.scope.launch(Dispatchers.IO) {
             // La Philips abandonne parfois un envoi (l'adresse reçue, jamais lue) : si elle n'est pas venue chercher le
             // flux au bout de 8 s, on le lui renvoie aussitôt (deux fois au plus), au lieu de la laisser muette une minute.
@@ -571,11 +583,12 @@ object Ambiance {
             delay(20_000) // le temps que la télé s'installe
             var stoppedChecks = 0
             var silentSince = 0L
+            var readingSince = 0L // la télé a commencé à lire le flux (0 : pas encore)
             var relaunches = 0
             var lastRelaunch = 0L
             while (isActive && st.alive && current === st) {
                 delay(10_000)
-                if (st.clients > 0) { stoppedChecks = 0; silentSince = 0L; continue } // la télé lit le flux
+                if (st.clients > 0) { stoppedChecks = 0; silentSince = 0L; if (readingSince == 0L) readingSince = System.currentTimeMillis(); continue } // la télé lit le flux
                 val state = runCatching { Dlna.transportState(r) }.getOrNull()
                 val now = System.currentTimeMillis()
                 when (state) {
@@ -596,6 +609,12 @@ object Ambiance {
                         // laisse une minute. Arrêtée ou coincée : 20 s suffisent.
                         if (++stoppedChecks < (if (state == "PLAYING") 6 else 2)) continue
                         stoppedChecks = 0
+                        // La télé lisait et se dit arrêtée depuis moins de 30 min de lecture : quelqu'un a quitté
+                        // l'ambiance à la télécommande. On s'arrête aussi au lieu de la relancer.
+                        if ((state == "STOPPED" || state == "NO_MEDIA_PRESENT") && readingSince > 0 && now - readingSince < 30 * 60_000L) {
+                            if (current === st) TvCast.stoppedOnTv("ambiance arrêtée sur la télé")
+                            break
+                        }
                         // Relancée il y a moins de 2 min et de nouveau à l'arrêt, trois fois : on n'insiste plus.
                         relaunches = if (now - lastRelaunch < 120_000) relaunches + 1 else 1
                         if (relaunches > 3) {

@@ -51,11 +51,7 @@ SHOTS = [
         "es": "Encuentra todo|en un instante", "de": "Alles finden,|im Handumdrehen",
         "it": "Trova tutto|in un attimo", "nl": "Vind alles|in een oogwenk",
         "pt-BR": "Ache tudo|num instante"}),
-    ("06-perso", TEAL, {
-        "fr": "Une appli|à tes couleurs", "en": "Make it|your own",
-        "es": "Una app|a tu gusto", "de": "Deine App,|deine Farben",
-        "it": "Un'app|a modo tuo", "nl": "Een app|in jouw kleuren",
-        "pt-BR": "Um app|do seu jeito"}),
+    # « Une appli à tes couleurs » (Personnalisation) retirée le 12/12/2026 : pas pertinente pour la fiche (Guillaume).
     ("07-tele-ambiance", AMBER, {
         "fr": "Ta télé devient|un cadre vivant", "en": "Your TV becomes|a living frame",
         "es": "Tu tele se vuelve|un cuadro vivo", "de": "Dein Fernseher wird|zum lebendigen Bild",

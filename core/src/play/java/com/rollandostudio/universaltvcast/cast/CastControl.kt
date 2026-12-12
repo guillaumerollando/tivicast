@@ -236,12 +236,16 @@ object CastControl {
 
     /** Position (s), durée (s) et état au format des télés DLNA (PLAYING, PAUSED_PLAYBACK, TRANSITIONING, STOPPED). */
     suspend fun snapshot(): Triple<Double, Double, String?> = withContext(Dispatchers.Main) {
-        val c = session()?.remoteMediaClient ?: return@withContext Triple(0.0, 0.0, "STOPPED")
+        // « CLOSED » : le lecteur Cast a été fermé sur la télé (session finie) ; « QUIT » : lecture arrêtée par
+        // quelqu'un (télécommande, autre appli). Dans les deux cas, ce n'est pas une panne : on ne relance pas.
+        val c = session()?.remoteMediaClient ?: return@withContext Triple(0.0, 0.0, "CLOSED")
+        val reason = c.mediaStatus?.idleReason
+        val quit = reason == MediaStatus.IDLE_REASON_CANCELED || reason == MediaStatus.IDLE_REASON_INTERRUPTED
         val st = when (c.playerState) {
+            MediaStatus.PLAYER_STATE_IDLE -> if (quit) "QUIT" else "STOPPED"
             MediaStatus.PLAYER_STATE_PLAYING -> "PLAYING"
             MediaStatus.PLAYER_STATE_PAUSED -> "PAUSED_PLAYBACK"
             MediaStatus.PLAYER_STATE_BUFFERING, MediaStatus.PLAYER_STATE_LOADING -> "TRANSITIONING"
-            MediaStatus.PLAYER_STATE_IDLE -> "STOPPED"
             else -> null
         }
         Triple(c.approximateStreamPosition / 1000.0, c.streamDuration.coerceAtLeast(0) / 1000.0, st)

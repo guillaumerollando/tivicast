@@ -43,6 +43,21 @@ import java.net.SocketTimeoutException
 import java.net.UnknownHostException
 import java.util.concurrent.Executors
 
+/**
+ * Le nom du fichier dit-il quel film ou épisode c'est ? Non pour un nom générique (« index.m3u8 ») ou un identifiant
+ * technique (« 130430-001-A ») : chercher un film à ce nom en trouverait un au hasard.
+ */
+internal fun identifiable(name: String): Boolean {
+    val base = name.substringAfterLast('/').substringBeforeLast('.').lowercase()
+    if (base in GENERIC_NAMES) return false
+    // Identifiant technique : rien que des chiffres, tirets et soulignés, ou presque pas de lettres. Avant : « 5 chiffres
+    // ou plus », ce qui écartait tous les vrais noms de Stremio (« Dune.2021.1080p.WEBRip.x264 » : 11 chiffres) — plus
+    // d'affiche ni de vrai titre pour eux.
+    val letters = base.count { it.isLetter() }
+    val digits = base.count { it.isDigit() }
+    return !(letters < 3 && digits >= 5) && base.isNotBlank()
+}
+
 private val GENERIC_NAMES = setOf(
     "index", "master", "playlist", "manifest", "stream", "video", "chunklist", "main", "live", "prog_index",
     "media", "mono", "output", "file", "default", "hls", "play", "embed", "dash", "mpd", "stream_dash", "manifest_dash",
@@ -723,14 +738,12 @@ object TvCast {
      */
     private suspend fun identify() {
         val m = _state.value.media ?: return
-        val name = m.fileName ?: return
+        // Vidéo d'une autre appli (Stremio…) dont l'adresse n'a pas de nom de fichier (« …/<code>/0 ») : on cherche
+        // d'après le titre qu'elle a transmis. Pas pour une page web (son titre n'est pas celui du film).
+        val name = m.fileName ?: m.title.takeIf { m.fromPhoneApp && it.isNotBlank() } ?: return
         // Nom de fichier générique (« index.m3u8 », « master.m3u8 »…) ou direct : il ne dit rien du film, et
         // chercher des sous-titres trouverait n'importe quel film du même nom.
-        val base = name.substringAfterLast('/').substringBeforeLast('.').lowercase()
-        // Identifiant technique (« 130430-001-A », plein de chiffres) : il ne dit rien du film ; chercher un film à ce
-        // nom en trouverait un au hasard (« série »). Le titre de la page reste.
-        val technical = base.count { it.isDigit() } >= 5
-        if (base in GENERIC_NAMES || technical || (_state.value.isHls && hlsDuration <= 0.0)) {
+        if (!identifiable(name) || (_state.value.isHls && hlsDuration <= 0.0)) {
             // Titre lisible à la place de « index.m3u8 » : « Direct » ou « Vidéo ».
             if (m.title == name || m.title.substringAfterLast('/') == name) _state.update {
                 val live = it.isHls && hlsDuration <= 0.0
@@ -1080,6 +1093,7 @@ object TvCast {
             var waitingSince = 0L
             var lastPlaying = 0.0 // dernière position vue en lecture, pour reconnaître la fin
             var sawPlaying = false // la télé a vraiment lu cette vidéo
+            var playingSince = 0L // première lecture vue (pour reconnaître une télé qui coupe seule au bout d'une heure)
             while (isActive) {
                 delay(if (failures >= 2) 10_000 else if (_state.value.live && !Power.saving.value) 1000 else 2000)
                 if (busy) continue
@@ -1115,7 +1129,9 @@ object TvCast {
                         rel = p; dur = d; t = Dlna.transportState(r)
                     }
                     failures = 0
-                    if (t == "PLAYING") sawPlaying = true
+                    if (t == "PLAYING") { sawPlaying = true; if (playingSince == 0L) playingSince = System.currentTimeMillis() }
+                    // Lecteur Cast fermé ou lecture arrêtée sur la télé (télécommande) : on s'arrête aussi, sans relance.
+                    if ((t == "CLOSED" || t == "QUIT") && sawPlaying && !busy) { stoppedOnTv(if (t == "CLOSED") "lecteur Cast fermé" else "arrêtée sur la télé"); break }
                     if (pendingPause && !r.cast && t == "PLAYING" && !busy) {
                         runCatching { Dlna.pause(r) }.onSuccess { pendingPause = false }
                     }
@@ -1169,6 +1185,10 @@ object TvCast {
                     val inAlbum = _state.value.slides?.isVideo == true
                     // Un direct ne finit jamais : si la télé l'arrête, on le renvoie une fois ; si elle l'arrête
                     // encore, on le dit (au lieu de basculer en silence sur l'écran d'attente).
+                    // Direct arrêté par la télé après moins de 30 min de lecture : c'est quelqu'un qui l'a quitté à la
+                    // télécommande, pas une télé qui coupe seule (vu sur une Philips, au bout d'une heure).
+                    if (stopped && sawPlaying && !busy && _state.value.live && !inAlbum &&
+                        System.currentTimeMillis() - playingSince < 30 * 60_000L) { stoppedOnTv("direct arrêté sur la télé"); break }
                     if (stopped && sawPlaying && !busy && _state.value.live && !inAlbum) {
                         Log.w("TvCast", "la télé a arrêté le direct (nouvel essai : ${!liveRetried})")
                         if (!liveRetried) {
@@ -1480,6 +1500,20 @@ object TvCast {
      * Arrêter : la télé affiche l'écran d'attente de l'appli au lieu de quitter le lecteur (un vrai
      * « Stop » renvoie beaucoup de télés sur leur dernière source, HDMI…). « Se déconnecter » libère la télé.
      */
+    /**
+     * La lecture a été quittée sur la télé (télécommande) : l'appli s'arrête aussi, sans rien renvoyer à la télé
+     * (ni relance, ni écran d'attente).
+     */
+    fun stoppedOnTv(why: String) = exec {
+        Log.i("TvCast", "lecture quittée sur la télé : $why")
+        AmbLog.add("lecture quittée sur la télé : $why")
+        proxy.stopLive()
+        Album.slideJob?.cancel(); seekJob?.cancel(); pollJob?.cancel()
+        Album.stopStream()
+        _state.update { it.copy(phase = Phase.STOPPED, notice = null, slides = it.slides?.copy(auto = false)) }
+        CastService.stop(app)
+    }
+
     fun stop(keepRecording: Boolean = false) = exec {
         remoteOn?.let { r ->
             remoteOn = null; remoteJob?.cancel()

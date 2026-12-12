@@ -79,10 +79,11 @@ class CastService : Service() {
                     it.ambiance?.track, it.ambiance?.station, it.ambiance?.credit, it.ambiance?.theme) }
                 .distinctUntilChanged()
                 .collect { s ->
+                    if (destroyed) return@collect
                     updateSession(TvCast.state.value)
                     nm.notify(ID, build(TvCast.state.value))
                     val poster = TvCast.state.value.media?.posterUrl
-                    if (poster != null && Images.peek(poster) == null && Images.load(poster, 400) != null) {
+                    if (poster != null && Images.peek(poster) == null && Images.load(poster, 400) != null && !destroyed) {
                         nm.notify(ID, build(TvCast.state.value))
                     }
                 }
@@ -318,8 +319,14 @@ class CastService : Service() {
             .build()
     }
 
+    /** Service fermé : plus aucune mise à jour ne doit reposer la notification (elle restait « M6 » après l'arrêt). */
+    @Volatile private var destroyed = false
+
     override fun onDestroy() {
+        destroyed = true
         scope.cancel()
+        runCatching { stopForeground(STOP_FOREGROUND_REMOVE) }
+        runCatching { getSystemService(NotificationManager::class.java).cancel(ID) }
         runCatching { session?.release() }
         runCatching { wifiLock?.release() }
         runCatching { wakeLock?.release() }

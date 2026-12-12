@@ -58,6 +58,12 @@ class H(http.server.BaseHTTPRequestHandler):
     protocol_version = 'HTTP/1.1'
     def log_message(self, *a): pass
     def do_GET(self):
+        # Essai : « quitter à la télécommande » (curl http://127.0.0.1:49152/quitter) : le lecteur se ferme, la télé
+        # se dit STOPPED et ne lit plus rien, comme une vraie télé qu'on fait revenir à ses chaînes.
+        if self.path.startswith('/quitter'):
+            with LOCK: S['gen'] += 1; S['state'] = 'STOPPED'; S['t'] = None
+            log('*** QUITTÉ À LA TÉLÉCOMMANDE')
+            self.send_response(200); self.send_header('Content-Length', '3'); self.end_headers(); self.wfile.write(b'ok\n'); return
         b = DESC.encode(); self.send_response(200); self.send_header('Content-Type', 'text/xml'); self.send_header('Content-Length', str(len(b))); self.end_headers(); self.wfile.write(b)
     def do_POST(self):
         with LOCK:
