@@ -75,7 +75,7 @@ object Backup {
         ed.commit()
     }
     /** Dossiers sauvegardés, sous filesDir. */
-    private val DIRS = listOf("iptv", "idle")
+    private val DIRS = listOf("iptv", "idle", "attente")
 
     class BadFile : Exception()
 

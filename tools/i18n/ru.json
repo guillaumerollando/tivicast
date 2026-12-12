@@ -765,7 +765,12 @@
   "profile_unknown_sub": "Личные видео, файлы, которые приложение не распознаёт",
   "contrechamp_see": "Открыть в Contrechamp",
   "contrechamp_reviews": "Отзывы и оценки",
-  "contrechamp_same_devs": "От тех же разработчиков"
+  "contrechamp_same_devs": "От тех же разработчиков",
+  "style_photo_one": "Выбрать фото",
+  "style_photo_recrop": "Обрезать заново",
+  "crop_title": "Кадрируйте фото",
+  "crop_hint": "Перетаскивайте и масштабируйте: в рамке то, что покажет телевизор.",
+  "backup_done_downloads": "Резервная копия сохранена в «Загрузки»"
  },
  "plurals": {
   "browser_found": {

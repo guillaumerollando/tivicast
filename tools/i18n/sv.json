@@ -765,7 +765,12 @@
   "profile_unknown_sub": "Egna videor, filer som appen inte känner igen",
   "contrechamp_see": "Visa i Contrechamp",
   "contrechamp_reviews": "Recensioner och betyg",
-  "contrechamp_same_devs": "Från samma utvecklare"
+  "contrechamp_same_devs": "Från samma utvecklare",
+  "style_photo_one": "Välj ett foto",
+  "style_photo_recrop": "Beskär igen",
+  "crop_title": "Beskär ditt foto",
+  "crop_hint": "Dra och nyp: ramen visar vad tv:n kommer att visa.",
+  "backup_done_downloads": "Säkerhetskopian sparades i Hämtade filer"
  },
  "plurals": {
   "browser_found": {

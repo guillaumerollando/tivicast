@@ -518,6 +518,11 @@
     <string name="contrechamp_see">Contrechamp’ta gör</string>
     <string name="contrechamp_reviews">Yorumlar ve puanlar</string>
     <string name="contrechamp_same_devs">Aynı geliştiricilerden</string>
+    <string name="style_photo_one">Fotoğraf seç</string>
+    <string name="style_photo_recrop">Yeniden kırp</string>
+    <string name="crop_title">Fotoğrafını çerçevele</string>
+    <string name="crop_hint">Sürükle ve iki parmakla yakınlaştır: çerçeve, TV\'de görüneceği gösterir.</string>
+    <string name="backup_done_downloads">Yedek İndirilenler\'e kaydedildi</string>
     <plurals name="browser_found">
         <item quantity="one">%d video</item>
         <item quantity="other">%d video</item>

@@ -51,6 +51,11 @@
     <string name="emblem_remove">Verwijderen</string>
     <string name="style_subline">Kleine regel (optioneel)</string>
     <string name="style_subline_hint">Familie de Vries</string>
+    <string name="style_photo_one">Foto kiezen</string>
+    <string name="style_photo_recrop">Opnieuw bijsnijden</string>
+    <string name="crop_title">Kader je foto in</string>
+    <string name="crop_hint">Sleep en knijp: het kader toont wat de tv laat zien.</string>
+    <string name="backup_done_downloads">Back-up opgeslagen in Downloads</string>
     <string name="style_photos">Foto’s kiezen</string>
     <string name="style_message">Bericht (optioneel)</string>
     <string name="style_show_tv">Op de tv tonen</string>

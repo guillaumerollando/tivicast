@@ -33,11 +33,12 @@ object IdleScreen {
         val accent = look.accentNow().argb.toInt()
         val custom = look.messageNow()
         val photos = look.photos.value
-        val photo = if (style == Look.Idle.PHOTO) photos.firstOrNull() else null
+        // Photo recadrée de l'écran d'attente ; sinon (réglage d'avant) la première photo choisie.
+        val photo = if (style == Look.Idle.PHOTO) look.idlePhoto.value ?: photos.firstOrNull() else null
         val line = custom.ifEmpty { ctx.getString(R.string.tv_idle_line) }
         val d = Design(look.theme.value, look.clockBg.value, look.script.value, look.place.value, look.motif.value,
             look.sublineNow(), look.emblem.value?.takeIf { it.exists() })
-        val key = "$style|$accent|$line|${photo?.name}|$d|${d.emblem?.lastModified()}"
+        val key = "$style|$accent|$line|${photo?.path}|${photo?.lastModified()}|$d|${d.emblem?.lastModified()}"
         cached?.let { (k, b) -> if (k == key) return b }
         val bytes = when {
             // Sans texte choisi : l'exemple proposé dans le champ (« Bienvenue chez nous ! »), plutôt qu'une consigne.

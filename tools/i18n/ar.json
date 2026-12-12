@@ -765,7 +765,12 @@
   "profile_unknown_sub": "مقاطع فيديو شخصية، ملفات لا يتعرّف عليها التطبيق",
   "contrechamp_see": "عرض في Contrechamp",
   "contrechamp_reviews": "المراجعات والتقييمات",
-  "contrechamp_same_devs": "من نفس المطورين"
+  "contrechamp_same_devs": "من نفس المطورين",
+  "style_photo_one": "اختر صورة",
+  "style_photo_recrop": "إعادة القص",
+  "crop_title": "اضبط إطار صورتك",
+  "crop_hint": "اسحب وقرّب بإصبعين: الإطار يُظهر ما سيعرضه التلفاز.",
+  "backup_done_downloads": "حُفظت النسخة الاحتياطية في التنزيلات"
  },
  "plurals": {
   "browser_found": {

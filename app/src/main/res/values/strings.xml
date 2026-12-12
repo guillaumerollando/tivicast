@@ -51,6 +51,11 @@
     <string name="emblem_remove">Remove</string>
     <string name="style_subline">Small line (optional)</string>
     <string name="style_subline_hint">The Martin family</string>
+    <string name="style_photo_one">Choose a photo</string>
+    <string name="style_photo_recrop">Reframe</string>
+    <string name="crop_title">Frame your photo</string>
+    <string name="crop_hint">Drag and pinch: the frame shows what the TV will display.</string>
+    <string name="backup_done_downloads">Backup saved in Downloads</string>
     <string name="style_photos">Choose photos</string>
     <string name="style_message">Message (optional)</string>
     <string name="style_show_tv">Show on the TV</string>

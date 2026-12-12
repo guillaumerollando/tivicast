@@ -518,6 +518,11 @@
     <string name="contrechamp_see">Contrechampで見る</string>
     <string name="contrechamp_reviews">レビューと評価</string>
     <string name="contrechamp_same_devs">同じ開発者のアプリ</string>
+    <string name="style_photo_one">写真を選ぶ</string>
+    <string name="style_photo_recrop">トリミングし直す</string>
+    <string name="crop_title">写真をトリミング</string>
+    <string name="crop_hint">ドラッグとピンチで調整：枠内がテレビに表示されます。</string>
+    <string name="backup_done_downloads">バックアップをダウンロードに保存しました</string>
     <plurals name="browser_found">
         <item quantity="other">%d 本の動画</item>
     </plurals>

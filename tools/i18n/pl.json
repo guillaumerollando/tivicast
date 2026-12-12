@@ -765,7 +765,12 @@
   "profile_unknown_sub": "Własne nagrania, pliki, których aplikacja nie rozpoznaje",
   "contrechamp_see": "Zobacz w Contrechamp",
   "contrechamp_reviews": "Recenzje i oceny",
-  "contrechamp_same_devs": "Od tych samych twórców"
+  "contrechamp_same_devs": "Od tych samych twórców",
+  "style_photo_one": "Wybierz zdjęcie",
+  "style_photo_recrop": "Przytnij ponownie",
+  "crop_title": "Wykadruj zdjęcie",
+  "crop_hint": "Przeciągnij i uszczypnij: ramka pokazuje, co wyświetli telewizor.",
+  "backup_done_downloads": "Kopię zapisano w Pobranych"
  },
  "plurals": {
   "browser_found": {

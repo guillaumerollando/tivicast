@@ -186,7 +186,10 @@ class ProxyServer(private val ctx: Context) {
                     out.flush()
                     return
                 }
-                when (req.seg.getOrNull(0)) {
+                // Vidéo demandée par la télé (pas une image ni des sous-titres) : elle lit encore.
+                val media = req.seg.getOrNull(0) in setOf("r", "ts", "l", "v", "s")
+                if (media) { readers.incrementAndGet(); lastRead = System.currentTimeMillis() }
+                try { when (req.seg.getOrNull(0)) {
                     "r" -> serveRemote(req, out)
                     "ts" -> serveContinuous(req, out)
                     "l" -> serveLocal(req, out)
@@ -195,7 +198,7 @@ class ProxyServer(private val ctx: Context) {
                     "sub" -> serveSubtitle(req, out)
                     "s" -> serveSlides(req, out)
                     else -> empty(out, 404, "Not Found")
-                }
+                } } finally { if (media) { readers.decrementAndGet(); lastRead = System.currentTimeMillis() } }
                 out.flush()
             } catch (e: IOException) {
                 // Souvent normal (la télé ferme la connexion pour avancer ou s'arrêter), mais utile au diagnostic.
@@ -879,6 +882,12 @@ class ProxyServer(private val ctx: Context) {
 
     /** Flux du diaporama en cours (une seule vidéo en direct pour tout l'album). */
     @Volatile var slides: SlideStream? = null
+
+    /** Demandes de vidéo de la télé en cours (flux continu, plage d'un fichier…) et fin de la dernière. */
+    private val readers = java.util.concurrent.atomic.AtomicInteger(0)
+    @Volatile private var lastRead = 0L
+    /** Depuis combien de temps (ms) la télé ne vient plus chercher la vidéo (0 si elle lit en ce moment). */
+    fun idleForMs(): Long = if (readers.get() > 0) 0L else System.currentTimeMillis() - lastRead
     /** Type annoncé pour le flux continu du diaporama (celui que la télé déclare accepter pour du MPEG-TS). */
     @Volatile var slidesMime: String = "video/mp2t"
 

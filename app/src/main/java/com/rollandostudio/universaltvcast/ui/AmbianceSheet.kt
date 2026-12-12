@@ -153,8 +153,9 @@ fun AmbianceSheet(onDismiss: () -> Unit) {
                         items(presets.size) { i ->
                             val p = presets[i]
                             PresetCard(p, enabled = true) {
-                                if (TvCast.state.value.renderer == null) { Ambiance.applyPreset(p, start = false); onDismiss(); Nav.tvs.value = true }
-                                else { Ambiance.applyPreset(p, start = true); Nav.tab.value = Tab.PLAYER; onDismiss() }
+                                // Comme une vidéo : rien ne part sans qu'on appuie sur « Lancer sur la télé » (la télé
+                                // retenue n'est peut-être pas la bonne). On charge seulement ses réglages.
+                                Ambiance.applyPreset(p, start = false)
                             }
                         }
                     }
@@ -258,6 +259,11 @@ fun AmbianceSheet(onDismiss: () -> Unit) {
                             if (TvCast.state.value.renderer == null) { onDismiss(); Nav.tvs.value = true }
                             else { if (running) Ambiance.apply() else Ambiance.start(); Nav.tab.value = Tab.PLAYER; onDismiss() }
                         })
+                    // La télé qui va recevoir l'ambiance, sous le bouton : on voit où ça part avant d'appuyer.
+                    TvCast.state.collectAsState().value.renderer?.let { tv ->
+                        Text(stringResource(R.string.player_on_tv, tv.name), style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.fillMaxWidth(), textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+                    }
                     if (unlocked) BigButton(stringResource(R.string.amb_save_preset), icon = Icons.Rounded.StarBorder, kind = ButtonKind.Outlined,
                         onClick = { saving = true })
                 }

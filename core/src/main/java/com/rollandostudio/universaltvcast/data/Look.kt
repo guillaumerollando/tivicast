@@ -77,6 +77,60 @@ object Look {
     /** Image ronde (logo, photo de famille) posée près du message ; null : aucune. */
     private val _emblem = MutableStateFlow<File?>(null)
     val emblem: StateFlow<File?> = _emblem
+    /**
+     * Photo de l'écran d'attente : une seule, recadrée au format de la télé (1920 × 1080), à part des photos de
+     * l'Ambiance (« Mes photos »). L'original réduit est gardé pour recadrer plus tard.
+     */
+    private val _idlePhoto = MutableStateFlow<File?>(null)
+    val idlePhoto: StateFlow<File?> = _idlePhoto
+    private fun idleDir() = File(app.filesDir, "attente").apply { mkdirs() }
+    fun idleOriginal(): File = File(idleDir(), "original.jpg")
+
+    /** Garde une copie réduite (3000 px au plus) de la photo choisie, à recadrer ensuite. */
+    fun setIdleOriginal(uri: Uri) {
+        val o = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        app.contentResolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, o) }
+        var k = 1
+        while (maxOf(o.outWidth, o.outHeight) / (k * 2) >= 3000) k *= 2
+        val bmp = app.contentResolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, BitmapFactory.Options().apply { inSampleSize = k }) }
+            ?: throw java.io.IOException("photo illisible")
+        val rotated = rotateFromExif(uri, bmp)
+        idleOriginal().outputStream().use { rotated.compress(Bitmap.CompressFormat.JPEG, 90, it) }
+        if (rotated !== bmp) bmp.recycle()
+        rotated.recycle()
+    }
+
+    /** Photos prises de travers (indication EXIF) : remises droites, comme dans la galerie. */
+    private fun rotateFromExif(uri: Uri, b: Bitmap): Bitmap {
+        val deg = runCatching {
+            app.contentResolver.openInputStream(uri)?.use { s ->
+                when (android.media.ExifInterface(s).getAttributeInt(android.media.ExifInterface.TAG_ORIENTATION, 1)) {
+                    6 -> 90f; 3 -> 180f; 8 -> 270f; else -> 0f
+                }
+            } ?: 0f
+        }.getOrDefault(0f)
+        if (deg == 0f) return b
+        val m = android.graphics.Matrix().apply { postRotate(deg) }
+        return Bitmap.createBitmap(b, 0, 0, b.width, b.height, m, true)
+    }
+
+    /**
+     * Recadre l'original : [l], [t], [r], [b] en fraction de l'image (0 à 1), au format 16:9. Écrit l'image de l'écran
+     * d'attente (1920 × 1080) et passe l'écran d'attente sur « Photo ».
+     */
+    fun cropIdle(l: Float, t: Float, r: Float, b: Float) {
+        val src = BitmapFactory.decodeFile(idleOriginal().path) ?: throw java.io.IOException("original absent")
+        val rect = android.graphics.Rect((l * src.width).toInt(), (t * src.height).toInt(), (r * src.width).toInt(), (b * src.height).toInt())
+        val out = Bitmap.createBitmap(1920, 1080, Bitmap.Config.ARGB_8888)
+        android.graphics.Canvas(out).drawBitmap(src, rect, android.graphics.Rect(0, 0, 1920, 1080), android.graphics.Paint(android.graphics.Paint.FILTER_BITMAP_FLAG))
+        src.recycle()
+        val f = File(idleDir(), "ecran.jpg")
+        f.outputStream().use { out.compress(Bitmap.CompressFormat.JPEG, 88, it) }
+        out.recycle()
+        _idlePhoto.value = null
+        _idlePhoto.value = f
+    }
+
     private val _photos = MutableStateFlow<List<File>>(emptyList())
     val photos: StateFlow<List<File>> = _photos
 
@@ -97,6 +151,7 @@ object Look {
         _emblem.value = emblemFile().takeIf { it.exists() }
         _icon.value = runCatching { Icon.valueOf(p.getString("icon", "NIGHT")!!) }.getOrDefault(Icon.NIGHT)
         _photos.value = photoDir().listFiles()?.filter { it.extension == "jpg" }?.sortedBy { it.name }.orEmpty()
+        _idlePhoto.value = File(app.filesDir, "attente/ecran.jpg").takeIf { it.exists() }
     }
 
     /** Les réglages du pack ne valent que pour qui l'a (sinon : le style d'origine, sans rien effacer). */

@@ -518,6 +518,11 @@
     <string name="contrechamp_see">Xem trong Contrechamp</string>
     <string name="contrechamp_reviews">Đánh giá và điểm</string>
     <string name="contrechamp_same_devs">Từ cùng nhà phát triển</string>
+    <string name="style_photo_one">Chọn một ảnh</string>
+    <string name="style_photo_recrop">Cắt lại</string>
+    <string name="crop_title">Căn khung ảnh</string>
+    <string name="crop_hint">Kéo và chụm: khung cho thấy nội dung TV sẽ hiển thị.</string>
+    <string name="backup_done_downloads">Đã lưu bản sao lưu vào Tải xuống</string>
     <plurals name="browser_found">
         <item quantity="other">%d video</item>
     </plurals>

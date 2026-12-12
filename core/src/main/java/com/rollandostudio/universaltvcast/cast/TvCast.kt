@@ -1132,6 +1132,12 @@ object TvCast {
                     if (t == "PLAYING") { sawPlaying = true; if (playingSince == 0L) playingSince = System.currentTimeMillis() }
                     // Lecteur Cast fermé ou lecture arrêtée sur la télé (télécommande) : on s'arrête aussi, sans relance.
                     if ((t == "CLOSED" || t == "QUIT") && sawPlaying && !busy) { stoppedOnTv(if (t == "CLOSED") "lecteur Cast fermé" else "arrêtée sur la télé"); break }
+                    // La télé se dit en lecture mais ne vient plus chercher la vidéo depuis 45 s : elle est partie sur
+                    // une autre appli sans le dire (vu sur une LG : le téléphone restait « en lecture »).
+                    if (sawPlaying && !busy && (t == "PLAYING" || t == "TRANSITIONING") && !_state.value.onPhone &&
+                        System.currentTimeMillis() - castTime > 60_000 && proxy.idleForMs() > 45_000) {
+                        stoppedOnTv("la télé ne lit plus la vidéo depuis 45 s ($t)"); break
+                    }
                     if (pendingPause && !r.cast && t == "PLAYING" && !busy) {
                         runCatching { Dlna.pause(r) }.onSuccess { pendingPause = false }
                     }
@@ -1221,6 +1227,8 @@ object TvCast {
                     } else stoppedTicks = 0
                 } catch (_: Exception) {
                     failures++
+                    // La télé ne répond plus (partie sur une autre appli, éteinte) alors qu'elle lisait : on s'arrête.
+                    if (failures >= 4 && sawPlaying && !busy) { stoppedOnTv("la télé ne répond plus"); break }
                 }
             }
         }

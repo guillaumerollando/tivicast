@@ -51,6 +51,11 @@
     <string name="emblem_remove">Quitar</string>
     <string name="style_subline">Línea pequeña (opcional)</string>
     <string name="style_subline_hint">La familia Martín</string>
+    <string name="style_photo_one">Elegir una foto</string>
+    <string name="style_photo_recrop">Reencuadrar</string>
+    <string name="crop_title">Encuadra tu foto</string>
+    <string name="crop_hint">Arrastra y pellizca: el marco muestra lo que verá la tele.</string>
+    <string name="backup_done_downloads">Copia guardada en Descargas</string>
     <string name="style_photos">Elegir fotos</string>
     <string name="style_message">Mensaje (opcional)</string>
     <string name="style_show_tv">Ver en la TV</string>

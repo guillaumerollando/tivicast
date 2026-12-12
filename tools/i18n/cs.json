@@ -765,7 +765,12 @@
   "profile_unknown_sub": "Vlastní videa, soubory, které aplikace nerozpozná",
   "contrechamp_see": "Zobrazit v Contrechamp",
   "contrechamp_reviews": "Recenze a hodnocení",
-  "contrechamp_same_devs": "Od stejných vývojářů"
+  "contrechamp_same_devs": "Od stejných vývojářů",
+  "style_photo_one": "Vybrat fotku",
+  "style_photo_recrop": "Znovu oříznout",
+  "crop_title": "Oříznout fotku",
+  "crop_hint": "Táhněte a roztahujte prsty: rámeček ukazuje, co zobrazí televize.",
+  "backup_done_downloads": "Záloha uložena do Stažených souborů"
  },
  "plurals": {
   "browser_found": {

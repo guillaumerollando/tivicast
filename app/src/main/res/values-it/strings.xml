@@ -51,6 +51,11 @@
     <string name="emblem_remove">Rimuovi</string>
     <string name="style_subline">Riga piccola (facoltativa)</string>
     <string name="style_subline_hint">La famiglia Rossi</string>
+    <string name="style_photo_one">Scegli una foto</string>
+    <string name="style_photo_recrop">Ritaglia</string>
+    <string name="crop_title">Inquadra la foto</string>
+    <string name="crop_hint">Trascina e pizzica: il riquadro mostra ciò che vedrà la TV.</string>
+    <string name="backup_done_downloads">Backup salvato in Download</string>
     <string name="style_photos">Scegli le foto</string>
     <string name="style_message">Messaggio (facoltativo)</string>
     <string name="style_show_tv">Mostra sulla TV</string>

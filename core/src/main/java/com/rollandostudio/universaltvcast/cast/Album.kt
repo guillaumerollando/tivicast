@@ -60,26 +60,16 @@ internal object Album {
     suspend fun sendStreamToTv(chosen: Renderer, st: SlideStream, title: String = TvCast.app.getString(R.string.home_photos),
                                dlnaTried: Boolean = false): Renderer {
         val base = TvCast.proxy.baseUrl()
-        // Télé qui a aussi le DLNA : le flux fabriqué par l'appli (ambiance, diaporama) passe par lui. Mesuré sur une LG
-        // (décembre 2026) : son lecteur Google Cast lit films et chaînes, mais notre flux en direct sans son et moins
-        // fluide, alors que son lecteur DLNA lit très bien ce même genre de flux (6ter en flux continu), comme la Philips.
-        // Google Cast reste pour les appareils qui n'ont que lui (Chromecast, Google TV), ou si le DLNA refuse.
-        if (chosen.cast && chosen.fallback != null && !dlnaTried) {
-            try {
-                CastControl.disconnect()
-                return sendStreamToTv(chosen.fallback, st, title, dlnaTried = true)
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                AmbLog.add("DLNA de ${chosen.name} refuse le flux (${e.message}) : Google Cast")
-            }
-        }
+        // Télé Google Cast : toujours par Google Cast (des télés n'ont que lui). Avant, on essayait d'abord son DLNA :
+        // sur une LG il répondait trop lentement, l'appli croyait à un refus et perdait ~25 s avant de revenir au Cast,
+        // avec un flux préparé pour le DLNA (1080p) que le lecteur Cast refusait.
         if (chosen.cast) {
             // La connexion Cast (le lecteur s'ouvre sur la télé, plusieurs secondes la première fois) se fait pendant
             // que le flux se prépare, au lieu d'après.
             val ready = TvCast.scope.async { runCatching { CastControl.prepare(chosen) } }
-            // Le lecteur Cast démarre 3 morceaux derrière le direct : ils sont prêts avant qu'il arrive (sinon il attend).
-            kotlinx.coroutines.withContext(Dispatchers.IO) { st.awaitSegments(3, 9000) }
+            // Départ dès le premier morceau prêt : le lecteur Cast attend de toute façon d'avoir assez d'avance ; attendre
+            // ici en plus ne faisait qu'allonger le départ.
+            kotlinx.coroutines.withContext(Dispatchers.IO) { st.awaitSegments(1, 6000) }
             try {
                 ready.await().getOrThrow()
                 AmbLog.add("envoi du flux par Google Cast à ${chosen.name}")
@@ -103,9 +93,8 @@ internal object Album {
                 throw e
             } catch (e: Exception) {
                 AmbLog.add("Google Cast refuse (${e.message})${if (chosen.fallback != null) " : passage en DLNA" else ""}")
-                val fb = chosen.fallback?.takeIf { !dlnaTried } ?: throw e
-                CastControl.disconnect()
-                return sendStreamToTv(fb, st, title, dlnaTried = true)
+                // Pas de repli sur le DLNA (voulu : Google Cast doit marcher seul) ; l'erreur remonte et se dit.
+                throw e
             }
         }
         // Annoncé comme du MPEG-TS, sous le nom que la télé déclare accepter (video/mp2t, video/vnd.dlna.mpeg-tts…) :
@@ -191,7 +180,7 @@ internal object Album {
 
         // Diaporama en flux vidéo : la télé garde le même lecteur ouvert, la photo change par un fondu.
         if (!streamFailed && Library.smoothSlides.value) {
-            val st = stream?.takeIf { it.alive } ?: SlideStream.start(hd720 = chosen.cast && chosen.fallback == null)?.also {
+            val st = stream?.takeIf { it.alive } ?: SlideStream.start(hd720 = chosen.cast)?.also {
                 stopStream(); stream = it; TvCast.proxy.slides = it
             }
             if (st != null) {

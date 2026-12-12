@@ -518,6 +518,11 @@
     <string name="contrechamp_see">在 Contrechamp 中查看</string>
     <string name="contrechamp_reviews">评论和评分</string>
     <string name="contrechamp_same_devs">同一开发者出品</string>
+    <string name="style_photo_one">选择一张照片</string>
+    <string name="style_photo_recrop">重新裁剪</string>
+    <string name="crop_title">裁剪照片</string>
+    <string name="crop_hint">拖动并双指缩放：框内即电视显示的内容。</string>
+    <string name="backup_done_downloads">备份已保存到“下载”</string>
     <plurals name="browser_found">
         <item quantity="other">%d 个视频</item>
     </plurals>

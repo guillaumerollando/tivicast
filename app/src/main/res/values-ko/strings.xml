@@ -518,6 +518,11 @@
     <string name="contrechamp_see">Contrechamp에서 보기</string>
     <string name="contrechamp_reviews">리뷰 및 평점</string>
     <string name="contrechamp_same_devs">같은 개발자의 앱</string>
+    <string name="style_photo_one">사진 선택</string>
+    <string name="style_photo_recrop">다시 자르기</string>
+    <string name="crop_title">사진 프레임 맞추기</string>
+    <string name="crop_hint">드래그하고 확대/축소하세요. 프레임 안이 TV에 표시됩니다.</string>
+    <string name="backup_done_downloads">백업이 다운로드 폴더에 저장되었습니다</string>
     <plurals name="browser_found">
         <item quantity="other">동영상 %d개</item>
     </plurals>

@@ -518,6 +518,11 @@
     <string name="contrechamp_see">Zobrazit v Contrechamp</string>
     <string name="contrechamp_reviews">Recenze a hodnocení</string>
     <string name="contrechamp_same_devs">Od stejných vývojářů</string>
+    <string name="style_photo_one">Vybrat fotku</string>
+    <string name="style_photo_recrop">Znovu oříznout</string>
+    <string name="crop_title">Oříznout fotku</string>
+    <string name="crop_hint">Táhněte a roztahujte prsty: rámeček ukazuje, co zobrazí televize.</string>
+    <string name="backup_done_downloads">Záloha uložena do Stažených souborů</string>
     <plurals name="browser_found">
         <item quantity="one">%d video</item>
         <item quantity="few">%d videa</item>

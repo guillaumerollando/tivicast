@@ -393,7 +393,7 @@ object Ambiance {
             it.copy(media = null, slides = null, phase = Phase.SENDING, idle = false, notice = null, position = 0.0, duration = 0.0,
                 ambiance = Now(th, md, null, null))
         }
-        val st = SlideStream.start(hd720 = (chosen?.cast == true && chosen.fallback == null) || Log.isLoggable("TvCastAac", Log.DEBUG)) ?: run {
+        val st = SlideStream.start(hd720 = chosen?.cast == true || Log.isLoggable("TvCastAac", Log.DEBUG)) ?: run {
             TvCast._state.update { it.copy(phase = Phase.IDLE, ambiance = null, notice = Notice(R.string.amb_failed, null, true)) }
             return
         }

@@ -518,6 +518,11 @@
     <string name="contrechamp_see">ดูใน Contrechamp</string>
     <string name="contrechamp_reviews">รีวิวและคะแนน</string>
     <string name="contrechamp_same_devs">จากนักพัฒนาเดียวกัน</string>
+    <string name="style_photo_one">เลือกรูปภาพ</string>
+    <string name="style_photo_recrop">ครอปใหม่</string>
+    <string name="crop_title">จัดกรอบรูปภาพ</string>
+    <string name="crop_hint">ลากและบีบนิ้ว: กรอบแสดงสิ่งที่ทีวีจะแสดง</string>
+    <string name="backup_done_downloads">บันทึกข้อมูลสำรองไว้ในดาวน์โหลดแล้ว</string>
     <plurals name="browser_found">
         <item quantity="other">%d วิดีโอ</item>
     </plurals>

@@ -765,7 +765,12 @@
   "profile_unknown_sub": "Kişisel videolar, uygulamanın tanımadığı dosyalar",
   "contrechamp_see": "Contrechamp’ta gör",
   "contrechamp_reviews": "Yorumlar ve puanlar",
-  "contrechamp_same_devs": "Aynı geliştiricilerden"
+  "contrechamp_same_devs": "Aynı geliştiricilerden",
+  "style_photo_one": "Fotoğraf seç",
+  "style_photo_recrop": "Yeniden kırp",
+  "crop_title": "Fotoğrafını çerçevele",
+  "crop_hint": "Sürükle ve iki parmakla yakınlaştır: çerçeve, TV'de görüneceği gösterir.",
+  "backup_done_downloads": "Yedek İndirilenler'e kaydedildi"
  },
  "plurals": {
   "browser_found": {

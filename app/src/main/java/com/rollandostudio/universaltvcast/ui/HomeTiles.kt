@@ -148,8 +148,9 @@ internal fun PresetTile(p: Ambiance.Preset, extraMenu: List<Pair<String, () -> U
     val menu = listOf(stringResource(R.string.fav_customize) to { edit = true }) + extraMenu +
         listOf(stringResource(R.string.cd_bookmark_remove) to { A.deletePreset(p) })
     FavTileFrame(p.name, menu, onClick = {
-        if (TvCast.state.value.renderer == null) { A.applyPreset(p, start = false); Nav.tvs.value = true }
-        else { A.applyPreset(p, start = true); Nav.tab.value = Tab.PLAYER }
+        // Comme une vidéo : on charge ses réglages et la fenêtre de l'Ambiance s'ouvre ; la diffusion attend qu'on
+        // appuie sur « Lancer sur la télé » (la télé retenue n'est peut-être pas la bonne).
+        A.applyPreset(p, start = false); Nav.ambiance.value = true
     }, background = favBrush(Color(p.color ?: AMBIANCE_COLOR)), showLabel = false) {
         Column(Modifier.fillMaxSize().padding(horizontal = 8.dp, vertical = 6.dp), horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center) {

@@ -765,7 +765,12 @@
   "profile_unknown_sub": "วิดีโอส่วนตัว ไฟล์ที่แอปไม่รู้จัก",
   "contrechamp_see": "ดูใน Contrechamp",
   "contrechamp_reviews": "รีวิวและคะแนน",
-  "contrechamp_same_devs": "จากนักพัฒนาเดียวกัน"
+  "contrechamp_same_devs": "จากนักพัฒนาเดียวกัน",
+  "style_photo_one": "เลือกรูปภาพ",
+  "style_photo_recrop": "ครอปใหม่",
+  "crop_title": "จัดกรอบรูปภาพ",
+  "crop_hint": "ลากและบีบนิ้ว: กรอบแสดงสิ่งที่ทีวีจะแสดง",
+  "backup_done_downloads": "บันทึกข้อมูลสำรองไว้ในดาวน์โหลดแล้ว"
  },
  "plurals": {
   "browser_found": {

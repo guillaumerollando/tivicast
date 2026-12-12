@@ -518,6 +518,11 @@
     <string name="contrechamp_see">Открыть в Contrechamp</string>
     <string name="contrechamp_reviews">Отзывы и оценки</string>
     <string name="contrechamp_same_devs">От тех же разработчиков</string>
+    <string name="style_photo_one">Выбрать фото</string>
+    <string name="style_photo_recrop">Обрезать заново</string>
+    <string name="crop_title">Кадрируйте фото</string>
+    <string name="crop_hint">Перетаскивайте и масштабируйте: в рамке то, что покажет телевизор.</string>
+    <string name="backup_done_downloads">Резервная копия сохранена в «Загрузки»</string>
     <plurals name="browser_found">
         <item quantity="one">%d видео</item>
         <item quantity="few">%d видео</item>

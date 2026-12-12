@@ -108,12 +108,25 @@ fun StyleSheet(onDismiss: () -> Unit) {
     val message by Look.message.collectAsState()
     val icon by Look.icon.collectAsState()
     val photos by Look.photos.collectAsState()
+    val idlePhoto by Look.idlePhoto.collectAsState()
     var busyPhotos by remember { mutableStateOf(false) }
-    val pick = rememberLauncherForActivityResult(ActivityResultContracts.PickMultipleVisualMedia(Look.MAX_PHOTOS)) { uris ->
-        if (uris.isEmpty()) return@rememberLauncherForActivityResult
+    // Écran d'attente : une seule photo, puis on la cadre au format de la télé (avant : jusqu'à 12 photos, une seule
+    // montrée, sans recadrage possible).
+    var cropping by remember { mutableStateOf(false) }
+    val pick = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
+        if (uri == null) return@rememberLauncherForActivityResult
         busyPhotos = true
         scope.launch {
-            withContext(Dispatchers.IO) { Look.setPhotos(uris) }
+            val ok = withContext(Dispatchers.IO) { runCatching { Look.setIdleOriginal(uri) }.isSuccess }
+            busyPhotos = false
+            if (ok) cropping = true
+        }
+    }
+    if (cropping) CropDialog(Look.idleOriginal(), onDismiss = { cropping = false }) { l, t, r, b ->
+        cropping = false
+        busyPhotos = true
+        scope.launch {
+            withContext(Dispatchers.IO) { runCatching { Look.cropIdle(l, t, r, b) } }
             if (Look.idle.value != Look.Idle.PHOTO) Look.setIdle(Look.Idle.PHOTO)
             busyPhotos = false
         }
@@ -195,7 +208,7 @@ fun StyleSheet(onDismiss: () -> Unit) {
                 val clockBg by Look.clockBg.collectAsState(); val theme by Look.theme.collectAsState()
                 val script by Look.script.collectAsState(); val place by Look.place.collectAsState()
                 val motif by Look.motif.collectAsState(); val sub by Look.subline.collectAsState(); val emblem by Look.emblem.collectAsState()
-                val img by produceState<ImageBitmap?>(null, unlocked, accent, idle, message, photos, clockBg, theme, script, place, motif, sub, emblem) {
+                val img by produceState<ImageBitmap?>(null, unlocked, accent, idle, message, photos, idlePhoto, clockBg, theme, script, place, motif, sub, emblem) {
                     value = withContext(Dispatchers.Default) {
                         runCatching { IdleScreen.jpeg(context).let { BitmapFactory.decodeByteArray(it, 0, it.size) }.asImageBitmap() }.getOrNull()
                     }
@@ -211,7 +224,7 @@ fun StyleSheet(onDismiss: () -> Unit) {
                         Look.Idle.MESSAGE to R.string.style_idle_message).forEach { (i, label) ->
                         FilterChip(selected = idle == i, enabled = enabled, onClick = {
                             Look.setIdle(i)
-                            if (i == Look.Idle.PHOTO && photos.isEmpty())
+                            if (i == Look.Idle.PHOTO && idlePhoto == null)
                                 pick.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
                         }, label = { Text(stringResource(label)) })
                     }
@@ -273,11 +286,12 @@ fun StyleSheet(onDismiss: () -> Unit) {
                         onClick = { pick.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }) {
                         Icon(Icons.Rounded.PhotoLibrary, null, Modifier.size(Buttons.icon))
                         Spacer(Modifier.width(Buttons.iconGap))
-                        Text(stringResource(R.string.style_photos))
+                        Text(stringResource(R.string.style_photo_one))
                     }
                     Spacer(Modifier.width(12.dp))
-                    if (photos.isNotEmpty()) Text(pluralStringResource(R.plurals.style_photos_count, photos.size, photos.size),
-                        style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    if (idlePhoto != null && Look.idleOriginal().exists()) TextButton(enabled = enabled && !busyPhotos, onClick = { cropping = true }) {
+                        Text(stringResource(R.string.style_photo_recrop))
+                    }
                 }
             }
             item {

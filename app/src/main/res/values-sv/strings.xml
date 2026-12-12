@@ -518,6 +518,11 @@
     <string name="contrechamp_see">Visa i Contrechamp</string>
     <string name="contrechamp_reviews">Recensioner och betyg</string>
     <string name="contrechamp_same_devs">Från samma utvecklare</string>
+    <string name="style_photo_one">Välj ett foto</string>
+    <string name="style_photo_recrop">Beskär igen</string>
+    <string name="crop_title">Beskär ditt foto</string>
+    <string name="crop_hint">Dra och nyp: ramen visar vad tv:n kommer att visa.</string>
+    <string name="backup_done_downloads">Säkerhetskopian sparades i Hämtade filer</string>
     <plurals name="browser_found">
         <item quantity="one">%d video</item>
         <item quantity="other">%d videor</item>

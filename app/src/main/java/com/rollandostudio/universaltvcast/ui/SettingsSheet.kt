@@ -249,7 +249,7 @@ private fun BackupRows() {
                     try { Backup.export(ctx, uri) } catch (e: Exception) { ctx.contentResolver.delete(uri, null, null); throw e }
                 }.isSuccess
             }
-            if (ok) toast(R.string.backup_done) else save.launch("universal-tv-cast-$date.zip")
+            if (ok) toast(R.string.backup_done_downloads) else save.launch("universal-tv-cast-$date.zip")
         } else save.launch("universal-tv-cast-$date.zip")
     }
     SettingRow(stringResource(R.string.backup_restore), sub = stringResource(R.string.backup_restore_sub), icon = Icons.Rounded.Restore) { open.launch(arrayOf("application/zip", "application/octet-stream")) }

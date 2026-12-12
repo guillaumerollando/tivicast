@@ -518,6 +518,11 @@
     <string name="contrechamp_see">Zobacz w Contrechamp</string>
     <string name="contrechamp_reviews">Recenzje i oceny</string>
     <string name="contrechamp_same_devs">Od tych samych twórców</string>
+    <string name="style_photo_one">Wybierz zdjęcie</string>
+    <string name="style_photo_recrop">Przytnij ponownie</string>
+    <string name="crop_title">Wykadruj zdjęcie</string>
+    <string name="crop_hint">Przeciągnij i uszczypnij: ramka pokazuje, co wyświetli telewizor.</string>
+    <string name="backup_done_downloads">Kopię zapisano w Pobranych</string>
     <plurals name="browser_found">
         <item quantity="one">%d wideo</item>
         <item quantity="few">%d wideo</item>

@@ -765,7 +765,12 @@
   "profile_unknown_sub": "개인 동영상, 앱이 인식하지 못하는 파일",
   "contrechamp_see": "Contrechamp에서 보기",
   "contrechamp_reviews": "리뷰 및 평점",
-  "contrechamp_same_devs": "같은 개발자의 앱"
+  "contrechamp_same_devs": "같은 개발자의 앱",
+  "style_photo_one": "사진 선택",
+  "style_photo_recrop": "다시 자르기",
+  "crop_title": "사진 프레임 맞추기",
+  "crop_hint": "드래그하고 확대/축소하세요. 프레임 안이 TV에 표시됩니다.",
+  "backup_done_downloads": "백업이 다운로드 폴더에 저장되었습니다"
  },
  "plurals": {
   "browser_found": {

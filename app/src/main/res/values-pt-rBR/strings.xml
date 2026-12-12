@@ -51,6 +51,11 @@
     <string name="emblem_remove">Remover</string>
     <string name="style_subline">Linha pequena (opcional)</string>
     <string name="style_subline_hint">Família Silva</string>
+    <string name="style_photo_one">Escolher uma foto</string>
+    <string name="style_photo_recrop">Reenquadrar</string>
+    <string name="crop_title">Enquadre sua foto</string>
+    <string name="crop_hint">Arraste e faça pinça: o quadro mostra o que a TV vai exibir.</string>
+    <string name="backup_done_downloads">Backup salvo em Downloads</string>
     <string name="style_photos">Escolher fotos</string>
     <string name="style_message">Mensagem (opcional)</string>
     <string name="style_show_tv">Ver na TV</string>

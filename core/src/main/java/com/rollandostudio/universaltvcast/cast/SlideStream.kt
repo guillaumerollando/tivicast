@@ -241,9 +241,9 @@ class SlideStream private constructor(private val codec: MediaCodec, private val
 
     /** Ajoute une piste son au flux (MP3 : 0x03, AAC ADTS : 0x0F), annoncée dès les prochaines tables. */
     fun enableAudio(streamType: Int, toAac: Boolean = false) {
-        if (toAac && streamType == 0x03) {
-            aac = AacTranscoder(); ts.audioType = 0x0F
-            AmbLog.add("son converti en AAC (Google Cast)")
+        if (toAac && (streamType == 0x03 || streamType == 0x0F)) {
+            aac = AacTranscoder(streamType); ts.audioType = 0x0F
+            AmbLog.add("son converti en AAC 48 kHz stéréo")
         } else ts.audioType = streamType
         // Les morceaux HLS déjà faits n'ont pas de son (la radio s'ouvre après le départ de l'image) : on les oublie, et
         // le premier morceau publié commence à la prochaine image clé, son déclaré. Un lecteur Google Cast « navigateur »

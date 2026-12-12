@@ -765,7 +765,12 @@
   "profile_unknown_sub": "निजी वीडियो, वे फ़ाइलें जिन्हें ऐप नहीं पहचानता",
   "contrechamp_see": "Contrechamp में देखें",
   "contrechamp_reviews": "समीक्षाएँ और रेटिंग",
-  "contrechamp_same_devs": "उन्हीं डेवलपर्स से"
+  "contrechamp_same_devs": "उन्हीं डेवलपर्स से",
+  "style_photo_one": "एक फ़ोटो चुनें",
+  "style_photo_recrop": "फिर से फ़्रेम करें",
+  "crop_title": "अपनी फ़ोटो फ़्रेम करें",
+  "crop_hint": "खींचें और पिंच करें: फ़्रेम दिखाता है कि टीवी पर क्या दिखेगा।",
+  "backup_done_downloads": "बैकअप डाउनलोड में सहेजा गया"
  },
  "plurals": {
   "browser_found": {

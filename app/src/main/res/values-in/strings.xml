@@ -518,6 +518,11 @@
     <string name="contrechamp_see">Lihat di Contrechamp</string>
     <string name="contrechamp_reviews">Ulasan dan rating</string>
     <string name="contrechamp_same_devs">Dari pengembang yang sama</string>
+    <string name="style_photo_one">Pilih foto</string>
+    <string name="style_photo_recrop">Pangkas ulang</string>
+    <string name="crop_title">Bingkai foto Anda</string>
+    <string name="crop_hint">Geser dan cubit: bingkai menunjukkan yang akan tampil di TV.</string>
+    <string name="backup_done_downloads">Cadangan disimpan di Download</string>
     <plurals name="browser_found">
         <item quantity="other">%d video</item>
     </plurals>

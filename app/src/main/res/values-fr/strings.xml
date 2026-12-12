@@ -51,6 +51,11 @@
     <string name="emblem_remove">Retirer</string>
     <string name="style_subline">Petite ligne (facultatif)</string>
     <string name="style_subline_hint">La famille Martin</string>
+    <string name="style_photo_one">Choisir une photo</string>
+    <string name="style_photo_recrop">Recadrer</string>
+    <string name="crop_title">Cadre ta photo</string>
+    <string name="crop_hint">Fais glisser et pince : le cadre montre ce que la télé affichera.</string>
+    <string name="backup_done_downloads">Sauvegarde enregistrée dans Téléchargements</string>
     <string name="style_photos">Choisir des photos</string>
     <string name="style_message">Message (facultatif)</string>
     <string name="style_show_tv">Voir sur la télé</string>

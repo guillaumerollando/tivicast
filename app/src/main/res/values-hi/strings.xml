@@ -518,6 +518,11 @@
     <string name="contrechamp_see">Contrechamp में देखें</string>
     <string name="contrechamp_reviews">समीक्षाएँ और रेटिंग</string>
     <string name="contrechamp_same_devs">उन्हीं डेवलपर्स से</string>
+    <string name="style_photo_one">एक फ़ोटो चुनें</string>
+    <string name="style_photo_recrop">फिर से फ़्रेम करें</string>
+    <string name="crop_title">अपनी फ़ोटो फ़्रेम करें</string>
+    <string name="crop_hint">खींचें और पिंच करें: फ़्रेम दिखाता है कि टीवी पर क्या दिखेगा।</string>
+    <string name="backup_done_downloads">बैकअप डाउनलोड में सहेजा गया</string>
     <plurals name="browser_found">
         <item quantity="one">%d वीडियो</item>
         <item quantity="other">%d वीडियो</item>

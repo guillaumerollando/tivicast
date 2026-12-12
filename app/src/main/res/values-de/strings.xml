@@ -51,6 +51,11 @@
     <string name="emblem_remove">Entfernen</string>
     <string name="style_subline">Kleine Zeile (optional)</string>
     <string name="style_subline_hint">Familie Müller</string>
+    <string name="style_photo_one">Foto auswählen</string>
+    <string name="style_photo_recrop">Neu zuschneiden</string>
+    <string name="crop_title">Foto zuschneiden</string>
+    <string name="crop_hint">Ziehen und zoomen: Der Rahmen zeigt, was der Fernseher anzeigt.</string>
+    <string name="backup_done_downloads">Sicherung unter „Downloads“ gespeichert</string>
     <string name="style_photos">Fotos auswählen</string>
     <string name="style_message">Nachricht (optional)</string>
     <string name="style_show_tv">Auf dem Fernseher zeigen</string>

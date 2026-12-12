@@ -518,6 +518,11 @@
     <string name="contrechamp_see">عرض في Contrechamp</string>
     <string name="contrechamp_reviews">المراجعات والتقييمات</string>
     <string name="contrechamp_same_devs">من نفس المطورين</string>
+    <string name="style_photo_one">اختر صورة</string>
+    <string name="style_photo_recrop">إعادة القص</string>
+    <string name="crop_title">اضبط إطار صورتك</string>
+    <string name="crop_hint">اسحب وقرّب بإصبعين: الإطار يُظهر ما سيعرضه التلفاز.</string>
+    <string name="backup_done_downloads">حُفظت النسخة الاحتياطية في التنزيلات</string>
     <plurals name="browser_found">
         <item quantity="zero">%d فيديو</item>
         <item quantity="one">%d فيديو</item>

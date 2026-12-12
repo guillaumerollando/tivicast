@@ -765,7 +765,12 @@
   "profile_unknown_sub": "个人视频、应用无法识别的文件",
   "contrechamp_see": "在 Contrechamp 中查看",
   "contrechamp_reviews": "评论和评分",
-  "contrechamp_same_devs": "同一开发者出品"
+  "contrechamp_same_devs": "同一开发者出品",
+  "style_photo_one": "选择一张照片",
+  "style_photo_recrop": "重新裁剪",
+  "crop_title": "裁剪照片",
+  "crop_hint": "拖动并双指缩放：框内即电视显示的内容。",
+  "backup_done_downloads": "备份已保存到“下载”"
  },
  "plurals": {
   "browser_found": {

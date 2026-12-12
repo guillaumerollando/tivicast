@@ -765,7 +765,12 @@
   "profile_unknown_sub": "ホームビデオ、アプリが認識できないファイル",
   "contrechamp_see": "Contrechampで見る",
   "contrechamp_reviews": "レビューと評価",
-  "contrechamp_same_devs": "同じ開発者のアプリ"
+  "contrechamp_same_devs": "同じ開発者のアプリ",
+  "style_photo_one": "写真を選ぶ",
+  "style_photo_recrop": "トリミングし直す",
+  "crop_title": "写真をトリミング",
+  "crop_hint": "ドラッグとピンチで調整：枠内がテレビに表示されます。",
+  "backup_done_downloads": "バックアップをダウンロードに保存しました"
  },
  "plurals": {
   "browser_found": {
