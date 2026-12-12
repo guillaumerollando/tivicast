@@ -27,6 +27,9 @@ import kotlin.math.min
  * - un flux MPEG-TS continu pour les télés DLNA.
  */
 class SlideStream private constructor(private val codec: MediaCodec, private val surface: Surface, private val scale: Float = 1f) {
+    /** Définition encodée (1280 × 720 pour Google Cast, 1920 × 1080 sinon). */
+    private val outW get() = (W * scale).toInt()
+    private val outH get() = (H * scale).toInt()
 
     companion object {
         private const val TAG = "TvCastSlides"
@@ -195,7 +198,7 @@ class SlideStream private constructor(private val codec: MediaCodec, private val
                 buf.position(info.offset); buf.get(data)
                 codec.releaseOutputBuffer(i, false)
                 if (info.flags and MediaCodec.BUFFER_FLAG_END_OF_STREAM != 0) break
-                if (info.flags and MediaCodec.BUFFER_FLAG_CODEC_CONFIG != 0) { config = data; continue }
+                if (info.flags and MediaCodec.BUFFER_FLAG_CODEC_CONFIG != 0) { config = data; avcCodec(data)?.let { avc = it }; continue }
                 if (firstPts < 0) { firstPts = info.presentationTimeUs; firstPtsUs = firstPts }
                 // Image clé : signalée par l'encodeur, ou reconnue à son contenu (IDR) ; l'encodeur de l'émulateur
                 // en produit une par seconde mais ne la signale qu'une fois toutes les 40 s.
@@ -362,8 +365,33 @@ class SlideStream private constructor(private val codec: MediaCodec, private val
         }
     }
 
+    /** Code « avc1.PPCCLL » du flux (profil et contraintes lus dans le SPS ; niveau plafonné à 4.0, lisible partout). */
+    @Volatile private var avc = "avc1.64001F"
+
+    private fun avcCodec(d: ByteArray): String? {
+        var i = 0
+        while (i + 6 < d.size) {
+            if (d[i].toInt() == 0 && d[i + 1].toInt() == 0 && d[i + 2].toInt() == 1 && (d[i + 3].toInt() and 0x1F) == 7)
+                return "avc1.%02X%02X%02X".format(d[i + 4].toInt() and 0xFF, d[i + 5].toInt() and 0xFF, minOf(d[i + 6].toInt() and 0xFF, 0x28))
+            i++
+        }
+        return null
+    }
+
+    /**
+     * Liste principale (live.m3u8), comme les chaînes qui ont le son sur une LG en Google Cast (6ter) : une seule
+     * version, codecs déclarés (image H.264 + son AAC), définition et débit. Sans elle, le lecteur Cast de la LG devait
+     * deviner le contenu et ne jouait que l'image. Les morceaux sont dans media.m3u8.
+     */
+    fun master(): String {
+        val audio = if (ts.audioType == 0x0F) ",mp4a.40.2" else ""
+        return "#EXTM3U\n#EXT-X-VERSION:3\n#EXT-X-INDEPENDENT-SEGMENTS\n" +
+            "#EXT-X-STREAM-INF:BANDWIDTH=4500000,AVERAGE-BANDWIDTH=4200000,CODECS=\"$avc$audio\",RESOLUTION=${outW}x$outH,FRAME-RATE=25.000\n" +
+            "media.m3u8\n"
+    }
+
     fun playlist(): String = synchronized(lock) {
-        val sb = StringBuilder("#EXTM3U\n#EXT-X-VERSION:3\n#EXT-X-TARGETDURATION:2\n")
+        val sb = StringBuilder("#EXTM3U\n#EXT-X-VERSION:3\n#EXT-X-TARGETDURATION:2\n#EXT-X-INDEPENDENT-SEGMENTS\n")
         sb.append("#EXT-X-MEDIA-SEQUENCE:").append(segments.firstOrNull()?.first ?: 0).append('\n')
         for ((n, _) in segments) {
             sb.append("#EXTINF:").append(String.format(java.util.Locale.ROOT, "%.3f", durations[n] ?: 1.0)).append(",\n")

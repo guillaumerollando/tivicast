@@ -896,7 +896,9 @@ class ProxyServer(private val ctx: Context) {
         val name = req.seg.getOrNull(1) ?: ""
         when {
             name.endsWith(".m3u8") -> {
-                sendBytes(req, out, st.playlist().toByteArray(), "application/vnd.apple.mpegurl", listOf("Cache-Control" to "no-cache"))
+                // live.m3u8 : liste principale (codecs déclarés) ; media.m3u8 : les morceaux.
+                val body = if (name == "live.m3u8") st.master() else st.playlist()
+                sendBytes(req, out, body.toByteArray(), "application/vnd.apple.mpegurl", listOf("Cache-Control" to "no-cache"))
             }
             name.startsWith("seg") -> {
                 val b = name.removePrefix("seg").substringBefore('.').toIntOrNull()?.let(st::segment)
