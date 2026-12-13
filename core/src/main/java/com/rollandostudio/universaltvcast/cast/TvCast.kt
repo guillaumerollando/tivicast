@@ -1082,6 +1082,16 @@ object TvCast {
         CastService.start(app)
         _state.update { it.copy(phase = if (paused) Phase.PAUSED else Phase.BUFFERING, position = start) }
         if (_state.value.volume == null) runCatching { CastControl.volume() }.onSuccess { v -> _state.update { it.copy(volume = v) } }
+        // Journal (point de comparaison avec l'Ambiance) : ce que le lecteur Cast dit d'une vidéo ou d'une chaîne qui
+        // marche (pistes trouvées, état), 6 et 15 s après l'envoi ; joint au rapport « Signaler un problème ».
+        val sent = m.url
+        scope.launch {
+            for (wait in listOf(6000L, 9000L)) {
+                kotlinx.coroutines.delay(wait)
+                if (_state.value.media?.url != sent) break
+                AmbLog.add("Cast (vidéo « ${m.title.take(40)} ») : " + runCatching { CastControl.describe() }.getOrElse { "illisible (${it.message})" })
+            }
+        }
         startPolling()
     }
 
