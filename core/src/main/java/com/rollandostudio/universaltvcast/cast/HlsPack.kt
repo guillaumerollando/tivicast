@@ -14,6 +14,9 @@ object HlsPack {
     /** Une image ou une trame son : données, instant (90 kHz), image clé. */
     class Sample(val data: ByteArray, val pts: Long, val key: Boolean)
 
+    /** Le morceau qui commence à [start] a du son dès son début (à 100 ms près) ; [firstSound] : sa première trame son. */
+    fun startsWithSound(start: Long, firstSound: Long?) = firstSound != null && firstSound - start <= 9_000
+
     const val VIDEO_TRACK = 1
     const val AUDIO_TRACK = 2
     const val AUDIO_RATE = 48_000

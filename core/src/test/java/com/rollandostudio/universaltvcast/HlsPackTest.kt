@@ -69,4 +69,12 @@ class HlsPackTest {
             File(out, "a$n.aac").writeBytes(HlsPack.packedAudio(au))
         }
     }
+
+    /** Les premiers morceaux de l'ambiance n'avaient aucune trame son : le lecteur Google Cast restait muet. */
+    @org.junit.Test fun premierMorceauAvecSon() {
+        org.junit.Assert.assertFalse("aucune trame", HlsPack.startsWithSound(90_000, null))
+        org.junit.Assert.assertFalse("son arrivé en cours de morceau", HlsPack.startsWithSound(90_000, 90_000 + 18_000))
+        org.junit.Assert.assertTrue(HlsPack.startsWithSound(90_000, 90_000 - 1_600))
+        org.junit.Assert.assertTrue(HlsPack.startsWithSound(90_000, 90_000 + 1_900))
+    }
 }

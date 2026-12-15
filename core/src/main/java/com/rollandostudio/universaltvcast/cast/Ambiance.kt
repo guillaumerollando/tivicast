@@ -406,18 +406,8 @@ object Ambiance {
         shownClock = effClock()
         runningRadioUrl = myRadio.value?.url.takeIf { md == Mood.MY_RADIO }
         st.overlay = overlay()
-        // Emballage pour Google Cast : MP4 fragmenté, image et son à part (B) — le seul que le moteur des télés LG (webOS
-        // 23, Chromium 94) lisait avec le son dans tous les lecteurs du récepteur Cast. Version d'essai : B, C, A tour à
-        // tour, la lettre à l'écran (un seul passage du testeur devant la télé). Télés DLNA : MPEG-TS (A), inchangé.
-        if (chosen?.cast == true || formatOverride != null) {
-            val test = runCatching { app.packageManager.getPackageInfo(app.packageName, 0).versionName }.getOrNull()?.contains("-test-") == true
-            st.format = formatOverride ?: if (test) {
-                val n = prefs.getInt("format_trial", 0)
-                prefs.edit().putInt("format_trial", n + 1).apply()
-                "BCA"[n % 3].also { st.label = "Essai $it" }
-            } else 'B'
-            AmbLog.add("emballage ${st.format}${if (st.label != null) " (essai)" else ""}")
-        }
+        // Emballage : MPEG-TS image + son (A), celui des chaînes de télé. B et C restent pour les essais (--es format B).
+        formatOverride?.let { st.format = it; AmbLog.add("emballage $it (imposé)") }
         current = st
         val images = Images(th)
         // La radio d'abord : le flux annonce sa piste son dès le départ (la télé ne la découvrirait pas en route).
@@ -471,36 +461,9 @@ object Ambiance {
         }
         first?.let { showImage(st, it) }
         Album.useStream(st)
-        if (chosen == null) {
-            // Télé : on lit soi-même le flux de l'ambiance (le même que celui envoyé aux autres télés).
-            withContext(Dispatchers.IO) { st.awaitSegments(2, 8000) }
-            val url = TvCast.proxy.baseUrl() + "/s/live.m3u8"
-            PhoneEngine.play(app, Media(url = url, title = app.getString(R.string.amb_title), mime = "application/x-mpegurl"), 0.0, null, true, null)
-            TvCast._state.update { it.copy(onPhone = true) }
-        } else try {
-            val used = try {
-                Album.sendStreamToTv(chosen, st, app.getString(R.string.amb_title))
-            } catch (e: kotlinx.coroutines.CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                // La télé peut refuser une fois (716, « ressource introuvable ») quand elle tient encore un ancien flux
-                // disparu, par exemple après une mise à jour de l'appli : on l'arrête pour de bon et on réessaie.
-                if (chosen.cast) throw e
-                AmbLog.add("télé refuse le flux (${e.message}) : arrêt puis nouvel essai")
-                runCatching { Dlna.stop(chosen) }
-                delay(1500)
-                Album.sendStreamToTv(chosen, st, app.getString(R.string.amb_title))
-            }
-            TvCast.via = if (used !== chosen) used else null
-        } catch (e: kotlinx.coroutines.CancellationException) {
-            throw e
-        } catch (e: Exception) {
-            Log.i(TAG, "flux refusé : ${e.message}")
-            AmbLog.add("télé refuse le flux : ${e.message}")
-            Album.stopStream(); stopFeed(); current = null
-            TvCast._state.update { it.copy(phase = Phase.IDLE, ambiance = null, notice = Notice(R.string.amb_failed, null, true)) }
-            return
-        }
+        // La radio est lue AVANT l'envoi à la télé : le lecteur Google Cast (Shaka) décide de ses pistes sur les premiers
+        // morceaux. Lue après (jusqu'au 15/12/2026), ils annonçaient une piste son sans une seule trame : image sans son
+        // pour toujours, ou flux refusé (erreur 3018) si la liste principale déclarait le son.
         feed?.let { first ->
             // La radio tourne tant que l'ambiance tourne : coupée pour de bon (elle abandonne après plusieurs essais),
             // on reprend la même puis d'autres radios du même style, au même format (la vidéo n'a qu'une piste son).
@@ -530,6 +493,36 @@ object Ambiance {
                     TvCast._state.update { s -> if (s.ambiance != null) s.copy(ambiance = s.ambiance.copy(station = next.station.name, track = track)) else s }
                 }
             }, "ambiance-radio").start()
+        }
+        if (chosen == null) {
+            // Télé : on lit soi-même le flux de l'ambiance (le même que celui envoyé aux autres télés).
+            withContext(Dispatchers.IO) { st.awaitSegments(2, 8000) }
+            val url = TvCast.proxy.baseUrl() + "/s/live.m3u8"
+            PhoneEngine.play(app, Media(url = url, title = app.getString(R.string.amb_title), mime = "application/x-mpegurl"), 0.0, null, true, null)
+            TvCast._state.update { it.copy(onPhone = true) }
+        } else try {
+            val used = try {
+                Album.sendStreamToTv(chosen, st, app.getString(R.string.amb_title))
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                // La télé peut refuser une fois (716, « ressource introuvable ») quand elle tient encore un ancien flux
+                // disparu, par exemple après une mise à jour de l'appli : on l'arrête pour de bon et on réessaie.
+                if (chosen.cast) throw e
+                AmbLog.add("télé refuse le flux (${e.message}) : arrêt puis nouvel essai")
+                runCatching { Dlna.stop(chosen) }
+                delay(1500)
+                Album.sendStreamToTv(chosen, st, app.getString(R.string.amb_title))
+            }
+            TvCast.via = if (used !== chosen) used else null
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Log.i(TAG, "flux refusé : ${e.message}")
+            AmbLog.add("télé refuse le flux : ${e.message}")
+            Album.stopStream(); stopFeed(); current = null
+            TvCast._state.update { it.copy(phase = Phase.IDLE, ambiance = null, notice = Notice(R.string.amb_failed, null, true)) }
+            return
         }
         CastService.start(app)
         TvCast._state.update { it.copy(phase = Phase.PLAYING, ambiance = Now(th, md, f?.station?.name, credit, track)) }

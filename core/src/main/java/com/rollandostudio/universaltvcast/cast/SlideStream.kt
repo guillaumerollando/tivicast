@@ -265,7 +265,7 @@ class SlideStream private constructor(private val codec: MediaCodec, private val
         // des télés DLNA, eux, suivent le changement en route).
         synchronized(lock) {
             segments.clear(); durations.clear(); segV.clear(); segA.clear(); segVts.clear(); curV.clear(); curA.clear(); curVts = ByteArrayOutputStream()
-            segStartPts = -1L; seg = ByteArrayOutputStream()
+            segStartPts = -1L; seg = ByteArrayOutputStream(); soundSince = -1L
         }
     }
 
@@ -358,7 +358,7 @@ class SlideStream private constructor(private val codec: MediaCodec, private val
             // Un morceau HLS par tranche de ~2 s, coupé sur une image clé (il y en a une par seconde).
             val cut = key && (segStartPts < 0 || pts - segStartPts >= SEG_PTS)
             if (cut) {
-                if (segStartPts >= 0 && seg.size() > 0) {
+                if (segStartPts >= 0 && seg.size() > 0 && publishable(pts)) {
                     segments.addLast(seq to seg.toByteArray())
                     durations[seq] = (pts - segStartPts) / 90_000.0
                     segV[seq] = ArrayList(curV); segA[seq] = ArrayList(curA); segVts[seq] = curVts.toByteArray(); segEnd[seq] = pts
@@ -366,7 +366,7 @@ class SlideStream private constructor(private val codec: MediaCodec, private val
                     seq++
                     while (segments.size > KEEP) segments.removeFirst().first.let { o -> durations.remove(o); segV.remove(o); segA.remove(o); segVts.remove(o); segEnd.remove(o) }
                     lock.notifyAll()
-                }
+                } else { curV.clear(); curA.clear(); curVts = ByteArrayOutputStream() }
                 seg = ByteArrayOutputStream()
                 segStartPts = pts
                 seg.write(tables!!)
@@ -391,6 +391,26 @@ class SlideStream private constructor(private val codec: MediaCodec, private val
             if (!q.offer(live)) { q.clear(); waiting.add(q); catchUps++; Log.i(TAG, "client en retard : on rattrape le direct"); AmbLog.add("télé en retard (file pleine) : on rattrape le direct") }
         }
         flushAudio(pts)
+    }
+
+    /** Instant (90 kHz) où la piste son a été annoncée ; -1 : pas encore compté. */
+    private var soundSince = -1L
+
+    /**
+     * Le morceau qui se termine à [pts] peut-il être donné à la télé ? Le tout premier doit avoir du son dès son début :
+     * un lecteur Google Cast règle ses pistes dessus (voir [HlsPack.startsWithSound]). Radio muette plus de 8 s : le
+     * flux part en image seule, sans annoncer de son.
+     */
+    private fun publishable(pts: Long): Boolean {
+        if (ts.audioType == 0 || segments.isNotEmpty()) return true
+        if (HlsPack.startsWithSound(segStartPts, curA.firstOrNull()?.pts)) return true
+        if (soundSince < 0) soundSince = segStartPts
+        if (curA.isEmpty() && pts - soundSince > 8 * 90_000L) {
+            Log.w(TAG, "aucun son reçu de la radio : image seule")
+            AmbLog.add("aucun son reçu de la radio en 8 s : flux en image seule")
+            ts.audioType = 0
+        }
+        return false
     }
 
     /** Attend qu'il y ait au moins [n] segments prêts (au plus [maxMs]). */

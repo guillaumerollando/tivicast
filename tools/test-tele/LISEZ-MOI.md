@@ -36,3 +36,7 @@ Sur l'émulateur, Universal TV Cast trouve la fausse télé tout seul (sondage d
   bout de ~10 s pour tout flux (lecture sans fenêtre) : juger sur le son et la position.
 - 4e argument de castcheck : champs de MediaInformation, ex. `'{"hlsSegmentFormat":"fmp4","hlsVideoSegmentFormat":"fmp4"}'`.
 - Ambiance d'essai : `--es format B|C|A` (emballage imposé), `--es theme LAKES` (photos, plus légères qu'un visualiseur).
+- **Juger le départ, pas un flux déjà lancé** : Shaka fixe ses pistes sur les premiers morceaux. Enregistrer les morceaux
+  dès la première seconde de l'Ambiance, compter les paquets de son de chacun (PID 0x101), puis les rejouer comme un
+  direct. Un premier morceau qui annonce le son sans en contenir donne l'image seule, ou l'erreur 3018 avec une liste
+  principale. Un flux pris en route ne montre pas ce défaut.
