@@ -47,7 +47,9 @@ jobs:
       - name: Tests du moteur
         if: inputs.mode == 'verifier'
         working-directory: ios/TVCastKit
-        run: swift test
+        run: |
+          brew install ffmpeg # relit les flux fabriqués par les tests (image, son converti en AAC)
+          swift test
 
       - name: Compilation pour le simulateur
         if: inputs.mode == 'verifier' || inputs.mode == 'fiche'

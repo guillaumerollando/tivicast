@@ -103,7 +103,7 @@ final class AmbianceEngine: ObservableObject {
         let md = mood
         now = Now(theme: th, mood: md)
         cast.prepareForAmbiance()
-        guard let m = FrameMaker() else { fail(tr("amb_failed")); return }
+        guard let m = FrameMaker(hd720: tv.kind == .cast) else { fail(tr("amb_failed")); return }
         maker = m
         m.slideSeconds = TimeInterval(seconds)
         Task {
@@ -111,7 +111,9 @@ final class AmbianceEngine: ObservableObject {
             let f = await openRadio(md)
             guard maker === m else { f?.stop(); return }
             if let f {
-                m.live.mux.audioType = f.streamType
+                // Son converti en AAC 48 kHz stéréo, le format des chaînes de télé, quelle que soit la radio.
+                m.live.mux.audioType = 0x0F
+                f.transcode = Self.toAac()
                 feed = f
                 now?.station = f.station.name
                 f.onTitle = { [weak self] t in Task { @MainActor in self?.setTrack(t, station: f.station.name) } }
@@ -205,12 +207,12 @@ final class AmbianceEngine: ObservableObject {
         return n.mood == .myRadio ? myRadios : n.mood.picks
     }
 
-    /// Change de radio sans couper l'image (la nouvelle doit avoir le même format, sinon la télé se dérègle).
+    /// Change de radio sans couper l'image (tous les formats : le son est converti).
     func switchRadio(_ st: Radio.Station) {
         guard let m = maker else { return }
         Task {
             guard let f = await Radio.Feed.open(st) else { error = tr("amb_radio_failed"); return }
-            guard f.streamType == m.live.mux.audioType else { f.stop(); error = tr("amb_radio_format"); return }
+            f.transcode = Self.toAac()
             feed?.stop(); feedTask?.cancel()
             feed = f
             now?.station = st.name
@@ -219,6 +221,11 @@ final class AmbianceEngine: ObservableObject {
             if let v = visualizer { f.onFrame = { frame, _ in v.feed(frame) } }
             feedTask = Task.detached { await f.run(into: m.live, clock: { m.ptsNow }) }
         }
+    }
+
+    private static func toAac() -> (@Sendable (Data, Int64) -> [(Data, Int64)]) {
+        let t = AacTranscoder()
+        return { t.push($0, pts: $1) }
     }
 
     private func setTrack(_ raw: String, station: String) {

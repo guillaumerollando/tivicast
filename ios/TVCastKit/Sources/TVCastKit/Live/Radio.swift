@@ -138,6 +138,8 @@ public enum Radio {
         public var onTitle: (@Sendable (String) -> Void)?
         /// Chaque trame envoyée (pour l'analyse du son des visualiseurs).
         public var onFrame: (@Sendable (Data, Int64) -> Void)?
+        /// Conversion du son avant l'envoi (AAC des chaînes de télé) ; nil : les trames passent telles quelles.
+        public var transcode: (@Sendable (Data, Int64) -> [(Data, Int64)])?
         private var stream: HttpStream?
         private var icy: IcyReader
         private var pending: [UInt8]
@@ -183,7 +185,7 @@ public enum Radio {
                     if now < 0 { off = f.start + f.length; continue }
                     if pts < 0 || pts < now - 27_000 { pts = max(now + 18_000, live.audioEnd) }
                     let frame = Data(buf[f.start..<(f.start + f.length)])
-                    live.audio(frame, pts: pts)
+                    if let transcode { for (f, p) in transcode(frame, pts) { live.audio(f, pts: p) } } else { live.audio(frame, pts: pts) }
                     onFrame?(frame, pts)
                     pts += Int64(f.samples) * 90_000 / Int64(f.rate)
                     live.audioEnd = pts

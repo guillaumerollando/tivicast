@@ -13,6 +13,10 @@ final class FrameMaker: @unchecked Sendable {
     static let height = 1080
     static let fps = 25
 
+    /// Taille de la vidéo envoyée : 720p vers Google Cast (comme Android), 1080p en DLNA. Tout est dessiné en 1080p puis réduit.
+    let outWidth: Int, outHeight: Int
+    private var scale: CGFloat { CGFloat(outWidth) / CGFloat(Self.width) }
+
     let live = LiveStream()
     private let ci = CIContext(options: [.cacheIntermediates: false, .priorityRequestLow: false])
     private var pool: CVPixelBufferPool?
@@ -42,25 +46,27 @@ final class FrameMaker: @unchecked Sendable {
         return Int64(DispatchTime.now().uptimeNanoseconds - startNs) * 9 / 100_000 + 90_000
     }
 
-    init?() {
+    init?(hd720: Bool) {
+        outWidth = hd720 ? 1280 : Self.width
+        outHeight = hd720 ? 720 : Self.height
         var p: CVPixelBufferPool?
         let attrs: [String: Any] = [
             kCVPixelBufferPixelFormatTypeKey as String: kCVPixelFormatType_32BGRA,
-            kCVPixelBufferWidthKey as String: Self.width, kCVPixelBufferHeightKey as String: Self.height,
+            kCVPixelBufferWidthKey as String: outWidth, kCVPixelBufferHeightKey as String: outHeight,
             kCVPixelBufferIOSurfacePropertiesKey as String: [:],
             kCVPixelBufferCGImageCompatibilityKey as String: true, kCVPixelBufferCGBitmapContextCompatibilityKey as String: true,
         ]
         CVPixelBufferPoolCreate(nil, nil, attrs as CFDictionary, &p)
         pool = p
         var s: VTCompressionSession?
-        let status = VTCompressionSessionCreate(allocator: nil, width: Int32(Self.width), height: Int32(Self.height), codecType: kCMVideoCodecType_H264,
+        let status = VTCompressionSessionCreate(allocator: nil, width: Int32(outWidth), height: Int32(outHeight), codecType: kCMVideoCodecType_H264,
                                                 encoderSpecification: nil, imageBufferAttributes: nil, compressedDataAllocator: nil,
                                                 outputCallback: nil, refcon: nil, compressionSessionOut: &s)
         guard status == noErr, let s, pool != nil else { return nil }
         VTSessionSetProperty(s, key: kVTCompressionPropertyKey_RealTime, value: kCFBooleanTrue)
         VTSessionSetProperty(s, key: kVTCompressionPropertyKey_AllowFrameReordering, value: kCFBooleanFalse)
         VTSessionSetProperty(s, key: kVTCompressionPropertyKey_ProfileLevel, value: kVTProfileLevel_H264_High_AutoLevel)
-        VTSessionSetProperty(s, key: kVTCompressionPropertyKey_AverageBitRate, value: 6_000_000 as CFNumber)
+        VTSessionSetProperty(s, key: kVTCompressionPropertyKey_AverageBitRate, value: (hd720 ? 4_000_000 : 6_000_000) as CFNumber)
         VTSessionSetProperty(s, key: kVTCompressionPropertyKey_MaxKeyFrameInterval, value: Self.fps as CFNumber)
         VTSessionSetProperty(s, key: kVTCompressionPropertyKey_ExpectedFrameRate, value: Self.fps as CFNumber)
         VTCompressionSessionPrepareToEncodeFrames(s)
@@ -120,11 +126,13 @@ final class FrameMaker: @unchecked Sendable {
         let pts = Int64(DispatchTime.now().uptimeNanoseconds - startNs) * 9 / 100_000 + 90_000
         lock.unlock()
 
-        let size = CGSize(width: Self.width, height: Self.height)
+        let full = CGRect(x: 0, y: 0, width: Self.width, height: Self.height)
+        let size = CGSize(width: outWidth, height: outHeight)
+        let shrink = CGAffineTransform(scaleX: scale, y: scale)
         if let viz {
             // Visualiseur : dessiné directement dans l'image (Core Graphics).
             CVPixelBufferLockBaseAddress(pb, [])
-            if let ctx = CGContext(data: CVPixelBufferGetBaseAddress(pb), width: Self.width, height: Self.height, bitsPerComponent: 8,
+            if let ctx = CGContext(data: CVPixelBufferGetBaseAddress(pb), width: outWidth, height: outHeight, bitsPerComponent: 8,
                                    bytesPerRow: CVPixelBufferGetBytesPerRow(pb), space: CGColorSpaceCreateDeviceRGB(),
                                    bitmapInfo: CGImageAlphaInfo.premultipliedFirst.rawValue | CGBitmapInfo.byteOrder32Little.rawValue) {
                 ctx.setFillColor(UIColor.black.cgColor)
@@ -136,10 +144,10 @@ final class FrameMaker: @unchecked Sendable {
             }
             CVPixelBufferUnlockBaseAddress(pb, [])
             if let over {
-                ci.render(over.composited(over: CIImage(cvPixelBuffer: pb)), to: pb, bounds: CGRect(origin: .zero, size: size), colorSpace: CGColorSpaceCreateDeviceRGB())
+                ci.render(over.transformed(by: shrink).composited(over: CIImage(cvPixelBuffer: pb)), to: pb, bounds: CGRect(origin: .zero, size: size), colorSpace: CGColorSpaceCreateDeviceRGB())
             }
         } else {
-            var frame = CIImage(color: .black).cropped(to: CGRect(origin: .zero, size: size))
+            var frame = CIImage(color: .black).cropped(to: full)
             let t = min(1, max(0, (now - curAt) / fadeSeconds))
             let e = t * t * (3 - 2 * t) // fondu doux
             if let prev, t < 1 { frame = cover(prev, age: now - prevAt).composited(over: frame) }
@@ -149,7 +157,7 @@ final class FrameMaker: @unchecked Sendable {
                     .composited(over: frame)
             }
             if let over { frame = over.composited(over: frame) }
-            ci.render(frame, to: pb, bounds: CGRect(origin: .zero, size: size), colorSpace: CGColorSpaceCreateDeviceRGB())
+            ci.render(frame.transformed(by: shrink), to: pb, bounds: CGRect(origin: .zero, size: size), colorSpace: CGColorSpaceCreateDeviceRGB())
         }
 
         let time = CMTime(value: pts, timescale: 90_000)

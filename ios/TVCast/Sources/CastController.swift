@@ -559,6 +559,9 @@ final class CastController: ObservableObject {
         do {
             if tv.kind == .cast {
                 guard let d = gcast.device(id: tv.id) else { fail(tr("err_tv_busy")); return false }
+                // Trois segments (6 s, son compris) prêts avant l'envoi : le lecteur Google Cast règle ses pistes au départ.
+                await live.waitSegments(3, seconds: 20)
+                guard live.running else { return false }
                 gcast.load(device: d, url: relay.baseUrl() + paths.hls, mime: "application/x-mpegURL", title: title, image: nil, live: true)
                 phase = .playing
                 return true

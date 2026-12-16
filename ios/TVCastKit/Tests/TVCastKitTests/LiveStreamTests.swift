@@ -97,7 +97,7 @@ final class LiveStreamTests: XCTestCase {
         XCTAssertGreaterThan(got.count, 10_000)
         XCTAssertEqual(got.first, 0x47)
 
-        // HLS en direct : les segments terminés (une seconde chacun) sont listés et servis.
+        // HLS en direct : les segments terminés (deux secondes chacun) sont listés et servis.
         let list = try await Http.fetch(base + paths.hls).text
         XCTAssertTrue(list.contains("#EXT-X-TARGETDURATION:2"))
         XCTAssertTrue(list.contains("seg0.ts") || list.contains("seg1.ts"))
@@ -106,6 +106,68 @@ final class LiveStreamTests: XCTestCase {
         XCTAssertGreaterThan(seg.count, 188 * 10)
         XCTAssertEqual(seg.first, 0x47)
     }
+
+    /// Paquets de la piste son (PID 0x101) d'un segment.
+    static func soundPackets(_ ts: Data) -> Int {
+        let b = [UInt8](ts)
+        return stride(from: 0, to: b.count, by: 188).filter { (Int(b[$0 + 1] & 0x1F) << 8 | Int(b[$0 + 2])) == 0x101 }.count
+    }
+
+    /// Image sans contenu utile : 25 par seconde, une image clé par seconde.
+    private func feedVideo(_ live: LiveStream, _ range: Range<Int>) {
+        for n in range { live.frame(Data([0, 0, 0, 1, 0x65, 1, 2, 3]), pts: 90_000 + Int64(n) * 3600, key: n % 25 == 0) }
+    }
+
+    /// Le premier segment donné à la télé a du son dès son début (sinon un lecteur Google Cast reste muet).
+    func testFirstSegmentHasSound() {
+        let live = LiveStream()
+        live.mux.audioType = 0x0F
+        feedVideo(live, 0..<60) // la radio n'a encore rien donné
+        XCTAssertEqual(live.segmentCount, 0)
+        for k in 0..<400 { live.audio(Data(repeating: 1, count: 300), pts: 90_000 + 60 * 3600 + Int64(k) * 1920) }
+        feedVideo(live, 60..<250)
+        XCTAssertGreaterThanOrEqual(live.segmentCount, 2)
+        let first = Int(live.playlist().split(separator: "\n").first { $0.hasPrefix("seg") }!.dropFirst(3).dropLast(3))!
+        XCTAssertGreaterThan(Self.soundPackets(live.segment(first)!), 100)
+        XCTAssertEqual(live.mux.audioType, 0x0F)
+    }
+
+    /// Radio muette : au bout de 8 s, image seule, et plus aucune piste son annoncée.
+    func testSilentRadioFallsBackToPictureOnly() {
+        let live = LiveStream()
+        live.mux.audioType = 0x0F
+        feedVideo(live, 0..<200)
+        XCTAssertEqual(live.segmentCount, 0)
+        feedVideo(live, 200..<400)
+        XCTAssertEqual(live.mux.audioType, 0)
+        XCTAssertGreaterThanOrEqual(live.segmentCount, 2)
+        XCTAssertNil(live.segment(0)!.range(of: Data([0x0F, 0xE1, 0x01, 0xF0, 0x00])))
+    }
+
+    #if canImport(AVFoundation)
+    /// Son MP3 44,1 kHz → AAC-LC 48 kHz stéréo lisible, à la bonne durée (sur Mac seulement).
+    func testMp3ToAac() throws {
+        guard let ffmpeg = RelayTests.which("ffmpeg"), let ffprobe = RelayTests.which("ffprobe") else { throw XCTSkip("ffmpeg absent") }
+        let dir = NSTemporaryDirectory()
+        RelayTests.run(ffmpeg, ["-loglevel", "error", "-y", "-f", "lavfi", "-i", "sine=frequency=440:sample_rate=44100:duration=5",
+                                "-ac", "2", "-b:a", "128k", "-write_xing", "0", "-id3v2_version", "0", "in.mp3"], cwd: dir)
+        let b = [UInt8](try Data(contentsOf: URL(fileURLWithPath: dir + "/in.mp3")))
+        let t = AacTranscoder()
+        var out = Data(), pts = Int64(90_000), last = Int64(-1), off = 0, n = 0
+        while let f = Radio.Frames.next(b, from: off, to: b.count, type: 0x03), f.start + f.length <= b.count {
+            for (frame, p) in t.push(Data(b[f.start..<(f.start + f.length)]), pts: pts) {
+                XCTAssertGreaterThan(p, last); last = p
+                out.append(frame); n += 1
+            }
+            pts += Int64(f.samples) * 90_000 / Int64(f.rate)
+            off = f.start + f.length
+        }
+        XCTAssertGreaterThan(n, 215) // 5 s = 234 trames, moins l'amorce
+        try out.write(to: URL(fileURLWithPath: dir + "/out.aac"))
+        let s = Self.output(ffprobe, ["-v", "error", "-show_entries", "stream=codec_name,profile,sample_rate,channels", "-of", "csv=p=0", dir + "/out.aac"])
+        XCTAssertTrue(s.contains("aac,LC,48000,2"), s)
+    }
+    #endif
 }
 
 /// Fichier lu par morceaux (partage SMB…) : la télé peut demander une plage.

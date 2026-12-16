@@ -33,13 +33,13 @@ public final class TsMuxer: @unchecked Sendable {
         return packetize(pes, pid: 0x101, pcr: nil, key: false)
     }
 
-    /// Une image (Annex-B) → paquets TS (PCR 100 ms avant l'affichage, accès aléatoire sur une image clé).
+    /// Une image (Annex-B) → paquets TS (PCR 700 ms avant l'affichage comme un flux de télé, accès aléatoire sur une image clé).
     public func frame(_ annexB: Data, pts: Int64, key: Bool) -> Data {
         var pes: [UInt8] = [0, 0, 1, 0xE0, 0, 0, 0x80, 0x80, 5] // longueur 0 : non bornée (vidéo)
         pes += Self.ptsBytes(pts)
         pes += [0, 0, 0, 1, 0x09, 0xF0] // délimiteur d'unité d'accès
         pes += annexB
-        return packetize(pes, pid: 0x100, pcr: max(0, pts - 9000), key: key)
+        return packetize(pes, pid: 0x100, pcr: max(0, pts - 63_000), key: key)
     }
 
     private func packetize(_ pes: [UInt8], pid: Int, pcr: Int64?, key: Bool) -> Data {
@@ -101,7 +101,7 @@ public final class TsMuxer: @unchecked Sendable {
 }
 
 /// Vidéo en direct fabriquée sur le téléphone (Ambiance, écran d'attente), servie à la télé de deux façons
-/// (comme `SlideStream` d'Android) : HLS en direct (segments d'environ une seconde) pour Google Cast, et un flux
+/// (comme `SlideStream` d'Android) : HLS en direct (segments d'environ deux secondes) pour Google Cast, et un flux
 /// MPEG-TS continu pour les télés DLNA. On lui donne les images H.264 (Annex-B) et les trames son déjà encodées.
 public final class LiveStream: @unchecked Sendable {
     public let mux = TsMuxer()
@@ -115,7 +115,16 @@ public final class LiveStream: @unchecked Sendable {
     public private(set) var running = true
     /// Fin (90 kHz) de la dernière trame son envoyée : la radio suivante reprend de là.
     public var audioEnd: Int64 = -1
-    private static let keep = 4
+    private static let keep = 12
+    /// Deux secondes par segment (90 kHz), avec une marge : les images clés suivent l'horloge du téléphone.
+    private static let segmentPts: Int64 = 171_000
+
+    /// Trames son en attente de l'image de leur instant (la radio arrive en avance) : son et image d'un segment vont ensemble.
+    private var pendingAudio: [(Data, Int64)] = []
+    private var lastAudio: Int64 = -1
+    /// Première trame son du segment en cours ; instant où la piste son a été annoncée (-1 : aucun).
+    private var segSound: Int64 = -1
+    private var soundSince: Int64 = -1
 
     final class Subscriber: @unchecked Sendable {
         let continuation: AsyncStream<Data>.Continuation
@@ -132,14 +141,15 @@ public final class LiveStream: @unchecked Sendable {
 
     /// Une image encodée (Annex-B, avec SPS/PPS devant les images clés), à l'instant [pts] (90 kHz).
     public func frame(_ annexB: Data, pts: Int64, key: Bool) {
+        if key { giveUpSilentRadio(pts) }
         let tables = key ? mux.tables() : nil
         let packets = mux.frame(annexB, pts: pts, key: key)
         var live = Data()
         if let tables { live.append(tables) }
         live.append(packets)
         lock.lock()
-        if key {
-            if segStartPts >= 0 && !seg.isEmpty {
+        if key, segStartPts < 0 || pts - segStartPts >= Self.segmentPts {
+            if segStartPts >= 0 && !seg.isEmpty && publishable {
                 segments.append((seq, seg))
                 durations[seq] = Double(pts - segStartPts) / 90_000
                 seq += 1
@@ -147,31 +157,65 @@ public final class LiveStream: @unchecked Sendable {
             }
             seg = Data()
             segStartPts = pts
-            seg.append(tables!)
+            segSound = -1
         }
-        if segStartPts >= 0 { seg.append(packets) }
+        if segStartPts >= 0 { seg.append(live) }
+        // Le son dont l'instant est atteint par cette image (20 ms de marge), juste derrière elle.
+        var sound = Data()
+        while let (f, p) = pendingAudio.first, p <= pts + 1800 {
+            pendingAudio.removeFirst()
+            sound.append(mux.audio(f, pts: p))
+            if segStartPts >= 0 && segSound < 0 { segSound = p }
+        }
+        if segStartPts >= 0 { seg.append(sound) }
         let subs = Array(subscribers.values)
         lock.unlock()
         for s in subs {
             if s.waiting { if !key { continue }; s.waiting = false }
             s.continuation.yield(live)
+            if !sound.isEmpty { s.continuation.yield(sound) }
         }
     }
 
-    /// Une trame son (déjà encodée) à l'instant [pts] (90 kHz).
+    /// Le segment qui se termine peut-il être donné à la télé ? Le tout premier doit avoir du son dès son début (à 100 ms
+    /// près) : un lecteur Google Cast règle ses pistes dessus, et resterait muet jusqu'au bout.
+    private var publishable: Bool {
+        mux.audioType == 0 || !segments.isEmpty || (segSound >= 0 && segSound - segStartPts <= 9000)
+    }
+
+    /// Radio muette plus de 8 s au départ : le flux part en image seule, sans annoncer de son.
+    private func giveUpSilentRadio(_ pts: Int64) {
+        lock.lock(); defer { lock.unlock() }
+        guard mux.audioType != 0, segments.isEmpty, lastAudio < 0 else { return }
+        if soundSince < 0 { soundSince = pts }
+        if pts - soundSince > 8 * 90_000 {
+            mux.audioType = 0
+            segStartPts = -1
+            seg = Data()
+        }
+    }
+
+    /// Une trame son (déjà encodée) à l'instant [pts] (90 kHz) ; elle attend l'image de son instant. Le son ne recule jamais.
     public func audio(_ frame: Data, pts: Int64) {
-        guard running, mux.audioType != 0 else { return }
-        let packets = mux.audio(frame, pts: pts)
-        lock.lock()
-        if segStartPts >= 0 { seg.append(packets) }
-        let subs = Array(subscribers.values)
-        lock.unlock()
-        for s in subs where !s.waiting { s.continuation.yield(packets) }
+        lock.lock(); defer { lock.unlock() }
+        guard running, mux.audioType != 0, pts > lastAudio else { return }
+        lastAudio = pts
+        pendingAudio.append((frame, pts))
+        if pendingAudio.count > 500 { pendingAudio.removeFirst() } // plus d'image (encodeur arrêté) : on n'entasse pas
+    }
+
+    /// Attend [n] segments prêts, au plus [seconds] secondes.
+    @discardableResult
+    public func waitSegments(_ n: Int, seconds: Double) async -> Bool {
+        let end = Date().addingTimeInterval(seconds)
+        while running && segmentCount < n && Date() < end { try? await Task.sleep(nanoseconds: 100_000_000) }
+        return segmentCount >= n
     }
 
     public func playlist() -> String {
         lock.lock(); defer { lock.unlock() }
-        var s = "#EXTM3U\n#EXT-X-VERSION:3\n#EXT-X-TARGETDURATION:2\n#EXT-X-MEDIA-SEQUENCE:\(segments.first?.0 ?? 0)\n"
+        let longest = max(2, Int((durations.values.max() ?? 2).rounded()))
+        var s = "#EXTM3U\n#EXT-X-VERSION:3\n#EXT-X-TARGETDURATION:\(longest)\n#EXT-X-INDEPENDENT-SEGMENTS\n#EXT-X-MEDIA-SEQUENCE:\(segments.first?.0 ?? 0)\n"
         for (n, _) in segments {
             s += "#EXTINF:" + String(format: "%.3f", durations[n] ?? 1.0) + ",\nseg\(n).ts\n"
         }
