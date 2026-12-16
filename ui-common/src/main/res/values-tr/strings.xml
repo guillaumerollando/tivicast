@@ -58,7 +58,7 @@
     <string name="settings_rate">Uygulamayı puanla</string>
     <string name="settings_rate_sub">Bir yorum, başkalarının onu bulmasına yardımcı olur</string>
     <string name="pack_title">Destek paketi</string>
-    <string name="pack_body">Universal TV Cast ücretsiz, reklamsız ve öyle kalacak. Destek paketi birkaç stil dokunuşu ekler ve stüdyonun devam etmesine yardımcı olur.</string>
+    <string name="pack_body">Tivicast ücretsiz, reklamsız ve öyle kalacak. Destek paketi birkaç stil dokunuşu ekler ve stüdyonun devam etmesine yardımcı olur.</string>
     <string name="pack_buy">Destekle · %1$s</string>
     <string name="pack_buy_noprice">Destekle</string>
     <string name="pack_once">Tek seferlik satın alma, abonelik yok.</string>
@@ -88,7 +88,7 @@
     <string name="tv_stuck_title">Bu video burada oynatılamıyor</string>
     <string name="tv_stuck_body">Bu sefer TV’den yanıt vermiyor. Telefonunuzdan deneyin.</string>
     <string name="tv_retry">Tekrar dene</string>
-    <string name="tv_pair_step1">Telefonunuzda aynı Wi-Fi\'da Universal TV Cast\'i açın</string>
+    <string name="tv_pair_step1">Telefonunuzda aynı Wi-Fi\'da Tivicast\'i açın</string>
     <string name="tv_pair_step2">Ayarlarda “TV bağla”ya dokunun</string>
     <string name="tv_pair_step3">Bu kodu yazın</string>
     <string name="tv_pair_later">Sonra</string>

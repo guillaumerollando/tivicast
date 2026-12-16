@@ -10,7 +10,7 @@
     <string name="tv_searching">Se caută…</string>
     <string name="tv_search_again">Caută din nou</string>
     <string name="tv_none_title">Niciun TV găsit</string>
-    <string name="tv_none_body">Pornește televizorul și verifică dacă telefonul e conectat la aceeași rețea Wi-Fi. Universal TV Cast funcționează cu televizoarele compatibile DLNA (majoritatea Philips, Samsung, LG, Sony, Panasonic, Hisense…).</string>
+    <string name="tv_none_body">Pornește televizorul și verifică dacă telefonul e conectat la aceeași rețea Wi-Fi. Tivicast funcționează cu televizoarele compatibile DLNA (majoritatea Philips, Samsung, LG, Sony, Panasonic, Hisense…).</string>
     <string name="tv_add_ip">Adaugă un TV după adresa IP</string>
     <string name="tv_ip_label">Adresa IP a televizorului</string>
     <string name="tv_ip_help">O găsești în setările de rețea ale televizorului.</string>
@@ -32,11 +32,11 @@
     <string name="help_format_title">„Fișier neacceptat” pe TV</string>
     <string name="help_format_body">Televizorul nu poate citi acest format: de obicei HEVC/x265 (formatul multor videoclipuri de pe telefon), sunet DTS sau MKV pe televizoarele mai vechi. Încearcă altă sursă sau altă calitate; pentru videoclipurile de pe telefon, filmează în modul „H.264” sau „Cel mai compatibil”.</string>
     <string name="help_subs_title">Fără subtitrări</string>
-    <string name="help_subs_body">Universal TV Cast găsește automat subtitrările după numele videoclipului și alege limba ta. Pe televizoarele Google Cast apar direct. Pe alte televizoare, le integrează în videoclipurile MP4 (setarea „Subtitrări integrate”). Pentru alte formate pe aceste televizoare, alege o versiune a videoclipului cu subtitrări integrate.</string>
+    <string name="help_subs_body">Tivicast găsește automat subtitrările după numele videoclipului și alege limba ta. Pe televizoarele Google Cast apar direct. Pe alte televizoare, le integrează în videoclipurile MP4 (setarea „Subtitrări integrate”). Pentru alte formate pe aceste televizoare, alege o versiune a videoclipului cu subtitrări integrate.</string>
     <string name="help_hdmi_title">Televizorul schimbă sursa la final</string>
-    <string name="help_hdmi_body">Unele televizoare revin la ultima sursă (HDMI) când un videoclip se termină sau este oprit. Universal TV Cast afișează în schimb ecranul de așteptare pe TV, ca următorul videoclip să pornească mai repede. Ca să eliberezi televizorul, deconectează-l.</string>
+    <string name="help_hdmi_body">Unele televizoare revin la ultima sursă (HDMI) când un videoclip se termină sau este oprit. Tivicast afișează în schimb ecranul de așteptare pe TV, ca următorul videoclip să pornească mai repede. Ca să eliberezi televizorul, deconectează-l.</string>
     <string name="help_sleep_title">Redarea se oprește când se stinge ecranul telefonului</string>
-    <string name="help_sleep_body">Lasă Universal TV Cast să ruleze în fundal.</string>
+    <string name="help_sleep_body">Lasă Tivicast să ruleze în fundal.</string>
     <string name="help_title">Ajutor</string>
     <string name="cd_help">Ajutor</string>
     <string name="action_help">Ajutor</string>
@@ -62,7 +62,7 @@
     <string name="home_subtitle">Gratuit. Fără reclame. Fără urmărire.</string>
     <string name="home_link">Lipește un link</string>
     <string name="home_other_title">Din altă aplicație</string>
-    <string name="home_other_body">În aplicația ta video, alege „Player extern”, „Deschide cu” sau „Distribuie”, apoi Universal TV Cast.</string>
+    <string name="home_other_body">În aplicația ta video, alege „Player extern”, „Deschide cu” sau „Distribuie”, apoi Tivicast.</string>
     <string name="home_bookmarks">Marcaje</string>
     <string name="link_dialog_title">Lipește un link</string>
     <string name="action_cancel">Anulează</string>
@@ -100,7 +100,7 @@
     <string name="settings_continuous">Mod continuu implicit</string>
     <string name="settings_continuous_sub">Pentru site-urile de streaming (HLS). Funcționează cu aproape orice TV.</string>
     <string name="settings_clear">Șterge istoricul de redare</string>
-    <string name="about_body">Universal TV Cast este gratuit, fără reclame și fără urmărire. Totul rămâne pe telefonul tău.</string>
+    <string name="about_body">Tivicast este gratuit, fără reclame și fără urmărire. Totul rămâne pe telefonul tău.</string>
     <string name="phase_tv_waiting">Ecran de așteptare pe TV</string>
     <string name="subs_delay">Sincronizare</string>
     <string name="subs_delay_hint">Subtitrările apar înaintea vocii? Atinge +. După voce? Atinge −. Videoclipul așteaptă în pauză cât timp ajustezi.</string>
@@ -230,7 +230,7 @@
     <string name="iptv_err_not_list">Acest link nu este o listă de canale.</string>
     <string name="iptv_err_load">Lista nu s-a putut încărca. Verifică adresa și conexiunea.</string>
     <string name="iptv_none_found">Niciun canal găsit</string>
-    <string name="iptv_note">Canalele provin din lista pe care o imporți: Universal TV Cast nu oferă niciun canal.</string>
+    <string name="iptv_note">Canalele provin din lista pe care o imporți: Tivicast nu oferă niciun canal.</string>
     <string name="link_dialog_note">Un videoclip, o transmisiune live sau o listă de canale.</string>
     <string name="bookmark_followed_series">Urmărești „%1$s”: marcajul se va muta la fiecare episod pe care îl vezi.</string>
     <string name="bookmark_added">„%1$s” a fost adăugat la favorite.</string>
@@ -305,7 +305,7 @@
     <string name="net_help_nas_title">NAS sau router cu disc</string>
     <string name="net_help_nas">Activează „serverul media” (DLNA sau UPnP) în setările lui: apare aici singur, fără parolă. Folderele partajate merg și ele, cu contul tău NAS.</string>
     <string name="tip_notif_title">Telecomanda în notificări</string>
-    <string name="tip_notif_body">În timpul redării, Universal TV Cast își afișează comenzile (pauză, ±10 s, oprire) în notificări și pe ecranul de blocare, ca să controlezi televizorul fără să deschizi aplicația. Nimic altceva: niciodată reclame, niciodată mesaje.</string>
+    <string name="tip_notif_body">În timpul redării, Tivicast își afișează comenzile (pauză, ±10 s, oprire) în notificări și pe ecranul de blocare, ca să controlezi televizorul fără să deschizi aplicația. Nimic altceva: niciodată reclame, niciodată mesaje.</string>
     <string name="action_notif_allow">Afișează telecomanda</string>
     <string name="action_no_thanks">Nu, mulțumesc</string>
     <string name="net_help_linux">Cel mai simplu: Setări → Partajare → activează „Partajare media” și alege dosarele; PC-ul apare aici singur. (Dacă lipsesc videoclipurile MP4: instalează gstreamer1.0-plugins-good și gstreamer1.0-libav.)\nSau, ca pe Windows: Fișiere → clic dreapta pe dosar → „Partajare în rețeaua locală”, apoi setează o dată o parolă de partajare (sudo smbpasswd -a numele_tau).</string>
@@ -384,7 +384,7 @@
     <string name="backup_restore_go">Restaurează</string>
     <string name="backup_done">Copie salvată</string>
     <string name="backup_failed">Nu s-a putut finaliza. Încercați altă locație.</string>
-    <string name="backup_bad_file">Acest fișier nu este o copie de siguranță Universal TV Cast.</string>
+    <string name="backup_bad_file">Acest fișier nu este o copie de siguranță Tivicast.</string>
     <string name="amb_sub">Transformați televizorul într-un cadru viu: fotografii frumoase care se succed, ora și, dacă doriți, radio.</string>
     <string name="amb_photos">Fotografii</string>
     <string name="amb_music">Muzică</string>
@@ -468,7 +468,7 @@
     <string name="search_src_videos">Videoclipurile mele (NAS, computer)</string>
     <string name="search_src_tv">Canale TV (acum)</string>
     <string name="link_tv_title">Conectează un televizor</string>
-    <string name="link_tv_hint">Deschide Universal TV Cast pe televizorul Android, alege „Conectează telefonul meu”, apoi introdu aici codul afișat.</string>
+    <string name="link_tv_hint">Deschide Tivicast pe televizorul Android, alege „Conectează telefonul meu”, apoi introdu aici codul afișat.</string>
     <string name="link_tv_searching">Se caută televizoare cu aplicația…</string>
     <string name="link_tv_code">Codul afișat pe televizor</string>
     <string name="link_tv_ok">Televizor conectat: %1$s</string>
@@ -476,7 +476,7 @@
     <string name="link_tv_unreachable">Televizorul nu răspunde. Verifică dacă e în aceeași rețea Wi-Fi.</string>
     <string name="link_tv_linked">Televizoare conectate</string>
     <string name="link_tv_sub">Pentru aplicația de pe Android TV sau Google TV</string>
-    <string name="tv_type_app">Aplicația Universal TV Cast pe televizor</string>
+    <string name="tv_type_app">Aplicația Tivicast pe televizor</string>
     <string name="dl_channel">Descărcări</string>
     <string name="dl_copying">Se descarcă… %1$d %%</string>
     <string name="dl_converting">Versiune mai ușoară… %1$d %%</string>

@@ -368,7 +368,7 @@ object Dlna {
             append("<item id=\"tvcast\" parentID=\"0\" restricted=\"1\">")
             append("<dc:title>").append(esc(title)).append("</dc:title>")
             append("<upnp:class>$cls</upnp:class>")
-            append("<dc:creator>Universal TV Cast</dc:creator>")
+            append("<dc:creator>Tivicast</dc:creator>")
             if (artUrl != null) {
                 append("<upnp:albumArtURI dlna:profileID=\"JPEG_SM\">").append(esc(artUrl)).append("</upnp:albumArtURI>")
             }

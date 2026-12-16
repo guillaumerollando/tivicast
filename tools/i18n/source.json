@@ -41,8 +41,8 @@
    "fr": "Aucune télé trouvée"
   },
   "tv_none_body": {
-   "en": "Turn on your TV and check that your phone is on the same Wi-Fi network. Universal TV Cast works with TVs that support DLNA (most Philips, Samsung, LG, Sony, Panasonic, Hisense…).",
-   "fr": "Allume ta télé et vérifie que ton téléphone est sur le même Wi-Fi. Universal TV Cast fonctionne avec les télés compatibles DLNA (la plupart des Philips, Samsung, LG, Sony, Panasonic, Hisense…)."
+   "en": "Turn on your TV and check that your phone is on the same Wi-Fi network. Tivicast works with TVs that support DLNA (most Philips, Samsung, LG, Sony, Panasonic, Hisense…).",
+   "fr": "Allume ta télé et vérifie que ton téléphone est sur le même Wi-Fi. Tivicast fonctionne avec les télés compatibles DLNA (la plupart des Philips, Samsung, LG, Sony, Panasonic, Hisense…)."
   },
   "tv_add_ip": {
    "en": "Add a TV by IP address",
@@ -165,24 +165,24 @@
    "fr": "Pas de sous-titres"
   },
   "help_subs_body": {
-   "en": "Universal TV Cast finds subtitles automatically from the video name and picks your language. On Google Cast TVs they appear directly. On other TVs, it builds them into MP4 videos (setting “Built-in subtitles”). For other formats on those TVs, choose a version of the video with built-in subtitles.",
-   "fr": "Universal TV Cast trouve les sous-titres tout seul à partir du nom de la vidéo et choisit ta langue. Sur les télés Google Cast, ils s’affichent directement. Sur les autres, l’appli les intègre aux vidéos MP4 (réglage « Sous-titres intégrés »). Pour les autres formats sur ces télés, prends une version de la vidéo avec sous-titres intégrés."
+   "en": "Tivicast finds subtitles automatically from the video name and picks your language. On Google Cast TVs they appear directly. On other TVs, it builds them into MP4 videos (setting “Built-in subtitles”). For other formats on those TVs, choose a version of the video with built-in subtitles.",
+   "fr": "Tivicast trouve les sous-titres tout seul à partir du nom de la vidéo et choisit ta langue. Sur les télés Google Cast, ils s’affichent directement. Sur les autres, l’appli les intègre aux vidéos MP4 (réglage « Sous-titres intégrés »). Pour les autres formats sur ces télés, prends une version de la vidéo avec sous-titres intégrés."
   },
   "help_hdmi_title": {
    "en": "The TV switches input at the end",
    "fr": "La télé change de source à la fin"
   },
   "help_hdmi_body": {
-   "en": "Some TVs go back to their last input (HDMI) when a video ends or is stopped. Universal TV Cast shows its waiting screen on the TV instead, so the next video starts faster. To free the TV, disconnect it.",
-   "fr": "Certaines télés repassent sur leur dernière entrée (HDMI) quand une vidéo se termine ou est arrêtée. Universal TV Cast affiche à la place son écran d’attente sur la télé : la vidéo suivante démarre plus vite. Pour libérer la télé, déconnecte-la."
+   "en": "Some TVs go back to their last input (HDMI) when a video ends or is stopped. Tivicast shows its waiting screen on the TV instead, so the next video starts faster. To free the TV, disconnect it.",
+   "fr": "Certaines télés repassent sur leur dernière entrée (HDMI) quand une vidéo se termine ou est arrêtée. Tivicast affiche à la place son écran d’attente sur la télé : la vidéo suivante démarre plus vite. Pour libérer la télé, déconnecte-la."
   },
   "help_sleep_title": {
    "en": "Playback stops when the phone screen turns off",
    "fr": "La lecture s’arrête quand l’écran du téléphone s’éteint"
   },
   "help_sleep_body": {
-   "en": "Let Universal TV Cast run in the background.",
-   "fr": "Autorise Universal TV Cast à tourner en arrière-plan."
+   "en": "Let Tivicast run in the background.",
+   "fr": "Autorise Tivicast à tourner en arrière-plan."
   },
   "help_title": {
    "en": "Help",
@@ -313,8 +313,8 @@
    "fr": "Depuis une autre appli"
   },
   "home_other_body": {
-   "en": "In your video app, choose “External player”, “Open with” or “Share”, then Universal TV Cast.",
-   "fr": "Dans ton appli vidéo, choisis « Lecteur externe », « Ouvrir avec » ou « Partager », puis Universal TV Cast."
+   "en": "In your video app, choose “External player”, “Open with” or “Share”, then Tivicast.",
+   "fr": "Dans ton appli vidéo, choisis « Lecteur externe », « Ouvrir avec » ou « Partager », puis Tivicast."
   },
   "home_bookmarks": {
    "en": "Bookmarks",
@@ -529,8 +529,8 @@
    "fr": "Version %1$s"
   },
   "about_body": {
-   "en": "Universal TV Cast is free, with no ads and no tracking. Everything stays on your phone.",
-   "fr": "Universal TV Cast est gratuit, sans pub et sans pistage. Tout reste sur ton téléphone."
+   "en": "Tivicast is free, with no ads and no tracking. Everything stays on your phone.",
+   "fr": "Tivicast est gratuit, sans pub et sans pistage. Tout reste sur ton téléphone."
   },
   "about_made_by": {
    "en": "Made with care by",
@@ -1096,8 +1096,8 @@
    "fr": "Aucune chaîne trouvée"
   },
   "iptv_note": {
-   "en": "Channels come from the list you import: Universal TV Cast doesn’t provide any.",
-   "fr": "Les chaînes viennent de la liste que tu importes : Universal TV Cast n’en fournit aucune."
+   "en": "Channels come from the list you import: Tivicast doesn’t provide any.",
+   "fr": "Les chaînes viennent de la liste que tu importes : Tivicast n’en fournit aucune."
   },
   "link_dialog_note": {
    "en": "A video, a live stream or a channel list (.m3u).",
@@ -1388,8 +1388,8 @@
    "fr": "Ta télécommande dans les notifications"
   },
   "tip_notif_body": {
-   "en": "While a video plays, Universal TV Cast shows its controls (pause, ±10 s, stop) in your notifications and on the lock screen, so you can control the TV without opening the app. Nothing else: never ads, never messages.",
-   "fr": "Pendant la lecture, Universal TV Cast affiche ses commandes (pause, ±10 s, arrêt) dans tes notifications et sur l’écran verrouillé, pour piloter la télé sans rouvrir l’appli. Rien d’autre : jamais de pub, jamais de message."
+   "en": "While a video plays, Tivicast shows its controls (pause, ±10 s, stop) in your notifications and on the lock screen, so you can control the TV without opening the app. Nothing else: never ads, never messages.",
+   "fr": "Pendant la lecture, Tivicast affiche ses commandes (pause, ±10 s, arrêt) dans tes notifications et sur l’écran verrouillé, pour piloter la télé sans rouvrir l’appli. Rien d’autre : jamais de pub, jamais de message."
   },
   "action_notif_allow": {
    "en": "Show the remote",
@@ -1592,8 +1592,8 @@
    "fr": "Pack soutien"
   },
   "pack_body": {
-   "en": "Universal TV Cast is free, ad-free, and will stay that way. The supporter pack adds a few style touches and helps the studio keep going.",
-   "fr": "Universal TV Cast est gratuite, sans pub, et le restera. Le pack soutien ajoute des touches de style et aide le studio à continuer."
+   "en": "Tivicast is free, ad-free, and will stay that way. The supporter pack adds a few style touches and helps the studio keep going.",
+   "fr": "Tivicast est gratuite, sans pub, et le restera. Le pack soutien ajoute des touches de style et aide le studio à continuer."
   },
   "pack_buy": {
    "en": "Support · %1$s",
@@ -1815,8 +1815,8 @@
    "fr": "Impossible d’aller au bout. Essaie un autre emplacement."
   },
   "backup_bad_file": {
-   "en": "This file isn’t a Universal TV Cast backup.",
-   "fr": "Ce fichier n’est pas une sauvegarde de Universal TV Cast."
+   "en": "This file isn’t a Tivicast backup.",
+   "fr": "Ce fichier n’est pas une sauvegarde de Tivicast."
   },
   "amb_title": {
    "en": "Ambiance",
@@ -2033,8 +2033,8 @@
    "fr": "Réessayer"
   },
   "tv_pair_step1": {
-   "en": "Open Universal TV Cast on your phone, on the same Wi-Fi",
-   "fr": "Ouvre Universal TV Cast sur ton téléphone, sur le même Wi-Fi"
+   "en": "Open Tivicast on your phone, on the same Wi-Fi",
+   "fr": "Ouvre Tivicast sur ton téléphone, sur le même Wi-Fi"
   },
   "tv_pair_step2": {
    "en": "In the settings, tap “Link a TV”",
@@ -2085,8 +2085,8 @@
    "fr": "Relier une télé"
   },
   "link_tv_hint": {
-   "en": "Open Universal TV Cast on your Android TV, choose “Link my phone”, then type the code shown here.",
-   "fr": "Ouvre Universal TV Cast sur ta télé Android, choisis « Relier mon téléphone », puis tape ici le code affiché."
+   "en": "Open Tivicast on your Android TV, choose “Link my phone”, then type the code shown here.",
+   "fr": "Ouvre Tivicast sur ta télé Android, choisis « Relier mon téléphone », puis tape ici le code affiché."
   },
   "link_tv_searching": {
    "en": "Looking for TVs with the app…",
@@ -2121,8 +2121,8 @@
    "fr": "Envoyée à la télé : elle la lit."
   },
   "tv_type_app": {
-   "en": "Universal TV Cast app on the TV",
-   "fr": "Appli Universal TV Cast sur la télé"
+   "en": "Tivicast app on the TV",
+   "fr": "Appli Tivicast sur la télé"
   }
  },
  "plurals": {

@@ -1,6 +1,6 @@
 Preia din nou controlul televizorului tău.
 
-Telefonul tău, televizorul tău, nimic între ele. Universal TV Cast trimite pe televizor videoclipuri de pe web, filme de pe NAS-ul tău, canale în direct și fotografiile tale. Fără reclame, fără cont, nimic de plătit pentru proiectare.
+Telefonul tău, televizorul tău, nimic între ele. Tivicast trimite pe televizor videoclipuri de pe web, filme de pe NAS-ul tău și fotografiile tale. Fără reclame, fără cont, nimic de plătit pentru proiectare.
 
 Fără reclame. Fără cont. Fără urmărire. Open source.
 
@@ -19,9 +19,6 @@ Un catalog de filme gratuite (Blender Foundation, clasice din domeniul public), 
 ★ Videoclipuri de pe web, direct pe televizor
 Deschide un site în browserul integrat: aplicația detectează videoclipul și îl trimite pe televizor. Reclamele și ferestrele pop-up sunt blocate. Fluxurile cu care multe televizoare au probleme (HLS, DASH) sunt reasamblate din mers.
 
-★ Canale în direct
-Canalele gratuite din țara ta sau propria ta listă (M3U, Xtream), cu filmele și serialele ei. Ghid TV, zapping rapid, pauză în direct. Aplicația nu furnizează niciun canal și niciun film plătit.
-
 ★ Toată familia
 Un profil pentru fiecare: fiecare cu „Continuă” al lui și videoclipurile vizionate. Profil de copil: doar filme potrivite vârstei.
 
@@ -30,6 +27,9 @@ Redare, pauză, ±10 s, bară de derulare, volumul televizorului din butoanele t
 
 ★ Și în plus
 Fotografiile și videoclipurile tale ca prezentare, „Deschide cu” sau „Distribuie” din alte aplicații, favorite și widgeturi pe ecranul de pornire.
+
+★ Canalele gratuite din țara ta
+Canalele gratuite din țara ta sau propria ta listă (M3U), cu filmele și serialele ei. Ghid TV, zapping rapid, pauză în direct. Aplicația nu furnizează niciun canal și niciun film plătit.
 
 ★ Atmosferă: televizorul tău devine o ramă vie
 Fotografii frumoase cu licență liberă, cu ora și un radio pe fundal, sau vizualizatoare care dansează pe muzică (aurora boreală, synthwave, caleidoscop…).
@@ -43,4 +43,4 @@ Nimic util nu depinde de el: aplicația rămâne completă. O achiziție unică 
 • Un videoclip nu rulează pe televizor? Unele televizoare nu citesc toate formatele (HEVC, AV1, unele formate audio). Atunci rulează pe telefon.
 
 Realizat de Rollando Studio. Simplu, eficient, de calitate.
-Universal TV Cast este o aplicație independentă, fără legătură cu producătorii de televizoare sau cu site-urile pe care le vizitezi. Ești responsabil pentru conținutul pe care îl redai.
+Tivicast este o aplicație independentă, fără legătură cu producătorii de televizoare sau cu site-urile pe care le vizitezi. Ești responsabil pentru conținutul pe care îl redai.

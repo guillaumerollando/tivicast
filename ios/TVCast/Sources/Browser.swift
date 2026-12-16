@@ -374,7 +374,7 @@ struct BrowserView: View {
         var c = URLComponents()
         c.scheme = "mailto"
         c.path = AppLinks.support
-        c.queryItems = [URLQueryItem(name: "subject", value: "[Site] Universal TV Cast \(AppLinks.version) iOS"),
+        c.queryItems = [URLQueryItem(name: "subject", value: "[Site] Tivicast \(AppLinks.version) iOS"),
                         URLQueryItem(name: "body", value: "\(tr("report_intro"))\n\n\n————————\n\(model.address)")]
         if let u = c.url { UIApplication.shared.open(u) }
     }

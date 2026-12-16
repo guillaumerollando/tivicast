@@ -4,7 +4,7 @@
     <string name="settings_rate">Valorar la app</string>
     <string name="settings_rate_sub">Una reseña ayuda a que otros la encuentren</string>
     <string name="pack_title">Pack de apoyo</string>
-    <string name="pack_body">Universal TV Cast es gratuita, sin anuncios, y lo seguirá siendo. El pack de apoyo añade toques de estilo y ayuda al estudio a seguir.</string>
+    <string name="pack_body">Tivicast es gratuita, sin anuncios, y lo seguirá siendo. El pack de apoyo añade toques de estilo y ayuda al estudio a seguir.</string>
     <string name="pack_buy">Apoyar · %1$s</string>
     <string name="pack_buy_noprice">Apoyar</string>
     <string name="pack_once">Compra única, sin suscripción.</string>
@@ -17,7 +17,7 @@
     <string name="tv_stuck_title">No consigo reproducir este vídeo aquí</string>
     <string name="tv_stuck_body">Esta vez no responde desde la tele. Prueba desde tu móvil.</string>
     <string name="tv_retry">Reintentar</string>
-    <string name="tv_pair_step1">Abre Universal TV Cast en tu móvil, en la misma Wi-Fi</string>
+    <string name="tv_pair_step1">Abre Tivicast en tu móvil, en la misma Wi-Fi</string>
     <string name="tv_pair_step2">En los ajustes, toca «Vincular una tele»</string>
     <string name="tv_pair_step3">Escribe este código</string>
     <string name="tv_pair_later">Más tarde</string>

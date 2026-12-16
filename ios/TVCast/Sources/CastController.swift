@@ -255,7 +255,7 @@ final class CastController: ObservableObject {
         lastTvId = nil
     }
 
-    /// Télé reliée choisie (appli Universal TV Cast sur une télé Android) : elle lit la vidéo elle-même.
+    /// Télé reliée choisie (appli Tivicast sur une télé Android) : elle lit la vidéo elle-même.
     func chooseLinked() {
         if active { stopTv() }
         selected = nil

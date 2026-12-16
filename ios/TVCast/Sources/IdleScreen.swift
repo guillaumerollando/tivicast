@@ -43,8 +43,7 @@ enum IdleScreen {
                 let h = (s as NSString).size(withAttributes: a).height
                 (s as NSString).draw(in: CGRect(x: 0, y: y - h * 0.8, width: size.width, height: h + 10), withAttributes: a)
             }
-            draw("UNIVERSAL", 520, UIFont(name: "InterDisplay-ExtraBold", size: 40) ?? .boldSystemFont(ofSize: 40), accent, kern: 14)
-            draw("TV Cast", 680, UIFont(name: "InterDisplay-ExtraBold", size: 150) ?? .boldSystemFont(ofSize: 150), UIColor(Palette.onSurface), kern: -3)
+            draw("Tivicast", 650, UIFont(name: "InterDisplay-ExtraBold", size: 150) ?? .boldSystemFont(ofSize: 150), UIColor(Palette.onSurface), kern: -3)
             draw(tr("tv_idle_line"), 800, UIFont(name: "Inter-Regular", size: 44) ?? .systemFont(ofSize: 44), UIColor(Palette.muted))
             // Signature du studio en bas, petite et discrète.
             if let studio = UIImage(named: "RollandoStudio") {

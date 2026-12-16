@@ -1,6 +1,6 @@
 Neem de controle over je tv terug.
 
-Je telefoon, je tv, niets ertussen. Universal TV Cast stuurt video's van het web, films van je NAS, live zenders en je foto's naar je tv. Geen reclame, geen account, niets te betalen om te casten.
+Je telefoon, je tv, niets ertussen. Tivicast stuurt video's van het web, films van je NAS en je foto's naar je tv. Geen reclame, geen account, niets te betalen om te casten.
 
 Geen reclame. Geen account. Geen tracking. Open source.
 
@@ -19,9 +19,6 @@ Een catalogus met gratis films (Blender Foundation, klassiekers uit het publieke
 ★ Video's van het web, rechtstreeks op de tv
 Open een site in de ingebouwde browser: de app vindt de video en stuurt hem naar de tv. Advertenties en pop-ups geblokkeerd. Streams waar veel tv's moeite mee hebben (HLS, DASH) worden direct aan elkaar gezet.
 
-★ Live zenders
-Gratis zenders uit je land, of je eigen lijst (M3U, Xtream) met de bijbehorende films en series. Programmagids, snel zappen, live pauzeren. De app levert geen zenders en geen betaalde films.
-
 ★ Het hele gezin
 Eén profiel per persoon: ieder heeft zijn eigen 'Verder kijken' en bekeken video's. Kinderprofiel: alleen films voor hun leeftijd.
 
@@ -30,6 +27,9 @@ Afspelen, pauzeren, ±10 s, zoekbalk, tv-volume met de knoppen van je telefoon, 
 
 ★ En verder
 Je foto's en video's als diashow, 'Openen met' of 'Delen' vanuit andere apps, favorieten en widgets op het startscherm.
+
+★ Gratis zenders uit je land
+Gratis zenders uit je land, of je eigen lijst (M3U) met de bijbehorende films en series. Programmagids, snel zappen, live pauzeren. De app levert geen zenders en geen betaalde films.
 
 ★ Sfeer: maak van je tv een levende fotolijst
 Mooie gratis foto's met de tijd en een radio op de achtergrond, of visualisaties die meedansen op de muziek (noorderlicht, synthwave, caleidoscoop…).
@@ -43,4 +43,4 @@ Vragen
 • Een video speelt niet af op de tv? Sommige tv's spelen niet elk formaat af (HEVC, AV1, sommige audio). Hij speelt dan af op je telefoon.
 
 Gemaakt door Rollando Studio. Eenvoudig, efficiënt, kwaliteit.
-Universal TV Cast is een onafhankelijke app, niet verbonden aan tv-fabrikanten of de websites die je bezoekt. Je bent zelf verantwoordelijk voor de content die je afspeelt.
+Tivicast is een onafhankelijke app, niet verbonden aan tv-fabrikanten of de websites die je bezoekt. Je bent zelf verantwoordelijk voor de content die je afspeelt.

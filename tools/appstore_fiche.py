@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Fiche App Store de Universal TV Cast par l'API App Store Connect (clé dans ~/Dev/Utils/apple/).
+"""Fiche App Store de Tivicast par l'API App Store Connect (clé dans ~/Dev/Utils/apple/).
 
   python3 tools/appstore_fiche.py textes      # store/metadata/ios/<langue>/ → nom, sous-titre, description, mots-clés…
   python3 tools/appstore_fiche.py reglages    # version, catégories, copyright, classification, prix gratuit, pays

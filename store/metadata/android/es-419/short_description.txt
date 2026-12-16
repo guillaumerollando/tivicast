@@ -1,1 +1,1 @@
-Tu TV, liberada: videos web, películas del NAS, canales, fotos. Sin anuncios.
+Envía películas del NAS (SMB, DLNA), fotos y videos web a tu TV. Sin anuncios.

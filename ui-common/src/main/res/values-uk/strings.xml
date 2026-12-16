@@ -58,7 +58,7 @@
     <string name="settings_rate">Оцінити застосунок</string>
     <string name="settings_rate_sub">Відгук допоможе іншим його знайти</string>
     <string name="pack_title">Пакет підтримки</string>
-    <string name="pack_body">Universal TV Cast безкоштовний, без реклами і таким залишиться. Пакет підтримки додає трохи стилю й допомагає студії працювати далі.</string>
+    <string name="pack_body">Tivicast безкоштовний, без реклами і таким залишиться. Пакет підтримки додає трохи стилю й допомагає студії працювати далі.</string>
     <string name="pack_buy">Підтримати · %1$s</string>
     <string name="pack_buy_noprice">Підтримати</string>
     <string name="pack_once">Разова покупка, без підписки.</string>
@@ -88,7 +88,7 @@
     <string name="tv_stuck_title">Не вдається відтворити це відео тут</string>
     <string name="tv_stuck_body">Цього разу воно не відповідає з телевізора. Спробуй з телефона.</string>
     <string name="tv_retry">Повторити</string>
-    <string name="tv_pair_step1">Відкрий Universal TV Cast на телефоні в тій самій мережі Wi-Fi</string>
+    <string name="tv_pair_step1">Відкрий Tivicast на телефоні в тій самій мережі Wi-Fi</string>
     <string name="tv_pair_step2">У налаштуваннях натисни «Під’єднати телевізор»</string>
     <string name="tv_pair_step3">Введи цей код</string>
     <string name="tv_pair_later">Пізніше</string>

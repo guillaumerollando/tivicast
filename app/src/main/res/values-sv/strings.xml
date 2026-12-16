@@ -10,7 +10,7 @@
     <string name="tv_searching">Söker…</string>
     <string name="tv_search_again">Sök igen</string>
     <string name="tv_none_title">Ingen tv hittades</string>
-    <string name="tv_none_body">Slå på tv:n och kontrollera att telefonen är på samma Wi-Fi-nätverk. Universal TV Cast fungerar med tv-apparater som stöder DLNA (de flesta från Philips, Samsung, LG, Sony, Panasonic, Hisense …).</string>
+    <string name="tv_none_body">Slå på tv:n och kontrollera att telefonen är på samma Wi-Fi-nätverk. Tivicast fungerar med tv-apparater som stöder DLNA (de flesta från Philips, Samsung, LG, Sony, Panasonic, Hisense …).</string>
     <string name="tv_add_ip">Lägg till en tv med IP-adress</string>
     <string name="tv_ip_label">Tv:ns IP-adress</string>
     <string name="tv_ip_help">Du hittar den i tv:ns nätverksinställningar.</string>
@@ -32,11 +32,11 @@
     <string name="help_format_title">”Filen stöds inte” på tv:n</string>
     <string name="help_format_body">Tv:n kan inte läsa det här formatet: ofta HEVC/x265 (formatet för många mobilvideor), DTS-ljud eller MKV på äldre tv-apparater. Prova en annan källa eller kvalitet; för mobilvideor, filma i läget ”H.264” eller ”Mest kompatibel”.</string>
     <string name="help_subs_title">Inga undertexter</string>
-    <string name="help_subs_body">Universal TV Cast hittar undertexter automatiskt utifrån videons namn och väljer ditt språk. På Google Cast-tv visas de direkt. På andra tv-apparater bäddas de in i MP4-videor (inställningen ”Inbäddade undertexter”). För andra format på de tv-apparaterna, välj en version av videon med inbäddade undertexter.</string>
+    <string name="help_subs_body">Tivicast hittar undertexter automatiskt utifrån videons namn och väljer ditt språk. På Google Cast-tv visas de direkt. På andra tv-apparater bäddas de in i MP4-videor (inställningen ”Inbäddade undertexter”). För andra format på de tv-apparaterna, välj en version av videon med inbäddade undertexter.</string>
     <string name="help_hdmi_title">Tv:n byter ingång i slutet</string>
-    <string name="help_hdmi_body">Vissa tv-apparater går tillbaka till sin senaste ingång (HDMI) när en video slutar eller stoppas. Universal TV Cast visar i stället sin vänteskärm på tv:n, så nästa video startar snabbare. Koppla från tv:n för att frigöra den.</string>
+    <string name="help_hdmi_body">Vissa tv-apparater går tillbaka till sin senaste ingång (HDMI) när en video slutar eller stoppas. Tivicast visar i stället sin vänteskärm på tv:n, så nästa video startar snabbare. Koppla från tv:n för att frigöra den.</string>
     <string name="help_sleep_title">Uppspelningen stoppas när telefonens skärm släcks</string>
-    <string name="help_sleep_body">Låt Universal TV Cast köras i bakgrunden.</string>
+    <string name="help_sleep_body">Låt Tivicast köras i bakgrunden.</string>
     <string name="help_title">Hjälp</string>
     <string name="cd_help">Hjälp</string>
     <string name="action_help">Hjälp</string>
@@ -62,7 +62,7 @@
     <string name="home_subtitle">Gratis. Ingen reklam. Ingen spårning.</string>
     <string name="home_link">Klistra in en länk</string>
     <string name="home_other_title">Från en annan app</string>
-    <string name="home_other_body">Välj ”Extern spelare”, ”Öppna med” eller ”Dela” i din videoapp och sedan Universal TV Cast.</string>
+    <string name="home_other_body">Välj ”Extern spelare”, ”Öppna med” eller ”Dela” i din videoapp och sedan Tivicast.</string>
     <string name="home_bookmarks">Bokmärken</string>
     <string name="link_dialog_title">Klistra in en länk</string>
     <string name="action_cancel">Avbryt</string>
@@ -100,7 +100,7 @@
     <string name="settings_continuous">Kontinuerligt läge som standard</string>
     <string name="settings_continuous_sub">För strömningssajter (HLS). Fungerar med nästan alla tv-apparater.</string>
     <string name="settings_clear">Rensa uppspelningshistorik</string>
-    <string name="about_body">Universal TV Cast är gratis, utan reklam och utan spårning. Allt stannar på din telefon.</string>
+    <string name="about_body">Tivicast är gratis, utan reklam och utan spårning. Allt stannar på din telefon.</string>
     <string name="phase_tv_waiting">Vänteskärm på tv:n</string>
     <string name="subs_delay">Synkning</string>
     <string name="subs_delay_hint">Visas undertexterna före rösten? Tryck på +. Efter rösten? Tryck på −. Videon väntar pausad medan du justerar.</string>
@@ -230,7 +230,7 @@
     <string name="iptv_err_not_list">Den här länken är inte en kanallista.</string>
     <string name="iptv_err_load">Kunde inte läsa in listan. Kontrollera adressen och din anslutning.</string>
     <string name="iptv_none_found">Ingen kanal hittades</string>
-    <string name="iptv_note">Kanalerna kommer från listan du importerar: Universal TV Cast tillhandahåller inga.</string>
+    <string name="iptv_note">Kanalerna kommer från listan du importerar: Tivicast tillhandahåller inga.</string>
     <string name="link_dialog_note">En video, en livesändning eller en kanallista.</string>
     <string name="bookmark_followed_series">Du följer ”%1$s”: bokmärket flyttas till varje avsnitt du tittar på.</string>
     <string name="bookmark_added">”%1$s” har lagts till i favoriter.</string>
@@ -305,7 +305,7 @@
     <string name="net_help_nas_title">NAS eller router med disk</string>
     <string name="net_help_nas">Slå på dess ”mediaserver” (DLNA eller UPnP) i inställningarna: den dyker upp här av sig själv, utan lösenord. Delade mappar fungerar också, med ditt NAS-konto.</string>
     <string name="tip_notif_title">Fjärrkontrollen i aviseringarna</string>
-    <string name="tip_notif_body">Under uppspelning visar Universal TV Cast sina knappar (paus, ±10 s, stopp) i aviseringarna och på låsskärmen, så att du kan styra tv:n utan att öppna appen. Inget annat: aldrig reklam, aldrig meddelanden.</string>
+    <string name="tip_notif_body">Under uppspelning visar Tivicast sina knappar (paus, ±10 s, stopp) i aviseringarna och på låsskärmen, så att du kan styra tv:n utan att öppna appen. Inget annat: aldrig reklam, aldrig meddelanden.</string>
     <string name="action_notif_allow">Visa fjärrkontrollen</string>
     <string name="action_no_thanks">Nej tack</string>
     <string name="net_help_linux">Enklast: Inställningar → Delning → slå på ”Mediadelning” och välj mappar; datorn dyker upp här av sig själv. (Saknas MP4-videor: installera gstreamer1.0-plugins-good och gstreamer1.0-libav.)\nEller som i Windows: Filer → högerklicka på mappen → ”Delning i lokalt nätverk”, och ange ett delningslösenord en gång (sudo smbpasswd -a ditt_namn).</string>
@@ -384,7 +384,7 @@
     <string name="backup_restore_go">Återställ</string>
     <string name="backup_done">Säkerhetskopian sparad</string>
     <string name="backup_failed">Det gick inte att slutföra. Prova en annan plats.</string>
-    <string name="backup_bad_file">Den här filen är ingen säkerhetskopia av Universal TV Cast.</string>
+    <string name="backup_bad_file">Den här filen är ingen säkerhetskopia av Tivicast.</string>
     <string name="amb_sub">Gör tv:n till en levande ram: vackra bilder som glider förbi, klockan och radio om du vill.</string>
     <string name="amb_photos">Foton</string>
     <string name="amb_music">Musik</string>
@@ -468,7 +468,7 @@
     <string name="search_src_videos">Mina videor (NAS, dator)</string>
     <string name="search_src_tv">TV-kanaler (just nu)</string>
     <string name="link_tv_title">Koppla en tv</string>
-    <string name="link_tv_hint">Öppna Universal TV Cast på din Android-tv, välj ”Koppla min telefon” och skriv koden som visas här.</string>
+    <string name="link_tv_hint">Öppna Tivicast på din Android-tv, välj ”Koppla min telefon” och skriv koden som visas här.</string>
     <string name="link_tv_searching">Letar efter tv-apparater med appen…</string>
     <string name="link_tv_code">Koden som visas på tv:n</string>
     <string name="link_tv_ok">Tv kopplad: %1$s</string>
@@ -476,7 +476,7 @@
     <string name="link_tv_unreachable">Tv:n svarar inte. Kontrollera att den är på samma wifi.</string>
     <string name="link_tv_linked">Kopplade tv-apparater</string>
     <string name="link_tv_sub">För appen på din Android TV eller Google TV</string>
-    <string name="tv_type_app">Universal TV Cast-appen på tv:n</string>
+    <string name="tv_type_app">Tivicast-appen på tv:n</string>
     <string name="dl_channel">Nedladdningar</string>
     <string name="dl_copying">Laddar ned… %1$d %%</string>
     <string name="dl_converting">Lättare version… %1$d %%</string>

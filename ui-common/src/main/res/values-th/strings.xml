@@ -58,7 +58,7 @@
     <string name="settings_rate">ให้คะแนนแอป</string>
     <string name="settings_rate_sub">รีวิวช่วยให้คนอื่นค้นพบแอปนี้</string>
     <string name="pack_title">แพ็กสนับสนุน</string>
-    <string name="pack_body">Universal TV Cast ใช้ฟรี ไม่มีโฆษณา และจะเป็นเช่นนี้ต่อไป แพ็กสนับสนุนเพิ่มลูกเล่นด้านสไตล์และช่วยให้สตูดิโอไปต่อได้</string>
+    <string name="pack_body">Tivicast ใช้ฟรี ไม่มีโฆษณา และจะเป็นเช่นนี้ต่อไป แพ็กสนับสนุนเพิ่มลูกเล่นด้านสไตล์และช่วยให้สตูดิโอไปต่อได้</string>
     <string name="pack_buy">สนับสนุน · %1$s</string>
     <string name="pack_buy_noprice">สนับสนุน</string>
     <string name="pack_once">ซื้อครั้งเดียว ไม่มีการสมัครสมาชิก</string>
@@ -88,7 +88,7 @@
     <string name="tv_stuck_title">เล่นวิดีโอนี้ที่นี่ไม่ได้</string>
     <string name="tv_stuck_body">ครั้งนี้ไม่ตอบสนองจากทีวี ลองจากโทรศัพท์ของคุณ</string>
     <string name="tv_retry">ลองอีกครั้ง</string>
-    <string name="tv_pair_step1">เปิด Universal TV Cast ในโทรศัพท์ที่ใช้ Wi-Fi เดียวกัน</string>
+    <string name="tv_pair_step1">เปิด Tivicast ในโทรศัพท์ที่ใช้ Wi-Fi เดียวกัน</string>
     <string name="tv_pair_step2">ในการตั้งค่า แตะ “เชื่อมต่อทีวี”</string>
     <string name="tv_pair_step3">พิมพ์รหัสนี้</string>
     <string name="tv_pair_later">ภายหลัง</string>

@@ -4,7 +4,7 @@
     <string name="settings_rate">App beoordelen</string>
     <string name="settings_rate_sub">Een review helpt anderen hem te vinden</string>
     <string name="pack_title">Steunpakket</string>
-    <string name="pack_body">Universal TV Cast is gratis, zonder reclame, en blijft dat. Het steunpakket voegt wat stijl toe en helpt de studio verder te gaan.</string>
+    <string name="pack_body">Tivicast is gratis, zonder reclame, en blijft dat. Het steunpakket voegt wat stijl toe en helpt de studio verder te gaan.</string>
     <string name="pack_buy">Steunen · %1$s</string>
     <string name="pack_buy_noprice">Steunen</string>
     <string name="pack_once">Eenmalige aankoop, geen abonnement.</string>
@@ -17,7 +17,7 @@
     <string name="tv_stuck_title">Ik kan deze video hier niet afspelen</string>
     <string name="tv_stuck_body">Hij reageert deze keer niet vanaf de tv. Probeer het via je telefoon.</string>
     <string name="tv_retry">Opnieuw</string>
-    <string name="tv_pair_step1">Open Universal TV Cast op je telefoon, op hetzelfde wifi</string>
+    <string name="tv_pair_step1">Open Tivicast op je telefoon, op hetzelfde wifi</string>
     <string name="tv_pair_step2">Tik in de instellingen op ‘Tv koppelen’</string>
     <string name="tv_pair_step3">Typ deze code</string>
     <string name="tv_pair_later">Later</string>

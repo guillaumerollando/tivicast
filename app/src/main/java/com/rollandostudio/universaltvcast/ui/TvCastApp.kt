@@ -1,5 +1,8 @@
 package com.rollandostudio.universaltvcast.ui
 
+import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.SpanStyle
 import com.rollandostudio.universaltvcast.data.Resolver
 import android.content.Intent
 import android.net.Uri
@@ -210,7 +213,7 @@ fun TvCastApp() {
         containerColor = Color.Transparent,
         contentColor = MaterialTheme.colorScheme.onBackground,
         topBar = {
-            // Barre maison : le nom en deux étages (« UNIVERSAL » au-dessus de « TV Cast ») reste compact ;
+            // Barre maison : le nom (« Tivi » clair, « cast » à la couleur d'accent) reste compact ;
             // c'est le nom de la télé qui se raccourcit.
             // Navigateur : pas d'en-tête d'appli, toute la place pour le site (la barre d'onglets permet d'en sortir).
             if (tab != Tab.BROWSER) AppHeader(top, bars.header, onTvs = { showTvs = true }, onSettings = { showSettings = true })
@@ -266,7 +269,7 @@ fun TvCastApp() {
 }
 
 /**
- * L'en-tête de l'appli : le nom en deux étages (« UNIVERSAL » au-dessus de « TV Cast ») reste compact ; c'est le nom de
+ * L'en-tête de l'appli : le nom (« Tivi » clair, « cast » à la couleur d'accent) reste compact ; c'est le nom de
  * la télé qui se raccourcit. [hidden] : part cachée par le défilement (0 à 1), la barre glisse vers le haut et s'efface.
  */
 @Composable
@@ -281,17 +284,14 @@ private fun AppHeader(top: AppTop, hidden: Float, onTvs: () -> Unit, onSettings:
                 Icon(painterResource(CoreR.drawable.ic_logo), null, Modifier.size(30.dp), tint = MaterialTheme.colorScheme.primary)
                 Spacer(Modifier.width(8.dp))
                 val appName = stringResource(CoreR.string.app_name)
-                Column(Modifier.clearAndSetSemantics { heading(); contentDescription = appName }) {
-                    Text(
-                        "UNIVERSAL", maxLines = 1, softWrap = false,
-                        color = MaterialTheme.colorScheme.primary,
-                        style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp, lineHeight = 11.sp, letterSpacing = 2.2.sp),
-                    )
-                    Text(
-                        "TV Cast", maxLines = 1, softWrap = false,
-                        style = MaterialTheme.typography.headlineSmall.copy(fontSize = 23.sp, lineHeight = 24.sp),
-                    )
-                }
+                Text(
+                    buildAnnotatedString {
+                        append("Tivi")
+                        withStyle(SpanStyle(color = MaterialTheme.colorScheme.primary)) { append("cast") }
+                    },
+                    Modifier.clearAndSetSemantics { heading(); contentDescription = appName }, maxLines = 1, softWrap = false,
+                    style = MaterialTheme.typography.headlineSmall.copy(fontSize = 25.sp, lineHeight = 28.sp),
+                )
                 Spacer(Modifier.width(12.dp))
                 Box(Modifier.weight(1f), contentAlignment = Alignment.CenterEnd) {
                     // Télé reliée choisie (appli sur la télé) : son nom, comme une télé ordinaire.

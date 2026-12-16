@@ -2,11 +2,16 @@
   <img src="store/icon-512.png" width="112" alt="">
 </p>
 
-<h1 align="center">Universal TV Cast</h1>
+<h1 align="center">Tivicast</h1>
 
 <p align="center">
   A free Android app that sends any video to any TV: DLNA / UPnP smart TVs and Google Cast, no Chromecast required.<br>
   No ads, no account, no tracking.
+</p>
+
+<p align="center">
+  <a href="https://play.google.com/store/apps/details?id=com.rollandostudio.universaltvcast"><b>Get it on Google Play</b></a><br>
+  <sub>Formerly Universal TV Cast.</sub>
 </p>
 
 <p align="center">
@@ -29,7 +34,7 @@ Most casting apps show an ad before every cast, cap videos at a few minutes unti
 subscription for basic features such as a playback queue. Many smart TVs also refuse what the phone sends them:
 an HLS stream, a site that checks its Referer, a subtitle file.
 
-Universal TV Cast does the work on the phone. It runs a small HTTP relay that adds the headers a site expects,
+Tivicast does the work on the phone. It runs a small HTTP relay that adds the headers a site expects,
 stitches HLS and DASH segments into one continuous stream the TV can read, and serves local and network files with
 byte-range support. The TV only sees a plain video URL on the local network.
 
@@ -136,7 +141,7 @@ software. As allowed by section 7 of the GPL, Rollando Studio adds the following
 
 The `libre` flavor needs no exception: it contains no non-free library.
 
-The name “Universal TV Cast”, the icon and the Play Store visuals (screenshots, banners) are not covered by this
+The name “Tivicast”, the icon and the Play Store visuals (screenshots, banners) are not covered by this
 license: do not use them for another app. Free movies shown in the screenshots are Blender Foundation open movies
 (CC BY).
 

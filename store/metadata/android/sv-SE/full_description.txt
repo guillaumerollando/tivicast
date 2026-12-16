@@ -1,6 +1,6 @@
 Ta tillbaka kontrollen över din tv.
 
-Din mobil, din tv, inget emellan. Universal TV Cast skickar webbvideor, filmer från din NAS, tv-kanaler live och dina foton till tv:n. Ingen reklam, inget konto, inget att betala för att casta.
+Din mobil, din tv, inget emellan. Tivicast skickar webbvideor, filmer från din NAS och dina foton till tv:n. Ingen reklam, inget konto, inget att betala för att casta.
 
 Ingen reklam. Inget konto. Ingen spårning. Öppen källkod.
 
@@ -19,9 +19,6 @@ En katalog med gratisfilmer (Blender Foundation, klassiker som är fria från up
 ★ Webbvideor, direkt till tv:n
 Öppna en sajt i den inbyggda webbläsaren: appen hittar videon och skickar den till tv:n. Reklam och popup-fönster blockeras. Strömmar som många tv-apparater har svårt med (HLS, DASH) sätts ihop i farten.
 
-★ Tv-kanaler live
-Gratiskanalerna i ditt land eller din egen lista (M3U, Xtream) med dess filmer och serier. Programguide, snabb zappning, paus i direktsändning. Appen tillhandahåller inga kanaler och inga betalfilmer.
-
 ★ Hela familjen
 En profil per person: alla får sin egen ”Fortsätt” och sina sedda videor. Barnprofil: bara filmer för deras ålder.
 
@@ -30,6 +27,9 @@ Spela upp, pausa, ±10 s, tidslinje, tv:ns volym med mobilens knappar, kontrolle
 
 ★ Och dessutom
 Dina foton och videor som bildspel, ”Öppna med” eller ”Dela” från andra appar, favoriter och widgetar på hemskärmen.
+
+★ Gratiskanalerna i ditt land
+Gratiskanalerna i ditt land eller din egen lista (M3U) med dess filmer och serier. Programguide, snabb zappning, paus i direktsändning. Appen tillhandahåller inga kanaler och inga betalfilmer.
 
 ★ Stämning: gör tv:n till en levande ram
 Vackra, fritt licensierade foton med klockan och en radio i bakgrunden, eller visualiserare som dansar till musiken (norrsken, synthwave, kalejdoskop…).
@@ -43,4 +43,4 @@ Frågor
 • En video spelas inte upp på tv:n? Vissa tv-apparater läser inte alla format (HEVC, AV1, vissa ljudformat). Då spelas den upp i mobilen.
 
 Gjord av Rollando Studio. Enkelt, effektivt, kvalitet.
-Universal TV Cast är en oberoende app, utan koppling till tv-tillverkare eller de webbplatser du besöker. Du ansvarar själv för innehållet du spelar upp.
+Tivicast är en oberoende app, utan koppling till tv-tillverkare eller de webbplatser du besöker. Du ansvarar själv för innehållet du spelar upp.

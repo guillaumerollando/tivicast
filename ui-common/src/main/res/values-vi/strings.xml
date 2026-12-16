@@ -58,7 +58,7 @@
     <string name="settings_rate">Đánh giá ứng dụng</string>
     <string name="settings_rate_sub">Một đánh giá giúp người khác tìm thấy ứng dụng</string>
     <string name="pack_title">Gói ủng hộ</string>
-    <string name="pack_body">Universal TV Cast miễn phí, không quảng cáo và sẽ luôn như vậy. Gói ủng hộ thêm vài nét phong cách và giúp studio tiếp tục hoạt động.</string>
+    <string name="pack_body">Tivicast miễn phí, không quảng cáo và sẽ luôn như vậy. Gói ủng hộ thêm vài nét phong cách và giúp studio tiếp tục hoạt động.</string>
     <string name="pack_buy">Ủng hộ · %1$s</string>
     <string name="pack_buy_noprice">Ủng hộ</string>
     <string name="pack_once">Mua một lần, không đăng ký định kỳ.</string>
@@ -88,7 +88,7 @@
     <string name="tv_stuck_title">Không phát được video này ở đây</string>
     <string name="tv_stuck_body">Lần này video không phản hồi từ TV. Hãy thử từ điện thoại.</string>
     <string name="tv_retry">Thử lại</string>
-    <string name="tv_pair_step1">Mở Universal TV Cast trên điện thoại, cùng mạng Wi-Fi</string>
+    <string name="tv_pair_step1">Mở Tivicast trên điện thoại, cùng mạng Wi-Fi</string>
     <string name="tv_pair_step2">Trong cài đặt, chạm “Kết nối TV”</string>
     <string name="tv_pair_step3">Nhập mã này</string>
     <string name="tv_pair_later">Để sau</string>

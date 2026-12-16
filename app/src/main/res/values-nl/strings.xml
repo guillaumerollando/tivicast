@@ -70,7 +70,7 @@
     <string name="backup_restore_go">Herstellen</string>
     <string name="backup_done">Back-up opgeslagen</string>
     <string name="backup_failed">Kon niet worden voltooid. Probeer een andere locatie.</string>
-    <string name="backup_bad_file">Dit bestand is geen back-up van Universal TV Cast.</string>
+    <string name="backup_bad_file">Dit bestand is geen back-up van Tivicast.</string>
     <string name="amb_sub">Maak van je tv een levende fotolijst: mooie foto’s, de tijd en radio als je wilt.</string>
     <string name="amb_photos">Foto’s</string>
     <string name="amb_music">Muziek</string>
@@ -93,7 +93,7 @@
     <string name="share_text">Bekijk webvideo’s en tv-zenders gratis op je grote scherm: %1$s</string>
     <string name="intent_cast_label">Casten naar tv</string>
     <string name="link_tv_title">Tv koppelen</string>
-    <string name="link_tv_hint">Open Universal TV Cast op je Android-tv, kies ‘Mijn telefoon koppelen’ en typ hier de getoonde code.</string>
+    <string name="link_tv_hint">Open Tivicast op je Android-tv, kies ‘Mijn telefoon koppelen’ en typ hier de getoonde code.</string>
     <string name="link_tv_searching">Tv’s met de app zoeken…</string>
     <string name="link_tv_code">Code op de tv</string>
     <string name="link_tv_ok">Tv gekoppeld: %1$s</string>
@@ -101,7 +101,7 @@
     <string name="link_tv_unreachable">De tv reageert niet. Controleer of hij op hetzelfde wifi zit.</string>
     <string name="link_tv_linked">Gekoppelde tv’s</string>
     <string name="link_tv_sub">Voor de app op je Android TV of Google TV</string>
-    <string name="tv_type_app">Universal TV Cast-app op de tv</string>
+    <string name="tv_type_app">Tivicast-app op de tv</string>
     <string name="tab_browser">Browser</string>
     <string name="tab_player">Afspelen</string>
     <string name="tv_choose">Kies een tv</string>
@@ -110,7 +110,7 @@
     <string name="tv_searching">Zoeken…</string>
     <string name="tv_search_again">Opnieuw zoeken</string>
     <string name="tv_none_title">Geen tv gevonden</string>
-    <string name="tv_none_body">Zet je tv aan en controleer of je telefoon op hetzelfde wifi-netwerk zit. Universal TV Cast werkt met tv\'s die DLNA ondersteunen (de meeste van Philips, Samsung, LG, Sony, Panasonic, Hisense…).</string>
+    <string name="tv_none_body">Zet je tv aan en controleer of je telefoon op hetzelfde wifi-netwerk zit. Tivicast werkt met tv\'s die DLNA ondersteunen (de meeste van Philips, Samsung, LG, Sony, Panasonic, Hisense…).</string>
     <string name="tv_add_ip">Tv toevoegen via IP-adres</string>
     <string name="tv_ip_label">IP-adres van de tv</string>
     <string name="tv_ip_help">Je vindt het in de netwerkinstellingen van de tv.</string>
@@ -122,7 +122,7 @@
     <string name="tip_self_title">Houd %1$s actief tijdens het afspelen</string>
     <string name="tip_self_body">%1$s stuurt de video door naar de tv. Als Android de app pauzeert, stopt het afspelen zodra het scherm uitgaat.</string>
     <string name="tip_notif_title">Je afstandsbediening in de meldingen</string>
-    <string name="tip_notif_body">Tijdens het afspelen toont Universal TV Cast de knoppen (pauze, ±10 s, stop) in je meldingen en op het vergrendelscherm, zodat je de tv bedient zonder de app te openen. Verder niets: nooit reclame, nooit berichten.</string>
+    <string name="tip_notif_body">Tijdens het afspelen toont Tivicast de knoppen (pauze, ±10 s, stop) in je meldingen en op het vergrendelscherm, zodat je de tv bedient zonder de app te openen. Verder niets: nooit reclame, nooit berichten.</string>
     <string name="action_notif_allow">Afstandsbediening tonen</string>
     <string name="action_no_thanks">Nee, bedankt</string>
     <string name="browser_tap_to_play">Tik op de video om te starten</string>
@@ -194,11 +194,11 @@
     <string name="help_format_title">‘Bestand niet ondersteund’ op de tv</string>
     <string name="help_format_body">De tv kan dit formaat niet lezen: vaak HEVC/x265 (het formaat van veel telefoonvideo’s), DTS-geluid of MKV op oudere tv’s. Probeer een andere bron of kwaliteit; film je eigen video’s in ‘H.264’ of ‘Meest compatibel’.</string>
     <string name="help_subs_title">Geen ondertiteling</string>
-    <string name="help_subs_body">Universal TV Cast zoekt de ondertiteling zelf op basis van de videonaam en kiest jouw taal. Op tv’s met Google Cast verschijnt ze meteen. Op andere tv’s bouwt de app ze in MP4-video’s in (instelling ‘Ingebouwde ondertiteling’). Kies voor andere formaten op die tv’s een versie met ingebouwde ondertiteling.</string>
+    <string name="help_subs_body">Tivicast zoekt de ondertiteling zelf op basis van de videonaam en kiest jouw taal. Op tv’s met Google Cast verschijnt ze meteen. Op andere tv’s bouwt de app ze in MP4-video’s in (instelling ‘Ingebouwde ondertiteling’). Kies voor andere formaten op die tv’s een versie met ingebouwde ondertiteling.</string>
     <string name="help_hdmi_title">De tv wisselt aan het eind van bron</string>
-    <string name="help_hdmi_body">Sommige tv’s gaan terug naar de laatste bron (HDMI) als een video eindigt of stopt. Universal TV Cast toont dan zijn wachtscherm op de tv, zodat de volgende video sneller start. Verbreek de verbinding om de tv vrij te geven.</string>
+    <string name="help_hdmi_body">Sommige tv’s gaan terug naar de laatste bron (HDMI) als een video eindigt of stopt. Tivicast toont dan zijn wachtscherm op de tv, zodat de volgende video sneller start. Verbreek de verbinding om de tv vrij te geven.</string>
     <string name="help_sleep_title">Het afspelen stopt als het scherm uitgaat</string>
-    <string name="help_sleep_body">Laat Universal TV Cast op de achtergrond draaien.</string>
+    <string name="help_sleep_body">Laat Tivicast op de achtergrond draaien.</string>
     <string name="help_title">Hulp</string>
     <string name="cd_help">Hulp</string>
     <string name="action_help">Hulp</string>
@@ -278,7 +278,7 @@
     <string name="home_subtitle">Gratis. Geen advertenties. Geen tracking.</string>
     <string name="home_link">Link plakken</string>
     <string name="home_other_title">Vanuit een andere app</string>
-    <string name="home_other_body">Kies in je video-app ‘Externe speler’, ‘Openen met’ of ‘Delen’ en daarna Universal TV Cast.</string>
+    <string name="home_other_body">Kies in je video-app ‘Externe speler’, ‘Openen met’ of ‘Delen’ en daarna Tivicast.</string>
     <string name="home_bookmarks">Bladwijzers</string>
     <string name="link_dialog_title">Plak een link</string>
     <string name="action_cancel">Annuleren</string>
@@ -316,7 +316,7 @@
     <string name="settings_continuous">Standaard doorlopende modus</string>
     <string name="settings_continuous_sub">Voor streamingsites (HLS). Werkt met bijna elke tv.</string>
     <string name="settings_clear">Afspeelgeschiedenis wissen</string>
-    <string name="about_body">Universal TV Cast is gratis, zonder advertenties en zonder tracking. Alles blijft op je telefoon.</string>
+    <string name="about_body">Tivicast is gratis, zonder advertenties en zonder tracking. Alles blijft op je telefoon.</string>
     <string name="phase_tv_waiting">Wachtscherm op de tv</string>
     <string name="subs_delay">Timing</string>
     <string name="subs_delay_hint">Ondertiteling vóór de stem? Tik op +. Erna? Tik op −. De video wacht gepauzeerd terwijl je instelt.</string>
@@ -518,7 +518,7 @@
     <string name="iptv_err_not_list">Deze link is geen zenderlijst.</string>
     <string name="iptv_err_load">De lijst kon niet worden geladen. Controleer het adres en je verbinding.</string>
     <string name="iptv_none_found">Geen zender gevonden</string>
-    <string name="iptv_note">De zenders komen uit de lijst die je importeert: Universal TV Cast levert er zelf geen.</string>
+    <string name="iptv_note">De zenders komen uit de lijst die je importeert: Tivicast levert er zelf geen.</string>
     <string name="link_dialog_note">Een video, een livestream of een zenderlijst.</string>
     <string name="bookmark_followed_series">‘%1$s’ gevolgd: de bladwijzer schuift mee met elke aflevering.</string>
     <string name="bookmark_added">‘%1$s’ toegevoegd aan favorieten.</string>

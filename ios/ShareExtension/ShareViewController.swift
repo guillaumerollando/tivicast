@@ -1,7 +1,7 @@
 import UIKit
 import UniformTypeIdentifiers
 
-/// « Partager → TV Cast » depuis une autre appli (Safari, une appli vidéo, Photos, Fichiers) : comme « Caster sur la
+/// « Partager → Tivicast » depuis une autre appli (Safari, une appli vidéo, Photos, Fichiers) : comme « Caster sur la
 /// télé » d'Android. Le lien (ou la vidéo, copiée dans le dossier commun) est confié à l'appli, qui s'ouvre et le lance.
 final class ShareViewController: UIViewController {
     static let group = "group.com.rollandostudio.universaltvcast"

@@ -121,10 +121,10 @@ private const val TO = "support@rollandostudio.com"
 
 /** Le mail de signalement, prérempli (sujet trié par la routine du studio, infos utiles, rien de personnel). */
 private fun reportMailto(ctx: Context): String {
-    val body = ctx.getString(R.string.report_intro) + "\n\n\n—\nUniversal TV Cast " + versionName(ctx) + " (télé)\n" +
+    val body = ctx.getString(R.string.report_intro) + "\n\n\n—\nTivicast " + versionName(ctx) + " (télé)\n" +
         "Android " + Build.VERSION.RELEASE + " · " + Build.MANUFACTURER + " " + Build.MODEL + "\n" +
         "Langue : " + java.util.Locale.getDefault().toLanguageTag()
-    return "mailto:" + TO + "?subject=" + Uri.encode("[Bug] Universal TV Cast " + versionName(ctx)) + "&body=" + Uri.encode(body)
+    return "mailto:" + TO + "?subject=" + Uri.encode("[Bug] Tivicast " + versionName(ctx)) + "&body=" + Uri.encode(body)
 }
 
 private fun versionName(ctx: Context): String =

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Généré par tools/strings.py : ne pas modifier à la main. -->
 <resources>
-    <string name="app_name" translatable="false">Universal TV Cast</string>
+    <string name="app_name" translatable="false">Tivicast</string>
     <string name="style_message_hint">Welcome home!</string>
     <string name="amb_title">Ambiance</string>
     <string name="amb_theme_mine">My photos</string>

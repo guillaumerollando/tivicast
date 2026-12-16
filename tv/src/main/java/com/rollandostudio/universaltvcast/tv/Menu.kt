@@ -88,8 +88,10 @@ fun WithMenu(screen: Screen, content: @Composable () -> Unit) {
         ) {
             Box(Modifier.height(54.dp).fillMaxWidth().padding(start = 10.dp), contentAlignment = Alignment.CenterStart) {
                 Column(Modifier.alpha(dim)) {
-                    Text("UNIVERSAL", color = c.primary, style = MaterialTheme.typography.labelSmall.copy(letterSpacing = MaterialTheme.typography.labelSmall.fontSize * 0.35f))
-                    Text("TV Cast", style = MaterialTheme.typography.titleLarge, color = c.onBackground)
+                    Text(androidx.compose.ui.text.buildAnnotatedString {
+                        append("Tivi")
+                        pushStyle(androidx.compose.ui.text.SpanStyle(color = c.primary)); append("cast"); pop()
+                    }, style = MaterialTheme.typography.titleLarge, color = c.onBackground)
                 }
             }
             ENTRIES.forEach { e ->

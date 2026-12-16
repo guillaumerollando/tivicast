@@ -1,1 +1,1 @@
-TV tự do: video trên web, phim từ NAS, kênh trực tiếp, ảnh. Không quảng cáo.
+Cast phim từ NAS (SMB, DLNA), ảnh và video trên web lên TV. Không quảng cáo.

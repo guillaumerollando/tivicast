@@ -70,7 +70,7 @@
     <string name="backup_restore_go">Restaurer</string>
     <string name="backup_done">Sauvegarde enregistrée</string>
     <string name="backup_failed">Impossible d’aller au bout. Essaie un autre emplacement.</string>
-    <string name="backup_bad_file">Ce fichier n’est pas une sauvegarde de Universal TV Cast.</string>
+    <string name="backup_bad_file">Ce fichier n’est pas une sauvegarde de Tivicast.</string>
     <string name="amb_sub">Fais de ta télé un cadre vivant : de belles photos qui défilent, l’heure, et une radio si tu veux.</string>
     <string name="amb_photos">Photos</string>
     <string name="amb_music">Musique</string>
@@ -93,7 +93,7 @@
     <string name="share_text">Regarde les vidéos du web et les chaînes de télé sur ton grand écran, gratuitement : %1$s</string>
     <string name="intent_cast_label">Caster sur la télé</string>
     <string name="link_tv_title">Relier une télé</string>
-    <string name="link_tv_hint">Ouvre Universal TV Cast sur ta télé Android, choisis « Relier mon téléphone », puis tape ici le code affiché.</string>
+    <string name="link_tv_hint">Ouvre Tivicast sur ta télé Android, choisis « Relier mon téléphone », puis tape ici le code affiché.</string>
     <string name="link_tv_searching">Recherche des télés avec l’appli…</string>
     <string name="link_tv_code">Code affiché sur la télé</string>
     <string name="link_tv_ok">Télé reliée : %1$s</string>
@@ -101,7 +101,7 @@
     <string name="link_tv_unreachable">La télé ne répond pas. Vérifie qu’elle est sur le même Wi-Fi.</string>
     <string name="link_tv_linked">Télés reliées</string>
     <string name="link_tv_sub">Pour l’appli de ta télé Android ou Google TV</string>
-    <string name="tv_type_app">Appli Universal TV Cast sur la télé</string>
+    <string name="tv_type_app">Appli Tivicast sur la télé</string>
     <string name="tab_browser">Navigateur</string>
     <string name="tab_player">Lecture</string>
     <string name="tv_choose">Choisir une télé</string>
@@ -110,7 +110,7 @@
     <string name="tv_searching">Recherche…</string>
     <string name="tv_search_again">Chercher à nouveau</string>
     <string name="tv_none_title">Aucune télé trouvée</string>
-    <string name="tv_none_body">Allume ta télé et vérifie que ton téléphone est sur le même Wi-Fi. Universal TV Cast fonctionne avec les télés compatibles DLNA (la plupart des Philips, Samsung, LG, Sony, Panasonic, Hisense…).</string>
+    <string name="tv_none_body">Allume ta télé et vérifie que ton téléphone est sur le même Wi-Fi. Tivicast fonctionne avec les télés compatibles DLNA (la plupart des Philips, Samsung, LG, Sony, Panasonic, Hisense…).</string>
     <string name="tv_add_ip">Ajouter une télé par adresse IP</string>
     <string name="tv_ip_label">Adresse IP de la télé</string>
     <string name="tv_ip_help">Tu la trouves dans les réglages réseau de la télé.</string>
@@ -122,7 +122,7 @@
     <string name="tip_self_title">Garde %1$s actif pendant la diffusion</string>
     <string name="tip_self_body">%1$s relaie la vidéo vers la télé. Si Android le met en veille, la lecture s’arrête quand l’écran s’éteint.</string>
     <string name="tip_notif_title">Ta télécommande dans les notifications</string>
-    <string name="tip_notif_body">Pendant la lecture, Universal TV Cast affiche ses commandes (pause, ±10 s, arrêt) dans tes notifications et sur l’écran verrouillé, pour piloter la télé sans rouvrir l’appli. Rien d’autre : jamais de pub, jamais de message.</string>
+    <string name="tip_notif_body">Pendant la lecture, Tivicast affiche ses commandes (pause, ±10 s, arrêt) dans tes notifications et sur l’écran verrouillé, pour piloter la télé sans rouvrir l’appli. Rien d’autre : jamais de pub, jamais de message.</string>
     <string name="action_notif_allow">Afficher la télécommande</string>
     <string name="action_no_thanks">Non merci</string>
     <string name="browser_tap_to_play">Touche la vidéo pour la lancer</string>
@@ -194,11 +194,11 @@
     <string name="help_format_title">« Fichier non pris en charge » sur la télé</string>
     <string name="help_format_body">La télé ne sait pas lire ce format : souvent HEVC/x265 (le format de beaucoup de vidéos filmées au téléphone), son DTS ou MKV sur les télés anciennes. Essaie une autre source ou qualité ; pour tes vidéos, filme en mode « H.264 » ou « Plus compatible ».</string>
     <string name="help_subs_title">Pas de sous-titres</string>
-    <string name="help_subs_body">Universal TV Cast trouve les sous-titres tout seul à partir du nom de la vidéo et choisit ta langue. Sur les télés Google Cast, ils s’affichent directement. Sur les autres, l’appli les intègre aux vidéos MP4 (réglage « Sous-titres intégrés »). Pour les autres formats sur ces télés, prends une version de la vidéo avec sous-titres intégrés.</string>
+    <string name="help_subs_body">Tivicast trouve les sous-titres tout seul à partir du nom de la vidéo et choisit ta langue. Sur les télés Google Cast, ils s’affichent directement. Sur les autres, l’appli les intègre aux vidéos MP4 (réglage « Sous-titres intégrés »). Pour les autres formats sur ces télés, prends une version de la vidéo avec sous-titres intégrés.</string>
     <string name="help_hdmi_title">La télé change de source à la fin</string>
-    <string name="help_hdmi_body">Certaines télés repassent sur leur dernière entrée (HDMI) quand une vidéo se termine ou est arrêtée. Universal TV Cast affiche à la place son écran d’attente sur la télé : la vidéo suivante démarre plus vite. Pour libérer la télé, déconnecte-la.</string>
+    <string name="help_hdmi_body">Certaines télés repassent sur leur dernière entrée (HDMI) quand une vidéo se termine ou est arrêtée. Tivicast affiche à la place son écran d’attente sur la télé : la vidéo suivante démarre plus vite. Pour libérer la télé, déconnecte-la.</string>
     <string name="help_sleep_title">La lecture s’arrête quand l’écran du téléphone s’éteint</string>
-    <string name="help_sleep_body">Autorise Universal TV Cast à tourner en arrière-plan.</string>
+    <string name="help_sleep_body">Autorise Tivicast à tourner en arrière-plan.</string>
     <string name="help_title">Aide</string>
     <string name="cd_help">Aide</string>
     <string name="action_help">Aide</string>
@@ -278,7 +278,7 @@
     <string name="home_subtitle">Gratuit. Sans pub. Sans pistage.</string>
     <string name="home_link">Coller un lien</string>
     <string name="home_other_title">Depuis une autre appli</string>
-    <string name="home_other_body">Dans ton appli vidéo, choisis « Lecteur externe », « Ouvrir avec » ou « Partager », puis Universal TV Cast.</string>
+    <string name="home_other_body">Dans ton appli vidéo, choisis « Lecteur externe », « Ouvrir avec » ou « Partager », puis Tivicast.</string>
     <string name="home_bookmarks">Favoris</string>
     <string name="link_dialog_title">Colle un lien</string>
     <string name="action_cancel">Annuler</string>
@@ -316,7 +316,7 @@
     <string name="settings_continuous">Mode continu par défaut</string>
     <string name="settings_continuous_sub">Pour les sites de streaming (HLS). Marche avec presque toutes les télés.</string>
     <string name="settings_clear">Effacer l’historique de lecture</string>
-    <string name="about_body">Universal TV Cast est gratuit, sans pub et sans pistage. Tout reste sur ton téléphone.</string>
+    <string name="about_body">Tivicast est gratuit, sans pub et sans pistage. Tout reste sur ton téléphone.</string>
     <string name="phase_tv_waiting">Écran d’attente sur la télé</string>
     <string name="subs_delay">Décalage</string>
     <string name="subs_delay_hint">Les sous-titres arrivent avant la voix ? Appuie sur +. Après la voix ? Appuie sur −. La vidéo attend en pause pendant le réglage.</string>
@@ -518,7 +518,7 @@
     <string name="iptv_err_not_list">Ce lien n’est pas une liste de chaînes.</string>
     <string name="iptv_err_load">Impossible de charger la liste. Vérifie l’adresse et ta connexion.</string>
     <string name="iptv_none_found">Aucune chaîne trouvée</string>
-    <string name="iptv_note">Les chaînes viennent de la liste que tu importes : Universal TV Cast n’en fournit aucune.</string>
+    <string name="iptv_note">Les chaînes viennent de la liste que tu importes : Tivicast n’en fournit aucune.</string>
     <string name="link_dialog_note">Une vidéo, un direct ou une liste de chaînes.</string>
     <string name="bookmark_followed_series">« %1$s » suivie : le marque-page avancera tout seul à chaque épisode regardé.</string>
     <string name="bookmark_added">« %1$s » ajouté aux favoris.</string>

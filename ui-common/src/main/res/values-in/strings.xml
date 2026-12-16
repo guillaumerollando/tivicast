@@ -58,7 +58,7 @@
     <string name="settings_rate">Beri nilai aplikasi</string>
     <string name="settings_rate_sub">Ulasan membantu orang lain menemukannya</string>
     <string name="pack_title">Paket dukungan</string>
-    <string name="pack_body">Universal TV Cast gratis, tanpa iklan, dan akan tetap begitu. Paket dukungan menambah sentuhan gaya dan membantu studio terus berkarya.</string>
+    <string name="pack_body">Tivicast gratis, tanpa iklan, dan akan tetap begitu. Paket dukungan menambah sentuhan gaya dan membantu studio terus berkarya.</string>
     <string name="pack_buy">Dukung · %1$s</string>
     <string name="pack_buy_noprice">Dukung</string>
     <string name="pack_once">Pembelian sekali bayar, tanpa langganan.</string>
@@ -88,7 +88,7 @@
     <string name="tv_stuck_title">Video ini tidak bisa diputar di sini</string>
     <string name="tv_stuck_body">Kali ini tidak merespons dari TV. Coba dari ponsel Anda.</string>
     <string name="tv_retry">Coba lagi</string>
-    <string name="tv_pair_step1">Buka Universal TV Cast di ponsel, di Wi-Fi yang sama</string>
+    <string name="tv_pair_step1">Buka Tivicast di ponsel, di Wi-Fi yang sama</string>
     <string name="tv_pair_step2">Di pengaturan, ketuk “Hubungkan TV”</string>
     <string name="tv_pair_step3">Ketik kode ini</string>
     <string name="tv_pair_later">Nanti</string>

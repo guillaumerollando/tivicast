@@ -1,6 +1,6 @@
 Giành lại quyền điều khiển TV của bạn.
 
-Điện thoại của bạn, TV của bạn, không gì ở giữa. Universal TV Cast gửi video trên web, phim từ NAS của bạn, kênh trực tiếp và ảnh của bạn lên TV. Không quảng cáo, không cần tài khoản, không phải trả gì để truyền.
+Điện thoại của bạn, TV của bạn, không gì ở giữa. Tivicast gửi video trên web, phim từ NAS của bạn và ảnh của bạn lên TV. Không quảng cáo, không cần tài khoản, không phải trả gì để truyền.
 
 Không quảng cáo. Không cần tài khoản. Không theo dõi. Mã nguồn mở.
 
@@ -19,9 +19,6 @@ Một kho phim miễn phí (Blender Foundation, phim kinh điển thuộc phạm
 ★ Video trên web, thẳng lên TV
 Mở một trang web trong trình duyệt tích hợp: ứng dụng nhận ra video và gửi lên TV. Quảng cáo và cửa sổ bật lên đều bị chặn. Các luồng mà nhiều TV khó phát (HLS, DASH) được ghép lại ngay lập tức.
 
-★ Kênh trực tiếp
-Các kênh miễn phí của nước bạn, hoặc danh sách của riêng bạn (M3U, Xtream) kèm phim lẻ và phim bộ của nó. Lịch phát sóng, chuyển kênh nhanh, tạm dừng truyền hình trực tiếp. Ứng dụng không cung cấp kênh nào và không có phim trả phí.
-
 ★ Cả gia đình
 Mỗi người một hồ sơ: ai cũng có “Xem tiếp” và danh sách video đã xem riêng. Hồ sơ trẻ em: chỉ có phim phù hợp với độ tuổi.
 
@@ -30,6 +27,9 @@ Phát, tạm dừng, ±10 giây, thanh tua, âm lượng TV bằng nút của đ
 
 ★ Và còn nữa
 Ảnh và video của bạn dưới dạng trình chiếu, “Mở bằng” hoặc “Chia sẻ” từ ứng dụng khác, mục yêu thích và tiện ích trên màn hình chính.
+
+★ Các kênh miễn phí của nước bạn
+Các kênh miễn phí của nước bạn, hoặc danh sách của riêng bạn (M3U) kèm phim lẻ và phim bộ của nó. Lịch phát sóng, chuyển kênh nhanh, tạm dừng truyền hình trực tiếp. Ứng dụng không cung cấp kênh nào và không có phim trả phí.
 
 ★ Không khí: biến TV thành khung ảnh sống động
 Những bức ảnh đẹp có giấy phép tự do cùng giờ và đài radio phát nền, hoặc các trình hiển thị nhạc nhảy múa theo điệu nhạc (cực quang, synthwave, kính vạn hoa…).
@@ -43,4 +43,4 @@ Câu hỏi
 • Một video không phát được trên TV? Một số TV không phát được mọi định dạng (HEVC, AV1, một số định dạng âm thanh). Khi đó video sẽ phát trên điện thoại.
 
 Được tạo bởi Rollando Studio. Đơn giản, hiệu quả, chất lượng.
-Universal TV Cast là ứng dụng độc lập, không liên kết với các nhà sản xuất TV hay các trang web bạn truy cập. Bạn chịu trách nhiệm về nội dung mình phát.
+Tivicast là ứng dụng độc lập, không liên kết với các nhà sản xuất TV hay các trang web bạn truy cập. Bạn chịu trách nhiệm về nội dung mình phát.

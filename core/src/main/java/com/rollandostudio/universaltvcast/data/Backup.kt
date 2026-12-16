@@ -107,7 +107,7 @@ object Backup {
 
     /**
      * Remplace les données de l'appli par celles de la sauvegarde [uri]. Vérifie d'abord que c'est bien une
-     * sauvegarde de Universal TV Cast ([BadFile] sinon), puis écrit tout. L'appli doit redémarrer ensuite.
+     * sauvegarde de Tivicast ([BadFile] sinon), puis écrit tout. L'appli doit redémarrer ensuite.
      */
     fun import(ctx: Context, uri: Uri) {
         // Première passe : lecture et vérification, sans rien toucher.

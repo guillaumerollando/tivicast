@@ -10,7 +10,7 @@
     <string name="tv_searching">جارٍ البحث…</string>
     <string name="tv_search_again">البحث مجددًا</string>
     <string name="tv_none_title">لم يتم العثور على تلفزيون</string>
-    <string name="tv_none_body">شغّل التلفزيون وتأكد من أن هاتفك متصل بشبكة Wi-Fi نفسها. يعمل Universal TV Cast مع أجهزة التلفزيون التي تدعم DLNA (معظم أجهزة Philips وSamsung وLG وSony وPanasonic وHisense…).</string>
+    <string name="tv_none_body">شغّل التلفزيون وتأكد من أن هاتفك متصل بشبكة Wi-Fi نفسها. يعمل Tivicast مع أجهزة التلفزيون التي تدعم DLNA (معظم أجهزة Philips وSamsung وLG وSony وPanasonic وHisense…).</string>
     <string name="tv_add_ip">إضافة تلفزيون بعنوان IP</string>
     <string name="tv_ip_label">عنوان IP للتلفزيون</string>
     <string name="tv_ip_help">ستجده في إعدادات الشبكة على التلفزيون.</string>
@@ -32,11 +32,11 @@
     <string name="help_format_title">«الملف غير مدعوم» على التلفزيون</string>
     <string name="help_format_body">لا يستطيع التلفزيون قراءة هذه الصيغة: غالبًا HEVC/x265 (صيغة كثير من فيديوهات الهواتف)، أو صوت DTS، أو MKV على أجهزة التلفزيون القديمة. جرّب مصدرًا أو جودة أخرى؛ ولفيديوهات الهاتف، صوّر بوضع «H.264» أو «الأكثر توافقًا».</string>
     <string name="help_subs_title">لا توجد ترجمة</string>
-    <string name="help_subs_body">يعثر Universal TV Cast على الترجمة تلقائيًا من اسم الفيديو ويختار لغتك. على أجهزة تلفزيون Google Cast تظهر مباشرةً. وعلى غيرها، يدمجها داخل فيديوهات MP4 (إعداد «ترجمة مدمجة»). للصيغ الأخرى على تلك الأجهزة، اختر نسخة من الفيديو تتضمن ترجمة مدمجة.</string>
+    <string name="help_subs_body">يعثر Tivicast على الترجمة تلقائيًا من اسم الفيديو ويختار لغتك. على أجهزة تلفزيون Google Cast تظهر مباشرةً. وعلى غيرها، يدمجها داخل فيديوهات MP4 (إعداد «ترجمة مدمجة»). للصيغ الأخرى على تلك الأجهزة، اختر نسخة من الفيديو تتضمن ترجمة مدمجة.</string>
     <string name="help_hdmi_title">يغيّر التلفزيون المدخل في النهاية</string>
-    <string name="help_hdmi_body">تعود بعض أجهزة التلفزيون إلى آخر مدخل (HDMI) عند انتهاء الفيديو أو إيقافه. بدلًا من ذلك، يعرض Universal TV Cast شاشة الانتظار الخاصة به على التلفزيون ليبدأ الفيديو التالي أسرع. لتحرير التلفزيون، اقطع الاتصال به.</string>
+    <string name="help_hdmi_body">تعود بعض أجهزة التلفزيون إلى آخر مدخل (HDMI) عند انتهاء الفيديو أو إيقافه. بدلًا من ذلك، يعرض Tivicast شاشة الانتظار الخاصة به على التلفزيون ليبدأ الفيديو التالي أسرع. لتحرير التلفزيون، اقطع الاتصال به.</string>
     <string name="help_sleep_title">يتوقف التشغيل عند انطفاء شاشة الهاتف</string>
-    <string name="help_sleep_body">اسمح لـ Universal TV Cast بالعمل في الخلفية.</string>
+    <string name="help_sleep_body">اسمح لـ Tivicast بالعمل في الخلفية.</string>
     <string name="help_title">المساعدة</string>
     <string name="cd_help">المساعدة</string>
     <string name="action_help">المساعدة</string>
@@ -62,7 +62,7 @@
     <string name="home_subtitle">مجاني. بلا إعلانات. بلا تتبّع.</string>
     <string name="home_link">لصق رابط</string>
     <string name="home_other_title">من تطبيق آخر</string>
-    <string name="home_other_body">في تطبيق الفيديو، اختر «مشغّل خارجي» أو «فتح باستخدام» أو «مشاركة»، ثم Universal TV Cast.</string>
+    <string name="home_other_body">في تطبيق الفيديو، اختر «مشغّل خارجي» أو «فتح باستخدام» أو «مشاركة»، ثم Tivicast.</string>
     <string name="home_bookmarks">الإشارات المرجعية</string>
     <string name="link_dialog_title">لصق رابط</string>
     <string name="action_cancel">إلغاء</string>
@@ -100,7 +100,7 @@
     <string name="settings_continuous">الوضع المتواصل افتراضيًا</string>
     <string name="settings_continuous_sub">لمواقع البث (HLS). يعمل مع جميع أجهزة التلفزيون تقريبًا.</string>
     <string name="settings_clear">مسح سجل التشغيل</string>
-    <string name="about_body">Universal TV Cast مجاني، بلا إعلانات وبلا تتبّع. كل شيء يبقى على هاتفك.</string>
+    <string name="about_body">Tivicast مجاني، بلا إعلانات وبلا تتبّع. كل شيء يبقى على هاتفك.</string>
     <string name="phase_tv_waiting">شاشة الانتظار على التلفزيون</string>
     <string name="subs_delay">التوقيت</string>
     <string name="subs_delay_hint">تظهر الترجمة قبل الصوت؟ انقر على +. بعد الصوت؟ انقر على −. ينتظر الفيديو متوقفًا مؤقتًا أثناء الضبط.</string>
@@ -230,7 +230,7 @@
     <string name="iptv_err_not_list">هذا الرابط ليس قائمة قنوات.</string>
     <string name="iptv_err_load">تعذّر تحميل القائمة. تحقق من العنوان ومن اتصالك.</string>
     <string name="iptv_none_found">لم يتم العثور على أي قناة</string>
-    <string name="iptv_note">تأتي القنوات من القائمة التي تستوردها: لا يوفر Universal TV Cast أي قنوات.</string>
+    <string name="iptv_note">تأتي القنوات من القائمة التي تستوردها: لا يوفر Tivicast أي قنوات.</string>
     <string name="link_dialog_note">فيديو أو بث مباشر أو قائمة قنوات.</string>
     <string name="bookmark_followed_series">تتم متابعة «%1$s»: ستنتقل الإشارة المرجعية إلى كل حلقة تشاهدها.</string>
     <string name="bookmark_added">تمت إضافة «%1$s» إلى المفضلة.</string>
@@ -305,7 +305,7 @@
     <string name="net_help_nas_title">NAS أو راوتر مع قرص</string>
     <string name="net_help_nas">فعّل «خادم الوسائط» (DLNA أو UPnP) من إعداداته: سيظهر هنا تلقائيًا بدون كلمة مرور. المجلدات المشتركة تعمل أيضًا، بحساب NAS الخاص بك.</string>
     <string name="tip_notif_title">جهاز التحكم في الإشعارات</string>
-    <string name="tip_notif_body">أثناء التشغيل، يعرض Universal TV Cast أزراره (إيقاف مؤقت، ±10 ث، إيقاف) في الإشعارات وعلى شاشة القفل، لتتحكم في التلفاز دون فتح التطبيق. لا شيء آخر: لا إعلانات ولا رسائل أبدًا.</string>
+    <string name="tip_notif_body">أثناء التشغيل، يعرض Tivicast أزراره (إيقاف مؤقت، ±10 ث، إيقاف) في الإشعارات وعلى شاشة القفل، لتتحكم في التلفاز دون فتح التطبيق. لا شيء آخر: لا إعلانات ولا رسائل أبدًا.</string>
     <string name="action_notif_allow">عرض جهاز التحكم</string>
     <string name="action_no_thanks">لا، شكرًا</string>
     <string name="net_help_linux">الأسهل: الإعدادات ← المشاركة ← فعّل «مشاركة الوسائط» واختر مجلداتك؛ سيظهر حاسوبك هنا تلقائيًا. (إذا غابت مقاطع MP4: ثبّت gstreamer1.0-plugins-good و gstreamer1.0-libav.)\nأو مثل ويندوز: الملفات ← انقر بزر الفأرة الأيمن على المجلد ← «مشاركة الشبكة المحلية»، ثم عيّن كلمة مرور للمشاركة مرة واحدة (sudo smbpasswd -a اسمك).</string>
@@ -384,7 +384,7 @@
     <string name="backup_restore_go">استعادة</string>
     <string name="backup_done">تم حفظ النسخة الاحتياطية</string>
     <string name="backup_failed">تعذر الإكمال. جرّب موقعًا آخر.</string>
-    <string name="backup_bad_file">هذا الملف ليس نسخة احتياطية من Universal TV Cast.</string>
+    <string name="backup_bad_file">هذا الملف ليس نسخة احتياطية من Tivicast.</string>
     <string name="amb_sub">حوّل تلفازك إلى إطار حي: صور جميلة تتوالى، والوقت، وراديو إن أحببت.</string>
     <string name="amb_photos">الصور</string>
     <string name="amb_music">الموسيقى</string>
@@ -468,7 +468,7 @@
     <string name="search_src_videos">فيديوهاتي (NAS، حاسوب)</string>
     <string name="search_src_tv">قنوات التلفاز (الآن)</string>
     <string name="link_tv_title">ربط تلفاز</string>
-    <string name="link_tv_hint">افتح Universal TV Cast على تلفاز Android، واختر «ربط هاتفي»، ثم اكتب هنا الرمز الظاهر.</string>
+    <string name="link_tv_hint">افتح Tivicast على تلفاز Android، واختر «ربط هاتفي»، ثم اكتب هنا الرمز الظاهر.</string>
     <string name="link_tv_searching">جارٍ البحث عن أجهزة تلفاز عليها التطبيق…</string>
     <string name="link_tv_code">الرمز الظاهر على التلفاز</string>
     <string name="link_tv_ok">تم ربط التلفاز: %1$s</string>
@@ -476,7 +476,7 @@
     <string name="link_tv_unreachable">التلفاز لا يستجيب. تأكّد أنه على شبكة Wi-Fi نفسها.</string>
     <string name="link_tv_linked">أجهزة التلفاز المرتبطة</string>
     <string name="link_tv_sub">لتطبيق تلفاز Android أو Google TV</string>
-    <string name="tv_type_app">تطبيق Universal TV Cast على التلفاز</string>
+    <string name="tv_type_app">تطبيق Tivicast على التلفاز</string>
     <string name="dl_channel">التنزيلات</string>
     <string name="dl_copying">جارٍ التنزيل… %1$d %%</string>
     <string name="dl_converting">نسخة أخف… %1$d %%</string>

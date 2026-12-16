@@ -10,7 +10,7 @@
     <string name="tv_searching">खोजा जा रहा है…</string>
     <string name="tv_search_again">फिर से खोजें</string>
     <string name="tv_none_title">कोई टीवी नहीं मिला</string>
-    <string name="tv_none_body">अपना टीवी चालू करें और देखें कि आपका फ़ोन उसी Wi-Fi नेटवर्क पर है। Universal TV Cast उन टीवी के साथ काम करता है जो DLNA सपोर्ट करते हैं (ज़्यादातर Philips, Samsung, LG, Sony, Panasonic, Hisense…)।</string>
+    <string name="tv_none_body">अपना टीवी चालू करें और देखें कि आपका फ़ोन उसी Wi-Fi नेटवर्क पर है। Tivicast उन टीवी के साथ काम करता है जो DLNA सपोर्ट करते हैं (ज़्यादातर Philips, Samsung, LG, Sony, Panasonic, Hisense…)।</string>
     <string name="tv_add_ip">IP पते से टीवी जोड़ें</string>
     <string name="tv_ip_label">टीवी का IP पता</string>
     <string name="tv_ip_help">यह आपको टीवी की नेटवर्क सेटिंग में मिलेगा।</string>
@@ -32,11 +32,11 @@
     <string name="help_format_title">टीवी पर “फ़ाइल सपोर्ट नहीं है”</string>
     <string name="help_format_body">टीवी यह फ़ॉर्मैट नहीं पढ़ सकता: अक्सर HEVC/x265 (कई फ़ोन वीडियो का फ़ॉर्मैट), DTS साउंड या पुराने टीवी पर MKV। कोई दूसरा सोर्स या क्वालिटी आज़माएँ; फ़ोन वीडियो के लिए “H.264” या “सबसे संगत” मोड में रिकॉर्ड करें।</string>
     <string name="help_subs_title">सबटाइटल नहीं हैं</string>
-    <string name="help_subs_body">Universal TV Cast वीडियो के नाम से अपने-आप सबटाइटल ढूँढता है और आपकी भाषा चुनता है। Google Cast टीवी पर वे सीधे दिखते हैं। दूसरे टीवी पर, यह उन्हें MP4 वीडियो के अंदर जोड़ देता है (सेटिंग “बिल्ट-इन सबटाइटल”)। उन टीवी पर दूसरे फ़ॉर्मैट के लिए, वीडियो का बिल्ट-इन सबटाइटल वाला वर्ज़न चुनें।</string>
+    <string name="help_subs_body">Tivicast वीडियो के नाम से अपने-आप सबटाइटल ढूँढता है और आपकी भाषा चुनता है। Google Cast टीवी पर वे सीधे दिखते हैं। दूसरे टीवी पर, यह उन्हें MP4 वीडियो के अंदर जोड़ देता है (सेटिंग “बिल्ट-इन सबटाइटल”)। उन टीवी पर दूसरे फ़ॉर्मैट के लिए, वीडियो का बिल्ट-इन सबटाइटल वाला वर्ज़न चुनें।</string>
     <string name="help_hdmi_title">आखिर में टीवी इनपुट बदल देता है</string>
-    <string name="help_hdmi_body">कुछ टीवी वीडियो खत्म होने या रोकने पर अपने पिछले इनपुट (HDMI) पर लौट जाते हैं। Universal TV Cast इसके बजाय टीवी पर अपनी वेटिंग स्क्रीन दिखाता है, ताकि अगला वीडियो जल्दी शुरू हो। टीवी को खाली करने के लिए उसे डिस्कनेक्ट करें।</string>
+    <string name="help_hdmi_body">कुछ टीवी वीडियो खत्म होने या रोकने पर अपने पिछले इनपुट (HDMI) पर लौट जाते हैं। Tivicast इसके बजाय टीवी पर अपनी वेटिंग स्क्रीन दिखाता है, ताकि अगला वीडियो जल्दी शुरू हो। टीवी को खाली करने के लिए उसे डिस्कनेक्ट करें।</string>
     <string name="help_sleep_title">फ़ोन की स्क्रीन बंद होने पर प्लेबैक रुक जाता है</string>
-    <string name="help_sleep_body">Universal TV Cast को बैकग्राउंड में चलने दें।</string>
+    <string name="help_sleep_body">Tivicast को बैकग्राउंड में चलने दें।</string>
     <string name="help_title">मदद</string>
     <string name="cd_help">मदद</string>
     <string name="action_help">मदद</string>
@@ -62,7 +62,7 @@
     <string name="home_subtitle">मुफ़्त। कोई विज्ञापन नहीं। कोई ट्रैकिंग नहीं।</string>
     <string name="home_link">लिंक पेस्ट करें</string>
     <string name="home_other_title">किसी दूसरे ऐप से</string>
-    <string name="home_other_body">अपने वीडियो ऐप में “एक्सटर्नल प्लेयर”, “इसके साथ खोलें” या “शेयर करें” चुनें, फिर Universal TV Cast।</string>
+    <string name="home_other_body">अपने वीडियो ऐप में “एक्सटर्नल प्लेयर”, “इसके साथ खोलें” या “शेयर करें” चुनें, फिर Tivicast।</string>
     <string name="home_bookmarks">बुकमार्क</string>
     <string name="link_dialog_title">लिंक पेस्ट करें</string>
     <string name="action_cancel">रद्द करें</string>
@@ -100,7 +100,7 @@
     <string name="settings_continuous">डिफ़ॉल्ट रूप से लगातार मोड</string>
     <string name="settings_continuous_sub">स्ट्रीमिंग साइटों (HLS) के लिए। लगभग हर टीवी पर काम करता है।</string>
     <string name="settings_clear">प्लेबैक इतिहास साफ़ करें</string>
-    <string name="about_body">Universal TV Cast मुफ़्त है, बिना विज्ञापन और बिना ट्रैकिंग के। सब कुछ आपके फ़ोन पर ही रहता है।</string>
+    <string name="about_body">Tivicast मुफ़्त है, बिना विज्ञापन और बिना ट्रैकिंग के। सब कुछ आपके फ़ोन पर ही रहता है।</string>
     <string name="phase_tv_waiting">टीवी पर वेटिंग स्क्रीन</string>
     <string name="subs_delay">टाइमिंग</string>
     <string name="subs_delay_hint">सबटाइटल आवाज़ से पहले दिख रहे हैं? + टैप करें। आवाज़ के बाद? − टैप करें। जब तक आप एडजस्ट करते हैं, वीडियो रुका रहता है।</string>
@@ -230,7 +230,7 @@
     <string name="iptv_err_not_list">यह लिंक चैनल लिस्ट नहीं है।</string>
     <string name="iptv_err_load">लिस्ट लोड नहीं हो सकी। पता और अपना कनेक्शन जाँचें।</string>
     <string name="iptv_none_found">कोई चैनल नहीं मिला</string>
-    <string name="iptv_note">चैनल आपकी इम्पोर्ट की गई लिस्ट से आते हैं: Universal TV Cast खुद कोई चैनल नहीं देता।</string>
+    <string name="iptv_note">चैनल आपकी इम्पोर्ट की गई लिस्ट से आते हैं: Tivicast खुद कोई चैनल नहीं देता।</string>
     <string name="link_dialog_note">कोई वीडियो, लाइव स्ट्रीम या चैनल लिस्ट।</string>
     <string name="bookmark_followed_series">“%1$s” फ़ॉलो किया जा रहा है: बुकमार्क आपके देखे हर एपिसोड पर आगे बढ़ जाएगा।</string>
     <string name="bookmark_added">“%1$s” पसंदीदा में जोड़ा गया।</string>
@@ -305,7 +305,7 @@
     <string name="net_help_nas_title">NAS या डिस्क वाला राउटर</string>
     <string name="net_help_nas">इसकी सेटिंग में “मीडिया सर्वर” (DLNA या UPnP) चालू करें: यह यहाँ अपने आप दिखेगा, बिना पासवर्ड के। इसके शेयर किए फ़ोल्डर भी चलते हैं, आपके NAS खाते से।</string>
     <string name="tip_notif_title">सूचनाओं में आपका रिमोट</string>
-    <string name="tip_notif_body">वीडियो चलते समय Universal TV Cast अपने बटन (रोकें, ±10 से, बंद करें) सूचनाओं और लॉक स्क्रीन पर दिखाता है, ताकि आप ऐप खोले बिना टीवी चला सकें। और कुछ नहीं: कभी विज्ञापन नहीं, कभी संदेश नहीं।</string>
+    <string name="tip_notif_body">वीडियो चलते समय Tivicast अपने बटन (रोकें, ±10 से, बंद करें) सूचनाओं और लॉक स्क्रीन पर दिखाता है, ताकि आप ऐप खोले बिना टीवी चला सकें। और कुछ नहीं: कभी विज्ञापन नहीं, कभी संदेश नहीं।</string>
     <string name="action_notif_allow">रिमोट दिखाएँ</string>
     <string name="action_no_thanks">नहीं, धन्यवाद</string>
     <string name="net_help_linux">सबसे आसान: Settings → Sharing → “Media Sharing” चालू करें और अपने फ़ोल्डर चुनें; आपका पीसी यहाँ अपने आप दिखेगा। (अगर MP4 वीडियो न दिखें: gstreamer1.0-plugins-good और gstreamer1.0-libav इंस्टॉल करें।)\nया Windows की तरह: Files → फ़ोल्डर पर राइट-क्लिक → “Local Network Share”, फिर एक बार शेयरिंग पासवर्ड सेट करें (sudo smbpasswd -a आपका_नाम)।</string>
@@ -384,7 +384,7 @@
     <string name="backup_restore_go">बहाल करें</string>
     <string name="backup_done">बैकअप सहेजा गया</string>
     <string name="backup_failed">पूरा नहीं हो सका। कोई दूसरी जगह आज़माएँ।</string>
-    <string name="backup_bad_file">यह फ़ाइल Universal TV Cast का बैकअप नहीं है।</string>
+    <string name="backup_bad_file">यह फ़ाइल Tivicast का बैकअप नहीं है।</string>
     <string name="amb_sub">अपने टीवी को जीवंत फ़्रेम बनाएँ: बदलती सुंदर तस्वीरें, समय, और चाहें तो रेडियो।</string>
     <string name="amb_photos">तस्वीरें</string>
     <string name="amb_music">संगीत</string>
@@ -468,7 +468,7 @@
     <string name="search_src_videos">मेरे वीडियो (NAS, कंप्यूटर)</string>
     <string name="search_src_tv">टीवी चैनल (अभी)</string>
     <string name="link_tv_title">टीवी जोड़ें</string>
-    <string name="link_tv_hint">अपने Android टीवी पर Universal TV Cast खोलें, “मेरा फ़ोन जोड़ें” चुनें, फिर दिखाया गया कोड यहाँ लिखें।</string>
+    <string name="link_tv_hint">अपने Android टीवी पर Tivicast खोलें, “मेरा फ़ोन जोड़ें” चुनें, फिर दिखाया गया कोड यहाँ लिखें।</string>
     <string name="link_tv_searching">ऐप वाले टीवी खोजे जा रहे हैं…</string>
     <string name="link_tv_code">टीवी पर दिखाया गया कोड</string>
     <string name="link_tv_ok">टीवी जुड़ गया: %1$s</string>
@@ -476,7 +476,7 @@
     <string name="link_tv_unreachable">टीवी जवाब नहीं दे रहा। जाँचें कि वह उसी Wi-Fi पर है।</string>
     <string name="link_tv_linked">जुड़े हुए टीवी</string>
     <string name="link_tv_sub">आपके Android TV या Google TV के ऐप के लिए</string>
-    <string name="tv_type_app">टीवी पर Universal TV Cast ऐप</string>
+    <string name="tv_type_app">टीवी पर Tivicast ऐप</string>
     <string name="dl_channel">डाउनलोड</string>
     <string name="dl_copying">डाउनलोड हो रहा है… %1$d %%</string>
     <string name="dl_converting">हल्का संस्करण… %1$d %%</string>

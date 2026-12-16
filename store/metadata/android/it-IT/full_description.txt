@@ -1,6 +1,6 @@
 Riprendi il controllo della tua TV.
 
-Il tuo telefono, la tua TV, niente in mezzo. Universal TV Cast invia alla TV video dal web, film dal tuo NAS, canali in diretta e le tue foto. Senza pubblicità, senza account, niente da pagare per trasmettere.
+Il tuo telefono, la tua TV, niente in mezzo. Tivicast invia alla TV video dal web, film dal tuo NAS e le tue foto. Senza pubblicità, senza account, niente da pagare per trasmettere.
 
 Senza pubblicità. Senza account. Senza tracciamento. Open source.
 
@@ -19,9 +19,6 @@ Un catalogo di film gratuiti (Blender Foundation, classici di pubblico dominio),
 ★ I video del web, dritti sulla TV
 Apri un sito nel browser integrato: l'app individua il video e lo invia alla TV. Pubblicità e pop-up bloccati. I flussi che molte TV faticano a leggere (HLS, DASH) vengono ricomposti al volo.
 
-★ Canali in diretta
-Canali gratuiti del tuo paese, oppure la tua lista (M3U, Xtream) con i suoi film e serie. Guida TV, zapping rapido, pausa della diretta. L'app non fornisce canali né film a pagamento.
-
 ★ Tutta la famiglia
 Un profilo per persona: ognuno ha il suo «Riprendi» e i suoi video visti. Profilo bambino: solo film adatti alla sua età.
 
@@ -30,6 +27,9 @@ Play, pausa, ±10 s, barra di avanzamento, volume della TV con i tasti del telef
 
 ★ E inoltre
 Le tue foto e i tuoi video in presentazione, «Apri con» o «Condividi» da altre app, preferiti e widget nella schermata Home.
+
+★ I canali gratuiti del tuo paese
+Canali gratuiti del tuo paese, oppure la tua lista (M3U) con i suoi film e serie. Guida TV, zapping rapido, pausa della diretta. L'app non fornisce canali né film a pagamento.
 
 ★ Atmosfera: trasforma la TV in una cornice viva
 Belle foto gratuite con l'ora e una radio in sottofondo, oppure visualizzazioni che danzano a ritmo di musica (aurora boreale, synthwave, caleidoscopio…).
@@ -43,4 +43,4 @@ Domande
 • Un video non parte sulla TV? Alcune TV non leggono tutti i formati (HEVC, AV1, certi audio). Allora parte sul telefono.
 
 Realizzato da Rollando Studio. Semplice, efficiente, di qualità.
-Universal TV Cast è un'app indipendente, non affiliata ai produttori di TV né ai siti che visiti. Sei responsabile dei contenuti che riproduci.
+Tivicast è un'app indipendente, non affiliata ai produttori di TV né ai siti che visiti. Sei responsabile dei contenuti che riproduci.

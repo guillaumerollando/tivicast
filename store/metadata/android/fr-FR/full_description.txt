@@ -1,6 +1,6 @@
 Reprends le contrôle de ta télé.
 
-Ton téléphone, ta télé, rien entre les deux. Universal TV Cast envoie sur ta télé les vidéos du web, les films de ton NAS, les chaînes en direct et tes photos. Pas de pub, pas de compte, rien de payant pour caster.
+Ton téléphone, ta télé, rien entre les deux. Tivicast envoie sur ta télé les vidéos du web, les films de ton NAS et tes photos. Pas de pub, pas de compte, rien de payant pour caster.
 
 Sans pub. Sans compte. Sans pistage. Open source.
 
@@ -19,9 +19,6 @@ Un catalogue de films libres (Blender Foundation, grands classiques du domaine p
 ★ Les vidéos du web, direct sur la télé
 Ouvre un site dans le navigateur intégré : l'appli repère la vidéo et l'envoie sur la télé. Pubs et fenêtres surgissantes bloquées. Les flux que beaucoup de télés lisent mal (HLS, DASH) sont recollés à la volée.
 
-★ Les chaînes en direct
-Chaînes gratuites de ton pays, ou ta propre liste (M3U, Xtream) avec ses films et séries. Guide des programmes, zapping rapide, pause du direct. L'appli ne fournit aucune chaîne ni aucun film payant.
-
 ★ Toute la famille
 Un profil par personne : chacun son « Reprendre » et ses vidéos vues. Profil enfant : seulement les films de son âge.
 
@@ -30,6 +27,9 @@ Lecture, ±10 s, barre de lecture, volume de la télé avec les boutons du tél�
 
 ★ Et aussi
 Tes photos et vidéos en diaporama, « Ouvrir avec » ou « Partager » depuis les autres applis, favoris et widgets sur l'écran d'accueil.
+
+★ Les chaînes gratuites de ton pays
+Chaînes gratuites de ton pays, ou ta propre liste M3U avec ses films et séries. Guide des programmes, zapping rapide, pause du direct. L'appli ne fournit aucune chaîne ni aucun film payant.
 
 ★ Ambiance : ta télé devient un cadre vivant
 De belles photos libres avec l'heure et une radio en fond, ou des visualiseurs qui dansent sur la musique (aurore boréale, synthwave, kaléidoscope…).
@@ -43,4 +43,4 @@ Questions
 • Une vidéo ne se lit pas sur la télé ? Certaines télés ne lisent pas tous les formats (HEVC, AV1, certains sons). Elle se lit alors sur le téléphone.
 
 Fait par Rollando Studio. Simple, efficace, de qualité.
-Universal TV Cast est une appli indépendante, sans lien avec les fabricants de télés ni les sites que tu visites. Tu es responsable des contenus que tu lis.
+Tivicast est une appli indépendante, sans lien avec les fabricants de télés ni les sites que tu visites. Tu es responsable des contenus que tu lis.

@@ -58,7 +58,7 @@
     <string name="settings_rate">为应用评分</string>
     <string name="settings_rate_sub">评价能帮助更多人发现它</string>
     <string name="pack_title">支持者礼包</string>
-    <string name="pack_body">Universal TV Cast 免费、无广告,并将一直如此。支持者礼包增添一些风格小功能,也帮助工作室继续前行。</string>
+    <string name="pack_body">Tivicast 免费、无广告,并将一直如此。支持者礼包增添一些风格小功能,也帮助工作室继续前行。</string>
     <string name="pack_buy">支持 · %1$s</string>
     <string name="pack_buy_noprice">支持</string>
     <string name="pack_once">一次性购买,无需订阅。</string>
@@ -88,7 +88,7 @@
     <string name="tv_stuck_title">无法在这里播放这个视频</string>
     <string name="tv_stuck_body">这次从电视上没有响应。请在手机上试试。</string>
     <string name="tv_retry">重试</string>
-    <string name="tv_pair_step1">在连接同一 Wi-Fi 的手机上打开 Universal TV Cast</string>
+    <string name="tv_pair_step1">在连接同一 Wi-Fi 的手机上打开 Tivicast</string>
     <string name="tv_pair_step2">在设置中点按“连接电视”</string>
     <string name="tv_pair_step3">输入此代码</string>
     <string name="tv_pair_later">稍后</string>

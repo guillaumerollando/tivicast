@@ -5,7 +5,7 @@ import TVCastKit
 
 /// Liens propres à la version iPhone.
 enum AppLinks {
-    /// Identifiant App Store de l'appli (fiche « Universal TV Cast: Cast to TV » créée le 2026-12-08).
+    /// Identifiant App Store de l'appli (fiche « Tivicast: Cast to TV » créée le 2026-12-08).
     static let appStoreId = "6844310720"
     static var storePage: String { "https://apps.apple.com/app/id\(appStoreId)" }
     static let support = "support@rollandostudio.com"
@@ -252,7 +252,7 @@ struct HelpSheet: View {
         uname(&sys)
         let model = withUnsafeBytes(of: &sys.machine) { String(decoding: $0.prefix { $0 != 0 }, as: UTF8.self) }
         let info = [
-            "Universal TV Cast \(AppLinks.version) (iOS)",
+            "Tivicast \(AppLinks.version) (iOS)",
             "\(d.systemName) \(d.systemVersion) · \(model)",
             "Langue : \(Locale.current.identifier)",
             cast.selected.map { "Télé : \($0.name) (\($0.kind.rawValue)\($0.manufacturer.map { ", " + $0 } ?? ""))" },
@@ -263,7 +263,7 @@ struct HelpSheet: View {
         var c = URLComponents()
         c.scheme = "mailto"
         c.path = AppLinks.support
-        c.queryItems = [URLQueryItem(name: "subject", value: "[Bug] Universal TV Cast \(AppLinks.version) iOS"),
+        c.queryItems = [URLQueryItem(name: "subject", value: "[Bug] Tivicast \(AppLinks.version) iOS"),
                         URLQueryItem(name: "body", value: body)]
         guard let u = c.url else { return }
         UIApplication.shared.open(u) { ok in

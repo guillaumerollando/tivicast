@@ -1,6 +1,6 @@
 Retome o controle da sua TV.
 
-Seu celular, sua TV, nada no meio. O Universal TV Cast envia para a sua TV vídeos da web, filmes do seu NAS, canais ao vivo e suas fotos. Sem anúncios, sem conta, nada a pagar para transmitir.
+Seu celular, sua TV, nada no meio. O Tivicast envia para a sua TV vídeos da web, filmes do seu NAS e suas fotos. Sem anúncios, sem conta, nada a pagar para transmitir.
 
 Sem anúncios. Sem conta. Sem rastreamento. Código aberto.
 
@@ -19,9 +19,6 @@ Um catálogo de filmes gratuitos (Blender Foundation, clássicos em domínio pú
 ★ Vídeos da web, direto na TV
 Abra um site no navegador integrado: o app encontra o vídeo e envia para a TV. Anúncios e pop-ups bloqueados. Transmissões com que muitas TVs têm dificuldade (HLS, DASH) são remontadas na hora.
 
-★ Canais ao vivo
-Canais gratuitos do seu país, ou sua própria lista (M3U, Xtream) com os filmes e séries dela. Guia de programação, zapping rápido, pausa ao vivo. O app não fornece canais nem filmes pagos.
-
 ★ A família toda
 Um perfil por pessoa: cada um tem seu "Continuar" e seus vídeos assistidos. Perfil infantil: só filmes para a idade da criança.
 
@@ -30,6 +27,9 @@ Reproduzir, pausar, ±10 s, barra de progresso, volume da TV pelos botões do ce
 
 ★ E mais
 Suas fotos e vídeos em apresentação, "Abrir com" ou "Compartilhar" a partir de outros apps, favoritos e widgets na tela inicial.
+
+★ Os canais gratuitos do seu país
+Canais gratuitos do seu país, ou sua própria lista (M3U) com os filmes e séries dela. Guia de programação, zapping rápido, pausa ao vivo. O app não fornece canais nem filmes pagos.
 
 ★ Ambiente: transforme sua TV em um quadro vivo
 Belas fotos gratuitas com a hora e uma rádio ao fundo, ou visualizações que dançam com a música (aurora boreal, synthwave, caleidoscópio…).
@@ -43,4 +43,4 @@ Perguntas
 • Um vídeo não toca na TV? Algumas TVs não leem todos os formatos (HEVC, AV1, alguns áudios). Ele toca então no seu celular.
 
 Feito por Rollando Studio. Simples, eficiente, com qualidade.
-O Universal TV Cast é um app independente, sem vínculo com fabricantes de TV nem com os sites que você visita. Você é responsável pelo conteúdo que reproduz.
+O Tivicast é um app independente, sem vínculo com fabricantes de TV nem com os sites que você visita. Você é responsável pelo conteúdo que reproduz.

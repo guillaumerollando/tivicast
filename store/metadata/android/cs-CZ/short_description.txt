@@ -1,1 +1,1 @@
-Tvoje TV bez omezení: videa z webu, filmy z NAS, kanály, fotky. Bez reklam.
+Posílej filmy z NAS (SMB, DLNA), fotky a videa z webu na televizi. Bez reklam.

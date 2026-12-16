@@ -270,8 +270,10 @@ internal fun Cinema(hero: Hero?) {
         }, label = "heroText", modifier = Modifier.padding(start = TvDims.edge, top = TvDims.top, end = TvDims.heroTextEnd)) { h ->
             Column {
                 if (h == null) {
-                    Text("UNIVERSAL", color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelMedium.copy(letterSpacing = MaterialTheme.typography.labelMedium.fontSize * 0.35f))
-                    Text("TV Cast", style = MaterialTheme.typography.displaySmall)
+                    Text(androidx.compose.ui.text.buildAnnotatedString {
+                        append("Tivi")
+                        pushStyle(androidx.compose.ui.text.SpanStyle(color = MaterialTheme.colorScheme.primary)); append("cast"); pop()
+                    }, style = MaterialTheme.typography.displaySmall)
                 } else {
                     TitleArt(more(h)?.title?.takeIf { h.lookup != null } ?: h.title, h.logo ?: more(h)?.logo)
                     HeroFacts(h, more(h))

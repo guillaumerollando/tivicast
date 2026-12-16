@@ -10,7 +10,7 @@
     <string name="tv_searching">Aranıyor…</string>
     <string name="tv_search_again">Tekrar ara</string>
     <string name="tv_none_title">TV bulunamadı</string>
-    <string name="tv_none_body">TV\'nizi açın ve telefonunuzun aynı Wi-Fi ağında olduğundan emin olun. Universal TV Cast, DLNA destekleyen TV\'lerle çalışır (Philips, Samsung, LG, Sony, Panasonic, Hisense… modellerinin çoğu).</string>
+    <string name="tv_none_body">TV\'nizi açın ve telefonunuzun aynı Wi-Fi ağında olduğundan emin olun. Tivicast, DLNA destekleyen TV\'lerle çalışır (Philips, Samsung, LG, Sony, Panasonic, Hisense… modellerinin çoğu).</string>
     <string name="tv_add_ip">IP adresiyle TV ekle</string>
     <string name="tv_ip_label">TV\'nin IP adresi</string>
     <string name="tv_ip_help">TV\'nin ağ ayarlarında bulabilirsiniz.</string>
@@ -32,11 +32,11 @@
     <string name="help_format_title">TV\'de “Dosya desteklenmiyor”</string>
     <string name="help_format_body">TV bu formatı okuyamıyor: çoğunlukla HEVC/x265 (birçok telefon videosunun formatı), DTS ses ya da eski TV\'lerde MKV. Başka bir kaynak veya kalite deneyin; telefon videoları için “H.264” veya “En uyumlu” modunda çekin.</string>
     <string name="help_subs_title">Altyazı yok</string>
-    <string name="help_subs_body">Universal TV Cast, videonun adına göre altyazıları otomatik bulur ve dilinizi seçer. Google Cast TV\'lerde doğrudan görünürler. Diğer TV\'lerde altyazılar MP4 videoların içine eklenir (“Gömülü altyazılar” ayarı). Bu TV\'lerde diğer formatlar için videonun altyazısı gömülü bir sürümünü seçin.</string>
+    <string name="help_subs_body">Tivicast, videonun adına göre altyazıları otomatik bulur ve dilinizi seçer. Google Cast TV\'lerde doğrudan görünürler. Diğer TV\'lerde altyazılar MP4 videoların içine eklenir (“Gömülü altyazılar” ayarı). Bu TV\'lerde diğer formatlar için videonun altyazısı gömülü bir sürümünü seçin.</string>
     <string name="help_hdmi_title">Video bitince TV kaynak değiştiriyor</string>
-    <string name="help_hdmi_body">Bazı TV\'ler bir video bittiğinde ya da durdurulduğunda son girişe (HDMI) döner. Universal TV Cast bunun yerine TV\'de bekleme ekranını gösterir, böylece sonraki video daha hızlı başlar. TV\'yi serbest bırakmak için bağlantıyı kesin.</string>
+    <string name="help_hdmi_body">Bazı TV\'ler bir video bittiğinde ya da durdurulduğunda son girişe (HDMI) döner. Tivicast bunun yerine TV\'de bekleme ekranını gösterir, böylece sonraki video daha hızlı başlar. TV\'yi serbest bırakmak için bağlantıyı kesin.</string>
     <string name="help_sleep_title">Telefon ekranı kapanınca oynatma duruyor</string>
-    <string name="help_sleep_body">Universal TV Cast\'in arka planda çalışmasına izin verin.</string>
+    <string name="help_sleep_body">Tivicast\'in arka planda çalışmasına izin verin.</string>
     <string name="help_title">Yardım</string>
     <string name="cd_help">Yardım</string>
     <string name="action_help">Yardım</string>
@@ -62,7 +62,7 @@
     <string name="home_subtitle">Ücretsiz. Reklamsız. Takipsiz.</string>
     <string name="home_link">Bağlantı yapıştır</string>
     <string name="home_other_title">Başka bir uygulamadan</string>
-    <string name="home_other_body">Video uygulamanızda “Harici oynatıcı”, “Birlikte aç” veya “Paylaş”ı, ardından Universal TV Cast\'i seçin.</string>
+    <string name="home_other_body">Video uygulamanızda “Harici oynatıcı”, “Birlikte aç” veya “Paylaş”ı, ardından Tivicast\'i seçin.</string>
     <string name="home_bookmarks">Yer imleri</string>
     <string name="link_dialog_title">Bağlantı yapıştır</string>
     <string name="action_cancel">İptal</string>
@@ -100,7 +100,7 @@
     <string name="settings_continuous">Varsayılan olarak sürekli mod</string>
     <string name="settings_continuous_sub">Yayın siteleri için (HLS). Neredeyse tüm TV\'lerle çalışır.</string>
     <string name="settings_clear">Oynatma geçmişini temizle</string>
-    <string name="about_body">Universal TV Cast ücretsizdir; reklam ve takip yoktur. Her şey telefonunuzda kalır.</string>
+    <string name="about_body">Tivicast ücretsizdir; reklam ve takip yoktur. Her şey telefonunuzda kalır.</string>
     <string name="phase_tv_waiting">TV\'de bekleme ekranı</string>
     <string name="subs_delay">Zamanlama</string>
     <string name="subs_delay_hint">Altyazılar sesten önce mi çıkıyor? + simgesine dokunun. Sesten sonra mı? − simgesine dokunun. Siz ayarlarken video duraklatılmış olarak bekler.</string>
@@ -230,7 +230,7 @@
     <string name="iptv_err_not_list">Bu bağlantı bir kanal listesi değil.</string>
     <string name="iptv_err_load">Liste yüklenemedi. Adresi ve bağlantınızı kontrol edin.</string>
     <string name="iptv_none_found">Kanal bulunamadı</string>
-    <string name="iptv_note">Kanallar içe aktardığınız listeden gelir: Universal TV Cast kanal sağlamaz.</string>
+    <string name="iptv_note">Kanallar içe aktardığınız listeden gelir: Tivicast kanal sağlamaz.</string>
     <string name="link_dialog_note">Bir video, canlı yayın veya kanal listesi.</string>
     <string name="bookmark_followed_series">“%1$s” takip ediliyor: yer imi izlediğiniz her bölüme taşınacak.</string>
     <string name="bookmark_added">“%1$s” favorilere eklendi.</string>
@@ -305,7 +305,7 @@
     <string name="net_help_nas_title">NAS veya diskli modem</string>
     <string name="net_help_nas">Ayarlarından “medya sunucusunu” (DLNA veya UPnP) aç: burada kendiliğinden görünür, parola gerekmez. Paylaşılan klasörleri de çalışır, NAS hesabınla.</string>
     <string name="tip_notif_title">Bildirimlerde kumanda</string>
-    <string name="tip_notif_body">Oynatma sırasında Universal TV Cast denetimlerini (duraklat, ±10 sn, durdur) bildirimlerde ve kilit ekranında gösterir; böylece uygulamayı açmadan televizyonu yönetirsin. Başka hiçbir şey yok: asla reklam, asla mesaj.</string>
+    <string name="tip_notif_body">Oynatma sırasında Tivicast denetimlerini (duraklat, ±10 sn, durdur) bildirimlerde ve kilit ekranında gösterir; böylece uygulamayı açmadan televizyonu yönetirsin. Başka hiçbir şey yok: asla reklam, asla mesaj.</string>
     <string name="action_notif_allow">Kumandayı göster</string>
     <string name="action_no_thanks">Hayır, teşekkürler</string>
     <string name="net_help_linux">En kolayı: Ayarlar → Paylaşım → “Ortam Paylaşımı”nı aç ve klasörleri seç; bilgisayarın burada kendiliğinden görünür. (MP4 videolar yoksa: gstreamer1.0-plugins-good ve gstreamer1.0-libav yükle.)\nYa da Windows gibi: Dosyalar → klasöre sağ tık → “Yerel Ağ Paylaşımı”, ardından bir kez paylaşım parolası belirle (sudo smbpasswd -a adın).</string>
@@ -384,7 +384,7 @@
     <string name="backup_restore_go">Geri yükle</string>
     <string name="backup_done">Yedek kaydedildi</string>
     <string name="backup_failed">Tamamlanamadı. Başka bir konum dene.</string>
-    <string name="backup_bad_file">Bu dosya bir Universal TV Cast yedeği değil.</string>
+    <string name="backup_bad_file">Bu dosya bir Tivicast yedeği değil.</string>
     <string name="amb_sub">Televizyonunu canlı bir çerçeveye dönüştür: akıp giden güzel fotoğraflar, saat ve istersen radyo.</string>
     <string name="amb_photos">Fotoğraflar</string>
     <string name="amb_music">Müzik</string>
@@ -468,7 +468,7 @@
     <string name="search_src_videos">Videolarım (NAS, bilgisayar)</string>
     <string name="search_src_tv">TV kanalları (şu an)</string>
     <string name="link_tv_title">TV bağla</string>
-    <string name="link_tv_hint">Android TV\'nizde Universal TV Cast\'i açın, “Telefonumu bağla”yı seçin, ardından gösterilen kodu buraya yazın.</string>
+    <string name="link_tv_hint">Android TV\'nizde Tivicast\'i açın, “Telefonumu bağla”yı seçin, ardından gösterilen kodu buraya yazın.</string>
     <string name="link_tv_searching">Uygulamanın olduğu TV\'ler aranıyor…</string>
     <string name="link_tv_code">TV\'de gösterilen kod</string>
     <string name="link_tv_ok">TV bağlandı: %1$s</string>
@@ -476,7 +476,7 @@
     <string name="link_tv_unreachable">TV yanıt vermiyor. Aynı Wi-Fi\'da olduğundan emin olun.</string>
     <string name="link_tv_linked">Bağlı TV\'ler</string>
     <string name="link_tv_sub">Android TV veya Google TV\'deki uygulama için</string>
-    <string name="tv_type_app">TV\'deki Universal TV Cast uygulaması</string>
+    <string name="tv_type_app">TV\'deki Tivicast uygulaması</string>
     <string name="dl_channel">İndirilenler</string>
     <string name="dl_copying">İndiriliyor… %%%1$d</string>
     <string name="dl_converting">Daha hafif sürüm… %%%1$d</string>

@@ -241,7 +241,7 @@ object IdleScreen {
         return encode(bmp)
     }
 
-    /** L'écran d'origine (lueurs, logo, « Universal TV Cast »), à la couleur d'accent. */
+    /** L'écran d'origine (lueurs, logo, « Tivicast »), à la couleur d'accent. */
     private fun classic(ctx: Context, line: String, accent: Int): ByteArray {
         val w = 1920
         val h = 1080
@@ -277,14 +277,11 @@ object IdleScreen {
         val regular = runCatching { ResourcesCompat.getFont(ctx, R.font.inter_regular) }.getOrNull() ?: Typeface.DEFAULT
         p.textAlign = Paint.Align.CENTER
         p.typeface = Typeface.create(display, Typeface.BOLD)
-        p.textSize = 40f
-        p.letterSpacing = 0.35f
-        p.color = accent
-        c.drawText("UNIVERSAL", cx + 7f, 520f, p)
         p.letterSpacing = -0.02f
         p.textSize = 150f
-        p.shader = LinearGradient(0f, 560f, 0f, 700f, 0xFFFFFFFF.toInt(), 0xFFECE7E1.toInt(), Shader.TileMode.CLAMP)
-        c.drawText("TV Cast", cx, 680f, p)
+        p.color = 0xFFFFFFFF.toInt() // opaque : sinon le nom garde la transparence des arcs
+        p.shader = LinearGradient(0f, 530f, 0f, 670f, 0xFFFFFFFF.toInt(), 0xFFECE7E1.toInt(), Shader.TileMode.CLAMP)
+        c.drawText("Tivicast", cx, 650f, p)
         p.shader = null
         p.typeface = regular
         p.textSize = 44f

@@ -10,7 +10,7 @@
     <string name="tv_searching">検索中…</string>
     <string name="tv_search_again">再検索</string>
     <string name="tv_none_title">テレビが見つかりません</string>
-    <string name="tv_none_body">テレビの電源を入れ、スマホが同じWi-Fiネットワークに接続されているか確認してください。Universal TV CastはDLNA対応テレビで使えます（Philips、Samsung、LG、Sony、Panasonic、Hisenseなどの多くの機種）。</string>
+    <string name="tv_none_body">テレビの電源を入れ、スマホが同じWi-Fiネットワークに接続されているか確認してください。TivicastはDLNA対応テレビで使えます（Philips、Samsung、LG、Sony、Panasonic、Hisenseなどの多くの機種）。</string>
     <string name="tv_add_ip">IPアドレスでテレビを追加</string>
     <string name="tv_ip_label">テレビのIPアドレス</string>
     <string name="tv_ip_help">テレビのネットワーク設定で確認できます。</string>
@@ -32,11 +32,11 @@
     <string name="help_format_title">テレビに「ファイルに対応していません」と表示される</string>
     <string name="help_format_body">テレビがこの形式を再生できません。よくある原因は、HEVC/x265（スマホで撮った動画の多くがこの形式）、DTS音声、古いテレビでのMKVです。別のソースや画質をお試しください。スマホの動画は「H.264」または「互換性優先」モードで撮影してください。</string>
     <string name="help_subs_title">字幕が出ない</string>
-    <string name="help_subs_body">Universal TV Castは動画名から字幕を自動で探し、あなたの言語を選びます。Google Cast対応テレビではそのまま表示されます。その他のテレビでは、MP4動画に字幕を埋め込みます（設定「字幕を埋め込む」）。それ以外の形式では、字幕入りの動画を選んでください。</string>
+    <string name="help_subs_body">Tivicastは動画名から字幕を自動で探し、あなたの言語を選びます。Google Cast対応テレビではそのまま表示されます。その他のテレビでは、MP4動画に字幕を埋め込みます（設定「字幕を埋め込む」）。それ以外の形式では、字幕入りの動画を選んでください。</string>
     <string name="help_hdmi_title">終了時にテレビの入力が切り替わる</string>
-    <string name="help_hdmi_body">一部のテレビは、動画が終了または停止すると最後の入力（HDMI）に戻ります。Universal TV Castは代わりにテレビに待機画面を表示するので、次の動画がすぐに始まります。テレビを解放するには、切断してください。</string>
+    <string name="help_hdmi_body">一部のテレビは、動画が終了または停止すると最後の入力（HDMI）に戻ります。Tivicastは代わりにテレビに待機画面を表示するので、次の動画がすぐに始まります。テレビを解放するには、切断してください。</string>
     <string name="help_sleep_title">スマホの画面が消えると再生が止まる</string>
-    <string name="help_sleep_body">Universal TV Castのバックグラウンド実行を許可してください。</string>
+    <string name="help_sleep_body">Tivicastのバックグラウンド実行を許可してください。</string>
     <string name="help_title">ヘルプ</string>
     <string name="cd_help">ヘルプ</string>
     <string name="action_help">ヘルプ</string>
@@ -62,7 +62,7 @@
     <string name="home_subtitle">無料。広告なし。追跡なし。</string>
     <string name="home_link">リンクを貼り付け</string>
     <string name="home_other_title">他のアプリから</string>
-    <string name="home_other_body">動画アプリで「外部プレーヤー」「アプリで開く」または「共有」を選び、Universal TV Castを選択してください。</string>
+    <string name="home_other_body">動画アプリで「外部プレーヤー」「アプリで開く」または「共有」を選び、Tivicastを選択してください。</string>
     <string name="home_bookmarks">ブックマーク</string>
     <string name="link_dialog_title">リンクを貼り付け</string>
     <string name="action_cancel">キャンセル</string>
@@ -100,7 +100,7 @@
     <string name="settings_continuous">デフォルトで連続モード</string>
     <string name="settings_continuous_sub">ストリーミングサイト（HLS）向け。ほぼすべてのテレビで使えます。</string>
     <string name="settings_clear">再生履歴を消去</string>
-    <string name="about_body">Universal TV Castは無料で、広告も追跡もありません。データはすべてスマホの中に残ります。</string>
+    <string name="about_body">Tivicastは無料で、広告も追跡もありません。データはすべてスマホの中に残ります。</string>
     <string name="phase_tv_waiting">テレビに待機画面を表示中</string>
     <string name="subs_delay">タイミング</string>
     <string name="subs_delay_hint">字幕が声より早い場合は＋、遅い場合は−をタップ。調整中、動画は一時停止します。</string>
@@ -230,7 +230,7 @@
     <string name="iptv_err_not_list">このリンクはチャンネルリストではありません。</string>
     <string name="iptv_err_load">リストを読み込めませんでした。アドレスと接続を確認してください。</string>
     <string name="iptv_none_found">チャンネルが見つかりません</string>
-    <string name="iptv_note">チャンネルはインポートしたリストから取得されます。Universal TV Castはチャンネルを提供していません。</string>
+    <string name="iptv_note">チャンネルはインポートしたリストから取得されます。Tivicastはチャンネルを提供していません。</string>
     <string name="link_dialog_note">動画、ライブ配信、またはチャンネルリスト。</string>
     <string name="bookmark_followed_series">「%1$s」をフォローしました。見たエピソードに合わせてブックマークが自動で進みます。</string>
     <string name="bookmark_added">「%1$s」をお気に入りに追加しました。</string>
@@ -305,7 +305,7 @@
     <string name="net_help_nas_title">NAS、またはディスク付きルーター</string>
     <string name="net_help_nas">設定で「メディアサーバー」（DLNAまたはUPnP）をオンにすると、パスワードなしでここに自動的に表示されます。共有フォルダーも、NASのアカウントで使えます。</string>
     <string name="tip_notif_title">通知にリモコンを表示</string>
-    <string name="tip_notif_body">再生中、Universal TV Cast は操作ボタン(一時停止、±10秒、停止)を通知とロック画面に表示し、アプリを開かずにテレビを操作できます。それ以外は何もしません。広告もメッセージも送りません。</string>
+    <string name="tip_notif_body">再生中、Tivicast は操作ボタン(一時停止、±10秒、停止)を通知とロック画面に表示し、アプリを開かずにテレビを操作できます。それ以外は何もしません。広告もメッセージも送りません。</string>
     <string name="action_notif_allow">リモコンを表示</string>
     <string name="action_no_thanks">いいえ</string>
     <string name="net_help_linux">いちばん簡単：設定 → 共有 → 「メディア共有」をオンにしてフォルダーを選ぶと、PCがここに自動で表示されます。（MP4動画が出ない場合：gstreamer1.0-plugins-good と gstreamer1.0-libav をインストール。）\nまたはWindowsと同じように：ファイル → フォルダーを右クリック → 「ローカルネットワーク共有」、共有用パスワードを一度設定します（sudo smbpasswd -a ユーザー名）。</string>
@@ -384,7 +384,7 @@
     <string name="backup_restore_go">復元</string>
     <string name="backup_done">バックアップを保存しました</string>
     <string name="backup_failed">完了できませんでした。別の場所を試してください。</string>
-    <string name="backup_bad_file">このファイルはUniversal TV Castのバックアップではありません。</string>
+    <string name="backup_bad_file">このファイルはTivicastのバックアップではありません。</string>
     <string name="amb_sub">テレビを生きたフレームに。美しい写真が移り変わり、時刻と、お好みでラジオも流れます。</string>
     <string name="amb_photos">写真</string>
     <string name="amb_music">音楽</string>
@@ -468,7 +468,7 @@
     <string name="search_src_videos">マイビデオ(NAS・パソコン)</string>
     <string name="search_src_tv">テレビチャンネル(放送中)</string>
     <string name="link_tv_title">テレビとつなぐ</string>
-    <string name="link_tv_hint">Android TV で Universal TV Cast を開き「スマホとつなぐ」を選んで、表示されたコードをここに入力してください。</string>
+    <string name="link_tv_hint">Android TV で Tivicast を開き「スマホとつなぐ」を選んで、表示されたコードをここに入力してください。</string>
     <string name="link_tv_searching">アプリ入りのテレビを探しています…</string>
     <string name="link_tv_code">テレビに表示されたコード</string>
     <string name="link_tv_ok">テレビとつながりました：%1$s</string>
@@ -476,7 +476,7 @@
     <string name="link_tv_unreachable">テレビが応答しません。同じWi-Fiか確認してください。</string>
     <string name="link_tv_linked">つないだテレビ</string>
     <string name="link_tv_sub">Android TV・Google TV のアプリ用</string>
-    <string name="tv_type_app">テレビの Universal TV Cast アプリ</string>
+    <string name="tv_type_app">テレビの Tivicast アプリ</string>
     <string name="dl_channel">ダウンロード</string>
     <string name="dl_copying">ダウンロード中… %1$d %%</string>
     <string name="dl_converting">軽量版を作成中… %1$d %%</string>

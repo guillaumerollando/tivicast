@@ -58,7 +58,7 @@
     <string name="settings_rate">Evaluează aplicația</string>
     <string name="settings_rate_sub">O recenzie îi ajută pe alții să o găsească</string>
     <string name="pack_title">Pachet de susținere</string>
-    <string name="pack_body">Universal TV Cast este gratuită, fără reclame și va rămâne așa. Pachetul de susținere adaugă câteva accente de stil și ajută studioul să continue.</string>
+    <string name="pack_body">Tivicast este gratuită, fără reclame și va rămâne așa. Pachetul de susținere adaugă câteva accente de stil și ajută studioul să continue.</string>
     <string name="pack_buy">Susține · %1$s</string>
     <string name="pack_buy_noprice">Susține</string>
     <string name="pack_once">Achiziție unică, fără abonament.</string>
@@ -88,7 +88,7 @@
     <string name="tv_stuck_title">Nu reușesc să redau acest video aici</string>
     <string name="tv_stuck_body">De data aceasta nu răspunde de pe televizor. Încearcă de pe telefon.</string>
     <string name="tv_retry">Reîncearcă</string>
-    <string name="tv_pair_step1">Deschide Universal TV Cast pe telefon, în aceeași rețea Wi-Fi</string>
+    <string name="tv_pair_step1">Deschide Tivicast pe telefon, în aceeași rețea Wi-Fi</string>
     <string name="tv_pair_step2">În setări, atinge „Conectează un televizor”</string>
     <string name="tv_pair_step3">Introdu acest cod</string>
     <string name="tv_pair_later">Mai târziu</string>

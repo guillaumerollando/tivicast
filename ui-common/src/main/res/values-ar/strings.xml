@@ -58,7 +58,7 @@
     <string name="settings_rate">قيّم التطبيق</string>
     <string name="settings_rate_sub">يساعد تقييمك الآخرين على العثور عليه</string>
     <string name="pack_title">حزمة الدعم</string>
-    <string name="pack_body">Universal TV Cast مجانية وبلا إعلانات وستبقى كذلك. تضيف حزمة الدعم لمسات أسلوبية وتساعد الاستوديو على الاستمرار.</string>
+    <string name="pack_body">Tivicast مجانية وبلا إعلانات وستبقى كذلك. تضيف حزمة الدعم لمسات أسلوبية وتساعد الاستوديو على الاستمرار.</string>
     <string name="pack_buy">دعم · %1$s</string>
     <string name="pack_buy_noprice">دعم</string>
     <string name="pack_once">شراء لمرة واحدة، بدون اشتراك.</string>
@@ -88,7 +88,7 @@
     <string name="tv_stuck_title">لا أستطيع تشغيل هذا الفيديو هنا</string>
     <string name="tv_stuck_body">لا يستجيب من التلفاز هذه المرة. جرّب من هاتفك.</string>
     <string name="tv_retry">إعادة المحاولة</string>
-    <string name="tv_pair_step1">افتح Universal TV Cast على هاتفك، على شبكة Wi-Fi نفسها</string>
+    <string name="tv_pair_step1">افتح Tivicast على هاتفك، على شبكة Wi-Fi نفسها</string>
     <string name="tv_pair_step2">في الإعدادات، اضغط «ربط تلفاز»</string>
     <string name="tv_pair_step3">اكتب هذا الرمز</string>
     <string name="tv_pair_later">لاحقًا</string>

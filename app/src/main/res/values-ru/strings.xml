@@ -10,7 +10,7 @@
     <string name="tv_searching">Поиск…</string>
     <string name="tv_search_again">Искать снова</string>
     <string name="tv_none_title">Телевизор не найден</string>
-    <string name="tv_none_body">Включи телевизор и проверь, что телефон подключён к той же сети Wi-Fi. Universal TV Cast работает с телевизорами, поддерживающими DLNA (большинство Philips, Samsung, LG, Sony, Panasonic, Hisense…).</string>
+    <string name="tv_none_body">Включи телевизор и проверь, что телефон подключён к той же сети Wi-Fi. Tivicast работает с телевизорами, поддерживающими DLNA (большинство Philips, Samsung, LG, Sony, Panasonic, Hisense…).</string>
     <string name="tv_add_ip">Добавить ТВ по IP-адресу</string>
     <string name="tv_ip_label">IP-адрес телевизора</string>
     <string name="tv_ip_help">Его можно найти в сетевых настройках телевизора.</string>
@@ -32,11 +32,11 @@
     <string name="help_format_title">«Файл не поддерживается» на телевизоре</string>
     <string name="help_format_body">Телевизор не может прочитать этот формат: часто это HEVC/x265 (формат многих видео с телефона), звук DTS или MKV на старых телевизорах. Попробуй другой источник или качество; видео на телефоне снимай в режиме «H.264» или «Наиболее совместимый».</string>
     <string name="help_subs_title">Нет субтитров</string>
-    <string name="help_subs_body">Universal TV Cast сам находит субтитры по названию видео и выбирает твой язык. На телевизорах с Google Cast они показываются сразу. На других телевизорах приложение встраивает их в видео MP4 (настройка «Встроенные субтитры»). Для других форматов на таких телевизорах выбери версию видео со встроенными субтитрами.</string>
+    <string name="help_subs_body">Tivicast сам находит субтитры по названию видео и выбирает твой язык. На телевизорах с Google Cast они показываются сразу. На других телевизорах приложение встраивает их в видео MP4 (настройка «Встроенные субтитры»). Для других форматов на таких телевизорах выбери версию видео со встроенными субтитрами.</string>
     <string name="help_hdmi_title">В конце телевизор переключает вход</string>
-    <string name="help_hdmi_body">Некоторые телевизоры возвращаются к последнему входу (HDMI), когда видео заканчивается или останавливается. Вместо этого Universal TV Cast показывает на телевизоре экран ожидания, чтобы следующее видео запускалось быстрее. Чтобы освободить телевизор, отключись от него.</string>
+    <string name="help_hdmi_body">Некоторые телевизоры возвращаются к последнему входу (HDMI), когда видео заканчивается или останавливается. Вместо этого Tivicast показывает на телевизоре экран ожидания, чтобы следующее видео запускалось быстрее. Чтобы освободить телевизор, отключись от него.</string>
     <string name="help_sleep_title">Воспроизведение останавливается, когда гаснет экран телефона</string>
-    <string name="help_sleep_body">Разреши Universal TV Cast работать в фоне.</string>
+    <string name="help_sleep_body">Разреши Tivicast работать в фоне.</string>
     <string name="help_title">Помощь</string>
     <string name="cd_help">Помощь</string>
     <string name="action_help">Помощь</string>
@@ -62,7 +62,7 @@
     <string name="home_subtitle">Бесплатно. Без рекламы. Без слежки.</string>
     <string name="home_link">Вставить ссылку</string>
     <string name="home_other_title">Из другого приложения</string>
-    <string name="home_other_body">В своём видеоприложении выбери «Внешний плеер», «Открыть с помощью» или «Поделиться», а затем Universal TV Cast.</string>
+    <string name="home_other_body">В своём видеоприложении выбери «Внешний плеер», «Открыть с помощью» или «Поделиться», а затем Tivicast.</string>
     <string name="home_bookmarks">Закладки</string>
     <string name="link_dialog_title">Вставить ссылку</string>
     <string name="action_cancel">Отмена</string>
@@ -100,7 +100,7 @@
     <string name="settings_continuous">Непрерывный режим по умолчанию</string>
     <string name="settings_continuous_sub">Для стриминговых сайтов (HLS). Работает почти с любым телевизором.</string>
     <string name="settings_clear">Очистить историю просмотров</string>
-    <string name="about_body">Universal TV Cast — бесплатное приложение без рекламы и слежки. Всё остаётся на твоём телефоне.</string>
+    <string name="about_body">Tivicast — бесплатное приложение без рекламы и слежки. Всё остаётся на твоём телефоне.</string>
     <string name="phase_tv_waiting">Экран ожидания на телевизоре</string>
     <string name="subs_delay">Синхронизация</string>
     <string name="subs_delay_hint">Субтитры появляются раньше голоса? Нажми +. Позже? Нажми −. Пока ты настраиваешь, видео стоит на паузе.</string>
@@ -230,7 +230,7 @@
     <string name="iptv_err_not_list">Эта ссылка не является списком каналов.</string>
     <string name="iptv_err_load">Не удалось загрузить список. Проверь адрес и подключение.</string>
     <string name="iptv_none_found">Каналы не найдены</string>
-    <string name="iptv_note">Каналы берутся из импортированного списка: Universal TV Cast их не предоставляет.</string>
+    <string name="iptv_note">Каналы берутся из импортированного списка: Tivicast их не предоставляет.</string>
     <string name="link_dialog_note">Видео, прямой эфир или список каналов.</string>
     <string name="bookmark_followed_series">Ты следишь за «%1$s»: закладка будет переходить на каждую просмотренную серию.</string>
     <string name="bookmark_added">«%1$s» добавлено в избранное.</string>
@@ -305,7 +305,7 @@
     <string name="net_help_nas_title">NAS или роутер с диском</string>
     <string name="net_help_nas">Включи в его настройках «медиасервер» (DLNA или UPnP): он появится здесь сам, без пароля. Общие папки тоже работают, с твоей учётной записью NAS.</string>
     <string name="tip_notif_title">Пульт в уведомлениях</string>
-    <string name="tip_notif_body">Во время воспроизведения Universal TV Cast показывает кнопки (пауза, ±10 с, стоп) в уведомлениях и на экране блокировки, чтобы управлять телевизором, не открывая приложение. Больше ничего: никакой рекламы, никаких сообщений.</string>
+    <string name="tip_notif_body">Во время воспроизведения Tivicast показывает кнопки (пауза, ±10 с, стоп) в уведомлениях и на экране блокировки, чтобы управлять телевизором, не открывая приложение. Больше ничего: никакой рекламы, никаких сообщений.</string>
     <string name="action_notif_allow">Показать пульт</string>
     <string name="action_no_thanks">Нет, спасибо</string>
     <string name="net_help_linux">Проще всего: Параметры → Общий доступ → включите «Общий доступ к мультимедиа» и выберите папки; компьютер появится здесь сам. (Если нет видео MP4: установите gstreamer1.0-plugins-good и gstreamer1.0-libav.)\nИли как в Windows: Файлы → правый клик по папке → «Общий доступ в локальной сети», затем один раз задайте пароль (sudo smbpasswd -a ваше_имя).</string>
@@ -384,7 +384,7 @@
     <string name="backup_restore_go">Восстановить</string>
     <string name="backup_done">Копия сохранена</string>
     <string name="backup_failed">Не удалось завершить. Попробуйте другое место.</string>
-    <string name="backup_bad_file">Этот файл не является копией Universal TV Cast.</string>
+    <string name="backup_bad_file">Этот файл не является копией Tivicast.</string>
     <string name="amb_sub">Превратите телевизор в живую рамку: красивые фото, которые сменяют друг друга, время и радио, если хотите.</string>
     <string name="amb_photos">Фото</string>
     <string name="amb_music">Музыка</string>
@@ -468,7 +468,7 @@
     <string name="search_src_videos">Мои видео (NAS, компьютер)</string>
     <string name="search_src_tv">ТВ-каналы (сейчас)</string>
     <string name="link_tv_title">Подключить телевизор</string>
-    <string name="link_tv_hint">Открой Universal TV Cast на Android TV, выбери «Подключить мой телефон» и введи здесь показанный код.</string>
+    <string name="link_tv_hint">Открой Tivicast на Android TV, выбери «Подключить мой телефон» и введи здесь показанный код.</string>
     <string name="link_tv_searching">Ищу телевизоры с приложением…</string>
     <string name="link_tv_code">Код на экране телевизора</string>
     <string name="link_tv_ok">Телевизор подключён: %1$s</string>
@@ -476,7 +476,7 @@
     <string name="link_tv_unreachable">Телевизор не отвечает. Проверь, что он в той же сети Wi-Fi.</string>
     <string name="link_tv_linked">Подключённые телевизоры</string>
     <string name="link_tv_sub">Для приложения на Android TV или Google TV</string>
-    <string name="tv_type_app">Приложение Universal TV Cast на телевизоре</string>
+    <string name="tv_type_app">Приложение Tivicast на телевизоре</string>
     <string name="dl_channel">Загрузки</string>
     <string name="dl_copying">Загрузка… %1$d %%</string>
     <string name="dl_converting">Облегчённая версия… %1$d %%</string>

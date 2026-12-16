@@ -10,7 +10,7 @@
     <string name="tv_searching">Mencari…</string>
     <string name="tv_search_again">Cari lagi</string>
     <string name="tv_none_title">TV tidak ditemukan</string>
-    <string name="tv_none_body">Nyalakan TV dan pastikan ponsel Anda terhubung ke jaringan Wi-Fi yang sama. Universal TV Cast berfungsi dengan TV yang mendukung DLNA (sebagian besar Philips, Samsung, LG, Sony, Panasonic, Hisense…).</string>
+    <string name="tv_none_body">Nyalakan TV dan pastikan ponsel Anda terhubung ke jaringan Wi-Fi yang sama. Tivicast berfungsi dengan TV yang mendukung DLNA (sebagian besar Philips, Samsung, LG, Sony, Panasonic, Hisense…).</string>
     <string name="tv_add_ip">Tambahkan TV lewat alamat IP</string>
     <string name="tv_ip_label">Alamat IP TV</string>
     <string name="tv_ip_help">Anda bisa menemukannya di pengaturan jaringan TV.</string>
@@ -32,11 +32,11 @@
     <string name="help_format_title">“File tidak didukung” di TV</string>
     <string name="help_format_body">TV tidak bisa membaca format ini: sering kali HEVC/x265 (format banyak video ponsel), audio DTS, atau MKV di TV lama. Coba sumber atau kualitas lain; untuk video ponsel, rekam dalam mode “H.264” atau “Paling kompatibel”.</string>
     <string name="help_subs_title">Tidak ada subtitle</string>
-    <string name="help_subs_body">Universal TV Cast menemukan subtitle secara otomatis dari nama video dan memilih bahasa Anda. Di TV Google Cast, subtitle langsung muncul. Di TV lain, subtitle disematkan ke video MP4 (pengaturan “Subtitle tersemat”). Untuk format lain di TV tersebut, pilih versi video yang sudah memiliki subtitle tersemat.</string>
+    <string name="help_subs_body">Tivicast menemukan subtitle secara otomatis dari nama video dan memilih bahasa Anda. Di TV Google Cast, subtitle langsung muncul. Di TV lain, subtitle disematkan ke video MP4 (pengaturan “Subtitle tersemat”). Untuk format lain di TV tersebut, pilih versi video yang sudah memiliki subtitle tersemat.</string>
     <string name="help_hdmi_title">TV berpindah input di akhir video</string>
-    <string name="help_hdmi_body">Beberapa TV kembali ke input terakhir (HDMI) saat video selesai atau dihentikan. Universal TV Cast justru menampilkan layar tunggunya di TV, jadi video berikutnya mulai lebih cepat. Untuk membebaskan TV, putuskan sambungannya.</string>
+    <string name="help_hdmi_body">Beberapa TV kembali ke input terakhir (HDMI) saat video selesai atau dihentikan. Tivicast justru menampilkan layar tunggunya di TV, jadi video berikutnya mulai lebih cepat. Untuk membebaskan TV, putuskan sambungannya.</string>
     <string name="help_sleep_title">Pemutaran berhenti saat layar ponsel mati</string>
-    <string name="help_sleep_body">Izinkan Universal TV Cast berjalan di latar belakang.</string>
+    <string name="help_sleep_body">Izinkan Tivicast berjalan di latar belakang.</string>
     <string name="help_title">Bantuan</string>
     <string name="cd_help">Bantuan</string>
     <string name="action_help">Bantuan</string>
@@ -62,7 +62,7 @@
     <string name="home_subtitle">Gratis. Tanpa iklan. Tanpa pelacakan.</string>
     <string name="home_link">Tempel link</string>
     <string name="home_other_title">Dari aplikasi lain</string>
-    <string name="home_other_body">Di aplikasi video Anda, pilih “Pemutar eksternal”, “Buka dengan”, atau “Bagikan”, lalu Universal TV Cast.</string>
+    <string name="home_other_body">Di aplikasi video Anda, pilih “Pemutar eksternal”, “Buka dengan”, atau “Bagikan”, lalu Tivicast.</string>
     <string name="home_bookmarks">Bookmark</string>
     <string name="link_dialog_title">Tempel link</string>
     <string name="action_cancel">Batal</string>
@@ -100,7 +100,7 @@
     <string name="settings_continuous">Mode berkelanjutan secara default</string>
     <string name="settings_continuous_sub">Untuk situs streaming (HLS). Berfungsi di hampir semua TV.</string>
     <string name="settings_clear">Hapus riwayat pemutaran</string>
-    <string name="about_body">Universal TV Cast gratis, tanpa iklan dan tanpa pelacakan. Semuanya tetap di ponsel Anda.</string>
+    <string name="about_body">Tivicast gratis, tanpa iklan dan tanpa pelacakan. Semuanya tetap di ponsel Anda.</string>
     <string name="phase_tv_waiting">Layar tunggu di TV</string>
     <string name="subs_delay">Sinkronisasi</string>
     <string name="subs_delay_hint">Subtitle muncul sebelum suara? Ketuk +. Setelah suara? Ketuk −. Video menunggu dalam keadaan dijeda selama Anda menyesuaikan.</string>
@@ -230,7 +230,7 @@
     <string name="iptv_err_not_list">Link ini bukan daftar saluran.</string>
     <string name="iptv_err_load">Tidak bisa memuat daftar. Periksa alamat dan koneksi Anda.</string>
     <string name="iptv_none_found">Saluran tidak ditemukan</string>
-    <string name="iptv_note">Saluran berasal dari daftar yang Anda impor: Universal TV Cast tidak menyediakan saluran apa pun.</string>
+    <string name="iptv_note">Saluran berasal dari daftar yang Anda impor: Tivicast tidak menyediakan saluran apa pun.</string>
     <string name="link_dialog_note">Video, siaran langsung, atau daftar saluran.</string>
     <string name="bookmark_followed_series">“%1$s” diikuti: bookmark akan berpindah ke setiap episode yang Anda tonton.</string>
     <string name="bookmark_added">“%1$s” ditambahkan ke favorit.</string>
@@ -305,7 +305,7 @@
     <string name="net_help_nas_title">NAS atau router dengan disk</string>
     <string name="net_help_nas">Aktifkan “server media” (DLNA atau UPnP) di pengaturannya: server itu muncul sendiri di sini, tanpa kata sandi. Folder bersamanya juga berfungsi, dengan akun NAS-mu.</string>
     <string name="tip_notif_title">Remote di notifikasi</string>
-    <string name="tip_notif_body">Saat video diputar, Universal TV Cast menampilkan tombolnya (jeda, ±10 dtk, berhenti) di notifikasi dan layar kunci, agar kamu bisa mengendalikan TV tanpa membuka aplikasi. Tidak ada yang lain: tanpa iklan, tanpa pesan.</string>
+    <string name="tip_notif_body">Saat video diputar, Tivicast menampilkan tombolnya (jeda, ±10 dtk, berhenti) di notifikasi dan layar kunci, agar kamu bisa mengendalikan TV tanpa membuka aplikasi. Tidak ada yang lain: tanpa iklan, tanpa pesan.</string>
     <string name="action_notif_allow">Tampilkan remote</string>
     <string name="action_no_thanks">Tidak, terima kasih</string>
     <string name="net_help_linux">Paling mudah: Pengaturan → Berbagi → aktifkan “Berbagi Media” dan pilih folder; PC kamu muncul di sini dengan sendirinya. (Jika video MP4 tidak muncul: pasang gstreamer1.0-plugins-good dan gstreamer1.0-libav.)\nAtau seperti Windows: Berkas → klik kanan folder → “Berbagi Jaringan Lokal”, lalu atur sandi berbagi sekali (sudo smbpasswd -a nama_kamu).</string>
@@ -384,7 +384,7 @@
     <string name="backup_restore_go">Pulihkan</string>
     <string name="backup_done">Cadangan tersimpan</string>
     <string name="backup_failed">Tidak dapat diselesaikan. Coba lokasi lain.</string>
-    <string name="backup_bad_file">Berkas ini bukan cadangan Universal TV Cast.</string>
+    <string name="backup_bad_file">Berkas ini bukan cadangan Tivicast.</string>
     <string name="amb_sub">Ubah TV Anda menjadi bingkai hidup: foto-foto indah yang bergulir, jam, dan radio jika Anda mau.</string>
     <string name="amb_photos">Foto</string>
     <string name="amb_music">Musik</string>
@@ -468,7 +468,7 @@
     <string name="search_src_videos">Video saya (NAS, komputer)</string>
     <string name="search_src_tv">Saluran TV (sekarang)</string>
     <string name="link_tv_title">Hubungkan TV</string>
-    <string name="link_tv_hint">Buka Universal TV Cast di TV Android, pilih “Hubungkan ponsel saya”, lalu ketik kode yang tampil di sini.</string>
+    <string name="link_tv_hint">Buka Tivicast di TV Android, pilih “Hubungkan ponsel saya”, lalu ketik kode yang tampil di sini.</string>
     <string name="link_tv_searching">Mencari TV yang punya aplikasinya…</string>
     <string name="link_tv_code">Kode di TV</string>
     <string name="link_tv_ok">TV terhubung: %1$s</string>
@@ -476,7 +476,7 @@
     <string name="link_tv_unreachable">TV tidak merespons. Pastikan TV di Wi-Fi yang sama.</string>
     <string name="link_tv_linked">TV terhubung</string>
     <string name="link_tv_sub">Untuk aplikasi di Android TV atau Google TV Anda</string>
-    <string name="tv_type_app">Aplikasi Universal TV Cast di TV</string>
+    <string name="tv_type_app">Aplikasi Tivicast di TV</string>
     <string name="dl_channel">Unduhan</string>
     <string name="dl_copying">Mengunduh… %1$d %%</string>
     <string name="dl_converting">Versi lebih ringan… %1$d %%</string>

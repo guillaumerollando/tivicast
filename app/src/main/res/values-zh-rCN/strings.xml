@@ -10,7 +10,7 @@
     <string name="tv_searching">正在搜索…</string>
     <string name="tv_search_again">重新搜索</string>
     <string name="tv_none_title">未找到电视</string>
-    <string name="tv_none_body">请打开电视，并确认手机连接的是同一个 Wi-Fi 网络。Universal TV Cast 支持兼容 DLNA 的电视（大多数 Philips、Samsung、LG、Sony、Panasonic、Hisense 等）。</string>
+    <string name="tv_none_body">请打开电视，并确认手机连接的是同一个 Wi-Fi 网络。Tivicast 支持兼容 DLNA 的电视（大多数 Philips、Samsung、LG、Sony、Panasonic、Hisense 等）。</string>
     <string name="tv_add_ip">通过 IP 地址添加电视</string>
     <string name="tv_ip_label">电视 IP 地址</string>
     <string name="tv_ip_help">可在电视的网络设置中找到。</string>
@@ -32,11 +32,11 @@
     <string name="help_format_title">电视提示“不支持此文件”</string>
     <string name="help_format_body">电视无法播放此格式：常见原因是 HEVC/x265（很多手机拍摄视频的格式）、DTS 音频，或旧电视上的 MKV。请尝试其他来源或画质；手机拍摄时可选择“H.264”或“兼容性最佳”模式。</string>
     <string name="help_subs_title">没有字幕</string>
-    <string name="help_subs_body">Universal TV Cast 会根据视频名称自动查找字幕，并选择你的语言。在 Google Cast 电视上，字幕会直接显示。在其他电视上，应用会将字幕嵌入 MP4 视频（“内嵌字幕”设置）。在这些电视上播放其他格式时，请选择自带字幕的视频版本。</string>
+    <string name="help_subs_body">Tivicast 会根据视频名称自动查找字幕，并选择你的语言。在 Google Cast 电视上，字幕会直接显示。在其他电视上，应用会将字幕嵌入 MP4 视频（“内嵌字幕”设置）。在这些电视上播放其他格式时，请选择自带字幕的视频版本。</string>
     <string name="help_hdmi_title">播放结束后电视切换了信号源</string>
-    <string name="help_hdmi_body">有些电视在视频结束或停止时会切回上一个信号源（HDMI）。Universal TV Cast 会在电视上显示等待画面，让下一个视频更快开始。要释放电视，请断开连接。</string>
+    <string name="help_hdmi_body">有些电视在视频结束或停止时会切回上一个信号源（HDMI）。Tivicast 会在电视上显示等待画面，让下一个视频更快开始。要释放电视，请断开连接。</string>
     <string name="help_sleep_title">手机熄屏后播放停止</string>
-    <string name="help_sleep_body">请允许 Universal TV Cast 在后台运行。</string>
+    <string name="help_sleep_body">请允许 Tivicast 在后台运行。</string>
     <string name="help_title">帮助</string>
     <string name="cd_help">帮助</string>
     <string name="action_help">帮助</string>
@@ -62,7 +62,7 @@
     <string name="home_subtitle">免费。无广告。无跟踪。</string>
     <string name="home_link">粘贴链接</string>
     <string name="home_other_title">从其他应用</string>
-    <string name="home_other_body">在你的视频应用中选择“外部播放器”“打开方式”或“分享”，然后选择 Universal TV Cast。</string>
+    <string name="home_other_body">在你的视频应用中选择“外部播放器”“打开方式”或“分享”，然后选择 Tivicast。</string>
     <string name="home_bookmarks">收藏</string>
     <string name="link_dialog_title">粘贴链接</string>
     <string name="action_cancel">取消</string>
@@ -100,7 +100,7 @@
     <string name="settings_continuous">默认使用连续模式</string>
     <string name="settings_continuous_sub">适用于流媒体网站（HLS）。几乎适用于所有电视。</string>
     <string name="settings_clear">清除播放记录</string>
-    <string name="about_body">Universal TV Cast 免费、无广告、无跟踪。所有数据都保留在你的手机上。</string>
+    <string name="about_body">Tivicast 免费、无广告、无跟踪。所有数据都保留在你的手机上。</string>
     <string name="phase_tv_waiting">电视上显示等待画面</string>
     <string name="subs_delay">字幕同步</string>
     <string name="subs_delay_hint">字幕比声音早？点 +。比声音晚？点 −。调整期间视频会暂停等待。</string>
@@ -230,7 +230,7 @@
     <string name="iptv_err_not_list">此链接不是频道列表。</string>
     <string name="iptv_err_load">无法加载列表。请检查地址和网络连接。</string>
     <string name="iptv_none_found">未找到频道</string>
-    <string name="iptv_note">频道来自你导入的列表：Universal TV Cast 不提供任何频道。</string>
+    <string name="iptv_note">频道来自你导入的列表：Tivicast 不提供任何频道。</string>
     <string name="link_dialog_note">视频、直播或频道列表。</string>
     <string name="bookmark_followed_series">已追更“%1$s”：书签会随着你观看的每一集自动前进。</string>
     <string name="bookmark_added">已将“%1$s”添加到收藏。</string>
@@ -305,7 +305,7 @@
     <string name="net_help_nas_title">NAS 或带硬盘的路由器</string>
     <string name="net_help_nas">在它的设置中打开“媒体服务器”（DLNA 或 UPnP）：它会自动出现在这里，无需密码。它的共享文件夹也能用，使用你的 NAS 账户即可。</string>
     <string name="tip_notif_title">通知中的遥控器</string>
-    <string name="tip_notif_body">播放时，Universal TV Cast 会在通知栏和锁屏上显示控制按钮（暂停、±10 秒、停止），无需打开应用即可控制电视。除此之外什么都没有：绝无广告，绝无消息。</string>
+    <string name="tip_notif_body">播放时，Tivicast 会在通知栏和锁屏上显示控制按钮（暂停、±10 秒、停止），无需打开应用即可控制电视。除此之外什么都没有：绝无广告，绝无消息。</string>
     <string name="action_notif_allow">显示遥控器</string>
     <string name="action_no_thanks">不用了</string>
     <string name="net_help_linux">最简单：设置 → 共享 → 打开“媒体共享”并选择文件夹，电脑会自动出现在这里。（如果看不到 MP4 视频：安装 gstreamer1.0-plugins-good 和 gstreamer1.0-libav。）\n或者像 Windows 一样：文件 → 右键点击文件夹 → “本地网络共享”，然后设置一次共享密码（sudo smbpasswd -a 你的用户名）。</string>
@@ -384,7 +384,7 @@
     <string name="backup_restore_go">恢复</string>
     <string name="backup_done">备份已保存</string>
     <string name="backup_failed">未能完成。换个位置试试。</string>
-    <string name="backup_bad_file">这个文件不是 Universal TV Cast 的备份。</string>
+    <string name="backup_bad_file">这个文件不是 Tivicast 的备份。</string>
     <string name="amb_sub">把电视变成会动的相框:精美照片轮流出现,配上时间,想听的话还有电台。</string>
     <string name="amb_photos">照片</string>
     <string name="amb_music">音乐</string>
@@ -468,7 +468,7 @@
     <string name="search_src_videos">我的视频(NAS、电脑)</string>
     <string name="search_src_tv">电视频道(正在播出)</string>
     <string name="link_tv_title">连接电视</string>
-    <string name="link_tv_hint">在 Android 电视上打开 Universal TV Cast，选择“连接我的手机”，然后在这里输入显示的代码。</string>
+    <string name="link_tv_hint">在 Android 电视上打开 Tivicast，选择“连接我的手机”，然后在这里输入显示的代码。</string>
     <string name="link_tv_searching">正在查找装有此应用的电视…</string>
     <string name="link_tv_code">电视上显示的代码</string>
     <string name="link_tv_ok">电视已连接：%1$s</string>
@@ -476,7 +476,7 @@
     <string name="link_tv_unreachable">电视没有响应。请确认它在同一 Wi-Fi 上。</string>
     <string name="link_tv_linked">已连接的电视</string>
     <string name="link_tv_sub">用于 Android TV 或 Google TV 上的应用</string>
-    <string name="tv_type_app">电视上的 Universal TV Cast 应用</string>
+    <string name="tv_type_app">电视上的 Tivicast 应用</string>
     <string name="dl_channel">下载</string>
     <string name="dl_copying">正在下载… %1$d %%</string>
     <string name="dl_converting">正在生成轻量版… %1$d %%</string>

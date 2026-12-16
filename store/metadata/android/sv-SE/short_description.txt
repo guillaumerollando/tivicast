@@ -1,1 +1,1 @@
-Din tv, frigjord: webbvideor, filmer från NAS, kanaler, foton. Ingen reklam.
+Casta filmer från NAS (SMB, DLNA), foton och webbvideor till tv. Ingen reklam.

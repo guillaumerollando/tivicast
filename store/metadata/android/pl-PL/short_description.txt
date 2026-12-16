@@ -1,1 +1,1 @@
-Uwolnij telewizor: wideo z sieci, filmy z NAS, kanały, zdjęcia. Bez reklam.
+Przesyłaj filmy z NAS (SMB, DLNA), zdjęcia i wideo z sieci na TV. Bez reklam.

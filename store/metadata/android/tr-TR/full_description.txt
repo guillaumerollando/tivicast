@@ -1,6 +1,6 @@
 TV'nizin kontrolünü geri alın.
 
-Telefonunuz, TV'niz ve arada hiçbir şey. Universal TV Cast; web videolarını, NAS'ınızdaki filmleri, canlı kanalları ve fotoğraflarınızı TV'nize gönderir. Reklam yok, hesap yok, yansıtmak için ödeme yok.
+Telefonunuz, TV'niz ve arada hiçbir şey. Tivicast; web videolarını, NAS'ınızdaki filmleri ve fotoğraflarınızı TV'nize gönderir. Reklam yok, hesap yok, yansıtmak için ödeme yok.
 
 Reklamsız. Hesap gerekmez. İzleme yok. Açık kaynak.
 
@@ -19,9 +19,6 @@ NAS, modem veya bilgisayardaki filmler ve diziler (Windows, Mac, Linux paylaşı
 ★ Web videoları, doğrudan TV'ye
 Yerleşik tarayıcıda bir site açın: uygulama videoyu bulur ve TV'ye gönderir. Reklamlar ve açılır pencereler engellenir. Birçok TV'nin zorlandığı yayınlar (HLS, DASH) anında birleştirilir.
 
-★ Canlı kanallar
-Ülkenizdeki ücretsiz kanallar ya da filmleri ve dizileriyle birlikte kendi listeniz (M3U, Xtream). Yayın akışı, hızlı kanal değiştirme, canlı yayını duraklatma. Uygulama hiçbir kanal ve ücretli film sağlamaz.
-
 ★ Tüm aile
 Kişi başına bir profil: herkesin kendi "Devam et"i ve izlediği videolar. Çocuk profili: yalnızca yaşına uygun filmler.
 
@@ -30,6 +27,9 @@ Oynat, duraklat, ±10 sn, ilerleme çubuğu, telefonun tuşlarıyla TV ses düze
 
 ★ Dahası
 Fotoğraflarınız ve videolarınız slayt gösterisi olarak, diğer uygulamalardan "Birlikte aç" veya "Paylaş", favoriler ve ana ekran widget'ları.
+
+★ Ülkenizdeki ücretsiz kanallar
+Ülkenizdeki ücretsiz kanallar ya da filmleri ve dizileriyle birlikte kendi listeniz (M3U). Yayın akışı, hızlı kanal değiştirme, canlı yayını duraklatma. Uygulama hiçbir kanal ve ücretli film sağlamaz.
 
 ★ Ambiyans: TV'nizi canlı bir çerçeveye dönüştürün
 Saat ve arka planda bir radyoyla serbest lisanslı güzel fotoğraflar ya da müziğe göre dans eden görselleştiriciler (kutup ışıkları, synthwave, kaleydoskop…).
@@ -43,4 +43,4 @@ Sorular
 • Bir video TV'de oynatılmıyor mu? Bazı TV'ler her biçimi oynatamaz (HEVC, AV1, bazı ses biçimleri). Bu durumda video telefonda oynatılır.
 
 Rollando Studio tarafından yapıldı. Basit, verimli, kaliteli.
-Universal TV Cast bağımsız bir uygulamadır; TV üreticileriyle veya ziyaret ettiğiniz sitelerle bir bağlantısı yoktur. Oynattığınız içerikten siz sorumlusunuz.
+Tivicast bağımsız bir uygulamadır; TV üreticileriyle veya ziyaret ettiğiniz sitelerle bir bağlantısı yoktur. Oynattığınız içerikten siz sorumlusunuz.

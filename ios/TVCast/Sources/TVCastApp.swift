@@ -118,7 +118,7 @@ extension View {
     }
 }
 
-/// L'en-tête d'Android : logo, nom en deux étages (« UNIVERSAL » au-dessus de « TV Cast ») ; à droite la pastille de
+/// L'en-tête d'Android : logo, nom (« Tivi » clair, « cast » ambre) ; à droite la pastille de
 /// la télé, l'aide « ? » et les réglages.
 struct AppHeader: View {
     @EnvironmentObject var cast: CastController
@@ -127,9 +127,9 @@ struct AppHeader: View {
     var body: some View {
         HStack(spacing: 0) {
             AppLogo(size: 30)
-            VStack(alignment: .leading, spacing: 0) {
-                Text("UNIVERSAL").font(AppFont.semibold(10)).tracking(2.2).foregroundStyle(Palette.amber)
-                Text("TV Cast").font(AppFont.display(23)).displayTracking(23).foregroundStyle(Palette.onSurface)
+            HStack(spacing: 0) {
+                Text("Tivi").font(AppFont.display(25)).displayTracking(25).foregroundStyle(Palette.onSurface)
+                Text("cast").font(AppFont.display(25)).displayTracking(25).foregroundStyle(Palette.amber)
             }
             .fixedSize()
             .padding(.leading, 8)

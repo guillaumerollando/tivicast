@@ -58,7 +58,7 @@
     <string name="settings_rate">ऐप को रेट करें</string>
     <string name="settings_rate_sub">आपकी समीक्षा दूसरों को इसे खोजने में मदद करती है</string>
     <string name="pack_title">सपोर्टर पैक</string>
-    <string name="pack_body">Universal TV Cast मुफ़्त है, विज्ञापन-रहित है और ऐसा ही रहेगा। सपोर्टर पैक कुछ स्टाइल जोड़ता है और स्टूडियो को आगे बढ़ने में मदद करता है।</string>
+    <string name="pack_body">Tivicast मुफ़्त है, विज्ञापन-रहित है और ऐसा ही रहेगा। सपोर्टर पैक कुछ स्टाइल जोड़ता है और स्टूडियो को आगे बढ़ने में मदद करता है।</string>
     <string name="pack_buy">सपोर्ट करें · %1$s</string>
     <string name="pack_buy_noprice">सपोर्ट करें</string>
     <string name="pack_once">एक बार की खरीद, कोई सब्सक्रिप्शन नहीं।</string>
@@ -88,7 +88,7 @@
     <string name="tv_stuck_title">मैं यह वीडियो यहाँ नहीं चला पा रहा</string>
     <string name="tv_stuck_body">इस बार यह टीवी से जवाब नहीं दे रहा। अपने फ़ोन से आज़माएँ।</string>
     <string name="tv_retry">फिर से कोशिश करें</string>
-    <string name="tv_pair_step1">अपने फ़ोन पर उसी Wi-Fi पर Universal TV Cast खोलें</string>
+    <string name="tv_pair_step1">अपने फ़ोन पर उसी Wi-Fi पर Tivicast खोलें</string>
     <string name="tv_pair_step2">सेटिंग में “टीवी जोड़ें” पर टैप करें</string>
     <string name="tv_pair_step3">यह कोड लिखें</string>
     <string name="tv_pair_later">बाद में</string>

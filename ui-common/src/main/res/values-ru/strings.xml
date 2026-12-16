@@ -58,7 +58,7 @@
     <string name="settings_rate">Оценить приложение</string>
     <string name="settings_rate_sub">Отзыв поможет другим найти его</string>
     <string name="pack_title">Пакет поддержки</string>
-    <string name="pack_body">Universal TV Cast бесплатна, без рекламы и такой останется. Пакет поддержки добавляет немного стиля и помогает студии работать дальше.</string>
+    <string name="pack_body">Tivicast бесплатна, без рекламы и такой останется. Пакет поддержки добавляет немного стиля и помогает студии работать дальше.</string>
     <string name="pack_buy">Поддержать · %1$s</string>
     <string name="pack_buy_noprice">Поддержать</string>
     <string name="pack_once">Разовая покупка, без подписки.</string>
@@ -88,7 +88,7 @@
     <string name="tv_stuck_title">Не получается воспроизвести это видео здесь</string>
     <string name="tv_stuck_body">В этот раз оно не отвечает с телевизора. Попробуй с телефона.</string>
     <string name="tv_retry">Повторить</string>
-    <string name="tv_pair_step1">Открой Universal TV Cast на телефоне в той же сети Wi-Fi</string>
+    <string name="tv_pair_step1">Открой Tivicast на телефоне в той же сети Wi-Fi</string>
     <string name="tv_pair_step2">В настройках нажми «Подключить телевизор»</string>
     <string name="tv_pair_step3">Введи этот код</string>
     <string name="tv_pair_later">Позже</string>

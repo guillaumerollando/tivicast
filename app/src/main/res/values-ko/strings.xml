@@ -10,7 +10,7 @@
     <string name="tv_searching">찾는 중…</string>
     <string name="tv_search_again">다시 찾기</string>
     <string name="tv_none_title">TV를 찾지 못했어요</string>
-    <string name="tv_none_body">TV를 켜고 휴대폰이 같은 Wi-Fi 네트워크에 연결되어 있는지 확인하세요. Universal TV Cast는 DLNA를 지원하는 TV에서 작동해요(Philips, Samsung, LG, Sony, Panasonic, Hisense 등 대부분의 TV).</string>
+    <string name="tv_none_body">TV를 켜고 휴대폰이 같은 Wi-Fi 네트워크에 연결되어 있는지 확인하세요. Tivicast는 DLNA를 지원하는 TV에서 작동해요(Philips, Samsung, LG, Sony, Panasonic, Hisense 등 대부분의 TV).</string>
     <string name="tv_add_ip">IP 주소로 TV 추가</string>
     <string name="tv_ip_label">TV IP 주소</string>
     <string name="tv_ip_help">TV의 네트워크 설정에서 확인할 수 있어요.</string>
@@ -32,11 +32,11 @@
     <string name="help_format_title">TV에 “지원하지 않는 파일”이라고 떠요</string>
     <string name="help_format_body">TV가 이 형식을 재생할 수 없어요. 주로 HEVC/x265(휴대폰으로 찍은 동영상에 흔한 형식), DTS 오디오, 또는 구형 TV의 MKV가 원인이에요. 다른 소스나 화질을 시도해 보세요. 휴대폰 동영상은 “H.264” 또는 “호환성 우선” 모드로 촬영하세요.</string>
     <string name="help_subs_title">자막이 안 나와요</string>
-    <string name="help_subs_body">Universal TV Cast는 동영상 이름으로 자막을 자동으로 찾고 사용자의 언어를 선택해요. Google Cast TV에서는 바로 표시돼요. 다른 TV에서는 MP4 동영상에 자막을 넣어요(“자막 삽입” 설정). 그런 TV에서 다른 형식을 재생할 때는 자막이 포함된 버전을 선택하세요.</string>
+    <string name="help_subs_body">Tivicast는 동영상 이름으로 자막을 자동으로 찾고 사용자의 언어를 선택해요. Google Cast TV에서는 바로 표시돼요. 다른 TV에서는 MP4 동영상에 자막을 넣어요(“자막 삽입” 설정). 그런 TV에서 다른 형식을 재생할 때는 자막이 포함된 버전을 선택하세요.</string>
     <string name="help_hdmi_title">끝나면 TV 입력이 바뀌어요</string>
-    <string name="help_hdmi_body">일부 TV는 동영상이 끝나거나 정지되면 마지막 입력(HDMI)으로 돌아가요. Universal TV Cast는 대신 TV에 대기 화면을 띄워서 다음 동영상이 더 빨리 시작돼요. TV를 놓아 주려면 연결을 해제하세요.</string>
+    <string name="help_hdmi_body">일부 TV는 동영상이 끝나거나 정지되면 마지막 입력(HDMI)으로 돌아가요. Tivicast는 대신 TV에 대기 화면을 띄워서 다음 동영상이 더 빨리 시작돼요. TV를 놓아 주려면 연결을 해제하세요.</string>
     <string name="help_sleep_title">휴대폰 화면이 꺼지면 재생이 멈춰요</string>
-    <string name="help_sleep_body">Universal TV Cast가 백그라운드에서 실행되도록 허용하세요.</string>
+    <string name="help_sleep_body">Tivicast가 백그라운드에서 실행되도록 허용하세요.</string>
     <string name="help_title">도움말</string>
     <string name="cd_help">도움말</string>
     <string name="action_help">도움말</string>
@@ -62,7 +62,7 @@
     <string name="home_subtitle">무료. 광고 없음. 추적 없음.</string>
     <string name="home_link">링크 붙여넣기</string>
     <string name="home_other_title">다른 앱에서</string>
-    <string name="home_other_body">동영상 앱에서 “외부 플레이어”, “다른 앱으로 열기” 또는 “공유”를 선택한 다음 Universal TV Cast를 고르세요.</string>
+    <string name="home_other_body">동영상 앱에서 “외부 플레이어”, “다른 앱으로 열기” 또는 “공유”를 선택한 다음 Tivicast를 고르세요.</string>
     <string name="home_bookmarks">북마크</string>
     <string name="link_dialog_title">링크 붙여넣기</string>
     <string name="action_cancel">취소</string>
@@ -100,7 +100,7 @@
     <string name="settings_continuous">기본으로 연속 모드 사용</string>
     <string name="settings_continuous_sub">스트리밍 사이트(HLS)용. 거의 모든 TV에서 작동해요.</string>
     <string name="settings_clear">재생 기록 지우기</string>
-    <string name="about_body">Universal TV Cast는 무료이며 광고도 추적도 없어요. 모든 데이터는 휴대폰에만 남아요.</string>
+    <string name="about_body">Tivicast는 무료이며 광고도 추적도 없어요. 모든 데이터는 휴대폰에만 남아요.</string>
     <string name="phase_tv_waiting">TV에 대기 화면 표시 중</string>
     <string name="subs_delay">싱크</string>
     <string name="subs_delay_hint">자막이 목소리보다 먼저 나오나요? +를 탭하세요. 늦게 나오나요? −를 탭하세요. 조정하는 동안 동영상은 일시정지돼요.</string>
@@ -230,7 +230,7 @@
     <string name="iptv_err_not_list">이 링크는 채널 목록이 아니에요.</string>
     <string name="iptv_err_load">목록을 불러오지 못했어요. 주소와 연결 상태를 확인하세요.</string>
     <string name="iptv_none_found">채널을 찾지 못했어요</string>
-    <string name="iptv_note">채널은 가져온 목록에서 제공돼요. Universal TV Cast는 채널을 제공하지 않아요.</string>
+    <string name="iptv_note">채널은 가져온 목록에서 제공돼요. Tivicast는 채널을 제공하지 않아요.</string>
     <string name="link_dialog_note">동영상, 라이브 방송 또는 채널 목록.</string>
     <string name="bookmark_followed_series">“%1$s” 팔로우 중: 시청한 에피소드에 맞춰 북마크가 자동으로 이동해요.</string>
     <string name="bookmark_added">“%1$s”을(를) 즐겨찾기에 추가했어요.</string>
@@ -305,7 +305,7 @@
     <string name="net_help_nas_title">NAS 또는 디스크가 있는 공유기</string>
     <string name="net_help_nas">설정에서 \'미디어 서버\'(DLNA 또는 UPnP)를 켜세요. 비밀번호 없이 여기에 자동으로 나타나요. 공유 폴더도 NAS 계정으로 쓸 수 있어요.</string>
     <string name="tip_notif_title">알림에 리모컨 표시</string>
-    <string name="tip_notif_body">재생 중에 Universal TV Cast는 조작 버튼(일시정지, ±10초, 정지)을 알림과 잠금 화면에 표시해 앱을 열지 않고도 TV를 조작할 수 있게 합니다. 그 외에는 없습니다. 광고도 메시지도 보내지 않습니다.</string>
+    <string name="tip_notif_body">재생 중에 Tivicast는 조작 버튼(일시정지, ±10초, 정지)을 알림과 잠금 화면에 표시해 앱을 열지 않고도 TV를 조작할 수 있게 합니다. 그 외에는 없습니다. 광고도 메시지도 보내지 않습니다.</string>
     <string name="action_notif_allow">리모컨 표시</string>
     <string name="action_no_thanks">괜찮아요</string>
     <string name="net_help_linux">가장 쉬운 방법: 설정 → 공유 → \'미디어 공유\'를 켜고 폴더를 고르면 PC가 여기에 자동으로 나타납니다. (MP4 동영상이 안 보이면 gstreamer1.0-plugins-good, gstreamer1.0-libav를 설치하세요.)\n또는 Windows처럼: 파일 → 폴더를 오른쪽 클릭 → \'로컬 네트워크 공유\' 후 공유 비밀번호를 한 번 설정합니다 (sudo smbpasswd -a 사용자이름).</string>
@@ -384,7 +384,7 @@
     <string name="backup_restore_go">복원</string>
     <string name="backup_done">백업을 저장했어요</string>
     <string name="backup_failed">완료하지 못했어요. 다른 위치를 시도해 보세요.</string>
-    <string name="backup_bad_file">이 파일은 Universal TV Cast 백업이 아니에요.</string>
+    <string name="backup_bad_file">이 파일은 Tivicast 백업이 아니에요.</string>
     <string name="amb_sub">TV를 살아 있는 액자로 만들어 보세요. 아름다운 사진이 넘어가고, 시간이 나오고, 원하면 라디오도 흘러요.</string>
     <string name="amb_photos">사진</string>
     <string name="amb_music">음악</string>
@@ -468,7 +468,7 @@
     <string name="search_src_videos">내 동영상(NAS, 컴퓨터)</string>
     <string name="search_src_tv">TV 채널(지금 방송)</string>
     <string name="link_tv_title">TV 연결</string>
-    <string name="link_tv_hint">Android TV에서 Universal TV Cast를 열고 ‘내 휴대폰 연결’을 선택한 뒤 표시된 코드를 여기에 입력하세요.</string>
+    <string name="link_tv_hint">Android TV에서 Tivicast를 열고 ‘내 휴대폰 연결’을 선택한 뒤 표시된 코드를 여기에 입력하세요.</string>
     <string name="link_tv_searching">앱이 설치된 TV를 찾는 중…</string>
     <string name="link_tv_code">TV에 표시된 코드</string>
     <string name="link_tv_ok">TV 연결됨: %1$s</string>
@@ -476,7 +476,7 @@
     <string name="link_tv_unreachable">TV가 응답하지 않아요. 같은 Wi-Fi인지 확인하세요.</string>
     <string name="link_tv_linked">연결된 TV</string>
     <string name="link_tv_sub">Android TV 또는 Google TV 앱용</string>
-    <string name="tv_type_app">TV의 Universal TV Cast 앱</string>
+    <string name="tv_type_app">TV의 Tivicast 앱</string>
     <string name="dl_channel">다운로드</string>
     <string name="dl_copying">다운로드 중… %1$d %%</string>
     <string name="dl_converting">가벼운 버전 만드는 중… %1$d %%</string>

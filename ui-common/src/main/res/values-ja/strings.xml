@@ -58,7 +58,7 @@
     <string name="settings_rate">アプリを評価</string>
     <string name="settings_rate_sub">レビューがほかの人に見つけてもらう助けになります</string>
     <string name="pack_title">サポーターパック</string>
-    <string name="pack_body">Universal TV Cast は無料で広告もなく、これからも変わりません。サポーターパックではスタイルの要素が増え、スタジオの活動を支えられます。</string>
+    <string name="pack_body">Tivicast は無料で広告もなく、これからも変わりません。サポーターパックではスタイルの要素が増え、スタジオの活動を支えられます。</string>
     <string name="pack_buy">応援する · %1$s</string>
     <string name="pack_buy_noprice">応援する</string>
     <string name="pack_once">1回きりの購入で、サブスクではありません。</string>
@@ -88,7 +88,7 @@
     <string name="tv_stuck_title">この動画はここで再生できません</string>
     <string name="tv_stuck_body">今回はテレビから応答がありません。スマホからお試しください。</string>
     <string name="tv_retry">再試行</string>
-    <string name="tv_pair_step1">同じWi-Fiにつないだスマホで Universal TV Cast を開く</string>
+    <string name="tv_pair_step1">同じWi-Fiにつないだスマホで Tivicast を開く</string>
     <string name="tv_pair_step2">設定で「テレビとつなぐ」をタップ</string>
     <string name="tv_pair_step3">このコードを入力</string>
     <string name="tv_pair_later">あとで</string>

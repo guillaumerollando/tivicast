@@ -1,6 +1,6 @@
 Take back control of your TV.
 
-Your phone, your TV, nothing in between. Universal TV Cast sends web videos, movies from your NAS, live channels and your photos to your TV. No ads, no account, nothing to pay to cast.
+Your phone, your TV, nothing in between. Tivicast sends web videos, movies from your NAS and your photos to your TV. No ads, no account, nothing to pay to cast.
 
 No ads. No account. No tracking. Open source.
 
@@ -19,9 +19,6 @@ A catalog of free movies (Blender Foundation, public domain classics), plus Peer
 ★ Web videos, straight to the TV
 Open a site in the built-in browser: the app spots the video and sends it to the TV. Ads and pop-ups blocked. Streams many TVs struggle with (HLS, DASH) are stitched together on the fly.
 
-★ Live channels
-Free channels from your country, or your own list (M3U, Xtream) with its movies and series. Program guide, fast zapping, live pause. The app provides no channels and no paid movies.
-
 ★ The whole family
 One profile per person: everyone has their own "Continue" and watched videos. Kids profile: only movies for their age.
 
@@ -30,6 +27,9 @@ Play, pause, ±10 s, seek bar, TV volume with your phone's buttons, controls in 
 
 ★ And also
 Your photos and videos as a slideshow, "Open with" or "Share" from other apps, favorites and home screen widgets.
+
+★ Free channels from your country
+Free channels from your country, or your own M3U list with its movies and series. Program guide, fast zapping, live pause. The app provides no channels and no paid movies.
 
 ★ Ambiance: turn your TV into a living frame
 Beautiful free photos with the time and a radio in the background, or visualizers dancing to the music (northern lights, synthwave, kaleidoscope…).
@@ -43,4 +43,4 @@ Questions
 • A video won't play on the TV? Some TVs don't play every format (HEVC, AV1, some audio). It then plays on your phone.
 
 Made by Rollando Studio. Simple, efficient, quality.
-Universal TV Cast is an independent app, not affiliated with TV makers or the sites you visit. You are responsible for the content you play.
+Tivicast is an independent app, not affiliated with TV makers or the sites you visit. You are responsible for the content you play.

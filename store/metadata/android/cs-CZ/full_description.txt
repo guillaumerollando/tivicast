@@ -1,6 +1,6 @@
 Získej zpět kontrolu nad svou televizí.
 
-Tvůj telefon, tvoje televize, nic mezi tím. Universal TV Cast posílá na televizi videa z webu, filmy z tvého NAS, živé kanály i tvoje fotky. Bez reklam, bez účtu a za odesílání nic neplatíš.
+Tvůj telefon, tvoje televize, nic mezi tím. Tivicast posílá na televizi videa z webu, filmy z tvého NAS i tvoje fotky. Bez reklam, bez účtu a za odesílání nic neplatíš.
 
 Bez reklam. Bez účtu. Bez sledování. Open source.
 
@@ -19,9 +19,6 @@ Katalog bezplatných filmů (Blender Foundation, klasika ve volném dílu) a k t
 ★ Videa z webu přímo na televizi
 Otevři web ve vestavěném prohlížeči: aplikace najde video a pošle ho na televizi. Reklamy a vyskakovací okna jsou blokované. Streamy, se kterými si mnoho televizí neporadí (HLS, DASH), se skládají za běhu.
 
-★ Živé kanály
-Bezplatné kanály z tvé země nebo vlastní seznam (M3U, Xtream) i s jeho filmy a seriály. TV program, rychlé přepínání kanálů, pozastavení živého vysílání. Aplikace neposkytuje žádné kanály ani placené filmy.
-
 ★ Celá rodina
 Jeden profil na osobu: každý má své „Pokračovat“ a svá zhlédnutá videa. Dětský profil: jen filmy pro jejich věk.
 
@@ -30,6 +27,9 @@ Přehrát, pozastavit, ±10 s, posuvník, hlasitost televize tlačítky telefonu
 
 ★ A ještě
 Tvoje fotky a videa jako prezentace, „Otevřít v aplikaci“ nebo „Sdílet“ z jiných aplikací, oblíbené a widgety na plochu.
+
+★ Bezplatné kanály z tvé země
+Bezplatné kanály z tvé země nebo vlastní seznam (M3U) i s jeho filmy a seriály. TV program, rychlé přepínání kanálů, pozastavení živého vysílání. Aplikace neposkytuje žádné kanály ani placené filmy.
 
 ★ Atmosféra: udělej z televize živý rám
 Krásné fotky s volnou licencí s časem a rádiem v pozadí, nebo vizualizéry tančící do hudby (polární záře, synthwave, kaleidoskop…).
@@ -43,4 +43,4 @@ Otázky
 • Video se na televizi nepřehraje? Některé televize nečtou všechny formáty (HEVC, AV1, některé zvukové formáty). Pak se přehraje v telefonu.
 
 Vytvořilo Rollando Studio. Jednoduše, účinně, kvalitně.
-Universal TV Cast je nezávislá aplikace bez vazby na výrobce televizí nebo weby, které navštěvuješ. Za přehrávaný obsah odpovídáš ty.
+Tivicast je nezávislá aplikace bez vazby na výrobce televizí nebo weby, které navštěvuješ. Za přehrávaný obsah odpovídáš ty.

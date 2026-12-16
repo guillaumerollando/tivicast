@@ -4,7 +4,7 @@
     <string name="settings_rate">App bewerten</string>
     <string name="settings_rate_sub">Eine Bewertung hilft anderen, sie zu finden</string>
     <string name="pack_title">Unterstützer-Paket</string>
-    <string name="pack_body">Universal TV Cast ist kostenlos und werbefrei – und bleibt es. Das Unterstützer-Paket bringt ein paar Stil-Extras und hilft dem Studio weiterzumachen.</string>
+    <string name="pack_body">Tivicast ist kostenlos und werbefrei – und bleibt es. Das Unterstützer-Paket bringt ein paar Stil-Extras und hilft dem Studio weiterzumachen.</string>
     <string name="pack_buy">Unterstützen · %1$s</string>
     <string name="pack_buy_noprice">Unterstützen</string>
     <string name="pack_once">Einmaliger Kauf, kein Abo.</string>
@@ -17,7 +17,7 @@
     <string name="tv_stuck_title">Ich kann dieses Video hier nicht abspielen</string>
     <string name="tv_stuck_body">Es antwortet diesmal nicht vom Fernseher aus. Versuch es über dein Handy.</string>
     <string name="tv_retry">Erneut versuchen</string>
-    <string name="tv_pair_step1">Öffne Universal TV Cast auf deinem Handy, im selben WLAN</string>
+    <string name="tv_pair_step1">Öffne Tivicast auf deinem Handy, im selben WLAN</string>
     <string name="tv_pair_step2">Tippe in den Einstellungen auf „Fernseher verbinden“</string>
     <string name="tv_pair_step3">Gib diesen Code ein</string>
     <string name="tv_pair_later">Später</string>

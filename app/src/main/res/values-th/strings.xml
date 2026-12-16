@@ -10,7 +10,7 @@
     <string name="tv_searching">กำลังค้นหา…</string>
     <string name="tv_search_again">ค้นหาอีกครั้ง</string>
     <string name="tv_none_title">ไม่พบทีวี</string>
-    <string name="tv_none_body">เปิดทีวีแล้วตรวจสอบว่าโทรศัพท์เชื่อมต่อ Wi-Fi เครือข่ายเดียวกัน Universal TV Cast ใช้งานได้กับทีวีที่รองรับ DLNA (ทีวีส่วนใหญ่ของ Philips, Samsung, LG, Sony, Panasonic, Hisense…)</string>
+    <string name="tv_none_body">เปิดทีวีแล้วตรวจสอบว่าโทรศัพท์เชื่อมต่อ Wi-Fi เครือข่ายเดียวกัน Tivicast ใช้งานได้กับทีวีที่รองรับ DLNA (ทีวีส่วนใหญ่ของ Philips, Samsung, LG, Sony, Panasonic, Hisense…)</string>
     <string name="tv_add_ip">เพิ่มทีวีด้วยที่อยู่ IP</string>
     <string name="tv_ip_label">ที่อยู่ IP ของทีวี</string>
     <string name="tv_ip_help">ดูได้ในการตั้งค่าเครือข่ายของทีวี</string>
@@ -32,11 +32,11 @@
     <string name="help_format_title">“ไม่รองรับไฟล์” บนทีวี</string>
     <string name="help_format_body">ทีวีอ่านรูปแบบนี้ไม่ได้: มักเป็น HEVC/x265 (รูปแบบของวิดีโอจากโทรศัพท์จำนวนมาก) เสียง DTS หรือ MKV บนทีวีรุ่นเก่า ลองใช้แหล่งอื่นหรือคุณภาพอื่น สำหรับวิดีโอจากโทรศัพท์ ให้ถ่ายในโหมด “H.264” หรือ “เข้ากันได้มากที่สุด”</string>
     <string name="help_subs_title">ไม่มีคำบรรยาย</string>
-    <string name="help_subs_body">Universal TV Cast ค้นหาคำบรรยายจากชื่อวิดีโอโดยอัตโนมัติและเลือกภาษาของคุณ บนทีวี Google Cast คำบรรยายจะแสดงโดยตรง บนทีวีอื่น แอปจะฝังคำบรรยายลงในวิดีโอ MP4 (การตั้งค่า “คำบรรยายในตัว”) สำหรับรูปแบบอื่นบนทีวีเหล่านั้น ให้เลือกวิดีโอเวอร์ชันที่มีคำบรรยายในตัว</string>
+    <string name="help_subs_body">Tivicast ค้นหาคำบรรยายจากชื่อวิดีโอโดยอัตโนมัติและเลือกภาษาของคุณ บนทีวี Google Cast คำบรรยายจะแสดงโดยตรง บนทีวีอื่น แอปจะฝังคำบรรยายลงในวิดีโอ MP4 (การตั้งค่า “คำบรรยายในตัว”) สำหรับรูปแบบอื่นบนทีวีเหล่านั้น ให้เลือกวิดีโอเวอร์ชันที่มีคำบรรยายในตัว</string>
     <string name="help_hdmi_title">ทีวีเปลี่ยนช่องสัญญาณเข้าเมื่อจบ</string>
-    <string name="help_hdmi_body">ทีวีบางรุ่นจะกลับไปยังช่องสัญญาณเข้าล่าสุด (HDMI) เมื่อวิดีโอจบหรือถูกหยุด Universal TV Cast จะแสดงหน้าจอรอบนทีวีแทน เพื่อให้วิดีโอถัดไปเริ่มเร็วขึ้น หากต้องการปล่อยทีวี ให้ยกเลิกการเชื่อมต่อ</string>
+    <string name="help_hdmi_body">ทีวีบางรุ่นจะกลับไปยังช่องสัญญาณเข้าล่าสุด (HDMI) เมื่อวิดีโอจบหรือถูกหยุด Tivicast จะแสดงหน้าจอรอบนทีวีแทน เพื่อให้วิดีโอถัดไปเริ่มเร็วขึ้น หากต้องการปล่อยทีวี ให้ยกเลิกการเชื่อมต่อ</string>
     <string name="help_sleep_title">การเล่นหยุดเมื่อหน้าจอโทรศัพท์ดับ</string>
-    <string name="help_sleep_body">อนุญาตให้ Universal TV Cast ทำงานในเบื้องหลัง</string>
+    <string name="help_sleep_body">อนุญาตให้ Tivicast ทำงานในเบื้องหลัง</string>
     <string name="help_title">ความช่วยเหลือ</string>
     <string name="cd_help">ความช่วยเหลือ</string>
     <string name="action_help">ความช่วยเหลือ</string>
@@ -62,7 +62,7 @@
     <string name="home_subtitle">ฟรี ไม่มีโฆษณา ไม่มีการติดตาม</string>
     <string name="home_link">วางลิงก์</string>
     <string name="home_other_title">จากแอปอื่น</string>
-    <string name="home_other_body">ในแอปวิดีโอของคุณ เลือก “เครื่องเล่นภายนอก” “เปิดด้วย” หรือ “แชร์” แล้วเลือก Universal TV Cast</string>
+    <string name="home_other_body">ในแอปวิดีโอของคุณ เลือก “เครื่องเล่นภายนอก” “เปิดด้วย” หรือ “แชร์” แล้วเลือก Tivicast</string>
     <string name="home_bookmarks">บุ๊กมาร์ก</string>
     <string name="link_dialog_title">วางลิงก์</string>
     <string name="action_cancel">ยกเลิก</string>
@@ -100,7 +100,7 @@
     <string name="settings_continuous">ใช้โหมดต่อเนื่องเป็นค่าเริ่มต้น</string>
     <string name="settings_continuous_sub">สำหรับเว็บไซต์สตรีมมิง (HLS) ใช้ได้กับทีวีเกือบทุกรุ่น</string>
     <string name="settings_clear">ล้างประวัติการเล่น</string>
-    <string name="about_body">Universal TV Cast ใช้งานฟรี ไม่มีโฆษณาและไม่มีการติดตาม ทุกอย่างอยู่ในโทรศัพท์ของคุณ</string>
+    <string name="about_body">Tivicast ใช้งานฟรี ไม่มีโฆษณาและไม่มีการติดตาม ทุกอย่างอยู่ในโทรศัพท์ของคุณ</string>
     <string name="phase_tv_waiting">หน้าจอรอบนทีวี</string>
     <string name="subs_delay">จังหวะเวลา</string>
     <string name="subs_delay_hint">คำบรรยายขึ้นก่อนเสียงพูด? แตะ + ขึ้นหลังเสียงพูด? แตะ − วิดีโอจะหยุดรอขณะที่คุณปรับ</string>
@@ -230,7 +230,7 @@
     <string name="iptv_err_not_list">ลิงก์นี้ไม่ใช่รายการช่อง</string>
     <string name="iptv_err_load">โหลดรายการไม่ได้ ตรวจสอบที่อยู่และการเชื่อมต่อของคุณ</string>
     <string name="iptv_none_found">ไม่พบช่อง</string>
-    <string name="iptv_note">ช่องต่างๆ มาจากรายการที่คุณนำเข้า: Universal TV Cast ไม่ได้ให้บริการช่องใดๆ</string>
+    <string name="iptv_note">ช่องต่างๆ มาจากรายการที่คุณนำเข้า: Tivicast ไม่ได้ให้บริการช่องใดๆ</string>
     <string name="link_dialog_note">วิดีโอ ถ่ายทอดสด หรือรายการช่อง</string>
     <string name="bookmark_followed_series">ติดตาม “%1$s” แล้ว: บุ๊กมาร์กจะย้ายไปยังทุกตอนที่คุณดู</string>
     <string name="bookmark_added">เพิ่ม “%1$s” ในรายการโปรดแล้ว</string>
@@ -305,7 +305,7 @@
     <string name="net_help_nas_title">NAS หรือเราเตอร์ที่มีดิสก์</string>
     <string name="net_help_nas">เปิด “มีเดียเซิร์ฟเวอร์” (DLNA หรือ UPnP) ในการตั้งค่าของมัน แล้วมันจะปรากฏที่นี่เอง โดยไม่ต้องใช้รหัสผ่าน โฟลเดอร์ที่แชร์ก็ใช้ได้เช่นกัน ด้วยบัญชี NAS ของคุณ</string>
     <string name="tip_notif_title">รีโมตในการแจ้งเตือน</string>
-    <string name="tip_notif_body">ระหว่างเล่นวิดีโอ Universal TV Cast จะแสดงปุ่มควบคุม (หยุดชั่วคราว, ±10 วิ, หยุด) ในการแจ้งเตือนและบนหน้าจอล็อก เพื่อให้คุณควบคุมทีวีได้โดยไม่ต้องเปิดแอป ไม่มีอย่างอื่น: ไม่มีโฆษณา ไม่มีข้อความ</string>
+    <string name="tip_notif_body">ระหว่างเล่นวิดีโอ Tivicast จะแสดงปุ่มควบคุม (หยุดชั่วคราว, ±10 วิ, หยุด) ในการแจ้งเตือนและบนหน้าจอล็อก เพื่อให้คุณควบคุมทีวีได้โดยไม่ต้องเปิดแอป ไม่มีอย่างอื่น: ไม่มีโฆษณา ไม่มีข้อความ</string>
     <string name="action_notif_allow">แสดงรีโมต</string>
     <string name="action_no_thanks">ไม่ ขอบคุณ</string>
     <string name="net_help_linux">ง่ายที่สุด: การตั้งค่า → การแบ่งปัน → เปิด “การแบ่งปันสื่อ” แล้วเลือกโฟลเดอร์ พีซีจะปรากฏที่นี่เอง (ถ้าไม่เห็นวิดีโอ MP4: ติดตั้ง gstreamer1.0-plugins-good และ gstreamer1.0-libav)\nหรือแบบ Windows: Files → คลิกขวาที่โฟลเดอร์ → “Local Network Share” แล้วตั้งรหัสผ่านสำหรับแชร์หนึ่งครั้ง (sudo smbpasswd -a ชื่อของคุณ)</string>
@@ -384,7 +384,7 @@
     <string name="backup_restore_go">กู้คืน</string>
     <string name="backup_done">บันทึกข้อมูลสำรองแล้ว</string>
     <string name="backup_failed">ทำไม่สำเร็จ ลองเลือกที่อื่น</string>
-    <string name="backup_bad_file">ไฟล์นี้ไม่ใช่ข้อมูลสำรองของ Universal TV Cast</string>
+    <string name="backup_bad_file">ไฟล์นี้ไม่ใช่ข้อมูลสำรองของ Tivicast</string>
     <string name="amb_sub">เปลี่ยนทีวีให้เป็นกรอบภาพที่มีชีวิต: ภาพสวยๆ ที่เลื่อนผ่าน เวลา และวิทยุถ้าต้องการ</string>
     <string name="amb_photos">รูปภาพ</string>
     <string name="amb_music">เพลง</string>
@@ -468,7 +468,7 @@
     <string name="search_src_videos">วิดีโอของฉัน (NAS, คอมพิวเตอร์)</string>
     <string name="search_src_tv">ช่องทีวี (ตอนนี้)</string>
     <string name="link_tv_title">เชื่อมต่อทีวี</string>
-    <string name="link_tv_hint">เปิด Universal TV Cast บนทีวี Android เลือก “เชื่อมต่อโทรศัพท์ของฉัน” แล้วพิมพ์รหัสที่แสดงที่นี่</string>
+    <string name="link_tv_hint">เปิด Tivicast บนทีวี Android เลือก “เชื่อมต่อโทรศัพท์ของฉัน” แล้วพิมพ์รหัสที่แสดงที่นี่</string>
     <string name="link_tv_searching">กำลังค้นหาทีวีที่มีแอป…</string>
     <string name="link_tv_code">รหัสที่แสดงบนทีวี</string>
     <string name="link_tv_ok">เชื่อมต่อทีวีแล้ว: %1$s</string>
@@ -476,7 +476,7 @@
     <string name="link_tv_unreachable">ทีวีไม่ตอบสนอง ตรวจสอบว่าอยู่ใน Wi-Fi เดียวกัน</string>
     <string name="link_tv_linked">ทีวีที่เชื่อมต่อ</string>
     <string name="link_tv_sub">สำหรับแอปบน Android TV หรือ Google TV</string>
-    <string name="tv_type_app">แอป Universal TV Cast บนทีวี</string>
+    <string name="tv_type_app">แอป Tivicast บนทีวี</string>
     <string name="dl_channel">ดาวน์โหลด</string>
     <string name="dl_copying">กำลังดาวน์โหลด… %1$d %%</string>
     <string name="dl_converting">กำลังทำเวอร์ชันเบา… %1$d %%</string>

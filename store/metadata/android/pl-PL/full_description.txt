@@ -1,6 +1,6 @@
 Odzyskaj kontrolę nad swoim telewizorem.
 
-Telefon, telewizor i nic pomiędzy. Universal TV Cast wysyła na Twój telewizor wideo z internetu, filmy z Twojego NAS, kanały na żywo i Twoje zdjęcia. Bez reklam, bez konta, bez płacenia za przesyłanie.
+Telefon, telewizor i nic pomiędzy. Tivicast wysyła na Twój telewizor wideo z internetu, filmy z Twojego NAS i Twoje zdjęcia. Bez reklam, bez konta, bez płacenia za przesyłanie.
 
 Bez reklam. Bez konta. Bez śledzenia. Open source.
 
@@ -19,9 +19,6 @@ Katalog darmowych filmów (Blender Foundation, klasyka w domenie publicznej), a 
 ★ Wideo z internetu prosto na telewizor
 Otwórz stronę we wbudowanej przeglądarce: aplikacja wykryje wideo i wyśle je na telewizor. Reklamy i wyskakujące okna są blokowane. Strumienie, z którymi wiele telewizorów ma problem (HLS, DASH), są składane na bieżąco.
 
-★ Kanały na żywo
-Darmowe kanały z Twojego kraju albo własna lista (M3U, Xtream) z jej filmami i serialami. Program TV, szybkie przełączanie, pauza na żywo. Aplikacja nie dostarcza kanałów ani płatnych filmów.
-
 ★ Cała rodzina
 Jeden profil na osobę: każdy ma własne „Kontynuuj” i swoje obejrzane wideo. Profil dziecka: tylko filmy odpowiednie do wieku.
 
@@ -30,6 +27,9 @@ Odtwarzanie, pauza, ±10 s, pasek przewijania, głośność telewizora przyciska
 
 ★ A także
 Twoje zdjęcia i filmy jako pokaz slajdów, „Otwórz za pomocą” lub „Udostępnij” z innych aplikacji, ulubione i widżety na ekranie głównym.
+
+★ Darmowe kanały z Twojego kraju
+Darmowe kanały z Twojego kraju albo własna lista (M3U) z jej filmami i serialami. Program TV, szybkie przełączanie, pauza na żywo. Aplikacja nie dostarcza kanałów ani płatnych filmów.
 
 ★ Nastrój: zamień telewizor w żywą ramkę
 Piękne darmowe zdjęcia z godziną i radiem w tle albo wizualizacje tańczące w rytm muzyki (zorza polarna, synthwave, kalejdoskop…).
@@ -43,4 +43,4 @@ Pytania
 • Wideo nie odtwarza się na telewizorze? Niektóre telewizory nie obsługują wszystkich formatów (HEVC, AV1, niektóre ścieżki audio). Wtedy odtworzy się na telefonie.
 
 Stworzone przez Rollando Studio. Prosto, skutecznie, solidnie.
-Universal TV Cast to niezależna aplikacja, niepowiązana z producentami telewizorów ani ze stronami, które odwiedzasz. Odpowiadasz za treści, które odtwarzasz.
+Tivicast to niezależna aplikacja, niepowiązana z producentami telewizorów ani ze stronami, które odwiedzasz. Odpowiadasz za treści, które odtwarzasz.

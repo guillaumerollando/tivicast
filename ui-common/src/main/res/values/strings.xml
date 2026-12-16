@@ -4,7 +4,7 @@
     <string name="settings_rate">Rate the app</string>
     <string name="settings_rate_sub">A review helps others find it</string>
     <string name="pack_title">Supporter pack</string>
-    <string name="pack_body">Universal TV Cast is free, ad-free, and will stay that way. The supporter pack adds a few style touches and helps the studio keep going.</string>
+    <string name="pack_body">Tivicast is free, ad-free, and will stay that way. The supporter pack adds a few style touches and helps the studio keep going.</string>
     <string name="pack_buy">Support · %1$s</string>
     <string name="pack_buy_noprice">Support</string>
     <string name="pack_once">One-time purchase, no subscription.</string>
@@ -17,7 +17,7 @@
     <string name="tv_stuck_title">I can’t play this video here</string>
     <string name="tv_stuck_body">It isn’t responding from the TV this time. Try from your phone.</string>
     <string name="tv_retry">Try again</string>
-    <string name="tv_pair_step1">Open Universal TV Cast on your phone, on the same Wi-Fi</string>
+    <string name="tv_pair_step1">Open Tivicast on your phone, on the same Wi-Fi</string>
     <string name="tv_pair_step2">In the settings, tap “Link a TV”</string>
     <string name="tv_pair_step3">Type this code</string>
     <string name="tv_pair_later">Later</string>

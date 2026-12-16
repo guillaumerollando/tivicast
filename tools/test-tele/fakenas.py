@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Faux NAS (serveur multimédia DLNA) pour tester la vidéothèque de Universal TV Cast sans vrai NAS.
+Faux NAS (serveur multimédia DLNA) pour tester la vidéothèque de Tivicast sans vrai NAS.
 
   python3 -I fakenas.py <clip.mp4> [port]
 

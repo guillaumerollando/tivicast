@@ -1,5 +1,5 @@
 // swift-tools-version:5.10
-// Le moteur de Universal TV Cast pour iPhone, sans écran : découverte des télés, DLNA, relais HTTP, HLS.
+// Le moteur de Tivicast pour iPhone, sans écran : découverte des télés, DLNA, relais HTTP, HLS.
 // Se compile et se teste aussi sous Linux (swift build / swift test), sans Mac.
 import PackageDescription
 

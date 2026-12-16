@@ -1,4 +1,4 @@
-Je telefoon, je tv, niets ertussen. Universal TV Cast stuurt webvideo's, films van je NAS, vrije films en je foto's naar je tv. Zonder reclame, zonder account, niets te betalen om te casten.
+Je telefoon, je tv, niets ertussen. Tivicast stuurt webvideo's, films van je NAS, vrije films en je foto's naar je tv. Zonder reclame, zonder account, niets te betalen om te casten.
 
 Echt zonder reclame
 Geen reclame voor elke cast, geen tijdslimiet, geen abonnement, geen registratie, geen tracking. De code is open source (GPL-3.0) en openbaar op GitHub: iedereen kan nagaan wat de app doet.
@@ -26,4 +26,4 @@ Vragen
 • Mijn tv verschijnt niet? Controleer of hij aan staat en op dezelfde wifi zit als je iPhone, of de app het lokale netwerk mag gebruiken (Instellingen › Privacy › Lokaal netwerk), of voeg hem toe via het IP-adres.
 • Houd de app open terwijl de tv afspeelt: de iPhone stuurt sommige video's door naar de tv, en iOS pauzeert apps op de achtergrond.
 
-Universal TV Cast is een onafhankelijke app, niet verbonden met tv-fabrikanten, Google of de sites die je bezoekt. Jij bent verantwoordelijk voor wat je afspeelt.
+Tivicast is een onafhankelijke app, niet verbonden met tv-fabrikanten, Google of de sites die je bezoekt. Jij bent verantwoordelijk voor wat je afspeelt.

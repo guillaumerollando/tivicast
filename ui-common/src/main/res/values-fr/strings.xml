@@ -4,7 +4,7 @@
     <string name="settings_rate">Noter l’appli</string>
     <string name="settings_rate_sub">Un avis aide les autres à la trouver</string>
     <string name="pack_title">Pack soutien</string>
-    <string name="pack_body">Universal TV Cast est gratuite, sans pub, et le restera. Le pack soutien ajoute des touches de style et aide le studio à continuer.</string>
+    <string name="pack_body">Tivicast est gratuite, sans pub, et le restera. Le pack soutien ajoute des touches de style et aide le studio à continuer.</string>
     <string name="pack_buy">Soutenir · %1$s</string>
     <string name="pack_buy_noprice">Soutenir</string>
     <string name="pack_once">Achat unique, sans abonnement.</string>
@@ -17,7 +17,7 @@
     <string name="tv_stuck_title">Je n’arrive pas à lire cette vidéo ici</string>
     <string name="tv_stuck_body">Elle ne répond pas depuis la télé cette fois-ci. Essaie depuis ton téléphone.</string>
     <string name="tv_retry">Réessayer</string>
-    <string name="tv_pair_step1">Ouvre Universal TV Cast sur ton téléphone, sur le même Wi-Fi</string>
+    <string name="tv_pair_step1">Ouvre Tivicast sur ton téléphone, sur le même Wi-Fi</string>
     <string name="tv_pair_step2">Dans les réglages, touche « Relier une télé »</string>
     <string name="tv_pair_step3">Tape ce code</string>
     <string name="tv_pair_later">Plus tard</string>

@@ -1,6 +1,6 @@
 # Publication sur Google Play
 
-Tout ce qu'il faut pour la fiche Play Store de **Universal TV Cast** (même nom dans toutes les langues).
+Tout ce qu'il faut pour la fiche Play Store de **Tivicast** (même nom dans toutes les langues).
 
 ## Contenu de ce dossier
 

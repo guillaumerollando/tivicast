@@ -1,4 +1,4 @@
-Dein Handy, dein Fernseher, nichts dazwischen. Universal TV Cast schickt Webvideos, Filme von deinem NAS, freie Filme und deine Fotos auf deinen Fernseher. Ohne Werbung, ohne Konto, nichts zu bezahlen.
+Dein Handy, dein Fernseher, nichts dazwischen. Tivicast schickt Webvideos, Filme von deinem NAS, freie Filme und deine Fotos auf deinen Fernseher. Ohne Werbung, ohne Konto, nichts zu bezahlen.
 
 Wirklich werbefrei
 Keine Werbung vor jedem Senden, kein Zeitlimit, kein Abo, keine Anmeldung, kein Tracking. Der Code ist frei (GPL-3.0) und öffentlich auf GitHub: Jeder kann prüfen, was die App macht.
@@ -26,4 +26,4 @@ Fragen
 • Mein Fernseher erscheint nicht? Prüfe, ob er eingeschaltet und im selben WLAN wie dein iPhone ist, ob die App das lokale Netzwerk nutzen darf (Einstellungen › Datenschutz › Lokales Netzwerk), oder füge ihn über seine IP-Adresse hinzu.
 • Lass die App offen, während der Fernseher abspielt: Das iPhone leitet manche Videos an den Fernseher weiter, und iOS pausiert Apps im Hintergrund.
 
-Universal TV Cast ist eine unabhängige App, ohne Verbindung zu Fernsehherstellern, Google oder den besuchten Seiten. Du bist für die abgespielten Inhalte verantwortlich.
+Tivicast ist eine unabhängige App, ohne Verbindung zu Fernsehherstellern, Google oder den besuchten Seiten. Du bist für die abgespielten Inhalte verantwortlich.

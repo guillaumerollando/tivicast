@@ -248,7 +248,7 @@ public enum Dlna {
         s += "<item id=\"tvcast\" parentID=\"0\" restricted=\"1\">"
         s += "<dc:title>\(esc(title))</dc:title>"
         s += "<upnp:class>\(cls)</upnp:class>"
-        s += "<dc:creator>Universal TV Cast</dc:creator>"
+        s += "<dc:creator>Tivicast</dc:creator>"
         if let artUrl { s += "<upnp:albumArtURI dlna:profileID=\"JPEG_SM\">\(esc(artUrl))</upnp:albumArtURI>" }
         s += "<res protocolInfo=\"\(esc(info))\""
         if durationSec > 0 { s += " duration=\"\(hms(durationSec)).000\"" }

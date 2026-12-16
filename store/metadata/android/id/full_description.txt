@@ -1,6 +1,6 @@
 Ambil kembali kendali atas TV Anda.
 
-Ponsel Anda, TV Anda, tanpa perantara. Universal TV Cast mengirim video dari web, film dari NAS Anda, saluran TV langsung, dan foto Anda ke TV. Tanpa iklan, tanpa akun, tanpa biaya apa pun untuk cast.
+Ponsel Anda, TV Anda, tanpa perantara. Tivicast mengirim video dari web, film dari NAS Anda, dan foto Anda ke TV. Tanpa iklan, tanpa akun, tanpa biaya apa pun untuk cast.
 
 Tanpa iklan. Tanpa akun. Tanpa pelacakan. Open source.
 
@@ -19,9 +19,6 @@ Katalog film gratis (Blender Foundation, film klasik domain publik), ditambah ko
 ★ Video dari web, langsung ke TV
 Buka situs di browser bawaan: aplikasi mendeteksi video dan mengirimkannya ke TV. Iklan dan pop-up diblokir. Stream yang sulit diputar banyak TV (HLS, DASH) disusun secara langsung.
 
-★ Saluran TV langsung
-Saluran gratis dari negara Anda, atau daftar Anda sendiri (M3U, Xtream) beserta film dan serialnya. Panduan acara, ganti saluran dengan cepat, jeda siaran langsung. Aplikasi ini tidak menyediakan saluran maupun film berbayar.
-
 ★ Untuk seluruh keluarga
 Satu profil per orang: masing-masing punya "Lanjutkan" dan daftar video yang sudah ditonton sendiri. Profil anak: hanya film yang sesuai usianya.
 
@@ -30,6 +27,9 @@ Putar, jeda, ±10 dtk, bilah geser, volume TV lewat tombol ponsel, kontrol di no
 
 ★ Dan juga
 Foto dan video Anda sebagai slideshow, "Buka dengan" atau "Bagikan" dari aplikasi lain, favorit, dan widget layar utama.
+
+★ Saluran gratis dari negara Anda
+Saluran gratis dari negara Anda, atau daftar Anda sendiri (M3U) beserta film dan serialnya. Panduan acara, ganti saluran dengan cepat, jeda siaran langsung. Aplikasi ini tidak menyediakan saluran maupun film berbayar.
 
 ★ Suasana: ubah TV Anda menjadi bingkai yang hidup
 Foto indah berlisensi bebas dengan jam dan radio di latar belakang, atau visualizer yang menari mengikuti musik (aurora, synthwave, kaleidoskop…).
@@ -43,4 +43,4 @@ Pertanyaan
 • Video tidak bisa diputar di TV? Beberapa TV tidak bisa memutar semua format (HEVC, AV1, beberapa format audio). Video lalu diputar di ponsel.
 
 Dibuat oleh Rollando Studio. Sederhana, efisien, berkualitas.
-Universal TV Cast adalah aplikasi independen, tidak berafiliasi dengan produsen TV maupun situs yang Anda kunjungi. Anda bertanggung jawab atas konten yang Anda putar.
+Tivicast adalah aplikasi independen, tidak berafiliasi dengan produsen TV maupun situs yang Anda kunjungi. Anda bertanggung jawab atas konten yang Anda putar.

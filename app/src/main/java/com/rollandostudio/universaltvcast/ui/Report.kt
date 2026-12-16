@@ -18,7 +18,7 @@ object Report {
         val source = s.media?.let { m -> listOfNotNull(m.sourceApp, m.host).joinToString(" · ").ifEmpty { "—" } } ?: "—"
         val body = buildString {
             append(ctx.getString(R.string.report_intro)).append("\n\n\n\n—\n")
-            append("Universal TV Cast ").append(BuildConfig.VERSION_NAME).append("\n")
+            append("Tivicast ").append(BuildConfig.VERSION_NAME).append("\n")
             append("Android ").append(Build.VERSION.RELEASE).append(" · ").append(Build.MANUFACTURER).append(' ').append(Build.MODEL).append("\n")
             append("TV : ").append(tv).append("\n")
             append("Source : ").append(source).append("\n")
@@ -36,7 +36,7 @@ object Report {
         val i = Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:")).apply {
             putExtra(Intent.EXTRA_EMAIL, arrayOf(TO))
             // Sujet fixe, non traduit : la routine qui trie la boîte du studio repère « [Bug] ».
-            putExtra(Intent.EXTRA_SUBJECT, "[Bug] Universal TV Cast " + BuildConfig.VERSION_NAME)
+            putExtra(Intent.EXTRA_SUBJECT, "[Bug] Tivicast " + BuildConfig.VERSION_NAME)
             putExtra(Intent.EXTRA_TEXT, body)
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         }
@@ -54,12 +54,12 @@ object Report {
         val body = buildString {
             append(ctx.getString(R.string.report_site_intro)).append("\n\n\n\n—\n")
             append("Page : ").append(pageUrl).append("\n")
-            append("Universal TV Cast ").append(BuildConfig.VERSION_NAME).append("\n")
+            append("Tivicast ").append(BuildConfig.VERSION_NAME).append("\n")
             append("Android ").append(Build.VERSION.RELEASE).append(" · ").append(Build.MANUFACTURER).append(' ').append(Build.MODEL).append("\n")
         }
         val i = Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:")).apply {
             putExtra(Intent.EXTRA_EMAIL, arrayOf(TO))
-            putExtra(Intent.EXTRA_SUBJECT, "[Site] $host · Universal TV Cast " + BuildConfig.VERSION_NAME)
+            putExtra(Intent.EXTRA_SUBJECT, "[Site] $host · Tivicast " + BuildConfig.VERSION_NAME)
             putExtra(Intent.EXTRA_TEXT, body)
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         }

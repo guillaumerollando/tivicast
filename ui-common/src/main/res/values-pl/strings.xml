@@ -58,7 +58,7 @@
     <string name="settings_rate">Oceń aplikację</string>
     <string name="settings_rate_sub">Opinia pomaga innym ją znaleźć</string>
     <string name="pack_title">Pakiet wsparcia</string>
-    <string name="pack_body">Universal TV Cast jest darmowa, bez reklam i tak zostanie. Pakiet wsparcia dodaje kilka stylowych dodatków i pomaga studiu działać dalej.</string>
+    <string name="pack_body">Tivicast jest darmowa, bez reklam i tak zostanie. Pakiet wsparcia dodaje kilka stylowych dodatków i pomaga studiu działać dalej.</string>
     <string name="pack_buy">Wesprzyj · %1$s</string>
     <string name="pack_buy_noprice">Wesprzyj</string>
     <string name="pack_once">Jednorazowy zakup, bez subskrypcji.</string>
@@ -88,7 +88,7 @@
     <string name="tv_stuck_title">Nie mogę tu odtworzyć tego filmu</string>
     <string name="tv_stuck_body">Tym razem nie odpowiada z telewizora. Spróbuj z telefonu.</string>
     <string name="tv_retry">Spróbuj ponownie</string>
-    <string name="tv_pair_step1">Otwórz Universal TV Cast w telefonie, w tej samej sieci Wi-Fi</string>
+    <string name="tv_pair_step1">Otwórz Tivicast w telefonie, w tej samej sieci Wi-Fi</string>
     <string name="tv_pair_step2">W ustawieniach dotknij „Połącz telewizor”</string>
     <string name="tv_pair_step3">Wpisz ten kod</string>
     <string name="tv_pair_later">Później</string>

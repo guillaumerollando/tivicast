@@ -1,6 +1,6 @@
 Hol dir die Kontrolle über deinen Fernseher zurück.
 
-Dein Handy, dein Fernseher, nichts dazwischen. Universal TV Cast schickt Videos aus dem Web, Filme von deinem NAS, Live-Sender und deine Fotos auf deinen Fernseher. Ohne Werbung, ohne Konto, nichts zu bezahlen fürs Streamen.
+Dein Handy, dein Fernseher, nichts dazwischen. Tivicast schickt Videos aus dem Web, Filme von deinem NAS und deine Fotos auf deinen Fernseher. Ohne Werbung, ohne Konto, nichts zu bezahlen fürs Streamen.
 
 Ohne Werbung. Ohne Konto. Ohne Tracking. Open Source.
 
@@ -19,9 +19,6 @@ Ein Katalog kostenloser Filme (Blender Foundation, gemeinfreie Klassiker), dazu 
 ★ Videos aus dem Web, direkt auf den Fernseher
 Öffne eine Seite im eingebauten Browser: Die App erkennt das Video und schickt es an den Fernseher. Werbung und Pop-ups werden blockiert. Streams, mit denen viele Fernseher Probleme haben (HLS, DASH), werden live zusammengesetzt.
 
-★ Live-Sender
-Kostenlose Sender aus deinem Land oder deine eigene Liste (M3U, Xtream) mit ihren Filmen und Serien. Programmführer, schnelles Zappen, Live-Pause. Die App liefert keine Sender und keine kostenpflichtigen Filme.
-
 ★ Die ganze Familie
 Ein Profil pro Person: Jeder hat sein eigenes „Weiterschauen“ und seine gesehenen Videos. Kinderprofil: nur Filme für das jeweilige Alter.
 
@@ -30,6 +27,9 @@ Abspielen, Pause, ±10 s, Suchleiste, Lautstärke des Fernsehers über die Taste
 
 ★ Und außerdem
 Deine Fotos und Videos als Diashow, „Öffnen mit“ oder „Teilen“ aus anderen Apps, Favoriten und Widgets für den Startbildschirm.
+
+★ Kostenlose Sender aus deinem Land
+Kostenlose Sender aus deinem Land oder deine eigene Liste (M3U) mit ihren Filmen und Serien. Programmführer, schnelles Zappen, Live-Pause. Die App liefert keine Sender und keine kostenpflichtigen Filme.
 
 ★ Ambiente: Mach deinen Fernseher zum lebendigen Bilderrahmen
 Schöne kostenlose Fotos mit der Uhrzeit und Radio im Hintergrund, oder Visualisierungen, die zur Musik tanzen (Polarlicht, Synthwave, Kaleidoskop …).
@@ -43,4 +43,4 @@ Fragen
 • Ein Video läuft nicht auf dem Fernseher? Manche Fernseher spielen nicht jedes Format ab (HEVC, AV1, manche Audioformate). Es läuft dann auf deinem Handy.
 
 Gemacht von Rollando Studio. Einfach, effizient, hochwertig.
-Universal TV Cast ist eine unabhängige App und steht in keiner Verbindung zu TV-Herstellern oder den Websites, die du besuchst. Du bist selbst für die Inhalte verantwortlich, die du abspielst.
+Tivicast ist eine unabhängige App und steht in keiner Verbindung zu TV-Herstellern oder den Websites, die du besuchst. Du bist selbst für die Inhalte verantwortlich, die du abspielst.

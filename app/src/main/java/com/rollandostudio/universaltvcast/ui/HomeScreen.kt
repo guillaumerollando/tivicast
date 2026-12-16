@@ -258,7 +258,7 @@ fun HomeScreen(
 /** Nombre d'éléments d'une rangée de l'accueil avant la tuile « Tout voir ». */
 private const val ROW_MAX = 8
 
-/** Astuce « Depuis une autre appli » : partager ou « Ouvrir avec » une vidéo vers Universal TV Cast. */
+/** Astuce « Depuis une autre appli » : partager ou « Ouvrir avec » une vidéo vers Tivicast. */
 @Composable
 internal fun OtherAppTip() {
     InfoCard(stringResource(R.string.home_other_title), stringResource(R.string.home_other_body), Icons.AutoMirrored.Rounded.OpenInNew,

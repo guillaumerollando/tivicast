@@ -10,7 +10,7 @@
     <string name="tv_searching">Đang tìm…</string>
     <string name="tv_search_again">Tìm lại</string>
     <string name="tv_none_title">Không tìm thấy TV</string>
-    <string name="tv_none_body">Hãy bật TV và kiểm tra xem điện thoại có dùng cùng mạng Wi-Fi không. Universal TV Cast hoạt động với các TV hỗ trợ DLNA (hầu hết TV Philips, Samsung, LG, Sony, Panasonic, Hisense…).</string>
+    <string name="tv_none_body">Hãy bật TV và kiểm tra xem điện thoại có dùng cùng mạng Wi-Fi không. Tivicast hoạt động với các TV hỗ trợ DLNA (hầu hết TV Philips, Samsung, LG, Sony, Panasonic, Hisense…).</string>
     <string name="tv_add_ip">Thêm TV bằng địa chỉ IP</string>
     <string name="tv_ip_label">Địa chỉ IP của TV</string>
     <string name="tv_ip_help">Bạn có thể tìm thấy trong phần cài đặt mạng của TV.</string>
@@ -32,11 +32,11 @@
     <string name="help_format_title">“Tệp không được hỗ trợ” trên TV</string>
     <string name="help_format_body">TV không đọc được định dạng này: thường là HEVC/x265 (định dạng của nhiều video quay bằng điện thoại), âm thanh DTS hoặc MKV trên TV đời cũ. Hãy thử nguồn hoặc chất lượng khác; với video quay bằng điện thoại, hãy quay ở chế độ “H.264” hoặc “Tương thích nhất”.</string>
     <string name="help_subs_title">Không có phụ đề</string>
-    <string name="help_subs_body">Universal TV Cast tự động tìm phụ đề theo tên video và chọn ngôn ngữ của bạn. Trên TV Google Cast, phụ đề hiển thị trực tiếp. Trên các TV khác, ứng dụng gắn phụ đề vào video MP4 (cài đặt “Phụ đề gắn sẵn”). Với các định dạng khác trên những TV này, hãy chọn phiên bản video có sẵn phụ đề.</string>
+    <string name="help_subs_body">Tivicast tự động tìm phụ đề theo tên video và chọn ngôn ngữ của bạn. Trên TV Google Cast, phụ đề hiển thị trực tiếp. Trên các TV khác, ứng dụng gắn phụ đề vào video MP4 (cài đặt “Phụ đề gắn sẵn”). Với các định dạng khác trên những TV này, hãy chọn phiên bản video có sẵn phụ đề.</string>
     <string name="help_hdmi_title">TV tự chuyển nguồn vào khi kết thúc</string>
-    <string name="help_hdmi_body">Một số TV quay về nguồn vào gần nhất (HDMI) khi video kết thúc hoặc bị dừng. Thay vào đó, Universal TV Cast hiển thị màn hình chờ trên TV để video tiếp theo bắt đầu nhanh hơn. Để giải phóng TV, hãy ngắt kết nối.</string>
+    <string name="help_hdmi_body">Một số TV quay về nguồn vào gần nhất (HDMI) khi video kết thúc hoặc bị dừng. Thay vào đó, Tivicast hiển thị màn hình chờ trên TV để video tiếp theo bắt đầu nhanh hơn. Để giải phóng TV, hãy ngắt kết nối.</string>
     <string name="help_sleep_title">Video dừng phát khi màn hình điện thoại tắt</string>
-    <string name="help_sleep_body">Hãy cho phép Universal TV Cast chạy nền.</string>
+    <string name="help_sleep_body">Hãy cho phép Tivicast chạy nền.</string>
     <string name="help_title">Trợ giúp</string>
     <string name="cd_help">Trợ giúp</string>
     <string name="action_help">Trợ giúp</string>
@@ -62,7 +62,7 @@
     <string name="home_subtitle">Miễn phí. Không quảng cáo. Không theo dõi.</string>
     <string name="home_link">Dán liên kết</string>
     <string name="home_other_title">Từ ứng dụng khác</string>
-    <string name="home_other_body">Trong ứng dụng video, chọn “Trình phát bên ngoài”, “Mở bằng” hoặc “Chia sẻ”, rồi chọn Universal TV Cast.</string>
+    <string name="home_other_body">Trong ứng dụng video, chọn “Trình phát bên ngoài”, “Mở bằng” hoặc “Chia sẻ”, rồi chọn Tivicast.</string>
     <string name="home_bookmarks">Dấu trang</string>
     <string name="link_dialog_title">Dán liên kết</string>
     <string name="action_cancel">Hủy</string>
@@ -100,7 +100,7 @@
     <string name="settings_continuous">Mặc định dùng chế độ liên tục</string>
     <string name="settings_continuous_sub">Dành cho các trang phát trực tuyến (HLS). Hoạt động với hầu hết mọi TV.</string>
     <string name="settings_clear">Xóa lịch sử phát</string>
-    <string name="about_body">Universal TV Cast miễn phí, không quảng cáo và không theo dõi. Mọi thứ đều ở lại trên điện thoại của bạn.</string>
+    <string name="about_body">Tivicast miễn phí, không quảng cáo và không theo dõi. Mọi thứ đều ở lại trên điện thoại của bạn.</string>
     <string name="phase_tv_waiting">Màn hình chờ trên TV</string>
     <string name="subs_delay">Đồng bộ</string>
     <string name="subs_delay_hint">Phụ đề hiện trước giọng nói? Nhấn +. Hiện sau giọng nói? Nhấn −. Video sẽ tạm dừng trong lúc bạn chỉnh.</string>
@@ -230,7 +230,7 @@
     <string name="iptv_err_not_list">Liên kết này không phải danh sách kênh.</string>
     <string name="iptv_err_load">Không tải được danh sách. Hãy kiểm tra địa chỉ và kết nối mạng.</string>
     <string name="iptv_none_found">Không tìm thấy kênh nào</string>
-    <string name="iptv_note">Các kênh đến từ danh sách bạn nhập: Universal TV Cast không cung cấp kênh nào.</string>
+    <string name="iptv_note">Các kênh đến từ danh sách bạn nhập: Tivicast không cung cấp kênh nào.</string>
     <string name="link_dialog_note">Một video, luồng trực tiếp hoặc danh sách kênh.</string>
     <string name="bookmark_followed_series">Đang theo dõi “%1$s”: dấu trang sẽ chuyển sang từng tập bạn xem.</string>
     <string name="bookmark_added">Đã thêm “%1$s” vào mục yêu thích.</string>
@@ -305,7 +305,7 @@
     <string name="net_help_nas_title">NAS hoặc router có ổ đĩa</string>
     <string name="net_help_nas">Bật “máy chủ đa phương tiện” (DLNA hoặc UPnP) trong phần cài đặt của nó: nó sẽ tự hiện ở đây, không cần mật khẩu. Các thư mục chia sẻ cũng dùng được, với tài khoản NAS của bạn.</string>
     <string name="tip_notif_title">Điều khiển trong thông báo</string>
-    <string name="tip_notif_body">Khi phát video, Universal TV Cast hiển thị các nút (tạm dừng, ±10 giây, dừng) trong thông báo và trên màn hình khóa để bạn điều khiển TV mà không cần mở ứng dụng. Không gì khác: không bao giờ có quảng cáo hay tin nhắn.</string>
+    <string name="tip_notif_body">Khi phát video, Tivicast hiển thị các nút (tạm dừng, ±10 giây, dừng) trong thông báo và trên màn hình khóa để bạn điều khiển TV mà không cần mở ứng dụng. Không gì khác: không bao giờ có quảng cáo hay tin nhắn.</string>
     <string name="action_notif_allow">Hiện điều khiển</string>
     <string name="action_no_thanks">Không, cảm ơn</string>
     <string name="net_help_linux">Dễ nhất: Cài đặt → Chia sẻ → bật “Chia sẻ đa phương tiện” và chọn thư mục; máy tính sẽ tự hiện ở đây. (Nếu thiếu video MP4: cài gstreamer1.0-plugins-good và gstreamer1.0-libav.)\nHoặc như Windows: Tệp → nhấp chuột phải vào thư mục → “Chia sẻ mạng cục bộ”, rồi đặt mật khẩu chia sẻ một lần (sudo smbpasswd -a ten_ban).</string>
@@ -384,7 +384,7 @@
     <string name="backup_restore_go">Khôi phục</string>
     <string name="backup_done">Đã lưu bản sao lưu</string>
     <string name="backup_failed">Không thể hoàn tất. Hãy thử vị trí khác.</string>
-    <string name="backup_bad_file">Tệp này không phải bản sao lưu của Universal TV Cast.</string>
+    <string name="backup_bad_file">Tệp này không phải bản sao lưu của Tivicast.</string>
     <string name="amb_sub">Biến TV thành khung ảnh sống động: những bức ảnh đẹp lần lượt hiện ra, giờ và đài radio nếu bạn muốn.</string>
     <string name="amb_photos">Ảnh</string>
     <string name="amb_music">Nhạc</string>
@@ -468,7 +468,7 @@
     <string name="search_src_videos">Video của tôi (NAS, máy tính)</string>
     <string name="search_src_tv">Kênh TV (đang phát)</string>
     <string name="link_tv_title">Kết nối TV</string>
-    <string name="link_tv_hint">Mở Universal TV Cast trên TV Android, chọn “Kết nối điện thoại của tôi”, rồi nhập mã hiển thị vào đây.</string>
+    <string name="link_tv_hint">Mở Tivicast trên TV Android, chọn “Kết nối điện thoại của tôi”, rồi nhập mã hiển thị vào đây.</string>
     <string name="link_tv_searching">Đang tìm TV có ứng dụng…</string>
     <string name="link_tv_code">Mã hiển thị trên TV</string>
     <string name="link_tv_ok">Đã kết nối TV: %1$s</string>
@@ -476,7 +476,7 @@
     <string name="link_tv_unreachable">TV không phản hồi. Kiểm tra xem TV có cùng Wi-Fi không.</string>
     <string name="link_tv_linked">TV đã kết nối</string>
     <string name="link_tv_sub">Cho ứng dụng trên Android TV hoặc Google TV</string>
-    <string name="tv_type_app">Ứng dụng Universal TV Cast trên TV</string>
+    <string name="tv_type_app">Ứng dụng Tivicast trên TV</string>
     <string name="dl_channel">Tải xuống</string>
     <string name="dl_copying">Đang tải… %1$d %%</string>
     <string name="dl_converting">Bản nhẹ hơn… %1$d %%</string>

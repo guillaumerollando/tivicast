@@ -1,4 +1,4 @@
-Il tuo telefono, la tua TV, niente in mezzo. Universal TV Cast invia alla TV i video del web, i film del tuo NAS, film liberi e le tue foto. Senza pubblicità, senza account, niente da pagare per trasmettere.
+Il tuo telefono, la tua TV, niente in mezzo. Tivicast invia alla TV i video del web, i film del tuo NAS, film liberi e le tue foto. Senza pubblicità, senza account, niente da pagare per trasmettere.
 
 Davvero senza pubblicità
 Nessuna pubblicità prima di ogni invio, nessun limite di tempo, nessun abbonamento, nessuna registrazione, nessun tracciamento. Il codice è libero (GPL-3.0) e pubblico su GitHub: chiunque può verificare cosa fa l'app.
@@ -26,4 +26,4 @@ Domande
 • La mia TV non compare? Controlla che sia accesa e sulla stessa Wi-Fi dell'iPhone, che l'app possa usare la rete locale (Impostazioni › Privacy › Rete locale), oppure aggiungila con il suo indirizzo IP.
 • Tieni l'app aperta mentre la TV riproduce: l'iPhone inoltra alcuni video alla TV, e iOS mette in pausa le app in background.
 
-Universal TV Cast è un'app indipendente, senza legami con i produttori di TV, Google o i siti che visiti. Sei responsabile dei contenuti che riproduci.
+Tivicast è un'app indipendente, senza legami con i produttori di TV, Google o i siti che visiti. Sei responsabile dei contenuti che riproduci.

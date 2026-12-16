@@ -93,7 +93,7 @@
     <string name="share_text">Web-Videos und TV-Sender kostenlos auf dem großen Bildschirm: %1$s</string>
     <string name="intent_cast_label">Auf den Fernseher streamen</string>
     <string name="link_tv_title">Fernseher verbinden</string>
-    <string name="link_tv_hint">Öffne Universal TV Cast auf deinem Android-TV, wähle „Mein Handy verbinden“ und gib hier den angezeigten Code ein.</string>
+    <string name="link_tv_hint">Öffne Tivicast auf deinem Android-TV, wähle „Mein Handy verbinden“ und gib hier den angezeigten Code ein.</string>
     <string name="link_tv_searching">Suche nach Fernsehern mit der App…</string>
     <string name="link_tv_code">Code auf dem Fernseher</string>
     <string name="link_tv_ok">Fernseher verbunden: %1$s</string>
@@ -110,7 +110,7 @@
     <string name="tv_searching">Suche läuft…</string>
     <string name="tv_search_again">Erneut suchen</string>
     <string name="tv_none_title">Kein Fernseher gefunden</string>
-    <string name="tv_none_body">Schalte den Fernseher ein und prüfe, ob dein Handy im selben WLAN ist. Universal TV Cast funktioniert mit DLNA-fähigen Fernsehern (die meisten von Philips, Samsung, LG, Sony, Panasonic, Hisense…).</string>
+    <string name="tv_none_body">Schalte den Fernseher ein und prüfe, ob dein Handy im selben WLAN ist. Tivicast funktioniert mit DLNA-fähigen Fernsehern (die meisten von Philips, Samsung, LG, Sony, Panasonic, Hisense…).</string>
     <string name="tv_add_ip">Fernseher per IP-Adresse hinzufügen</string>
     <string name="tv_ip_label">IP-Adresse des Fernsehers</string>
     <string name="tv_ip_help">Du findest sie in den Netzwerkeinstellungen des Fernsehers.</string>
@@ -122,7 +122,7 @@
     <string name="tip_self_title">Lass %1$s während der Wiedergabe aktiv</string>
     <string name="tip_self_body">%1$s leitet das Video an den Fernseher weiter. Wenn Android die App pausiert, stoppt die Wiedergabe, sobald der Bildschirm ausgeht.</string>
     <string name="tip_notif_title">Deine Fernbedienung in den Benachrichtigungen</string>
-    <string name="tip_notif_body">Während der Wiedergabe zeigt Universal TV Cast seine Tasten (Pause, ±10 s, Stopp) in den Benachrichtigungen und auf dem Sperrbildschirm, damit du den Fernseher ohne die App steuern kannst. Sonst nichts: nie Werbung, nie Nachrichten.</string>
+    <string name="tip_notif_body">Während der Wiedergabe zeigt Tivicast seine Tasten (Pause, ±10 s, Stopp) in den Benachrichtigungen und auf dem Sperrbildschirm, damit du den Fernseher ohne die App steuern kannst. Sonst nichts: nie Werbung, nie Nachrichten.</string>
     <string name="action_notif_allow">Fernbedienung anzeigen</string>
     <string name="action_no_thanks">Nein danke</string>
     <string name="browser_tap_to_play">Tippe auf das Video, um es zu starten</string>
@@ -194,11 +194,11 @@
     <string name="help_format_title">„Datei nicht unterstützt“ am Fernseher</string>
     <string name="help_format_body">Der Fernseher kann dieses Format nicht lesen: oft HEVC/x265 (das Format vieler Handyvideos), DTS-Ton oder MKV bei älteren Geräten. Probier eine andere Quelle oder Qualität; filme eigene Videos im Modus „H.264“ oder „Am kompatibelsten“.</string>
     <string name="help_subs_title">Keine Untertitel</string>
-    <string name="help_subs_body">Universal TV Cast findet Untertitel automatisch anhand des Videonamens und wählt deine Sprache. Auf Google-Cast-Fernsehern erscheinen sie direkt. Auf anderen bettet die App sie in MP4-Videos ein (Einstellung „Eingebettete Untertitel“). Für andere Formate auf diesen Geräten nimm eine Videoversion mit eingebetteten Untertiteln.</string>
+    <string name="help_subs_body">Tivicast findet Untertitel automatisch anhand des Videonamens und wählt deine Sprache. Auf Google-Cast-Fernsehern erscheinen sie direkt. Auf anderen bettet die App sie in MP4-Videos ein (Einstellung „Eingebettete Untertitel“). Für andere Formate auf diesen Geräten nimm eine Videoversion mit eingebetteten Untertiteln.</string>
     <string name="help_hdmi_title">Der Fernseher wechselt am Ende die Quelle</string>
-    <string name="help_hdmi_body">Manche Fernseher springen zur letzten Quelle (HDMI) zurück, wenn ein Video endet oder gestoppt wird. Universal TV Cast zeigt stattdessen seine Warteseite auf dem Fernseher, so startet das nächste Video schneller. Um den Fernseher freizugeben, trenne ihn.</string>
+    <string name="help_hdmi_body">Manche Fernseher springen zur letzten Quelle (HDMI) zurück, wenn ein Video endet oder gestoppt wird. Tivicast zeigt stattdessen seine Warteseite auf dem Fernseher, so startet das nächste Video schneller. Um den Fernseher freizugeben, trenne ihn.</string>
     <string name="help_sleep_title">Die Wiedergabe stoppt, wenn der Bildschirm ausgeht</string>
-    <string name="help_sleep_body">Erlaube Universal TV Cast, im Hintergrund zu laufen.</string>
+    <string name="help_sleep_body">Erlaube Tivicast, im Hintergrund zu laufen.</string>
     <string name="help_title">Hilfe</string>
     <string name="cd_help">Hilfe</string>
     <string name="action_help">Hilfe</string>
@@ -278,7 +278,7 @@
     <string name="home_subtitle">Kostenlos. Ohne Werbung. Ohne Tracking.</string>
     <string name="home_link">Link einfügen</string>
     <string name="home_other_title">Aus einer anderen App</string>
-    <string name="home_other_body">Wähle in deiner Video-App „Externer Player“, „Öffnen mit“ oder „Teilen“ und dann Universal TV Cast.</string>
+    <string name="home_other_body">Wähle in deiner Video-App „Externer Player“, „Öffnen mit“ oder „Teilen“ und dann Tivicast.</string>
     <string name="home_bookmarks">Lesezeichen</string>
     <string name="link_dialog_title">Link einfügen</string>
     <string name="action_cancel">Abbrechen</string>
@@ -316,7 +316,7 @@
     <string name="settings_continuous">Standardmäßig durchgehend</string>
     <string name="settings_continuous_sub">Für Streaming-Seiten (HLS). Funktioniert mit fast jedem Fernseher.</string>
     <string name="settings_clear">Wiedergabeverlauf löschen</string>
-    <string name="about_body">Universal TV Cast ist kostenlos, ohne Werbung und ohne Tracking. Alles bleibt auf deinem Handy.</string>
+    <string name="about_body">Tivicast ist kostenlos, ohne Werbung und ohne Tracking. Alles bleibt auf deinem Handy.</string>
     <string name="phase_tv_waiting">Warteseite auf dem Fernseher</string>
     <string name="subs_delay">Versatz</string>
     <string name="subs_delay_hint">Untertitel kommen vor der Stimme? Tippe auf +. Danach? Tippe auf −. Das Video wartet pausiert, während du einstellst.</string>
@@ -518,7 +518,7 @@
     <string name="iptv_err_not_list">Dieser Link ist keine Senderliste.</string>
     <string name="iptv_err_load">Die Liste konnte nicht geladen werden. Prüfe die Adresse und deine Verbindung.</string>
     <string name="iptv_none_found">Kein Sender gefunden</string>
-    <string name="iptv_note">Die Sender stammen aus der importierten Liste: Universal TV Cast stellt selbst keine bereit.</string>
+    <string name="iptv_note">Die Sender stammen aus der importierten Liste: Tivicast stellt selbst keine bereit.</string>
     <string name="link_dialog_note">Ein Video, ein Livestream oder eine Senderliste.</string>
     <string name="bookmark_followed_series">„%1$s“ wird verfolgt: Das Lesezeichen rückt mit jeder Folge mit.</string>
     <string name="bookmark_added">„%1$s“ zu Favoriten hinzugefügt.</string>

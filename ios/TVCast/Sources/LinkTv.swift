@@ -3,7 +3,7 @@ import Network
 import UIKit
 import TVCastKit
 
-/// Une télé qui a l'appli Universal TV Cast (Android TV / Google TV), vue sur le Wi-Fi par Bonjour.
+/// Une télé qui a l'appli Tivicast (Android TV / Google TV), vue sur le Wi-Fi par Bonjour.
 struct LinkTvFound: Identifiable, Equatable {
     /// Identifiant de l'appli de la télé (attribut « id » de l'annonce, `TvLink.id` d'Android).
     let id: String

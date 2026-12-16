@@ -179,12 +179,9 @@ def banner(lang) -> Image.Image:
     draw = ImageDraw.Draw(img)
     x = 370
     width = bw - x - 40
-    up = ImageFont.truetype(FONT_TEXT, 34)
-    cx = x
-    for ch in "UNIVERSAL":  # espacé comme le logo de l'appli
-        draw.text((cx, 92), ch, font=up, fill=AMBER)
-        cx += draw.textlength(ch, font=up) + 9
-    draw.text((x - 4, 128), "TV Cast", font=ImageFont.truetype(FONT, 112), fill=WHITE)
+    nom = ImageFont.truetype(FONT, 124)
+    draw.text((x - 4, 118), "Tivi", font=nom, fill=WHITE)
+    draw.text((x - 4 + draw.textlength("Tivi", font=nom), 118), "cast", font=nom, fill=AMBER)
     title = HERO[lang][0].replace("|", " ")
     draw.text((x, 282), title, font=ios.fit(draw, title, 52, width), fill=AMBER)
     sub = BANNER[lang]

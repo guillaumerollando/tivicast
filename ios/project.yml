@@ -41,13 +41,13 @@ targets:
       - package: GoogleCast
         product: GoogleCastDynamic
       - package: AMSMB2
-      # « Partager → TV Cast » depuis une autre appli, et les widgets de l'écran d'accueil.
+      # « Partager → Tivicast » depuis une autre appli, et les widgets de l'écran d'accueil.
       - target: ShareExtension
       - target: Widgets
     info:
       path: TVCast/Info.plist
       properties:
-        CFBundleDisplayName: TV Cast
+        CFBundleDisplayName: Tivicast
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         LSApplicationCategoryType: public.app-category.entertainment
@@ -82,7 +82,7 @@ targets:
         NSBonjourServices:
           - _googlecast._tcp
           - _CC1AD845._googlecast._tcp
-          # Appli Universal TV Cast sur une télé Android (télés reliées).
+          # Appli Tivicast sur une télé Android (télés reliées).
           - _tvcastlink._tcp
     settings:
       base:
