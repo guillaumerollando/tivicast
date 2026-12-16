@@ -153,6 +153,9 @@ final class RelayHandler: ChannelInboundHandler, @unchecked Sendable {
 /// Écrit la réponse sur la connexion, depuis du code asynchrone (le flux attend que la télé lise : frein naturel).
 final class ResponseWriter: @unchecked Sendable {
     let channel: Channel
+    // Une réponse est traitée par une seule tâche, du début à la fin.
+    private var started = false
+    private var ended = false
     init(channel: Channel) { self.channel = channel }
 
     static let common: [(String, String)] = [
@@ -168,6 +171,7 @@ final class ResponseWriter: @unchecked Sendable {
     func head(_ status: HTTPResponseStatus, _ headers: [(String, String)]) async throws {
         var h = HTTPHeaders()
         for (k, v) in headers + Self.common { h.add(name: k, value: v) }
+        started = true
         let part = HTTPServerResponsePart.head(HTTPResponseHead(version: .http1_1, status: status, headers: h))
         try await channel.writeAndFlush(part).get()
     }
@@ -180,6 +184,10 @@ final class ResponseWriter: @unchecked Sendable {
     }
 
     func end() async {
+        if ended { return }
+        ended = true
+        // Rien d'envoyé : la source n'a pas répondu. Finir une réponse jamais commencée ferait planter l'appli (SwiftNIO).
+        if !started { try? await head(.badGateway, [("Content-Length", "0")]) }
         _ = try? await channel.writeAndFlush(HTTPServerResponsePart.end(nil)).get()
         _ = try? await channel.close().get()
     }

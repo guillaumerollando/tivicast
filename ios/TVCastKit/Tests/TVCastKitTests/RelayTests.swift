@@ -41,7 +41,7 @@ final class RelayTests: XCTestCase {
         p.standardError = FileHandle.nullDevice
         try? p.run()
         site = p
-        for _ in 0..<50 where !LocalNet.portOpen("127.0.0.1", 8765, timeoutMs: 100) { usleep(100_000) }
+        for _ in 0..<200 where !LocalNet.portOpen("127.0.0.1", 8765, timeoutMs: 100) { usleep(100_000) }
         try? relay.start()
     }
 
@@ -88,6 +88,18 @@ final class RelayTests: XCTestCase {
         var i = 0
         while let part = FileManager.default.contents(atPath: "\(Self.dir)/\(prefix)\(i).ts") { d.append(part); i += 1 }
         return d
+    }
+
+    /// Source injoignable (réseau coupé, adresse morte) : une erreur 502 pour la télé, jamais un plantage de l'appli.
+    func testDeadSource() async throws {
+        let relay = RelayServer()
+        try relay.start()
+        defer { relay.stop() }
+        for hls in [true, false] {
+            let path = relay.register(url: "http://127.0.0.1:1/video.m3u8", headers: [:], mime: "video/mp2t", hls: hls)
+            let r = try await Http.request(relay.baseUrl(host: "127.0.0.1") + path, timeout: 20)
+            XCTAssertEqual(r.code, 502)
+        }
     }
 
     func testRemoteNeedsReferer() async throws {

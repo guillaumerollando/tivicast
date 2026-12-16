@@ -28,5 +28,8 @@ class H(http.server.BaseHTTPRequestHandler):
         if not head:
             try: self.wfile.write(data[start:end + 1])
             except Exception: pass
-class Srv(socketserver.ThreadingMixIn, http.server.HTTPServer): daemon_threads = True; allow_reuse_address = True
+class Srv(socketserver.ThreadingMixIn, http.server.HTTPServer):
+    daemon_threads = True; allow_reuse_address = True
+    def server_bind(self):  # sans recherche du nom de la machine : sur un Mac elle retarde le démarrage de plusieurs secondes
+        socketserver.TCPServer.server_bind(self); self.server_name, self.server_port = self.server_address[:2]
 Srv(('0.0.0.0', 8765), H).serve_forever()
