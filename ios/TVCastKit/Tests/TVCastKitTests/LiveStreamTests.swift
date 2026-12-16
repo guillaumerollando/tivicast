@@ -110,7 +110,12 @@ final class LiveStreamTests: XCTestCase {
     /// Paquets de la piste son (PID 0x101) d'un segment.
     static func soundPackets(_ ts: Data) -> Int {
         let b = [UInt8](ts)
-        return stride(from: 0, to: b.count, by: 188).filter { (Int(b[$0 + 1] & 0x1F) << 8 | Int(b[$0 + 2])) == 0x101 }.count
+        var n = 0
+        for i in stride(from: 0, to: b.count, by: 188) {
+            let high = Int(b[i + 1] & 0x1F), low = Int(b[i + 2])
+            if high == 1 && low == 1 { n += 1 }
+        }
+        return n
     }
 
     /// Image sans contenu utile : 25 par seconde, une image clé par seconde.
@@ -124,7 +129,8 @@ final class LiveStreamTests: XCTestCase {
         live.mux.audioType = 0x0F
         feedVideo(live, 0..<60) // la radio n'a encore rien donné
         XCTAssertEqual(live.segmentCount, 0)
-        for k in 0..<400 { live.audio(Data(repeating: 1, count: 300), pts: 90_000 + 60 * 3600 + Int64(k) * 1920) }
+        let soundStart: Int64 = 306_000 // à l'image 60
+        for k in 0..<400 { live.audio(Data(repeating: 1, count: 300), pts: soundStart + Int64(k) * 1920) }
         feedVideo(live, 60..<250)
         XCTAssertGreaterThanOrEqual(live.segmentCount, 2)
         let first = Int(live.playlist().split(separator: "\n").first { $0.hasPrefix("seg") }!.dropFirst(3).dropLast(3))!

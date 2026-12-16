@@ -61,7 +61,8 @@ public final class AacTranscoder: @unchecked Sendable {
         } else {
             let ver = Int(b[1] >> 3) & 3, i = Int(b[2] >> 2) & 3
             guard (b[1] >> 1) & 3 == 1, ver != 1, i < 3 else { return nil }
-            rate = (ver == 3 ? [44100, 48000, 32000] : ver == 2 ? [22050, 24000, 16000] : [11025, 12000, 8000])[i]
+            let table: [Int] = ver == 3 ? [44100, 48000, 32000] : ver == 2 ? [22050, 24000, 16000] : [11025, 12000, 8000]
+            rate = table[i]
             channels = b[3] >> 6 == 3 ? 1 : 2
             perPacket = ver == 3 ? 1152 : 576
         }
@@ -147,7 +148,13 @@ public final class AacTranscoder: @unchecked Sendable {
     /// En-tête ADTS : AAC-LC, 48 kHz, stéréo, identifiant « MPEG-2 » comme les chaînes de télé.
     private static func adts(_ raw: Data) -> Data {
         let n = raw.count + 7
-        return Data([0xFF, 0xF9, 0x4C, UInt8(0x80 | (n >> 11)), UInt8((n >> 3) & 0xFF), UInt8(((n & 7) << 5) | 0x1F), 0xFC]) + raw
+        let high = UInt8(0x80 | (n >> 11))
+        let mid = UInt8((n >> 3) & 0xFF)
+        let low = UInt8(((n & 7) << 5) | 0x1F)
+        let head: [UInt8] = [0xFF, 0xF9, 0x4C, high, mid, low, 0xFC]
+        var out = Data(head)
+        out.append(raw)
+        return out
     }
 }
 #endif
