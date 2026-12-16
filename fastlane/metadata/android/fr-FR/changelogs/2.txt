@@ -1,0 +1,2 @@
+Ambiance : la musique arrive maintenant avec l'image sur les télés Google Cast.
+Accueil plus fluide et corrections diverses.

@@ -1,0 +1,2 @@
+Ambiente: la música ahora llega junto con la imagen en las TV con Google Cast.
+Inicio más fluido y varias correcciones.

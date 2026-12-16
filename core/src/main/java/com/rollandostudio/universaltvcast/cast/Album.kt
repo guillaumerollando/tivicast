@@ -69,7 +69,8 @@ internal object Album {
             val ready = TvCast.scope.async { runCatching { CastControl.prepare(chosen) } }
             // 3 morceaux (6 s) prêts avant l'envoi : parti dès le premier, le lecteur de la LG manquait d'avance et
             // alternait chargement et lecture pendant ~30 s (une image toutes les 2-3 s, rapport du 12/12 15h16).
-            kotlinx.coroutines.withContext(Dispatchers.IO) { st.awaitSegments(3, 9000) }
+            // Délai large : une radio lente à donner son premier son (8 s au plus, puis image seule) retarde le premier morceau.
+            kotlinx.coroutines.withContext(Dispatchers.IO) { st.awaitSegments(3, 20_000) }
             try {
                 ready.await().getOrThrow()
                 AmbLog.add("envoi du flux par Google Cast à ${chosen.name}")

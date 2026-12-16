@@ -1,0 +1,2 @@
+Ambiance: the music now comes with the picture on Google Cast TVs.
+Smoother home screen and various fixes.
