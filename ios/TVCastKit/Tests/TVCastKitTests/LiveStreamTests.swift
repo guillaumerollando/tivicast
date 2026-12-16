@@ -73,7 +73,8 @@ final class LiveStreamTests: XCTestCase {
     }
 
     func testPlaylistAndContinuousStream() async throws {
-        let frames = try Self.frames()
+        let clip = try Self.frames()
+        let frames = clip + clip // 6 s : la liste n'est servie qu'à partir de deux segments de 2 s
         let live = LiveStream()
         let relay = RelayServer()
         try relay.start()
