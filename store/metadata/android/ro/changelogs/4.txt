@@ -1,0 +1,1 @@
+Browser: butonul care trimite videoclipul paginii la televizor nu mai este ascuns sub bara de file.

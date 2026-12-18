@@ -1,0 +1,1 @@
+Navegador: o botão que envia o vídeo da página para a TV não fica mais escondido sob a barra de abas.

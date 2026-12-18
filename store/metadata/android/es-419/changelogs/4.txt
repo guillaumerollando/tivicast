@@ -1,0 +1,1 @@
+Navegador: el botón que envía el video de la página a la tele ya no queda oculto bajo la barra de pestañas.

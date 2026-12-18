@@ -1,0 +1,1 @@
+Browser: the button that sends the page's video to your TV is no longer hidden under the tab bar.

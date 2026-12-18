@@ -1,0 +1,1 @@
+Browser: Die Schaltfläche, die das Video der Seite an den Fernseher sendet, ist nicht mehr unter der Tableiste verdeckt.

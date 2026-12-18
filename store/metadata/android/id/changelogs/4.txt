@@ -1,0 +1,1 @@
+Browser: tombol untuk mengirim video halaman ke TV tidak lagi tersembunyi di bawah bilah tab.

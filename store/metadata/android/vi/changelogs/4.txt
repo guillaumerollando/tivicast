@@ -1,0 +1,1 @@
+Trình duyệt: nút gửi video của trang lên TV không còn bị thanh thẻ che khuất.

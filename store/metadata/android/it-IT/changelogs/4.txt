@@ -1,0 +1,1 @@
+Browser: il pulsante che invia il video della pagina alla TV non è più nascosto sotto la barra delle schede.

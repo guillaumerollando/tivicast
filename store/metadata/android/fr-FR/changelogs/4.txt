@@ -1,0 +1,1 @@
+Navigateur : le bouton qui envoie la vidéo de la page sur la télé n'est plus caché sous la barre d'onglets.

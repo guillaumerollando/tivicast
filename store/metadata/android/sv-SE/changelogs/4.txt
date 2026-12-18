@@ -1,0 +1,1 @@
+Webbläsare: knappen som skickar sidans video till tv:n döljs inte längre under flikfältet.
