@@ -1,8 +1,11 @@
 Riprendi il controllo della tua TV.
 
-Il tuo telefono, la tua TV, niente in mezzo. Tivicast invia alla TV video dal web, film dal tuo NAS e le tue foto. Senza pubblicità, senza account, niente da pagare per trasmettere.
+Un video su un sito, un film dal tuo NAS o dal tuo PC, film liberi, le tue foto: Tivicast manda tutto sulla TV, da un'unica app. Con quasi tutte le TV, via DLNA o Google Cast, anche senza Chromecast. Nessun abbonamento, nessun limite di durata, niente da pagare per trasmettere.
 
 Senza pubblicità. Senza account. Senza tracciamento. Open source.
+
+★ I video del web, dritti sulla TV
+Apri un sito nel browser integrato: l'app individua il video e lo invia alla TV. Pubblicità e pop-up bloccati. I flussi che molte TV faticano a leggere (HLS, DASH) vengono ricomposti al volo.
 
 ★ Davvero senza pubblicità
 Nessun pop-up prima di ogni trasmissione, nessun limite di tempo, nessun abbonamento, nessuna registrazione. Il codice è open source (GPL-3.0) e pubblico su GitHub: chiunque può verificare cosa fa l'app. Nessuna statistica.
@@ -15,9 +18,6 @@ Film e serie da un NAS, un router o un computer (cartelle condivise Windows, Mac
 
 ★ Film da guardare subito
 Un catalogo di film gratuiti (Blender Foundation, classici di pubblico dominio), più PeerTube e le collezioni aperte di Internet Archive. Una sola ricerca copre tutto: i tuoi film, la tua rete e queste fonti.
-
-★ I video del web, dritti sulla TV
-Apri un sito nel browser integrato: l'app individua il video e lo invia alla TV. Pubblicità e pop-up bloccati. I flussi che molte TV faticano a leggere (HLS, DASH) vengono ricomposti al volo.
 
 ★ Tutta la famiglia
 Un profilo per persona: ognuno ha il suo «Riprendi» e i suoi video visti. Profilo bambino: solo film adatti alla sua età.

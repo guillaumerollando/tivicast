@@ -1,8 +1,11 @@
 Ambil kembali kendali atas TV Anda.
 
-Ponsel Anda, TV Anda, tanpa perantara. Tivicast mengirim video dari web, film dari NAS Anda, dan foto Anda ke TV. Tanpa iklan, tanpa akun, tanpa biaya apa pun untuk cast.
+Video di situs web, film dari NAS atau PC kamu, film gratis berlisensi terbuka, foto kamu: Tivicast mengirim semuanya ke TV, dari satu aplikasi. Bisa di hampir semua TV, lewat DLNA maupun Google Cast, bahkan tanpa Chromecast. Tanpa langganan, tanpa batas waktu, tidak perlu bayar untuk cast.
 
 Tanpa iklan. Tanpa akun. Tanpa pelacakan. Open source.
+
+★ Video dari web, langsung ke TV
+Buka situs di browser bawaan: aplikasi mendeteksi video dan mengirimkannya ke TV. Iklan dan pop-up diblokir. Stream yang sulit diputar banyak TV (HLS, DASH) disusun secara langsung.
 
 ★ Benar-benar tanpa iklan
 Tanpa pop-up sebelum cast, tanpa batas waktu, tanpa langganan, tanpa pendaftaran. Kodenya open source (GPL-3.0) dan terbuka di GitHub: siapa pun bisa memeriksa apa yang dilakukan aplikasi ini. Tanpa analitik.
@@ -15,9 +18,6 @@ Film dan serial dari NAS, router, atau komputer (folder bersama Windows, Mac, Li
 
 ★ Film untuk ditonton sekarang juga
 Katalog film gratis (Blender Foundation, film klasik domain publik), ditambah koleksi terbuka PeerTube dan Internet Archive. Satu pencarian mencakup semuanya: film Anda, jaringan Anda, dan sumber-sumber ini.
-
-★ Video dari web, langsung ke TV
-Buka situs di browser bawaan: aplikasi mendeteksi video dan mengirimkannya ke TV. Iklan dan pop-up diblokir. Stream yang sulit diputar banyak TV (HLS, DASH) disusun secara langsung.
 
 ★ Untuk seluruh keluarga
 Satu profil per orang: masing-masing punya "Lanjutkan" dan daftar video yang sudah ditonton sendiri. Profil anak: hanya film yang sesuai usianya.

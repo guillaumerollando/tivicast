@@ -1,1 +1,1 @@
-Cast phim từ NAS (SMB, DLNA), ảnh và video trên web lên TV. Không quảng cáo.
+Video từ trang web, NAS, PC của bạn: tất cả lên TV, kể cả không có Chromecast

@@ -1,8 +1,11 @@
 Take back control of your TV.
 
-Your phone, your TV, nothing in between. Tivicast sends web videos, movies from your NAS and your photos to your TV. No ads, no account, nothing to pay to cast.
+A video on a website, a movie on your NAS or PC, free movies, your photos: Tivicast sends it all to your TV, from one app. Works with almost every TV, over DLNA as well as Google Cast, even without a Chromecast. No subscription, no time limit, nothing to pay to cast.
 
 No ads. No account. No tracking. Open source.
+
+★ Web videos, straight to the TV
+Open a site in the built-in browser: the app spots the video and sends it to the TV. Ads and pop-ups blocked. Streams many TVs struggle with (HLS, DASH) are stitched together on the fly.
 
 ★ Truly ad-free
 No pop-up before each cast, no time limit, no subscription, no sign-up. The code is open source (GPL-3.0) and public on GitHub: anyone can check what the app does. No analytics.
@@ -15,9 +18,6 @@ Movies and series from a NAS, a router or a computer (Windows, Mac, Linux shared
 
 ★ Movies to watch right now
 A catalog of free movies (Blender Foundation, public domain classics), plus PeerTube and Internet Archive's open collections. One search covers it all: your movies, your network and these sources.
-
-★ Web videos, straight to the TV
-Open a site in the built-in browser: the app spots the video and sends it to the TV. Ads and pop-ups blocked. Streams many TVs struggle with (HLS, DASH) are stitched together on the fly.
 
 ★ The whole family
 One profile per person: everyone has their own "Continue" and watched videos. Kids profile: only movies for their age.

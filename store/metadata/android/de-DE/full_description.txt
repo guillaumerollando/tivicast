@@ -1,8 +1,11 @@
 Hol dir die Kontrolle über deinen Fernseher zurück.
 
-Dein Handy, dein Fernseher, nichts dazwischen. Tivicast schickt Videos aus dem Web, Filme von deinem NAS und deine Fotos auf deinen Fernseher. Ohne Werbung, ohne Konto, nichts zu bezahlen fürs Streamen.
+Ein Video auf einer Website, ein Film von deinem NAS oder PC, freie Filme, deine Fotos: Tivicast schickt alles auf deinen Fernseher, aus einer einzigen App. Mit fast jedem Fernseher, per DLNA oder Google Cast, auch ohne Chromecast. Kein Abo, keine Zeitbegrenzung, nichts zu bezahlen.
 
 Ohne Werbung. Ohne Konto. Ohne Tracking. Open Source.
+
+★ Videos aus dem Web, direkt auf den Fernseher
+Öffne eine Seite im eingebauten Browser: Die App erkennt das Video und schickt es an den Fernseher. Werbung und Pop-ups werden blockiert. Streams, mit denen viele Fernseher Probleme haben (HLS, DASH), werden live zusammengesetzt.
 
 ★ Wirklich werbefrei
 Kein Pop-up vor jedem Streamen, keine Zeitbegrenzung, kein Abo, keine Anmeldung. Der Code ist Open Source (GPL-3.0) und öffentlich auf GitHub: Jeder kann nachprüfen, was die App macht. Keine Analyse.
@@ -15,9 +18,6 @@ Filme und Serien von einem NAS, einem Router oder einem Computer (freigegebene O
 
 ★ Filme, die du sofort schauen kannst
 Ein Katalog kostenloser Filme (Blender Foundation, gemeinfreie Klassiker), dazu PeerTube und die offenen Sammlungen von Internet Archive. Eine einzige Suche deckt alles ab: deine Filme, dein Netzwerk und diese Quellen.
-
-★ Videos aus dem Web, direkt auf den Fernseher
-Öffne eine Seite im eingebauten Browser: Die App erkennt das Video und schickt es an den Fernseher. Werbung und Pop-ups werden blockiert. Streams, mit denen viele Fernseher Probleme haben (HLS, DASH), werden live zusammengesetzt.
 
 ★ Die ganze Familie
 Ein Profil pro Person: Jeder hat sein eigenes „Weiterschauen“ und seine gesehenen Videos. Kinderprofil: nur Filme für das jeweilige Alter.

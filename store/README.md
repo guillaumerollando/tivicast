@@ -13,9 +13,12 @@ Tout ce qu'il faut pour la fiche Play Store de **Tivicast** (même nom dans tout
   1. accueil (télé choisie, Reprendre avec avancement, rangées en affiches) ; 2. fiche d'un film ; 3. onglet Rechercher
   (mur d'affiches) ; 4. lecture sur la télé (télécommande) ; 5. page d'accueil d'un nouveau venu (façons de caster) ;
   6. Personnalisation (pack soutien) ; 7. l'image que la télé reçoit en Ambiance (1920 × 1080, date dans la langue).
+  8. le navigateur sur la page Wikimedia Commons de Big Buck Bunny (`?uselang=<langue>`), feuille « Vidéos de la page »
+  ouverte (ajoutée le 2026-12-18 ; la barre d'onglets doit être escamotée, sinon elle cache le bouton « 1 vidéo »).
 - `play/<langue>/` : les images de la fiche Google Play, mises en forme par `tools/store_captures_play.py` (standard du
   studio : bannière `featureGraphic.png` 1024 × 500, puis `phoneScreenshots/01.png` image d'accroche et 02 à 08 les
-  vraies captures sous une accroche de 2 lignes, 1080 × 1920). Envoi :
+  vraies captures sous une accroche de 2 lignes, 1080 × 1920). Ordre (18/12/2026, après l'étude des concurrents) : tout au même
+  endroit, vidéo d'un site, toutes les télés, affiches, Ambiance. Envoi :
   `play_fiche.py images com.rollandostudio.universaltvcast store/play`. `play/planche-fr-FR.png` : planche de relecture.
 - `icon-512.png` : icône haute résolution (512 × 512) ; `feature-graphic.png` : ancienne bannière sans texte (remplacée
   sur Play par `play/<langue>/featureGraphic.png`).

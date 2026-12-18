@@ -1,8 +1,11 @@
 Giành lại quyền điều khiển TV của bạn.
 
-Điện thoại của bạn, TV của bạn, không gì ở giữa. Tivicast gửi video trên web, phim từ NAS của bạn và ảnh của bạn lên TV. Không quảng cáo, không cần tài khoản, không phải trả gì để truyền.
+Một video trên trang web, phim trong NAS hoặc PC, phim tự do, ảnh của bạn: Tivicast gửi tất cả lên TV từ một ứng dụng duy nhất. Dùng được với gần như mọi TV, qua DLNA lẫn Google Cast, kể cả không có Chromecast. Không đăng ký, không giới hạn thời gian, không phải trả tiền để truyền.
 
 Không quảng cáo. Không cần tài khoản. Không theo dõi. Mã nguồn mở.
+
+★ Video trên web, thẳng lên TV
+Mở một trang web trong trình duyệt tích hợp: ứng dụng nhận ra video và gửi lên TV. Quảng cáo và cửa sổ bật lên đều bị chặn. Các luồng mà nhiều TV khó phát (HLS, DASH) được ghép lại ngay lập tức.
 
 ★ Thật sự không quảng cáo
 Không cửa sổ bật lên trước mỗi lần truyền, không giới hạn thời gian, không gói thuê bao, không cần đăng ký. Mã nguồn mở (GPL-3.0) và công khai trên GitHub: ai cũng có thể kiểm tra ứng dụng làm gì. Không thu thập thống kê.
@@ -15,9 +18,6 @@ Phim lẻ và phim bộ từ NAS, router hoặc máy tính (thư mục chia sẻ
 
 ★ Phim để xem ngay
 Một kho phim miễn phí (Blender Foundation, phim kinh điển thuộc phạm vi công cộng), cùng các bộ sưu tập mở của PeerTube và Internet Archive. Một lần tìm kiếm bao quát tất cả: phim của bạn, mạng của bạn và các nguồn này.
-
-★ Video trên web, thẳng lên TV
-Mở một trang web trong trình duyệt tích hợp: ứng dụng nhận ra video và gửi lên TV. Quảng cáo và cửa sổ bật lên đều bị chặn. Các luồng mà nhiều TV khó phát (HLS, DASH) được ghép lại ngay lập tức.
 
 ★ Cả gia đình
 Mỗi người một hồ sơ: ai cũng có “Xem tiếp” và danh sách video đã xem riêng. Hồ sơ trẻ em: chỉ có phim phù hợp với độ tuổi.

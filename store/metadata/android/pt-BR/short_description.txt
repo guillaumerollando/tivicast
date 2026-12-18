@@ -1,1 +1,1 @@
-Transmita filmes do NAS (SMB, DLNA), fotos e vídeos da web à TV. Sem anúncios.
+Vídeos de sites, seu NAS, seu PC: tudo na sua TV, mesmo sem Chromecast

@@ -1,8 +1,11 @@
 Neem de controle over je tv terug.
 
-Je telefoon, je tv, niets ertussen. Tivicast stuurt video's van het web, films van je NAS en je foto's naar je tv. Geen reclame, geen account, niets te betalen om te casten.
+Een video op een site, een film van je NAS of pc, vrije films, je foto's: Tivicast stuurt alles naar je tv, vanuit één app. Met bijna elke tv, via DLNA of Google Cast, ook zonder Chromecast. Geen abonnement, geen tijdslimiet, niets te betalen om te casten.
 
 Geen reclame. Geen account. Geen tracking. Open source.
+
+★ Video's van het web, rechtstreeks op de tv
+Open een site in de ingebouwde browser: de app vindt de video en stuurt hem naar de tv. Advertenties en pop-ups geblokkeerd. Streams waar veel tv's moeite mee hebben (HLS, DASH) worden direct aan elkaar gezet.
 
 ★ Echt zonder reclame
 Geen pop-up voor elke cast, geen tijdslimiet, geen abonnement, geen registratie. De code is open source (GPL-3.0) en openbaar op GitHub: iedereen kan nagaan wat de app doet. Geen statistieken.
@@ -15,9 +18,6 @@ Films en series van een NAS, een router of een computer (gedeelde mappen op Wind
 
 ★ Films om meteen te kijken
 Een catalogus met gratis films (Blender Foundation, klassiekers uit het publieke domein), plus PeerTube en de open collecties van Internet Archive. Eén zoekopdracht doorzoekt alles: je films, je netwerk en deze bronnen.
-
-★ Video's van het web, rechtstreeks op de tv
-Open een site in de ingebouwde browser: de app vindt de video en stuurt hem naar de tv. Advertenties en pop-ups geblokkeerd. Streams waar veel tv's moeite mee hebben (HLS, DASH) worden direct aan elkaar gezet.
 
 ★ Het hele gezin
 Eén profiel per persoon: ieder heeft zijn eigen 'Verder kijken' en bekeken video's. Kinderprofiel: alleen films voor hun leeftijd.

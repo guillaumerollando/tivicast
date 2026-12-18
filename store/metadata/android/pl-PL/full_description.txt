@@ -1,8 +1,11 @@
 Odzyskaj kontrolę nad swoim telewizorem.
 
-Telefon, telewizor i nic pomiędzy. Tivicast wysyła na Twój telewizor wideo z internetu, filmy z Twojego NAS i Twoje zdjęcia. Bez reklam, bez konta, bez płacenia za przesyłanie.
+Film na stronie, film z NAS-a lub komputera, wolne filmy, twoje zdjęcia: Tivicast wysyła wszystko na telewizor, z jednej aplikacji. Działa z prawie każdym telewizorem, przez DLNA i Google Cast, nawet bez Chromecasta. Bez subskrypcji, bez limitu czasu, nic nie płacisz za przesyłanie.
 
 Bez reklam. Bez konta. Bez śledzenia. Open source.
+
+★ Wideo z internetu prosto na telewizor
+Otwórz stronę we wbudowanej przeglądarce: aplikacja wykryje wideo i wyśle je na telewizor. Reklamy i wyskakujące okna są blokowane. Strumienie, z którymi wiele telewizorów ma problem (HLS, DASH), są składane na bieżąco.
 
 ★ Naprawdę bez reklam
 Bez wyskakujących okien przed każdym przesłaniem, bez limitu czasu, bez subskrypcji, bez rejestracji. Kod jest otwarty (GPL-3.0) i publiczny na GitHub: każdy może sprawdzić, co robi aplikacja. Bez analityki.
@@ -15,9 +18,6 @@ Filmy i seriale z NAS, routera lub komputera (foldery udostępnione w Windows, M
 
 ★ Filmy do obejrzenia od razu
 Katalog darmowych filmów (Blender Foundation, klasyka w domenie publicznej), a także PeerTube i otwarte kolekcje Internet Archive. Jedno wyszukiwanie obejmuje wszystko: Twoje filmy, Twoją sieć i te źródła.
-
-★ Wideo z internetu prosto na telewizor
-Otwórz stronę we wbudowanej przeglądarce: aplikacja wykryje wideo i wyśle je na telewizor. Reklamy i wyskakujące okna są blokowane. Strumienie, z którymi wiele telewizorów ma problem (HLS, DASH), są składane na bieżąco.
 
 ★ Cała rodzina
 Jeden profil na osobę: każdy ma własne „Kontynuuj” i swoje obejrzane wideo. Profil dziecka: tylko filmy odpowiednie do wieku.

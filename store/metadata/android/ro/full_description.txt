@@ -1,8 +1,11 @@
 Preia din nou controlul televizorului tău.
 
-Telefonul tău, televizorul tău, nimic între ele. Tivicast trimite pe televizor videoclipuri de pe web, filme de pe NAS-ul tău și fotografiile tale. Fără reclame, fără cont, nimic de plătit pentru proiectare.
+Un video pe un site, un film de pe NAS sau PC, filme libere, fotografiile tale: Tivicast trimite totul la televizor, dintr-o singură aplicație. Merge cu aproape orice televizor, prin DLNA sau Google Cast, chiar fără Chromecast. Fără abonament, fără limită de timp, nimic de plătit pentru a transmite.
 
 Fără reclame. Fără cont. Fără urmărire. Open source.
+
+★ Videoclipuri de pe web, direct pe televizor
+Deschide un site în browserul integrat: aplicația detectează videoclipul și îl trimite pe televizor. Reclamele și ferestrele pop-up sunt blocate. Fluxurile cu care multe televizoare au probleme (HLS, DASH) sunt reasamblate din mers.
 
 ★ Cu adevărat fără reclame
 Nicio fereastră pop-up înainte de proiectare, nicio limită de timp, niciun abonament, nicio înregistrare. Codul este open source (GPL-3.0) și public pe GitHub: oricine poate verifica ce face aplicația. Fără statistici.
@@ -15,9 +18,6 @@ Filme și seriale de pe un NAS, un router sau un computer (foldere partajate Win
 
 ★ Filme de văzut chiar acum
 Un catalog de filme gratuite (Blender Foundation, clasice din domeniul public), plus colecțiile deschise PeerTube și Internet Archive. O singură căutare acoperă totul: filmele tale, rețeaua ta și aceste surse.
-
-★ Videoclipuri de pe web, direct pe televizor
-Deschide un site în browserul integrat: aplicația detectează videoclipul și îl trimite pe televizor. Reclamele și ferestrele pop-up sunt blocate. Fluxurile cu care multe televizoare au probleme (HLS, DASH) sunt reasamblate din mers.
 
 ★ Toată familia
 Un profil pentru fiecare: fiecare cu „Continuă” al lui și videoclipurile vizionate. Profil de copil: doar filme potrivite vârstei.

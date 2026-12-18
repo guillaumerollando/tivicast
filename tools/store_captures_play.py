@@ -26,32 +26,30 @@ ICON = ROOT / "store" / "icon-512.png"
 
 # (capture brute, lueur, accroche « ligne 1|ligne 2 » par langue), dans l'ordre de la fiche.
 SHOTS = [
-    ("01-accueil", AMBER, {
-        "fr": "Tous tes films,|joliment rangés", "en": "All your films,|beautifully sorted",
-        "es": "Todas tus películas,|bien ordenadas", "de": "Alle deine Filme,|schön sortiert",
-        "it": "Tutti i tuoi film,|ben ordinati", "nl": "Al je films,|mooi geordend",
-        "pt-BR": "Todos os seus filmes,|bem organizados"}),
-    ("04-lecture", TEAL, {
-        "fr": "Ton téléphone devient|la télécommande", "en": "Your phone becomes|the remote",
-        "es": "Tu móvil se convierte|en el mando", "de": "Dein Handy wird|zur Fernbedienung",
-        "it": "Il telefono diventa|il telecomando", "nl": "Je telefoon wordt|de afstandsbediening",
-        "pt-BR": "Seu celular vira|o controle remoto"}),
+    # Fiche refaite le 18/12/2026 après l'étude des concurrents et de leurs avis (Gestion de projet/Universal TV Cast/
+    # etude-fiche-store-2026-12-18.md), validée par Guillaume : d'abord la polyvalence (tout au même endroit), puis les
+    # vidéos des sites (1re attente du marché), puis toutes les télés ; la vidéothèque et l'Ambiance en bonus.
     ("05-bienvenue", AMBER, {
-        "fr": "Web, photos, NAS…|tout va sur la télé", "en": "Web, photos, NAS…|all on your TV",
-        "es": "Web, fotos, NAS…|todo a la tele", "de": "Web, Fotos, NAS …|alles auf den Fernseher",
-        "it": "Web, foto, NAS…|tutto sulla TV", "nl": "Web, foto's, NAS…|alles op de tv",
-        "pt-BR": "Web, fotos, NAS…|tudo na TV"}),
-    ("02-fiche", TEAL, {
-        "fr": "Choisis ton film|en un coup d'œil", "en": "Pick your film|at a glance",
-        "es": "Elige tu película|de un vistazo", "de": "Wähle deinen Film|auf einen Blick",
-        "it": "Scegli il tuo film|a colpo d'occhio", "nl": "Kies je film|in één oogopslag",
-        "pt-BR": "Escolha seu filme|num piscar de olhos"}),
-    ("03-recherche", AMBER, {
-        "fr": "Retrouve tout|en un instant", "en": "Find anything|in a second",
-        "es": "Encuentra todo|en un instante", "de": "Alles finden,|im Handumdrehen",
-        "it": "Trova tutto|in un attimo", "nl": "Vind alles|in een oogwenk",
-        "pt-BR": "Ache tudo|num instante"}),
-    # « Une appli à tes couleurs » (Personnalisation) retirée le 12/12/2026 : pas pertinente pour la fiche (Guillaume).
+        "fr": "Web, NAS, PC, films libres…|tout au même endroit", "en": "Web, NAS, PC, free films…|all in one place",
+        "es": "Web, NAS, PC, películas libres…|todo en un mismo lugar", "de": "Web, NAS, PC, freie Filme …|alles an einem Ort",
+        "it": "Web, NAS, PC, film liberi…|tutto in un unico posto", "nl": "Web, NAS, pc, vrije films…|alles op één plek",
+        "pt-BR": "Web, NAS, PC, filmes livres…|tudo num só lugar"}),
+    ("08-navigateur", TEAL, {
+        "fr": "Une vidéo sur un site ?|Un clic, elle est sur la télé", "en": "A video on a website?|One tap, it's on your TV",
+        "es": "¿Un vídeo en una web?|Un toque y está en la tele", "de": "Ein Video auf einer Website?|Ein Tipp, und es läuft im TV",
+        "it": "Un video su un sito?|Un tocco ed è sulla TV", "nl": "Een video op een site?|Eén tik en hij staat op tv",
+        "pt-BR": "Um vídeo num site?|Um toque e está na TV"}),
+    ("04-lecture", AMBER, {
+        "fr": "Toutes les télés,|même sans Chromecast", "en": "Every TV,|even without Chromecast",
+        "es": "Todas las teles,|incluso sin Chromecast", "de": "Jeder Fernseher,|auch ohne Chromecast",
+        "it": "Tutte le TV,|anche senza Chromecast", "nl": "Elke tv,|ook zonder Chromecast",
+        "pt-BR": "Todas as TVs,|mesmo sem Chromecast"}),
+    ("01-accueil", TEAL, {
+        "fr": "NAS, PC, films libres…|tout en affiches", "en": "NAS, PC, free films…|all as posters",
+        "es": "NAS, PC, películas libres…|todo en carteles", "de": "NAS, PC, freie Filme …|alles als Poster",
+        "it": "NAS, PC, film liberi…|tutto in locandine", "nl": "NAS, pc, vrije films…|alles als posters",
+        "pt-BR": "NAS, PC, filmes livres…|tudo em pôsteres"}),
+    # Retirées : « Une appli à tes couleurs » (12/12/2026) et la recherche (18/12/2026), pas des arguments d'achat.
     ("07-tele-ambiance", AMBER, {
         "fr": "Ta télé devient|un cadre vivant", "en": "Your TV becomes|a living frame",
         "es": "Tu tele se vuelve|un cuadro vivo", "de": "Dein Fernseher wird|zum lebendigen Bild",

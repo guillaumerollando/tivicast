@@ -1,8 +1,11 @@
 Ta tillbaka kontrollen över din tv.
 
-Din mobil, din tv, inget emellan. Tivicast skickar webbvideor, filmer från din NAS och dina foton till tv:n. Ingen reklam, inget konto, inget att betala för att casta.
+En video på en webbplats, en film från din NAS eller dator, fria filmer, dina foton: Tivicast skickar allt till tv:n, från en enda app. Fungerar med nästan alla tv-apparater, via DLNA och Google Cast, även utan Chromecast. Ingen prenumeration, ingen tidsgräns, inget att betala för att casta.
 
 Ingen reklam. Inget konto. Ingen spårning. Öppen källkod.
+
+★ Webbvideor, direkt till tv:n
+Öppna en sajt i den inbyggda webbläsaren: appen hittar videon och skickar den till tv:n. Reklam och popup-fönster blockeras. Strömmar som många tv-apparater har svårt med (HLS, DASH) sätts ihop i farten.
 
 ★ Verkligen reklamfri
 Inga popup-fönster innan du castar, ingen tidsgräns, ingen prenumeration, ingen registrering. Koden är öppen (GPL-3.0) och offentlig på GitHub: vem som helst kan kontrollera vad appen gör. Ingen statistik.
@@ -15,9 +18,6 @@ Filmer och serier från en NAS, en router eller en dator (delade mappar i Window
 
 ★ Filmer att se direkt
 En katalog med gratisfilmer (Blender Foundation, klassiker som är fria från upphovsrätt) plus de öppna samlingarna på PeerTube och Internet Archive. En enda sökning täcker allt: dina filmer, ditt nätverk och de här källorna.
-
-★ Webbvideor, direkt till tv:n
-Öppna en sajt i den inbyggda webbläsaren: appen hittar videon och skickar den till tv:n. Reklam och popup-fönster blockeras. Strömmar som många tv-apparater har svårt med (HLS, DASH) sätts ihop i farten.
 
 ★ Hela familjen
 En profil per person: alla får sin egen ”Fortsätt” och sina sedda videor. Barnprofil: bara filmer för deras ålder.

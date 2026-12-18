@@ -1,8 +1,11 @@
 TV'nizin kontrolünü geri alın.
 
-Telefonunuz, TV'niz ve arada hiçbir şey. Tivicast; web videolarını, NAS'ınızdaki filmleri ve fotoğraflarınızı TV'nize gönderir. Reklam yok, hesap yok, yansıtmak için ödeme yok.
+Bir sitedeki video, NAS'ındaki ya da PC'ndeki film, özgür filmler, fotoğrafların: Tivicast hepsini tek bir uygulamadan TV'ne gönderir. Neredeyse her TV ile, DLNA ve Google Cast üzerinden, Chromecast olmadan bile çalışır. Abonelik yok, süre sınırı yok, yayın için ödeme yok.
 
 Reklamsız. Hesap gerekmez. İzleme yok. Açık kaynak.
+
+★ Web videoları, doğrudan TV'ye
+Yerleşik tarayıcıda bir site açın: uygulama videoyu bulur ve TV'ye gönderir. Reklamlar ve açılır pencereler engellenir. Birçok TV'nin zorlandığı yayınlar (HLS, DASH) anında birleştirilir.
 
 ★ Gerçekten reklamsız
 Yansıtmadan önce açılır pencere yok, süre sınırı yok, abonelik yok, kayıt yok. Kod açık kaynaklıdır (GPL-3.0) ve GitHub'da herkese açıktır: uygulamanın ne yaptığını herkes kontrol edebilir. Analiz yok.
@@ -15,9 +18,6 @@ NAS, modem veya bilgisayardaki filmler ve diziler (Windows, Mac, Linux paylaşı
 
 ★ Hemen izlenecek filmler
 Ücretsiz filmlerden oluşan bir katalog (Blender Foundation, kamu malı klasikler), ayrıca PeerTube ve Internet Archive'ın açık koleksiyonları. Tek bir arama hepsini kapsar: filmleriniz, ağınız ve bu kaynaklar.
-
-★ Web videoları, doğrudan TV'ye
-Yerleşik tarayıcıda bir site açın: uygulama videoyu bulur ve TV'ye gönderir. Reklamlar ve açılır pencereler engellenir. Birçok TV'nin zorlandığı yayınlar (HLS, DASH) anında birleştirilir.
 
 ★ Tüm aile
 Kişi başına bir profil: herkesin kendi "Devam et"i ve izlediği videolar. Çocuk profili: yalnızca yaşına uygun filmler.

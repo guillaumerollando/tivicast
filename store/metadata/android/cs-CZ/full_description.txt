@@ -1,8 +1,11 @@
 Získej zpět kontrolu nad svou televizí.
 
-Tvůj telefon, tvoje televize, nic mezi tím. Tivicast posílá na televizi videa z webu, filmy z tvého NAS i tvoje fotky. Bez reklam, bez účtu a za odesílání nic neplatíš.
+Video na webu, film z NAS nebo z počítače, volné filmy, tvoje fotky: Tivicast pošle vše na televizi, z jediné aplikace. Funguje s téměř každou televizí, přes DLNA i Google Cast, i bez Chromecastu. Žádné předplatné, žádný časový limit, nic se neplatí.
 
 Bez reklam. Bez účtu. Bez sledování. Open source.
+
+★ Videa z webu přímo na televizi
+Otevři web ve vestavěném prohlížeči: aplikace najde video a pošle ho na televizi. Reklamy a vyskakovací okna jsou blokované. Streamy, se kterými si mnoho televizí neporadí (HLS, DASH), se skládají za běhu.
 
 ★ Opravdu bez reklam
 Žádné vyskakovací okno před odesláním, žádný časový limit, žádné předplatné, žádná registrace. Kód je open source (GPL-3.0) a veřejně dostupný na GitHubu: kdokoli si může ověřit, co aplikace dělá. Žádná analytika.
@@ -15,9 +18,6 @@ Filmy a seriály z NAS, routeru nebo počítače (sdílené složky Windows, Mac
 
 ★ Filmy ke zhlédnutí hned teď
 Katalog bezplatných filmů (Blender Foundation, klasika ve volném dílu) a k tomu otevřené sbírky PeerTube a Internet Archive. Jedno hledání pokryje vše: tvoje filmy, tvou síť i tyto zdroje.
-
-★ Videa z webu přímo na televizi
-Otevři web ve vestavěném prohlížeči: aplikace najde video a pošle ho na televizi. Reklamy a vyskakovací okna jsou blokované. Streamy, se kterými si mnoho televizí neporadí (HLS, DASH), se skládají za běhu.
 
 ★ Celá rodina
 Jeden profil na osobu: každý má své „Pokračovat“ a svá zhlédnutá videa. Dětský profil: jen filmy pro jejich věk.

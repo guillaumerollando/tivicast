@@ -1,8 +1,11 @@
 Recupera el control de tu tele.
 
-Tu móvil, tu tele, nada en medio. Tivicast envía a tu tele vídeos de la web, películas de tu NAS y tus fotos. Sin anuncios, sin cuenta, nada que pagar para transmitir.
+Un vídeo en una web, una película de tu NAS o de tu PC, películas libres, tus fotos: Tivicast lo envía todo a tu tele, desde una sola app. Con casi todas las teles, por DLNA o por Google Cast, incluso sin Chromecast. Sin suscripción, sin límite de tiempo, nada que pagar para enviar.
 
 Sin anuncios. Sin cuenta. Sin rastreo. Código abierto.
+
+★ Vídeos de la web, directos a la tele
+Abre una web en el navegador integrado: la app detecta el vídeo y lo envía a la tele. Anuncios y ventanas emergentes bloqueados. Las emisiones que a muchas teles se les atragantan (HLS, DASH) se recomponen al vuelo.
 
 ★ Sin anuncios, de verdad
 Ninguna ventana antes de cada envío, sin límite de tiempo, sin suscripción, sin registro. El código es abierto (GPL-3.0) y público en GitHub: cualquiera puede comprobar lo que hace la app. Sin estadísticas.
@@ -15,9 +18,6 @@ Películas y series de un NAS, un router o un ordenador (carpetas compartidas de
 
 ★ Películas para ver ya mismo
 Un catálogo de películas gratuitas (Blender Foundation, clásicos de dominio público), además de PeerTube y las colecciones abiertas de Internet Archive. Una sola búsqueda lo abarca todo: tus películas, tu red y estas fuentes.
-
-★ Vídeos de la web, directos a la tele
-Abre una web en el navegador integrado: la app detecta el vídeo y lo envía a la tele. Anuncios y ventanas emergentes bloqueados. Las emisiones que a muchas teles se les atragantan (HLS, DASH) se recomponen al vuelo.
 
 ★ Toda la familia
 Un perfil por persona: cada uno tiene su «Continuar» y sus vídeos vistos. Perfil infantil: solo películas para su edad.

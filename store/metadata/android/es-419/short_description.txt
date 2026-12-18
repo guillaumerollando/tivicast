@@ -1,1 +1,1 @@
-Envía películas del NAS (SMB, DLNA), fotos y videos web a tu TV. Sin anuncios.
+Videos de sitios web, tu NAS, tu PC: todo en tu TV, incluso sin Chromecast

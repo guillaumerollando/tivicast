@@ -1,8 +1,11 @@
 Reprends le contrôle de ta télé.
 
-Ton téléphone, ta télé, rien entre les deux. Tivicast envoie sur ta télé les vidéos du web, les films de ton NAS et tes photos. Pas de pub, pas de compte, rien de payant pour caster.
+Une vidéo sur un site, un film de ton NAS ou de ton PC, des films libres, tes photos : Tivicast envoie tout sur ta télé, depuis une seule appli. Sur presque toutes les télés, en DLNA comme en Google Cast, même sans Chromecast. Pas d'abonnement, pas de limite de durée, rien à payer pour caster.
 
 Sans pub. Sans compte. Sans pistage. Open source.
+
+★ Les vidéos du web, direct sur la télé
+Ouvre un site dans le navigateur intégré : l'appli repère la vidéo et l'envoie sur la télé. Pubs et fenêtres surgissantes bloquées. Les flux que beaucoup de télés lisent mal (HLS, DASH) sont recollés à la volée.
 
 ★ Vraiment sans pub
 Pas de fenêtre avant chaque envoi, pas de limite de durée, pas d'abonnement, pas d'inscription. Le code est open source (GPL-3.0) et public sur GitHub : chacun peut vérifier ce que fait l'appli. Aucune mesure d'audience.
@@ -15,9 +18,6 @@ Films et séries d'un NAS, d'une box ou d'un ordinateur (dossiers partagés Wind
 
 ★ Des films à regarder tout de suite
 Un catalogue de films libres (Blender Foundation, grands classiques du domaine public), plus PeerTube et les collections libres d'Internet Archive. Une seule recherche fouille tout : tes films, ton réseau et ces sources.
-
-★ Les vidéos du web, direct sur la télé
-Ouvre un site dans le navigateur intégré : l'appli repère la vidéo et l'envoie sur la télé. Pubs et fenêtres surgissantes bloquées. Les flux que beaucoup de télés lisent mal (HLS, DASH) sont recollés à la volée.
 
 ★ Toute la famille
 Un profil par personne : chacun son « Reprendre » et ses vidéos vues. Profil enfant : seulement les films de son âge.

@@ -1,1 +1,1 @@
-NAS 영화(SMB, DLNA), 사진, 웹 동영상을 TV로 캐스트. 광고 없음.
+웹사이트 영상, NAS, PC: 모두 TV로, Chromecast 없이도

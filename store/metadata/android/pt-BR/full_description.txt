@@ -1,8 +1,11 @@
 Retome o controle da sua TV.
 
-Seu celular, sua TV, nada no meio. O Tivicast envia para a sua TV vídeos da web, filmes do seu NAS e suas fotos. Sem anúncios, sem conta, nada a pagar para transmitir.
+Um vídeo num site, um filme do seu NAS ou PC, filmes livres, suas fotos: o Tivicast manda tudo para a sua TV, de um só app. Com quase todas as TVs, por DLNA ou Google Cast, mesmo sem Chromecast. Sem assinatura, sem limite de tempo, nada a pagar para transmitir.
 
 Sem anúncios. Sem conta. Sem rastreamento. Código aberto.
+
+★ Vídeos da web, direto na TV
+Abra um site no navegador integrado: o app encontra o vídeo e envia para a TV. Anúncios e pop-ups bloqueados. Transmissões com que muitas TVs têm dificuldade (HLS, DASH) são remontadas na hora.
 
 ★ Sem anúncios, de verdade
 Nenhum pop-up antes de cada transmissão, sem limite de tempo, sem assinatura, sem cadastro. O código é aberto (GPL-3.0) e público no GitHub: qualquer pessoa pode conferir o que o app faz. Sem estatísticas.
@@ -15,9 +18,6 @@ Filmes e séries de um NAS, um roteador ou um computador (pastas compartilhadas 
 
 ★ Filmes para assistir agora
 Um catálogo de filmes gratuitos (Blender Foundation, clássicos em domínio público), além do PeerTube e das coleções abertas do Internet Archive. Uma única busca cobre tudo: seus filmes, sua rede e essas fontes.
-
-★ Vídeos da web, direto na TV
-Abra um site no navegador integrado: o app encontra o vídeo e envia para a TV. Anúncios e pop-ups bloqueados. Transmissões com que muitas TVs têm dificuldade (HLS, DASH) são remontadas na hora.
 
 ★ A família toda
 Um perfil por pessoa: cada um tem seu "Continuar" e seus vídeos assistidos. Perfil infantil: só filmes para a idade da criança.

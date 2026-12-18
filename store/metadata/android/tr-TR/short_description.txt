@@ -1,1 +1,1 @@
-NAS filmlerini (SMB, DLNA), fotoğrafları ve web videolarını TV'ye aktar.
+Sitelerdeki videolar, NAS'ın, PC'n: hepsi TV'de, Chromecast olmadan bile
