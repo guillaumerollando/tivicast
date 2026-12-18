@@ -20,6 +20,9 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -134,7 +137,7 @@ import com.rollandostudio.universaltvcast.ui.runtimeLabel
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
-fun BrowserScreen(b: BrowserController) {
+fun BrowserScreen(b: BrowserController, tabBar: androidx.compose.ui.unit.Dp = 0.dp) {
     // En arrivant sur l'onglet : la barre d'adresse est là, et une page restée vide est signalée.
     LaunchedEffect(Unit) { b.barVisible = true; b.checkBlankNow() }
     // Les vidéos de moins d'une minute (pubs, aperçus) ne sont pas proposées : personne ne veut les caster.
@@ -298,13 +301,20 @@ fun BrowserScreen(b: BrowserController) {
                     }
                 }
             }
+            // Les boutons du bas se tiennent au-dessus de la barre d'onglets, qui passe sur la page : ils montent et
+            // descendent avec elle (barre cachée : juste au-dessus de la barre de gestes du téléphone).
+            val navInset = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+            val aboveTabBar = Modifier.offset {
+                val lift = maxOf(tabBar.toPx() * b.barShown, navInset.toPx())
+                androidx.compose.ui.unit.IntOffset(0, -lift.toInt())
+            }
             // Série : bouton « Épisode 13 → » quand l'adresse contient un numéro d'épisode.
             val ep = remember(b.url) { Episodes.find(b.url) }
             // Nom complet (ici et plus bas) : sinon Kotlin prend la version de la colonne autour (ColumnScope), refusée ici.
             androidx.compose.animation.AnimatedVisibility(
                 visible = b.started && ep != null && (ep.explicit || found.isNotEmpty()),
                 enter = scaleIn(), exit = scaleOut(),
-                modifier = Modifier.align(Alignment.BottomStart).padding(16.dp),
+                modifier = Modifier.align(Alignment.BottomStart).then(aboveTabBar).padding(16.dp),
             ) {
                 ep?.let { e ->
                     ExtendedFloatingActionButton(
@@ -322,7 +332,7 @@ fun BrowserScreen(b: BrowserController) {
             androidx.compose.animation.AnimatedVisibility(
                 visible = hasFab,
                 enter = scaleIn(), exit = scaleOut(),
-                modifier = Modifier.align(Alignment.BottomEnd).padding(16.dp),
+                modifier = Modifier.align(Alignment.BottomEnd).then(aboveTabBar).padding(16.dp),
             ) {
                 ExtendedFloatingActionButton(
                     onClick = { showFound = true },

@@ -253,7 +253,7 @@ fun TvCastApp() {
             when (tab) {
                 Tab.HOME -> {}
                 Tab.SEARCH -> SearchScreen(vodAccounts)
-                Tab.BROWSER -> BrowserScreen(browser)
+                Tab.BROWSER -> BrowserScreen(browser, tabBar = bottom)
                 Tab.PLAYER -> WithCastState { PlayerScreen(it, onChooseTv = { showTvs = true }) }
             }
             }
