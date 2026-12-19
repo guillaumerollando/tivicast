@@ -24,13 +24,15 @@ struct PlayerScreen: View {
                 ScrollView {
                     VStack(alignment: .leading, spacing: 12) {
                         let channel = IptvStore.shared.isChannel(media)
+                        // Un film sur la télé : son titre est déjà sur l'image (comme sur Android), pas de doublon dessous.
+                        let film = !channel && media.image != nil && !cast.onPhone
                         if !cast.onPhone {
                             if channel { ChannelHeader(media: media) }
-                            else if media.image != nil { FilmHeader(media: media) } else { TvFrame() }
+                            else if film { FilmHeader(media: media) } else { TvFrame() }
                         }
                         if channel {
                             if cast.onPhone { ChannelRow(media: media) } else { NowNext(media: media) }
-                        } else {
+                        } else if !film {
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(media.title).font(AppFont.titleLarge).displayTracking(22).lineLimit(2)
                                 if let h = media.host { Text(h).font(AppFont.bodyMedium).foregroundStyle(Palette.muted) }
@@ -109,8 +111,13 @@ struct FilmHeader: View {
     let media: MediaItem
 
     var body: some View {
-        ZStack(alignment: .bottomLeading) {
-            RemoteImage(url: media.image)
+        // Le cadre fait 16:9 quelle que soit l'image : une affiche verticale est recadrée sur son centre (Android).
+        // L'image va en fond d'un cadre vide : dans le ZStack, son « remplir » agrandissait tout le cadre.
+        Color.clear
+        .aspectRatio(16 / 9, contentMode: .fit)
+        .frame(maxWidth: .infinity)
+        .background { RemoteImage(url: media.image) }
+        .overlay(alignment: .bottomLeading) { ZStack(alignment: .bottomLeading) {
             LinearGradient(stops: [.init(color: .clear, location: 0), .init(color: .black.opacity(0.15), location: 0.45),
                                    .init(color: .black.opacity(0.85), location: 1)], startPoint: .top, endPoint: .bottom)
             VStack(alignment: .leading, spacing: 8) {
@@ -119,9 +126,7 @@ struct FilmHeader: View {
             }
             .padding(18)
             if cast.busy { ProgressView(value: nil as Double?).progressViewStyle(.linear).tint(Palette.amber).frame(maxHeight: .infinity, alignment: .bottom) }
-        }
-        .aspectRatio(16 / 9, contentMode: .fit)
-        .frame(maxWidth: .infinity)
+        } }
         .clipShape(RoundedRectangle(cornerRadius: Radius.hero))
     }
 }

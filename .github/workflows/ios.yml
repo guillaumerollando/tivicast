@@ -133,7 +133,8 @@ jobs:
             shot $L 1-telecommande 25 -demoScreen remote
             shot $L 0-accueil 12 -tab 0
             shot $L 2-navigateur 25 -tab 2 -demoUrl "https://commons.wikimedia.org/wiki/File:Big_Buck_Bunny_4K.webm"
-            shot $L 4-reseau 15 -demoScreen network
+            # Le NAS par ses films en affiches sur l'accueil (l'annuaire des films répond en quelques secondes).
+            shot $L 4-reseau 40 -tab 0 -demoScreen nas
             shot $L 5-teles 15 -demoScreen tvs
           done
           tail -20 /tmp/faketv.log
