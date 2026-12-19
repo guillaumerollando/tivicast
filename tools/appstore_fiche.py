@@ -4,6 +4,8 @@
   python3 tools/appstore_fiche.py textes      # store/metadata/ios/<langue>/ → nom, sous-titre, description, mots-clés…
   python3 tools/appstore_fiche.py reglages    # version, catégories, copyright, classification, prix gratuit, pays
   python3 tools/appstore_fiche.py captures    # store/screenshots-ios/<locale>/ → captures iPhone 6,9"
+  python3 tools/appstore_fiche.py build 8     # rattache ce build (déjà traité par Apple) à la version modifiable
+  python3 tools/appstore_fiche.py revue       # store/metadata/ios/review_notes.txt → notes pour l'examinateur
   python3 tools/appstore_fiche.py etat        # ce qui est rempli
 
 Les fichiers texte suivent le format de fastlane deliver : name, subtitle, promotional_text, description, keywords.
@@ -13,7 +15,7 @@ import json, os, sys, time, urllib.error, urllib.request
 import jwt  # PyJWT
 
 APP_ID = "6844310720"
-VERSION = "1.0.0"
+VERSION = "1.1.0"  # la 1.0.0 acceptée le 09/12 n'est jamais sortie : la 1.1.0 (build 8) la remplace
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 META = os.path.join(ROOT, "store", "metadata", "ios")
 SITE = "https://rollandostudio.com/universal-tv-cast/"
@@ -57,6 +59,36 @@ def version():
     return editable[0]
 
 
+def deja_sortie():
+    vs = call("GET", f"/v1/apps/{APP_ID}/appStoreVersions?filter[platform]=IOS")["data"]
+    return any(v["attributes"]["appStoreState"] in ("READY_FOR_SALE", "REMOVED_FROM_SALE", "DEVELOPER_REMOVED_FROM_SALE",
+               "REPLACED_WITH_NEW_VERSION") for v in vs)
+
+
+def build(numero):
+    v = version()
+    bs = call("GET", f"/v1/builds?filter[app]={APP_ID}&filter[version]={numero}&filter[preReleaseVersion.version]={VERSION}")["data"]
+    if not bs:
+        raise SystemExit(f"build {numero} de la {VERSION} introuvable")
+    b = bs[0]
+    if b["attributes"]["processingState"] != "VALID":
+        raise SystemExit(f"build {numero} : {b['attributes']['processingState']}")
+    call("PATCH", f"/v1/appStoreVersions/{v['id']}/relationships/build", {"data": {"type": "builds", "id": b["id"]}})
+    print("version", v["attributes"]["versionString"], "← build", numero)
+
+
+def revue():
+    v = version()
+    notes = read("", "review_notes.txt")
+    d = call("GET", f"/v1/appStoreVersions/{v['id']}/appStoreReviewDetail")
+    if d.get("data"):
+        call("PATCH", f"/v1/appStoreReviewDetails/{d['data']['id']}", {"data": {"type": "appStoreReviewDetails",
+             "id": d["data"]["id"], "attributes": {"notes": notes, "demoAccountRequired": False}}})
+    else:
+        raise SystemExit("pas de coordonnées de revue sur cette version : les remplir une fois sur le web")
+    print("notes de revue :", len(notes), "caractères")
+
+
 def textes():
     info = app_info()
     v = version()
@@ -77,7 +109,8 @@ def textes():
             have_ver = {l["attributes"]["locale"]: l["id"] for l in call("GET", f"/v1/appStoreVersions/{v['id']}/appStoreVersionLocalizations")["data"]}
         b = {"description": read(loc, "description.txt"), "keywords": read(loc, "keywords.txt"),
              "promotionalText": read(loc, "promotional_text.txt"), "supportUrl": SITE, "marketingUrl": SITE}
-        if read(loc, "release_notes.txt") and v["attributes"]["versionString"] != "1.0.0":
+        # « Nouveautés » : refusé par Apple sur la toute première version publiée (la 1.0.0 n'est jamais sortie).
+        if read(loc, "release_notes.txt") and deja_sortie():
             b["whatsNew"] = read(loc, "release_notes.txt")
         if loc in have_ver:
             call("PATCH", f"/v1/appStoreVersionLocalizations/{have_ver[loc]}",
@@ -146,4 +179,5 @@ def etat():
 
 
 if __name__ == "__main__":
-    {"textes": textes, "reglages": reglages, "captures": captures, "etat": etat}[sys.argv[1] if len(sys.argv) > 1 else "etat"]()
+    {"textes": textes, "reglages": reglages, "captures": captures, "etat": etat, "build": build, "revue": revue}[
+        sys.argv[1] if len(sys.argv) > 1 else "etat"](*sys.argv[2:])
