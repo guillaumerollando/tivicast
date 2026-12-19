@@ -29,31 +29,33 @@ LOCALES = {"en": "en-US", "fr": "fr-FR", "es": "es-ES", "de": "de-DE", "it": "it
 
 # (scène, lueur, accroche « ligne 1|ligne 2 » par langue)
 SHOTS = [
-    ("1-telecommande", AMBER, {
-        "en": "Your phone becomes|the remote", "fr": "Ton téléphone devient|la télécommande",
-        "es": "Tu móvil se convierte|en el mando", "de": "Dein Handy wird|zur Fernbedienung",
-        "it": "Il telefono diventa|il telecomando", "nl": "Je telefoon wordt|de afstandsbediening",
-        "pt-BR": "Seu celular vira|o controle remoto"}),
+    # Même ordre et mêmes titres que la fiche Google Play validée par Guillaume le 18/12/2026 (etude-fiche-store-2026-12-18.md) :
+    # d'abord la polyvalence, puis les vidéos des sites, puis toutes les télés.
+    ("0-accueil", AMBER, {
+        "fr": "Web, NAS, PC, films libres…|tout au même endroit", "en": "Web, NAS, PC, free films…|all in one place",
+        "es": "Web, NAS, PC, películas libres…|todo en un mismo lugar", "de": "Web, NAS, PC, freie Filme …|alles an einem Ort",
+        "it": "Web, NAS, PC, film liberi…|tutto in un unico posto", "nl": "Web, NAS, pc, vrije films…|alles op één plek",
+        "pt-BR": "Web, NAS, PC, filmes livres…|tudo num só lugar"}),
     ("2-navigateur", TEAL, {
-        "en": "Web videos,|straight to the TV", "fr": "Les vidéos du web,|direct sur la télé",
-        "es": "Vídeos de la web,|directos a la tele", "de": "Webvideos direkt|auf den Fernseher",
-        "it": "Video del web,|dritti sulla TV", "nl": "Webvideo's,|recht naar de tv",
-        "pt-BR": "Vídeos da web,|direto na TV"}),
-    ("3-film", AMBER, {
-        "en": "125 free films,|ready to play", "fr": "125 films libres,|prêts à lancer",
-        "es": "125 películas libres,|listas para ver", "de": "125 freie Filme,|sofort startklar",
-        "it": "125 film liberi,|pronti da guardare", "nl": "125 vrije films,|meteen te kijken",
-        "pt-BR": "125 filmes livres,|prontos para ver"}),
+        "fr": "Une vidéo sur un site ?|Un clic, elle est sur la télé", "en": "A video on a website?|One tap, it's on your TV",
+        "es": "¿Un vídeo en una web?|Un toque y está en la tele", "de": "Ein Video auf einer Website?|Ein Tipp, und es läuft im TV",
+        "it": "Un video su un sito?|Un tocco ed è sulla TV", "nl": "Een video op een site?|Eén tik en hij staat op tv",
+        "pt-BR": "Um vídeo num site?|Um toque e está na TV"}),
+    ("5-teles", AMBER, {
+        "fr": "Toutes les télés,|même sans Chromecast", "en": "Every TV,|even without Chromecast",
+        "es": "Todas las teles,|incluso sin Chromecast", "de": "Jeder Fernseher,|auch ohne Chromecast",
+        "it": "Tutte le TV,|anche senza Chromecast", "nl": "Elke tv,|ook zonder Chromecast",
+        "pt-BR": "Todas as TVs,|mesmo sem Chromecast"}),
     ("4-reseau", TEAL, {
         "en": "Your NAS|on the big screen", "fr": "Ton NAS|sur grand écran",
         "es": "Tu NAS|en pantalla grande", "de": "Dein NAS auf dem|großen Bildschirm",
         "it": "Il tuo NAS|sul grande schermo", "nl": "Je NAS op het|grote scherm",
         "pt-BR": "Seu NAS|na tela grande"}),
-    ("5-teles", AMBER, {
-        "en": "Almost every TV,|found on its own", "fr": "Presque toutes les télés,|trouvées toutes seules",
-        "es": "Casi todas las teles,|encontradas solas", "de": "Fast jeder Fernseher,|von selbst gefunden",
-        "it": "Quasi tutte le TV,|trovate da sole", "nl": "Bijna elke tv,|vanzelf gevonden",
-        "pt-BR": "Quase todas as TVs,|achadas sozinhas"}),
+    ("1-telecommande", AMBER, {
+        "en": "Your phone becomes|the remote", "fr": "Ton téléphone devient|la télécommande",
+        "es": "Tu móvil se convierte|en el mando", "de": "Dein Handy wird|zur Fernbedienung",
+        "it": "Il telefono diventa|il telecomando", "nl": "Je telefoon wordt|de afstandsbediening",
+        "pt-BR": "Seu celular vira|o controle remoto"}),
 ]
 
 HERO = {

@@ -129,12 +129,12 @@ jobs:
           }
           for L in en fr es de it nl pt-BR; do
             # Accorder d'avance l'accès au réseau local n'est pas possible : le premier lancement en anglais l'ouvre.
+            # Onglets : 0 accueil, 1 recherche, 2 navigateur, 3 lecture (enum Tab de Nav.swift).
             shot $L 1-telecommande 25 -demoScreen remote
-            shot $L 2-navigateur 25 -tab 1 -demoUrl "https://commons.wikimedia.org/wiki/File:Big_Buck_Bunny_4K.webm"
-            shot $L 3-film 12 -demoScreen film
+            shot $L 0-accueil 12 -tab 0
+            shot $L 2-navigateur 25 -tab 2 -demoUrl "https://commons.wikimedia.org/wiki/File:Big_Buck_Bunny_4K.webm"
             shot $L 4-reseau 15 -demoScreen network
             shot $L 5-teles 15 -demoScreen tvs
-            shot $L 6-reglages 8 -tab 2
           done
           tail -20 /tmp/faketv.log
 
