@@ -1,13 +1,13 @@
 Je telefoon, je tv, niets ertussen. Tivicast stuurt webvideo's, films van je NAS, vrije films en je foto's naar je tv. Zonder reclame, zonder account, niets te betalen om te casten.
 
-Echt zonder reclame
-Geen reclame voor elke cast, geen tijdslimiet, geen abonnement, geen registratie, geen tracking. De code is open source (GPL-3.0) en openbaar op GitHub: iedereen kan nagaan wat de app doet.
+Webvideo's, recht naar de tv
+Open een site in de ingebouwde browser: de app vindt de video en stuurt hem naar de tv. Reclame en pop-ups geblokkeerd. HLS-streams waar veel tv's moeite mee hebben worden onderweg aan elkaar gezet, en de ondertitels van de pagina gaan mee.
 
 Werkt met bijna elke tv
 DLNA / UPnP smart-tv's (Samsung, LG, Sony, Philips, Panasonic, Hisense…) en Google Cast-apparaten. De app vindt zelf de tv's die aan staan, of je voegt er een toe via het IP-adres.
 
-Webvideo's, recht naar de tv
-Open een site in de ingebouwde browser: de app vindt de video en stuurt hem naar de tv. Reclame en pop-ups geblokkeerd. HLS-streams waar veel tv's moeite mee hebben worden onderweg aan elkaar gezet, en de ondertitels van de pagina gaan mee.
+Echt zonder reclame
+Geen reclame voor elke cast, geen tijdslimiet, geen abonnement, geen registratie, geen tracking. De code is open source (GPL-3.0) en openbaar op GitHub: iedereen kan nagaan wat de app doet.
 
 Je NAS op het grote scherm
 Blader door de mappen van je NAS, router of computer (DLNA / UPnP mediaservers) en speel hun films af op de tv.

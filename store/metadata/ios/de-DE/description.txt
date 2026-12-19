@@ -1,13 +1,13 @@
 Dein Handy, dein Fernseher, nichts dazwischen. Tivicast schickt Webvideos, Filme von deinem NAS, freie Filme und deine Fotos auf deinen Fernseher. Ohne Werbung, ohne Konto, nichts zu bezahlen.
 
-Wirklich werbefrei
-Keine Werbung vor jedem Senden, kein Zeitlimit, kein Abo, keine Anmeldung, kein Tracking. Der Code ist frei (GPL-3.0) und öffentlich auf GitHub: Jeder kann prüfen, was die App macht.
+Webvideos direkt auf den Fernseher
+Öffne eine Seite im eingebauten Browser: Die App erkennt das Video und schickt es auf den Fernseher. Werbung und Pop-ups werden blockiert. HLS-Streams, mit denen viele Fernseher Mühe haben, werden unterwegs zusammengefügt, und die Untertitel der Seite kommen mit.
 
 Läuft mit fast jedem Fernseher
 DLNA / UPnP Smart-TVs (Samsung, LG, Sony, Philips, Panasonic, Hisense…) und Google-Cast-Geräte. Die App findet eingeschaltete Fernseher von selbst, oder du fügst einen über seine IP-Adresse hinzu.
 
-Webvideos direkt auf den Fernseher
-Öffne eine Seite im eingebauten Browser: Die App erkennt das Video und schickt es auf den Fernseher. Werbung und Pop-ups werden blockiert. HLS-Streams, mit denen viele Fernseher Mühe haben, werden unterwegs zusammengefügt, und die Untertitel der Seite kommen mit.
+Wirklich werbefrei
+Keine Werbung vor jedem Senden, kein Zeitlimit, kein Abo, keine Anmeldung, kein Tracking. Der Code ist frei (GPL-3.0) und öffentlich auf GitHub: Jeder kann prüfen, was die App macht.
 
 Dein NAS auf dem großen Bildschirm
 Durchsuche die Ordner deines NAS, Routers oder Computers (DLNA / UPnP Mediaserver) und spiele ihre Filme auf dem Fernseher ab.

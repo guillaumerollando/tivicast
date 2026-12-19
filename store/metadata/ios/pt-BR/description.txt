@@ -1,13 +1,13 @@
 Seu celular, sua TV, nada no meio. O Tivicast envia para a sua TV vídeos da web, filmes do seu NAS, filmes livres e suas fotos. Sem anúncios, sem conta, nada a pagar para transmitir.
 
-Realmente sem anúncios
-Nenhum anúncio antes de cada envio, sem limite de tempo, sem assinatura, sem cadastro, sem rastreamento. O código é livre (GPL-3.0) e público no GitHub: qualquer pessoa pode verificar o que o app faz.
+Vídeos da web, direto na TV
+Abra um site no navegador integrado: o app encontra o vídeo e envia para a TV. Anúncios e pop-ups bloqueados. Os fluxos HLS que muitas TVs leem mal são juntados na hora, e as legendas da página vão junto.
 
 Funciona com quase todas as TVs
 Smart TVs DLNA / UPnP (Samsung, LG, Sony, Philips, Panasonic, Hisense…) e dispositivos Google Cast. O app encontra sozinho as TVs ligadas, ou você adiciona uma pelo endereço IP.
 
-Vídeos da web, direto na TV
-Abra um site no navegador integrado: o app encontra o vídeo e envia para a TV. Anúncios e pop-ups bloqueados. Os fluxos HLS que muitas TVs leem mal são juntados na hora, e as legendas da página vão junto.
+Realmente sem anúncios
+Nenhum anúncio antes de cada envio, sem limite de tempo, sem assinatura, sem cadastro, sem rastreamento. O código é livre (GPL-3.0) e público no GitHub: qualquer pessoa pode verificar o que o app faz.
 
 Seu NAS na tela grande
 Navegue pelas pastas do seu NAS, roteador ou computador (servidores de mídia DLNA / UPnP) e assista aos filmes na TV.
