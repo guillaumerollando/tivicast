@@ -115,7 +115,17 @@ jobs:
           # La fausse télé et le faux NAS (films libres de la Blender Foundation seulement), sur ce Mac.
           T=../tools/test-tele
           head -c 2000000 /dev/urandom > /tmp/clip.mp4
-          ADB=true FAKE_NAME="Living Room TV" python3 -I $T/faketv.py 888 > /tmp/faketv.log 2>&1 &
+          TV=
+          tele() { # la télé du salon, nommée dans la langue de la capture
+            case $1 in fr) N="TV du salon";; es) N="TV del salón";; de) N="Wohnzimmer-TV";; it) N="TV del salotto";;
+              nl) N="Tv woonkamer";; pt-BR) N="TV da sala";; *) N="Living Room TV";; esac
+            if [ -n "$TV" ]; then kill $TV || true; wait $TV 2>/dev/null || true; sleep 1; fi
+            ADB=true FAKE_NAME="$N" python3 -I $T/faketv.py 888 >> /tmp/faketv.log 2>&1 &
+            TV=$!
+            sleep 2
+            kill -0 $TV || { echo "::error::fausse télé arrêtée"; tail -5 /tmp/faketv.log; exit 1; }
+          }
+          tele en
           FAKE_STORE=1 FAKE_NAME="Home NAS" python3 -I $T/fakenas.py /tmp/clip.mp4 > /tmp/fakenas.log 2>&1 &
           sleep 3
           APP=com.rollandostudio.universaltvcast
@@ -132,10 +142,14 @@ jobs:
             mkdir -p build/fiche/$L
             xcrun simctl io "$DEVICE" screenshot "build/fiche/$L/$N.png"
           }
+          # Tour de chauffe, jeté : le tout premier lancement est très lent et rate la télé.
+          shot en chauffe 5 -tab 0
+          shot en chauffe 5 -tab 0
+          rm -f build/fiche/en/chauffe.png
           for L in en fr es de it nl pt-BR; do
+            tele $L
             # Accorder d'avance l'accès au réseau local n'est pas possible : le premier lancement en anglais l'ouvre.
             # Onglets : 0 accueil, 1 recherche, 2 navigateur, 3 lecture (enum Tab de Nav.swift).
-            shot $L 1-telecommande 20 -demoScreen remote
             shot $L 0-accueil 12 -tab 0
             shot $L 2-navigateur 25 -tab 2 -demoUrl "https://commons.wikimedia.org/wiki/File:Big_Buck_Bunny_4K.webm"
             shot $L 5-teles 15 -demoScreen tvs
@@ -143,8 +157,14 @@ jobs:
           # Le NAS à la fin : une fois son dossier sur l'accueil, l'accueil n'est plus celui d'un nouveau venu.
           DATA=$(xcrun simctl get_app_container "$DEVICE" $APP data)
           for L in en fr es de it nl pt-BR; do
+            tele $L
             shot $L 4-reseau 15 -tab 0 -demoScreen nas
             ls -l "$DATA/Library/Application Support/lan/" || true # l'inventaire est-il bien gardé ?
+          done
+          # La télécommande en dernier : la vidéo lancée ajoute « Reprendre » à l'accueil.
+          for L in en fr es de it nl pt-BR; do
+            tele $L
+            shot $L 1-telecommande 20 -demoScreen remote
           done
           tail -20 /tmp/fakenas.log
           tail -20 /tmp/faketv.log

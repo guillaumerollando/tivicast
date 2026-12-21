@@ -35,7 +35,8 @@ struct SeekBar: View {
                     .offset(x: w - right)
                 Capsule().fill(Palette.amber).frame(width: handle, height: 44).offset(x: x - handle / 2)
             }
-            .frame(width: w, height: 44)
+            // À gauche : centrées, les pièces décalées sortaient de l'écran à droite.
+            .frame(width: w, height: 44, alignment: .leading)
             .contentShape(Rectangle())
             .gesture(DragGesture(minimumDistance: 0)
                 .onChanged { d in value = Double(min(max(d.location.x / max(w, 1), 0), 1)) * total }
@@ -63,7 +64,10 @@ struct OptionRow: View {
 
     var body: some View {
         HStack(spacing: 0) {
-            Image(systemName: icon).font(.system(size: 18)).foregroundStyle(active ? Palette.amber : Palette.muted).frame(width: 22)
+            Group {
+                if icon == "subtitles" { SubtitlesGlyph() } else { Image(systemName: icon).font(.system(size: 18)) }
+            }
+            .foregroundStyle(active ? Palette.amber : Palette.muted).frame(width: 22)
             Text(title).font(AppFont.titleSmall).foregroundStyle(Palette.onSurface).padding(.leading, 10)
             Text(value).font(AppFont.bodyMedium).foregroundStyle(Palette.muted).lineLimit(1).padding(.leading, 8)
             Spacer(minLength: 0)
@@ -142,7 +146,7 @@ struct SubtitlesCard: View {
                     Divider()
                     Button { pick = true } label: { Label(tr("subs_add"), systemImage: "plus") }
                 } label: {
-                    OptionRow(icon: "captions.bubble.fill", title: tr("subs_title"),
+                    OptionRow(icon: "subtitles", title: tr("subs_title"),
                               value: embedded != nil ? inside?.displayName ?? tr("subs_none") : media.sub?.name ?? tr("subs_none"),
                               active: media.sub != nil || (embedded != nil && inside != nil))
                 }
@@ -194,6 +198,21 @@ struct SubtitlesCard: View {
                 .frame(width: 44, height: 44).background(Palette.secondaryContainer, in: Circle())
         }
         .buttonStyle(PressStyle()).accessibilityLabel(label)
+    }
+}
+
+/// L'icône « Sous-titres » d'Android : un écran plein, deux lignes de texte en creux.
+struct SubtitlesGlyph: View {
+    var body: some View {
+        RoundedRectangle(cornerRadius: 2.5).frame(width: 20, height: 16)
+            .overlay(alignment: .bottom) {
+                VStack(spacing: 2) {
+                    HStack(spacing: 2) { Capsule().frame(width: 4, height: 2); Capsule().frame(width: 8, height: 2) }
+                    HStack(spacing: 2) { Capsule().frame(width: 8, height: 2); Capsule().frame(width: 4, height: 2) }
+                }
+                .foregroundStyle(Palette.surfaceLow).padding(.bottom, 3)
+            }
+            .accessibilityHidden(true)
     }
 }
 
