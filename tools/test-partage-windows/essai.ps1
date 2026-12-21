@@ -37,6 +37,23 @@ Essai "sans intégrité SPNEGO" $ip partage $mdp - jcifs.smb.client.disableSpneg
 '--- Mauvais mot de passe, compte inconnu'
 Essai "mauvais mot de passe" $ip partage faux -
 Essai "compte inconnu" $ip personne faux -
+'--- Comptes comme chez les gens'
+Set-LocalUser partage -FullName 'Jean Dupont'
+Essai "nom affiché (Jean Dupont) au lieu du compte" $ip 'Jean Dupont' $mdp -
+Essai "majuscules" $ip PARTAGE $mdp -
+Essai "espace après le nom" $ip 'partage ' $mdp -
+Essai "espace après le mot de passe" $ip partage "$mdp " -
+New-LocalUser sansmdp -NoPassword | Out-Null
+Essai "compte sans mot de passe" $ip sansmdp '' -
+New-LocalUser coupe -Password (ConvertTo-SecureString $mdp -AsPlainText -Force) -Disabled | Out-Null
+Essai "compte désactivé" $ip coupe $mdp -
+New-Item -ItemType Directory C:\Prive -Force | Out-Null
+icacls C:\Prive /inheritance:r /grant '*S-1-5-32-544:(OI)(CI)F' | Out-Null
+New-SmbShare -Name PRIVE -Path C:\Prive -FullAccess (New-Object Security.Principal.SecurityIdentifier 'S-1-1-0').Translate([Security.Principal.NTAccount]).Value | Out-Null
+Essai "bon compte, dossier sans droit : liste" $ip partage $mdp -
+Essai "bon compte, dossier sans droit : dossier" $ip partage $mdp PRIVE
+New-SmbShare -Name AUTRE -Path C:\Films -FullAccess "$pc\$env:USERNAME" | Out-Null
+Essai "bon compte, partage réservé à un autre" $ip partage $mdp AUTRE
 '--- Invité, partage protégé par mot de passe'
 Essai "appli publiée : invité" $ip - - - $anciens
 Essai "appli corrigée : invité" $ip - - -
