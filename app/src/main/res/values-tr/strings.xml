@@ -418,6 +418,13 @@
     <string name="sources_sub">Hesap gerekmeden göz atılacak ve aranacak ücretsiz, yasal kataloglar.</string>
     <string name="sources_peertube">PeerTube ağından özgür videolar: belgeseller, konuşmalar, dersler, içerik üreticileri.</string>
     <string name="sources_archive">Kamu malı ve Creative Commons filmler, kısa filmler ve çizgi filmler.</string>
+    <string name="sources_services">Ülkendeki ücretsiz hizmetler</string>
+    <string name="sources_services_sub">Bir filme dokun: uygulamanın içinde hizmetin sitesinde açılır. Başlat, sonra televizyona gönder.</string>
+    <string name="sources_service_free">Ücretsiz film ve diziler, reklamsız ve hesapsız.</string>
+    <string name="sources_service_ads">Ücretsiz film ve diziler, hesap gerekmez. Reklamla finanse edildiği için bu sitede reklamlar engellenmez.</string>
+    <string name="sources_justwatch">Nerede izlenir: TMDB üzerinden JustWatch verileri.</string>
+    <string name="where_to_watch">Nerede izlemek istersin?</string>
+    <string name="no_longer_free">%1$s bunu artık ücretsiz sunmuyor.</string>
     <string name="sources_yours">Sizinkiler</string>
     <string name="sources_iptv">Kanal hizmeti</string>
     <string name="sources_iptv_sub">Hizmetinin adresi ve giriş bilgileriyle oturum aç.</string>

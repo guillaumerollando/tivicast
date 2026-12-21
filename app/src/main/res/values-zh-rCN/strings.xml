@@ -418,6 +418,13 @@
     <string name="sources_sub">免费合法的目录，无需账号即可浏览和搜索。</string>
     <string name="sources_peertube">PeerTube 网络中的自由视频：纪录片、讲座、课程、创作者。</string>
     <string name="sources_archive">公有领域和知识共享许可的电影、短片和动画。</string>
+    <string name="sources_services">你所在国家/地区的免费服务</string>
+    <string name="sources_services_sub">点按影片，会在应用内打开该服务的网站。开始播放，然后发送到电视。</string>
+    <string name="sources_service_free">免费电影和剧集，无广告，无需账号。</string>
+    <string name="sources_service_ads">免费电影和剧集，无需账号。由广告支持，因此在其网站上不拦截广告。</string>
+    <string name="sources_justwatch">观看渠道：JustWatch 数据，经由 TMDB 提供。</string>
+    <string name="where_to_watch">你想在哪里观看？</string>
+    <string name="no_longer_free">%1$s 已不再免费提供此内容。</string>
     <string name="sources_yours">你的</string>
     <string name="sources_iptv">频道服务</string>
     <string name="sources_iptv_sub">使用你的服务地址和登录信息登录。</string>

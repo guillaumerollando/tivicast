@@ -418,6 +418,13 @@
     <string name="sources_sub">Bezplatné a legální katalogy k procházení a hledání, bez účtu.</string>
     <string name="sources_peertube">Volná videa ze sítě PeerTube: dokumenty, přednášky, kurzy, tvůrci.</string>
     <string name="sources_archive">Filmy, krátké filmy a animované filmy z volného díla a pod Creative Commons.</string>
+    <string name="sources_services">Bezplatné služby ve tvé zemi</string>
+    <string name="sources_services_sub">Klepni na film: otevře se v aplikaci na webu služby. Spusť ho a pošli na televizi.</string>
+    <string name="sources_service_free">Filmy a seriály zdarma, bez reklam a účtu.</string>
+    <string name="sources_service_ads">Filmy a seriály zdarma, bez účtu. Platí je reklama, proto se na jejich webu neblokuje.</string>
+    <string name="sources_justwatch">Kde sledovat: data z JustWatch přes TMDB.</string>
+    <string name="where_to_watch">Kde se chceš dívat?</string>
+    <string name="no_longer_free">%1$s ho už nenabízí zdarma.</string>
     <string name="sources_yours">Vaše</string>
     <string name="sources_iptv">Služba kanálů</string>
     <string name="sources_iptv_sub">Přihlas se adresou a přihlašovacími údaji své služby.</string>

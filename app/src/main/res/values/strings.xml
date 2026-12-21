@@ -141,6 +141,13 @@
     <string name="sources_sub">Free, legal catalogs to browse and search, with no account.</string>
     <string name="sources_peertube">Free videos from the PeerTube network: documentaries, talks, courses, creators.</string>
     <string name="sources_archive">Public domain and Creative Commons films, shorts and cartoons.</string>
+    <string name="sources_services">Free services in your country</string>
+    <string name="sources_services_sub">Tap a film: it opens on the service’s own site, right in the app. Start it, then send it to the TV.</string>
+    <string name="sources_service_free">Free films and series, no ads, no account.</string>
+    <string name="sources_service_ads">Free films and series, no account. Paid for by ads, so they aren’t blocked on its site.</string>
+    <string name="sources_justwatch">Where to watch: data from JustWatch, via TMDB.</string>
+    <string name="where_to_watch">Where do you want to watch it?</string>
+    <string name="no_longer_free">%1$s no longer has this one for free.</string>
     <string name="sources_yours">Yours</string>
     <string name="sources_iptv">Channel service</string>
     <string name="sources_iptv_sub">Sign in with the address and login of your service.</string>

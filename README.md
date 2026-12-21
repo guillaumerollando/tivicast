@@ -49,8 +49,9 @@ byte-range support. The TV only sees a plain video URL on the local network.
   as a wall of posters. Series grouped by season, watched marks, progress bars, next episode. Nothing is copied
   unless you choose to download a movie or a season
 - **Free and open sources**: a built-in catalog of 125 free movies (Blender Foundation open movies, public-domain
-  features from Internet Archive), PeerTube (Sepia Search) and Internet Archive's curated collections. One search
-  covers your library, your network and these sources
+  features from Internet Archive), PeerTube (Sepia Search) and Internet Archive's curated collections, plus the free
+  services of your country (Arte, Plex): their current free films and series, opened on their own site inside the app.
+  Nothing is on by default, you add the sources you want. One search covers your library, your network and these sources
 - **Live TV**: M3U and Xtream playlists you already have, programme guide, channel zapping, live pause. Xtream movies
   and series as a poster wall. The app ships no content of its own
 - **Subtitles** SRT, WebVTT, ASS / SSA and TTML, converted for the TV; audio track choice; offset

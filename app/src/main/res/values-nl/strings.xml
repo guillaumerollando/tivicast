@@ -141,6 +141,13 @@
     <string name="sources_sub">Gratis, legale catalogi om te verkennen en te doorzoeken, zonder account.</string>
     <string name="sources_peertube">Vrije video’s van het PeerTube-netwerk: documentaires, lezingen, cursussen, makers.</string>
     <string name="sources_archive">Films, korte films en tekenfilms uit het publieke domein en onder Creative Commons.</string>
+    <string name="sources_services">Gratis diensten in jouw land</string>
+    <string name="sources_services_sub">Tik op een film: hij opent in de app op de site van de dienst. Start hem en stuur hem naar de tv.</string>
+    <string name="sources_service_free">Gratis films en series, zonder reclame of account.</string>
+    <string name="sources_service_ads">Gratis films en series, zonder account. Betaald door reclame, die op deze site dus niet wordt geblokkeerd.</string>
+    <string name="sources_justwatch">Waar te kijken: gegevens van JustWatch, via TMDB.</string>
+    <string name="where_to_watch">Waar wil je hem kijken?</string>
+    <string name="no_longer_free">%1$s biedt dit niet meer gratis aan.</string>
     <string name="sources_yours">Van jou</string>
     <string name="sources_iptv">Zenderdienst</string>
     <string name="sources_iptv_sub">Log in met het adres en de inloggegevens van je dienst.</string>

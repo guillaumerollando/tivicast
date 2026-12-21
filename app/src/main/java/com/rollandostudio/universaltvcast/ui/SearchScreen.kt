@@ -68,6 +68,7 @@ import com.rollandostudio.universaltvcast.data.Epg
 import com.rollandostudio.universaltvcast.data.HomeFeed
 import com.rollandostudio.universaltvcast.data.Iptv
 import com.rollandostudio.universaltvcast.data.IptvStore
+import com.rollandostudio.universaltvcast.data.FreeServices
 import com.rollandostudio.universaltvcast.data.OpenSources
 import com.rollandostudio.universaltvcast.data.Profiles
 import com.rollandostudio.universaltvcast.data.Xtream
@@ -116,6 +117,7 @@ internal fun SearchScreen(accounts: List<Xtream.Account>) {
             if (Xtream.FREE in accounts) add("free" to stringResource(R.string.free_title))
             if (accounts.any { it != Xtream.FREE }) add("services" to stringResource(R.string.search_src_services))
             if (tvOn) add("tv" to stringResource(R.string.search_src_tv))
+            open.filter { it.service != null }.sorted().forEach { add(it.name to it.service!!.name) }
             if (OpenSources.Source.PEERTUBE in open) add("pt" to "PeerTube")
             if (OpenSources.Source.ARCHIVE in open) add("ia" to "Internet Archive")
         }
@@ -303,10 +305,17 @@ internal fun MixedResults(q: String, accounts: List<Xtream.Account>, open: Set<O
     val ia0 by produceState<List<OpenSources.Hit>?>(null, q, open) {
         value = if (OpenSources.Source.ARCHIVE in open) runCatching { OpenSources.archive(q) }.getOrDefault(emptyList()) else emptyList()
     }
+    // Services gratuits (Arte, Plex…) : une seule carte par film, avec tous les endroits où le voir.
+    val services = remember(open) { open.filter { it.service != null }.sorted() }
+    val web0 by produceState<List<OpenSources.Hit>?>(null, q, open) {
+        value = runCatching { FreeServices.search(q, services) }.getOrDefault(emptyList())
+    }
     // Une source décochée compte comme vide (ni affichée, ni attendue).
     val free = if (on("free")) free0 else emptyList(); val vod = if (on("services")) vod0 else emptyList()
     val tv = if (on("tv")) tv0 else emptyList(); val lan = if (on("videos") && !kid) lan0 else emptyList()
     val pt = if (on("pt")) pt0 else emptyList(); val ia = if (on("ia")) ia0 else emptyList()
+    val webOn = services.filter { on(it.name) }
+    val web = if (webOn.isEmpty()) emptyList() else web0?.filter { h -> h.places.any { it.source in webOn } }
     var series by remember { mutableStateOf<VodItem?>(null) }
     series?.series?.let { sr -> SeriesSheet(series!!.account, sr, onDismiss = { series = null }, onPlayed = { series = null }) }
     // Vidéothèque du réseau (inventaire gardé sur le téléphone) : tout de suite, avec les affiches, et la fiche au toucher.
@@ -318,7 +327,7 @@ internal fun MixedResults(q: String, accounts: List<Xtream.Account>, open: Set<O
     val libRefs = remember(libItems) { libItems.map { it.ref }.toSet() }
     var detail by remember { mutableStateOf<Detail?>(null) }
     detail?.let { d -> DetailSheet(d) { detail = null } }
-    val sections = listOf(free, vod, tv, lan, pt, ia)
+    val sections = listOf(free, vod, tv, lan, web, pt, ia)
     val c = MaterialTheme.colorScheme
     val full: LazyGridItemSpanScope.() -> GridItemSpan =
         { GridItemSpan(maxLineSpan) }
@@ -367,6 +376,7 @@ internal fun MixedResults(q: String, accounts: List<Xtream.Account>, open: Set<O
             header(tTv)
             items(tv!!, key = { "tv" + it.channel.url }) { t -> TvHitCard(t) }
         }
+        if (!web.isNullOrEmpty()) hits(webOn.joinToString(" · ") { it.service!!.name }, web)
         if (!pt.isNullOrEmpty()) hits("PeerTube", pt!!)
         if (!ia.isNullOrEmpty()) hits("Internet Archive", ia!!)
         when {
@@ -431,7 +441,27 @@ internal fun HitCard(h: OpenSources.Hit, modifier: Modifier = Modifier) {
     val scope = rememberCoroutineScope()
     val ctx = LocalContext.current
     var busy by remember { mutableStateOf(false) }
+    // Service gratuit : son site s'ouvre dans le navigateur de l'appli, d'où la vidéo part sur la télé.
+    fun visit(p: OpenSources.Place) {
+        busy = true
+        scope.launch {
+            val service = p.source.service!!
+            val url = runCatching { p.url() }.getOrElse { "https://${service.site}" }
+            busy = false
+            if (url != null) Nav.openUrl.value = url
+            else android.widget.Toast.makeText(ctx, ctx.getString(R.string.no_longer_free, service.name), android.widget.Toast.LENGTH_LONG).show()
+        }
+    }
+    var choose by remember { mutableStateOf(false) }
+    if (choose) AppSheet({ choose = false }, title = h.title, gap = Gaps.stack) {
+        item {
+            Text(stringResource(R.string.where_to_watch), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        items(h.places) { p -> SourceLink(Icons.Rounded.Movie, p.source.service!!.name, p.source.service!!.site) { choose = false; visit(p) } }
+    }
     MediaCard(h.title, h.image, modifier, wide = h.wide, caption = h.caption, busy = busy) {
+        if (h.places.size > 1) { choose = true; return@MediaCard }
+        h.places.firstOrNull()?.let { visit(it); return@MediaCard }
         busy = true
         scope.launch {
             val m = runCatching { h.open() }.getOrNull()

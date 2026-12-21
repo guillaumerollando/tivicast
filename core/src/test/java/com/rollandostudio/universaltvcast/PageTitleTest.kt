@@ -28,6 +28,16 @@ class PageTitleTest {
         assertEquals("Mon Anime – Épisode 12", PageTitle.clean("Mon Anime – Épisode 12", "10.0.2.2"))
     }
 
+    @Test fun plexTitles() {
+        fun t(s: String) = PageTitle.clean(s, "watch.plex.tv")
+        assertEquals("Rashōmon (1950)", t("Regardez Rashōmon (1950), film complet, gratuitement sur Plex - Plex"))
+        assertEquals("Rashomon (1950)", t("Watch Rashomon (1950) Full Movie Free on Plex"))
+        assertEquals("Rashomon - Das Lustwäldchen (1950)", t("Film Rashomon - Das Lustwäldchen (1950) in voller Länge kostenlos auf Plex ansehen - Plex"))
+        assertEquals("Rashomon (1950)", t("Mira la película completa Rashomon (1950) gratis en Plex - Plex"))
+        assertEquals("Rashomon (1950)", t("Guarda il film Rashomon (1950) completo gratis su Plex - Plex"))
+        assertEquals("Rashomon (1950)", t("Assista ao filme Rashomon (1950) completo de graça no Plex - Plex"))
+    }
+
     @Test fun partOfSeriesInTitleAndAddress() {
         org.junit.Assert.assertEquals(1, com.rollandostudio.universaltvcast.browser.PageTitle.episode("Prisonnière 951 (1/4) - Regarder le film complet | ARTE"))
         val e = com.rollandostudio.universaltvcast.browser.Episodes.find("https://www.arte.tv/fr/videos/130430-001-A/prisonniere-951-1-4/")

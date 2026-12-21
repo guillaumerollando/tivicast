@@ -140,6 +140,7 @@ import com.rollandostudio.universaltvcast.ui.runtimeLabel
 fun BrowserScreen(b: BrowserController, tabBar: androidx.compose.ui.unit.Dp = 0.dp) {
     // En arrivant sur l'onglet : la barre d'adresse est là, et une page restée vide est signalée.
     LaunchedEffect(Unit) { b.barVisible = true; b.checkBlankNow() }
+    LaunchedEffect(tabBar) { b.tabBarCss = tabBar.value }
     // Les vidéos de moins d'une minute (pubs, aperçus) ne sont pas proposées : personne ne veut les caster.
     val allFound by b.sniffer.found.collectAsState()
     val found = allFound.filterNot { it.short }
@@ -264,7 +265,8 @@ fun BrowserScreen(b: BrowserController, tabBar: androidx.compose.ui.unit.Dp = 0.
                     factory = { (b.webView.parent as? ViewGroup)?.removeView(b.webView); b.webView },
                     // Page en échec : la vue web (restée noire) est masquée, sinon elle recouvre la barre d'adresse.
                     update = { it.visibility = if (b.problem != null) android.view.View.INVISIBLE else android.view.View.VISIBLE },
-                    modifier = Modifier.fillMaxSize().clipToBounds(),
+                    // Page qui a besoin du bas de l'écran (panneau, bandeau de cookies) : elle s'arrête à la barre d'onglets.
+                    modifier = Modifier.fillMaxSize().padding(bottom = if (b.needsBottom && b.barShown == 1f) tabBar else 0.dp).clipToBounds(),
                 )
             } else {
                 StartPage(onOpen = { b.load(it) })

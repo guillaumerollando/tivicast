@@ -418,6 +418,13 @@
     <string name="sources_sub">Безкоштовні легальні каталоги для перегляду й пошуку, без облікового запису.</string>
     <string name="sources_peertube">Вільні відео мережі PeerTube: документальні фільми, лекції, курси, автори.</string>
     <string name="sources_archive">Фільми, короткометражки й мультфільми в суспільному надбанні та під Creative Commons.</string>
+    <string name="sources_services">Безкоштовні сервіси у твоїй країні</string>
+    <string name="sources_services_sub">Торкнися фільму: він відкриється на сайті сервісу прямо в застосунку. Запусти його й надішли на телевізор.</string>
+    <string name="sources_service_free">Безкоштовні фільми й серіали, без реклами та облікового запису.</string>
+    <string name="sources_service_ads">Безкоштовні фільми й серіали, без облікового запису. Їх оплачує реклама, тому на цьому сайті вона не блокується.</string>
+    <string name="sources_justwatch">Де дивитися: дані JustWatch через TMDB.</string>
+    <string name="where_to_watch">Де хочеш подивитися?</string>
+    <string name="no_longer_free">%1$s більше не показує це безкоштовно.</string>
     <string name="sources_yours">Твої</string>
     <string name="sources_iptv">Сервіс каналів</string>
     <string name="sources_iptv_sub">Увійди з адресою та даними для входу твого сервісу.</string>

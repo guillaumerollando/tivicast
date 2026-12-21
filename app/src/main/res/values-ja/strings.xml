@@ -418,6 +418,13 @@
     <string name="sources_sub">アカウント不要で閲覧・検索できる無料で合法なカタログ。</string>
     <string name="sources_peertube">PeerTubeネットワークの自由な動画：ドキュメンタリー、講演、講座、クリエイター。</string>
     <string name="sources_archive">パブリックドメインとクリエイティブ・コモンズの映画、短編、アニメ。</string>
+    <string name="sources_services">お住まいの国の無料サービス</string>
+    <string name="sources_services_sub">映画をタップすると、アプリ内でサービスのサイトが開きます。再生してからテレビに送りましょう。</string>
+    <string name="sources_service_free">無料の映画とドラマ。広告もアカウントも不要。</string>
+    <string name="sources_service_ads">無料の映画とドラマ。アカウント不要。広告で運営されているため、このサイトでは広告をブロックしません。</string>
+    <string name="sources_justwatch">視聴できる場所：JustWatch のデータ（TMDB 経由）。</string>
+    <string name="where_to_watch">どこで見ますか？</string>
+    <string name="no_longer_free">%1$s での無料配信は終了しました。</string>
     <string name="sources_yours">あなたのもの</string>
     <string name="sources_iptv">チャンネルサービス</string>
     <string name="sources_iptv_sub">サービスのアドレスとログイン情報でサインインします。</string>

@@ -42,7 +42,7 @@ object Tmdb {
     fun init(ctx: Context) { app = ctx.applicationContext }
 
     /** « fr-FR » pour les textes, « fr » pour les images. */
-    private val locale: String get() = Locale.getDefault().let { l -> l.language.let { if (it == "in") "id" else it } + (l.country.takeIf { it.isNotEmpty() }?.let { "-$it" } ?: "") }
+    internal val locale: String get() = Locale.getDefault().let { l -> l.language.let { if (it == "in") "id" else it } + (l.country.takeIf { it.isNotEmpty() }?.let { "-$it" } ?: "") }
     private val lang: String get() = locale.substringBefore('-')
     /** Marque de ce qui a été fait avec TMDB dans cette langue (pour refaire ce qui ne l'a pas été). */
     val tag: String get() = "tmdb3-$locale"
@@ -66,6 +66,9 @@ object Tmdb {
         val sep = if (path.contains('?')) "&" else "?"
         return JSONObject(String(Http.fetch("https://api.themoviedb.org/3/$path${sep}api_key=${BuildConfig.TMDB_KEY}", emptyMap(), connectTimeout = 8000).bytes))
     }
+
+    /** Demande libre (catalogues des services gratuits, `data/FreeServices`), avec la même limite que le reste. */
+    internal suspend fun raw(path: String): JSONObject = withContext(Dispatchers.IO) { gate.withPermit { get(path) } }
 
     /** Genres de TMDB → codes de l'appli (ceux qu'elle sait traduire : « Drama », « Sci-Fi »…). */
     private val GENRES = mapOf(28 to "Action", 12 to "Adventure", 16 to "Animation", 35 to "Comedy", 80 to "Crime", 99 to "Documentary",

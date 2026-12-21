@@ -77,18 +77,27 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-/** Liste officielle de chaînes gratuites (Free-TV), proposée pour essayer sans rien chercher. */
+/** La liste de chaînes gratuites proposée pour essayer sans rien chercher. */
 val FREE_TV_LIST: String get() = freeChannelsList()
 
 /**
- * Chaînes gratuites du pays du téléphone, dans l'annuaire iptv-org (une liste par pays, bien entretenue : en France,
- * ~170 chaînes sur 230 répondent, contre 10 sur 33 dans Free-TV). Sans pays connu : par langue.
+ * Chaînes gratuites du pays du téléphone : nos listes (dépôt public tivicast-chaines), refaites chaque nuit par GitHub à
+ * partir d'iptv-org et d'annuaires nationaux, sans les chaînes payantes connues. Sans pays connu : par langue.
+ * L'appli, elle, ne filtre jamais rien : une liste collée par l'utilisateur donne toutes ses chaînes.
  */
-fun freeChannelsList(locale: java.util.Locale = java.util.Locale.getDefault()): String {
+fun freeChannelsList(locale: java.util.Locale = java.util.Locale.getDefault()): String = freeList("https://guillaumerollando.github.io/tivicast-chaines", locale)
+
+private fun freeList(base: String, locale: java.util.Locale): String {
     val cc = locale.country.lowercase().let { if (it == "gb") "uk" else it }
-    if (cc.length == 2) return "https://iptv-org.github.io/iptv/countries/$cc.m3u"
+    if (cc.length == 2) return "$base/countries/$cc.m3u"
     val lang = runCatching { locale.isO3Language }.getOrNull()?.takeIf { it.length == 3 } ?: "eng"
-    return "https://iptv-org.github.io/iptv/languages/$lang.m3u"
+    return "$base/languages/$lang.m3u"
+}
+
+/** Vrai si la liste gratuite est déjà là, ou celle d'iptv-org qu'on proposait avant (gardée telle quelle). */
+internal fun hasFreeList(lists: List<IptvStore.Playlist>): Boolean {
+    val known = setOf(FREE_TV_LIST, freeList("https://iptv-org.github.io/iptv", java.util.Locale.getDefault()))
+    return lists.any { it.source in known }
 }
 
 /** Nom d'une chaîne réduit à ses lettres et chiffres, sans accents ni majuscules (« France 2 » = « FRANCE2 »). */
@@ -319,9 +328,9 @@ private fun AddListPanel(busy: Boolean, onImport: (String) -> Unit, onPickFile: 
             Spacer(Modifier.width(8.dp))
             Text(stringResource(R.string.iptv_file))
         }
-        // La liste gratuite (Free-TV, avec son guide des programmes) : proposée tant qu'elle n'est pas importée.
+        // La liste gratuite : proposée tant qu'elle n'est pas importée.
         val lists by IptvStore.lists.collectAsState()
-        if (lists.none { it.source == FREE_TV_LIST }) {
+        if (!hasFreeList(lists)) {
             Card(
                 onClick = { if (!busy) onImport(FREE_TV_LIST) },
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),

@@ -214,10 +214,10 @@ fun HomeScreen(
             // Canal+ : vidéothèque du réseau, films libres, services de chaînes dans les mêmes rangées.
             item(key = "feed") { FeedRows(if (kid) HomeFeed.VodData.EMPTY else vodData) { v -> vodSeries = VodItem(v.account, null, v.series) } }
             // Sources ouvertes (PeerTube, Internet Archive) : une rangée par chaîne ou collection.
-            items(if (kid) 0 else openRows.size, key = { "o" + openRows[it].title }) { i ->
+            items(if (kid) 0 else openRows.size, key = { "o" + (openRows[it].name ?: openRows[it].title) }) { i ->
                 val row = openRows[i]
                 Column {
-                    SectionTitle(stringResource(row.title))
+                    SectionTitle(row.name ?: stringResource(row.title))
                     LazyRow(contentPadding = PaddingValues(horizontal = Tiles.edge), horizontalArrangement = Arrangement.spacedBy(Tiles.gap)) {
                         items(row.hits, key = { it.key }) { h -> HitCard(h, Modifier.width(if (h.wide) CARD_WIDE_WIDTH else CARD_WIDTH)) }
                     }

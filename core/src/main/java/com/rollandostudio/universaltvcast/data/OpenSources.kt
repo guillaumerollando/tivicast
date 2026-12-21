@@ -23,16 +23,23 @@ import org.json.JSONObject
  *   référence que des instances modérées) ;
  * - **Internet Archive** : seulement ses collections tenues (longs et courts métrages, archives Prelinger, films muets,
  *   dessins animés classiques) sous licence domaine public ou Creative Commons.
+ * - **Services gratuits** du pays (Arte, Plex…) : leur catalogue par TMDB, leur site pour les regarder (voir
+ *   [FreeServices]).
  * Plus « Films libres » (catalogue rangé dans l'appli, voir [Xtream.FREE]).
  */
 object OpenSources {
-    enum class Source { PEERTUBE, ARCHIVE }
+    enum class Source(val service: FreeServices.Service? = null) {
+        PEERTUBE, ARCHIVE,
+        ARTE(FreeServices.Service("Arte", 234, "arte.tv", ads = false, setOf("FR", "DE", "AT", "CH", "BE", "LU", "MC", "ES", "IT", "PL", "GB")) { FreeServices.artePage(it) }),
+        PLEX(FreeServices.Service("Plex", 538, "plex.tv", ads = true, FreeServices.PLEX_COUNTRIES) { FreeServices.plexPage(it) }),
+    }
 
     private var prefs: android.content.SharedPreferences? = null
     private val _on = MutableStateFlow<Set<Source>>(emptySet())
     val on: StateFlow<Set<Source>> = _on
 
     fun init(ctx: Context) {
+        FreeServices.init(ctx)
         prefs = ctx.getSharedPreferences("sources", Context.MODE_PRIVATE)
         _on.value = prefs!!.getStringSet("on", emptySet())!!.mapNotNull { runCatching { Source.valueOf(it) }.getOrNull() }.toSet()
     }
@@ -52,10 +59,14 @@ object OpenSources {
 
     /** Un résultat de recherche, d'où qu'il vienne : de quoi l'afficher, et de quoi le lancer (adresse trouvée au toucher). */
     /** [caption] : l'image n'est pas une affiche (vignette, image du film) : la carte y écrit le titre. */
+    /** [places] : les services gratuits où le voir (leur site s'ouvre) ; vide : la vidéo se lance directement par [open]. */
     data class Hit(val key: String, val title: String, val image: String?, val sub: String?, val wide: Boolean,
-                   val caption: Boolean = true, val open: suspend () -> Media?)
+                   val caption: Boolean = true, val places: List<Place> = emptyList(), val open: suspend () -> Media?)
 
-    private val UNSAFE = Regex("(?i)\\b(sex|nude|nudi|naked|erotic|porn|xxx|nazi)")
+    /** Un service où voir le film, et l'adresse à ouvrir (cherchée au toucher ; null : plus gratuit). */
+    class Place(val source: Source, val url: suspend () -> String?)
+
+    internal val UNSAFE = Regex("(?i)\\b(sex|nude|nudi|naked|erotic|porn|xxx|nazi|nymph)")
     private fun json(url: String) = JSONObject(String(Http.fetch(url, emptyMap(), connectTimeout = 10_000).bytes))
 
     // ---- PeerTube ----
@@ -145,9 +156,11 @@ object OpenSources {
         }
     }
 
-    /** Une rangée de l'accueil venue d'une source ouverte : son titre (ressource), ses vidéos. */
-    data class Row(val title: Int, val hits: List<Hit>)
+    /** Une rangée de l'accueil venue d'une source ouverte : son titre (ressource, ou nom du service), ses vidéos. */
+    data class Row(val title: Int, val hits: List<Hit>, val name: String? = null)
     private val rowsCache = HashMap<String, Pair<Long, List<Hit>>>()
+
+    internal fun forgetRows() = synchronized(rowsCache) { rowsCache.keys.removeAll { it.startsWith("fs-") }; Unit }
 
     /** Rangées de l'accueil pour les sources ouvertes ajoutées (gardées 6 h ; une rangée injoignable est sautée). */
     suspend fun homeRows(): List<Row> {
@@ -162,11 +175,20 @@ object OpenSources {
                 add(Triple("ia-prelinger", com.rollandostudio.universaltvcast.core.R.string.open_ia_prelinger, suspend { archiveCollection("prelinger") }))
             }
         }
-        return wanted.mapNotNull { (key, title, load) ->
+        suspend fun load(key: String, load: suspend () -> List<Hit>): List<Hit>? {
             val cached = synchronized(rowsCache) { rowsCache[key] }?.takeIf { System.currentTimeMillis() - it.first < 6 * 3600_000L }?.second
-            val hits = cached ?: runCatching { load() }.getOrNull()?.also { synchronized(rowsCache) { rowsCache[key] = System.currentTimeMillis() to it } }
-            hits?.takeIf { it.isNotEmpty() }?.let { Row(title, it) }
+            return cached ?: runCatching { load() }.getOrNull()?.takeIf { it.isNotEmpty() }
+                ?.also { synchronized(rowsCache) { rowsCache[key] = System.currentTimeMillis() to it } }
         }
+        // Services gratuits d'abord. Un film présent chez deux d'entre eux n'est montré qu'une fois (les deux endroits
+        // sont proposés au toucher) : la rangée dépend donc de tous les services ajoutés.
+        val services = on.filter { it.service != null }.sorted()
+        val seen = HashSet<String>()
+        val free = services.mapNotNull { s ->
+            load("fs-${s.name}-${services.joinToString("+")}") { FreeServices.row(s, services) }
+                ?.filter { seen.add(it.key) }?.takeIf { it.isNotEmpty() }?.let { Row(0, it, s.service!!.name) }
+        }
+        return free + wanted.mapNotNull { (key, title, get) -> load(key, get)?.let { Row(title, it) } }
     }
 
     /** La vidéo MP4 la plus légère qui reste correcte (h.264, sinon 512 kb/s). */

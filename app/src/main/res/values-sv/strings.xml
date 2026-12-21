@@ -418,6 +418,13 @@
     <string name="sources_sub">Gratis och lagliga kataloger att utforska och söka i, utan konto.</string>
     <string name="sources_peertube">Fria videor från PeerTube-nätverket: dokumentärer, föredrag, kurser, kreatörer.</string>
     <string name="sources_archive">Filmer, kortfilmer och tecknat i allmän egendom och under Creative Commons.</string>
+    <string name="sources_services">Gratistjänster i ditt land</string>
+    <string name="sources_services_sub">Tryck på en film: den öppnas på tjänstens webbplats, i appen. Starta den och skicka den till tv:n.</string>
+    <string name="sources_service_free">Gratis filmer och serier, utan reklam och konto.</string>
+    <string name="sources_service_ads">Gratis filmer och serier, utan konto. De betalas av reklam, som därför inte blockeras på webbplatsen.</string>
+    <string name="sources_justwatch">Var du kan titta: data från JustWatch, via TMDB.</string>
+    <string name="where_to_watch">Var vill du se den?</string>
+    <string name="no_longer_free">%1$s erbjuder inte längre den här gratis.</string>
     <string name="sources_yours">Dina</string>
     <string name="sources_iptv">Kanaltjänst</string>
     <string name="sources_iptv_sub">Logga in med adressen och inloggningsuppgifterna för din tjänst.</string>

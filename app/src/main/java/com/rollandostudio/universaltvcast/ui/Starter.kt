@@ -121,14 +121,8 @@ private val STARTER_SITES = listOf(
  * Pays du téléphone, sans autorisation ni réseau : celui de la carte SIM, du réseau mobile où l'on se trouve et des
  * réglages de langue (« fr-FR »). Un Français en voyage garde Arte ; un étranger en France la découvre.
  */
-private fun phoneCountries(ctx: android.content.Context): Set<String> {
-    val tm = ctx.getSystemService(android.telephony.TelephonyManager::class.java)
-    return listOfNotNull(
-        runCatching { tm?.simCountryIso }.getOrNull(),
-        runCatching { tm?.networkCountryIso }.getOrNull(),
-        java.util.Locale.getDefault().country,
-    ).filter { it.length == 2 }.map { it.uppercase() }.toSet()
-}
+private fun phoneCountries(ctx: android.content.Context): Set<String> =
+    com.rollandostudio.universaltvcast.data.FreeServices.countries(ctx).toSet()
 
 /**
  * Sites gratuits pas encore dans « Mes sites », ni écartés par l'utilisateur (appui long → « Ne plus proposer »),
@@ -242,7 +236,7 @@ private fun StarterSiteCard(s: StarterSite, onBrowse: (String) -> Unit) {
 }
 
 /**
- * Les chaînes TV gratuites et officielles (liste Free-TV) : on montre le lien, on le copie, on le colle dans
+ * Les chaînes TV gratuites du pays (nos listes) : on montre le lien, on le copie, on le colle dans
  * « Coller un lien ». L'utilisateur apprend le geste, et comprend qu'il marche avec toute autre liste.
  */
 @Composable

@@ -418,6 +418,13 @@
     <string name="sources_sub">كتالوجات مجانية وقانونية للتصفح والبحث، بلا حساب.</string>
     <string name="sources_peertube">فيديوهات حرة من شبكة PeerTube: وثائقيات ومحاضرات ودروس وصنّاع محتوى.</string>
     <string name="sources_archive">أفلام وأفلام قصيرة ورسوم متحركة من الملك العام وبرخصة المشاع الإبداعي.</string>
+    <string name="sources_services">الخدمات المجانية في بلدك</string>
+    <string name="sources_services_sub">المس فيلمًا: يُفتح على موقع الخدمة داخل التطبيق. شغّله ثم أرسله إلى التلفاز.</string>
+    <string name="sources_service_free">أفلام ومسلسلات مجانية، بلا إعلانات ولا حساب.</string>
+    <string name="sources_service_ads">أفلام ومسلسلات مجانية، بلا حساب. تموّلها الإعلانات، لذلك لا تُحظر على موقعها.</string>
+    <string name="sources_justwatch">أماكن المشاهدة: بيانات من JustWatch عبر TMDB.</string>
+    <string name="where_to_watch">أين تريد مشاهدته؟</string>
+    <string name="no_longer_free">لم يعد %1$s يعرضه مجانًا.</string>
     <string name="sources_yours">مصادرك</string>
     <string name="sources_iptv">خدمة القنوات</string>
     <string name="sources_iptv_sub">سجّل الدخول بعنوان خدمتك وبيانات الدخول.</string>

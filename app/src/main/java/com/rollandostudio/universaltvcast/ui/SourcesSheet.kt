@@ -23,6 +23,7 @@ import androidx.compose.material.icons.rounded.Lan
 import androidx.compose.material.icons.rounded.LiveTv
 import androidx.compose.material.icons.rounded.Movie
 import androidx.compose.material.icons.rounded.PlayCircle
+import androidx.compose.material.icons.rounded.Theaters
 import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -45,6 +46,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.rollandostudio.universaltvcast.R
+import com.rollandostudio.universaltvcast.data.FreeServices
 import com.rollandostudio.universaltvcast.data.OpenSources
 import com.rollandostudio.universaltvcast.data.Xtream
 import com.rollandostudio.universaltvcast.lan.Videotheque
@@ -61,6 +63,8 @@ internal fun SourcesSheet(onDismiss: () -> Unit) {
     val open by OpenSources.on.collectAsState()
     val free by Xtream.freeOn.collectAsState()
     val c = MaterialTheme.colorScheme
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    val services = remember { FreeServices.available(ctx) }
     // Première source ajoutée : une petite fenêtre dit où la retrouver (personne ne doit se sentir perdu).
     var hint by remember { mutableStateOf(false) }
     fun added(on: Boolean) { if (on && OpenSources.firstAdd()) hint = true }
@@ -73,6 +77,21 @@ internal fun SourcesSheet(onDismiss: () -> Unit) {
             item { SourceRow(Icons.Rounded.Movie, stringResource(R.string.free_title), stringResource(R.string.free_sub), free) { Xtream.setFree(it); added(it) } }
             item { SourceRow(Icons.Rounded.PlayCircle, "PeerTube", stringResource(R.string.sources_peertube), OpenSources.Source.PEERTUBE in open) { OpenSources.set(OpenSources.Source.PEERTUBE, it); added(it) } }
             item { SourceRow(Icons.Rounded.AccountBalance, "Internet Archive", stringResource(R.string.sources_archive), OpenSources.Source.ARCHIVE in open) { OpenSources.set(OpenSources.Source.ARCHIVE, it); added(it) } }
+            // Services gratuits du pays (Arte, Plex…) : rien n'est ajouté d'office, chacun choisit.
+            if (services.isNotEmpty()) item {
+                Column(Modifier.padding(top = 6.dp)) {
+                    Text(stringResource(R.string.sources_services), style = MaterialTheme.typography.titleSmall, color = c.primary)
+                    Text(stringResource(R.string.sources_services_sub), style = MaterialTheme.typography.bodySmall, color = c.onSurfaceVariant)
+                }
+            }
+            items(services) { s ->
+                SourceRow(Icons.Rounded.Theaters, s.service!!.name,
+                    stringResource(if (s.service!!.ads) R.string.sources_service_ads else R.string.sources_service_free), s in open) { OpenSources.set(s, it); added(it) }
+            }
+            // Mention demandée par TMDB pour ces données.
+            if (services.isNotEmpty()) item {
+                Text(stringResource(R.string.sources_justwatch), style = MaterialTheme.typography.bodySmall, color = c.onSurfaceVariant)
+            }
             // Mes vidéos : les dossiers du réseau qui remplissent l'accueil (vidéothèque), allumés ou éteints ici.
             item {
                 val roots by Videotheque.roots.collectAsState()

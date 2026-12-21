@@ -141,6 +141,13 @@
     <string name="sources_sub">Catálogos gratuitos e legais para explorar e buscar, sem conta.</string>
     <string name="sources_peertube">Vídeos livres da rede PeerTube: documentários, palestras, cursos, criadores.</string>
     <string name="sources_archive">Filmes, curtas e desenhos em domínio público e Creative Commons.</string>
+    <string name="sources_services">Serviços gratuitos do seu país</string>
+    <string name="sources_services_sub">Toque em um filme: ele abre no site do serviço, dentro do app. Inicie e envie para a TV.</string>
+    <string name="sources_service_free">Filmes e séries grátis, sem anúncios nem conta.</string>
+    <string name="sources_service_ads">Filmes e séries grátis, sem conta. Pagos por anúncios, que por isso não são bloqueados no site.</string>
+    <string name="sources_justwatch">Onde assistir: dados do JustWatch, via TMDB.</string>
+    <string name="where_to_watch">Onde você quer assistir?</string>
+    <string name="no_longer_free">%1$s não oferece mais este título de graça.</string>
     <string name="sources_yours">Suas</string>
     <string name="sources_iptv">Serviço de canais</string>
     <string name="sources_iptv_sub">Entre com o endereço e os dados de acesso do seu serviço.</string>
