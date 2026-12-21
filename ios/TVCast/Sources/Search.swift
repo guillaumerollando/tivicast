@@ -85,11 +85,17 @@ struct SearchScreen: View {
         .sheet(item: $chosen) { m in FreeMovieSheet(movie: m) }
         .task(id: query) {
             let q = query.trimmingCharacters(in: .whitespaces)
-            guard q.count >= 2, library.peertube || library.archive else { openRows = []; return }
+            let services = library.serviceList
+            guard q.count >= 2, library.peertube || library.archive || !services.isEmpty else { openRows = []; searching = false; return }
             try? await Task.sleep(nanoseconds: 450_000_000)
             if Task.isCancelled { return }
             searching = true
             var rows: [OpenSources.Row] = []
+            // Services gratuits (Arte, Plex…) : une seule carte par film, avec tous les endroits où le voir.
+            if !services.isEmpty {
+                let h = await FreeServices.search(q, on: services)
+                if !h.isEmpty { rows.append(.init(title: services.map(\.name).joined(separator: " · "), hits: h)) }
+            }
             if library.peertube { let h = await OpenSources.peertube(q); if !h.isEmpty { rows.append(.init(title: "PeerTube", hits: h)) } }
             if library.archive { let h = await OpenSources.archive(q); if !h.isEmpty { rows.append(.init(title: "Internet Archive", hits: h)) } }
             if !Task.isCancelled { openRows = rows; searching = false }

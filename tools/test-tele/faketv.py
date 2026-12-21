@@ -145,10 +145,24 @@ class H(http.server.BaseHTTPRequestHandler):
         if action == 'SetVolume': return reply(self, '<u:R xmlns:u="x"/>')
         if action == 'GetProtocolInfo': return reply(self, f'<u:R xmlns:u="x"><Source></Source><Sink>{SINKS}</Sink></u:R>')
         err(self, 401, 'Invalid Action')
-class Srv(socketserver.ThreadingMixIn, http.server.HTTPServer): daemon_threads = True; allow_reuse_address = True
+class Srv(socketserver.ThreadingMixIn, http.server.HTTPServer):
+    daemon_threads = True; allow_reuse_address = True
+    def server_bind(self):
+        # HTTPServer cherche ici le nom de la machine : plus d'une minute perdue sur le Mac de GitHub.
+        socketserver.TCPServer.server_bind(self); self.server_name, self.server_port = self.server_address[:2]
 srv = Srv(('0.0.0.0', 49152), H)
 def stats():
     while True:
         time.sleep(15); log(f'[stats] requêtes SOAP={STATS["soap"]} simultanées max={STATS["max_concurrent"]}')
 threading.Thread(target=stats, daemon=True).start()
+# FAKE_CAST : service Google Cast ouvert (port 8008), signe qu'une Philips est allumée ; sinon l'appli la croit en veille
+# et la retire de la liste dès que sa recherche la retrouve.
+if os.environ.get('FAKE_CAST'):
+    class Cast(http.server.BaseHTTPRequestHandler):
+        def log_message(self, *a): pass
+        def do_GET(self):
+            ok = self.path.startswith('/setup/eureka_info'); b = b'{}' if ok else b''
+            self.send_response(200 if ok else 404); self.send_header('Content-Type', 'application/json')
+            self.send_header('Content-Length', str(len(b))); self.end_headers(); self.wfile.write(b)
+    threading.Thread(target=Srv(('0.0.0.0', 8008), Cast).serve_forever, daemon=True).start()
 log('fausse télé prête sur :49152'); srv.serve_forever()

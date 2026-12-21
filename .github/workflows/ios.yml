@@ -120,10 +120,13 @@ jobs:
             case $1 in fr) N="TV du salon";; es) N="TV del salón";; de) N="Wohnzimmer-TV";; it) N="TV del salotto";;
               nl) N="Tv woonkamer";; pt-BR) N="TV da sala";; *) N="Living Room TV";; esac
             if [ -n "$TV" ]; then kill $TV || true; wait $TV 2>/dev/null || true; sleep 1; fi
-            ADB=true FAKE_NAME="$N" python3 -I $T/faketv.py 888 >> /tmp/faketv.log 2>&1 &
+            ADB=true FAKE_CAST=1 FAKE_NAME="$N" python3 -I $T/faketv.py 888 >> /tmp/faketv.log 2>&1 &
             TV=$!
-            sleep 2
-            kill -0 $TV || { echo "::error::fausse télé arrêtée"; tail -5 /tmp/faketv.log; exit 1; }
+            for i in $(seq 30); do # elle doit répondre, sous son nouveau nom, avant toute capture
+              curl -s -m 2 http://127.0.0.1:49152/ | grep -qF "<friendlyName>$N<" && return 0
+              sleep 1
+            done
+            echo "::error::la fausse télé « $N » ne répond pas"; tail -5 /tmp/faketv.log; exit 1
           }
           tele en
           FAKE_STORE=1 FAKE_NAME="Home NAS" python3 -I $T/fakenas.py /tmp/clip.mp4 > /tmp/fakenas.log 2>&1 &
@@ -154,6 +157,14 @@ jobs:
             shot $L 2-navigateur 25 -tab 2 -demoUrl "https://commons.wikimedia.org/wiki/File:Big_Buck_Bunny_4K.webm"
             shot $L 5-teles 15 -demoScreen tvs
           done
+          # Contrôle des services gratuits (pas pour la fiche : dossier à part). Le pays vient de la région réglée.
+          tele fr
+          S='-AppleLocale fr_FR -src_services (arte,plex)'
+          shot fr controle-sources 8 -tab 0 $S -demoScreen sources
+          shot fr controle-accueil 45 -tab 0 $S
+          shot fr controle-plex 30 -tab 2 $S -demoUrl "https://watch.plex.tv/fr/movie/rashomon-1950"
+          shot fr controle-arte 30 -tab 2 $S -demoUrl "https://www.arte.tv/fr/search/?q=Flow"
+          mkdir -p build/fiche/controle && mv build/fiche/fr/controle-* build/fiche/controle/
           # Le NAS à la fin : une fois son dossier sur l'accueil, l'accueil n'est plus celui d'un nouveau venu.
           DATA=$(xcrun simctl get_app_container "$DEVICE" $APP data)
           for L in en fr es de it nl pt-BR; do
@@ -164,13 +175,16 @@ jobs:
           # La télécommande en dernier : la vidéo lancée ajoute « Reprendre » à l'accueil.
           for L in en fr es de it nl pt-BR; do
             tele $L
+            : > /tmp/faketv.log
             shot $L 1-telecommande 20 -demoScreen remote
+            grep -q "SOAP Play" /tmp/faketv.log || { echo "::error::$L : la vidéo n'est pas partie sur la télé"; exit 1; }
+            # La première capture ratée arrête tout : inutile de refaire les six autres.
           done
           tail -20 /tmp/fakenas.log
           tail -20 /tmp/faketv.log
 
       - name: Captures de la fiche
-        if: inputs.mode == 'fiche'
+        if: always() && inputs.mode == 'fiche'
         uses: actions/upload-artifact@v4
         with:
           name: fiche

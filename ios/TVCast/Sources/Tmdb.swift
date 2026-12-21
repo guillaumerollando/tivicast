@@ -124,6 +124,9 @@ enum Tmdb {
         return (try JSONSerialization.jsonObject(with: data)) as? [String: Any] ?? [:]
     }
 
+    /// Demande libre (catalogues des services gratuits), avec la même limite que le reste.
+    static func raw(_ path: String) async throws -> [String: Any] { try await gate.run { try await get(path) } }
+
     private static func keyOf(_ title: String, _ year: Int?, _ series: Bool) -> String {
         "\(locale)|\(series ? "s" : "m")|\(title.lowercased())|\(year.map(String.init) ?? "")"
     }

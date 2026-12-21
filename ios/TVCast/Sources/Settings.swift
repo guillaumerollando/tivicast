@@ -81,6 +81,13 @@ struct SettingsSheet: View {
                     }
                 }
                 Text(tr("about_body")).font(AppFont.bodyMedium)
+                // Mention et logo exigés par TMDB (textes en anglais, comme sur Android).
+                Button { if let u = URL(string: "https://www.themoviedb.org") { openURL(u) } } label: {
+                    Image("TmdbLogo").resizable().scaledToFit().frame(height: 12).accessibilityLabel("TMDB")
+                }
+                .buttonStyle(.plain)
+                Text(verbatim: "Film and series data and images: TMDB. This product uses the TMDB API but is not endorsed or certified by TMDB. Streaming availability: JustWatch.")
+                    .font(AppFont.bodySmall).foregroundStyle(Palette.muted)
             }
             .padding(.vertical, 16)
 
@@ -117,6 +124,19 @@ struct SourcesSheet: View {
             sourceRow("film", tr("free_title"), tr("free_sub"), $library.freeFilms)
             sourceRow("play.rectangle", "PeerTube", tr("sources_peertube"), $library.peertube)
             sourceRow("building.columns", "Internet Archive", tr("sources_archive"), $library.archive)
+            // Services gratuits du pays (Arte, Plex…) : rien n'est ajouté d'office, chacun choisit.
+            let services = FreeServices.available
+            if !services.isEmpty {
+                Text(tr("sources_services")).font(AppFont.titleSmall).foregroundStyle(Palette.amber).padding(.top, 12)
+                Text(tr("sources_services_sub")).font(AppFont.bodySmall).foregroundStyle(Palette.muted)
+                ForEach(services) { s in
+                    sourceRow("theatermasks", s.name, tr(s.ads ? "sources_service_ads" : "sources_service_free"),
+                              Binding(get: { library.services.contains(s) },
+                                      set: { if $0 { library.services.insert(s) } else { library.services.remove(s) } }))
+                }
+                // Mention demandée par TMDB pour ces données.
+                Text(tr("sources_justwatch")).font(AppFont.bodySmall).foregroundStyle(Palette.muted)
+            }
             VideothequeSources(onAdd: { dismiss(); DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { nav.showNetwork = true } })
             Text(tr("sources_yours")).font(AppFont.titleSmall).foregroundStyle(Palette.amber).padding(.top, 12)
             Button {

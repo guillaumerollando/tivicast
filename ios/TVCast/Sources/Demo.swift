@@ -5,6 +5,7 @@ import Foundation
 ///   -demo YES           cherche les télés et choisit la première trouvée
 ///   -demoScreen remote  lance Sintel sur la télé (télécommande à l'accueil)
 ///   -demoScreen film | network | tvs   ouvre la fiche d'un film, l'écran Réseau, le choix de la télé
+///   -demoScreen sources ouvre « Sources »
 ///   -demoScreen nas     range le dossier Films du faux NAS sur l'accueil (vidéothèque en affiches)
 ///   -demoUrl <adresse>  ouvre cette page dans le navigateur
 enum Demo {
@@ -53,5 +54,6 @@ enum Demo {
         }
         if screen == "network" { Nav.shared.showNetwork = true }
         if screen == "tvs" { Nav.shared.showTvs = true }
+        if screen == "sources" { Nav.shared.showSources = true }
     }
 }
