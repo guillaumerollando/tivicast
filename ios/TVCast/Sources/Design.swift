@@ -460,6 +460,8 @@ struct AppSheet<Content: View>: View {
     var large = false
     @ViewBuilder var content: () -> Content
     @Environment(\.dismiss) private var dismiss
+    /// Hauteur choisie en tirant la fenêtre ; à l'ouverture, toujours la moitié (sinon iOS ouvre parfois en grand).
+    @State private var detent: PresentationDetent? = nil
 
     var body: some View {
         NavigationStack {
@@ -475,7 +477,8 @@ struct AppSheet<Content: View>: View {
                 ToolbarItem(placement: .cancellationAction) { Button(tr("action_close")) { dismiss() } }
             }
         }
-        .presentationDetents(large ? [.large] : [.medium, .large])
+        .presentationDetents(large ? [.large] : [.medium, .large],
+                             selection: Binding(get: { detent ?? (large ? .large : .medium) }, set: { detent = $0 }))
         .presentationDragIndicator(.visible)
         .presentationBackground(Palette.surfaceLow)
     }
