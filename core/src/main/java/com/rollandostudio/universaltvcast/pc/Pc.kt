@@ -224,6 +224,7 @@ object Pc {
         LanStore.folders.value.filter { it.kind == LanDevice.Kind.PC && it.host == id }.forEach { LanStore.toggleFolder(it.device(), it.ref, it.title) }
         catalogs.remove(id); file(id).delete()
         setOwn(id, false)
+        sourcePrefs.edit().remove("seen:$id").remove("ids:$id").apply()
         _status.update { it - id }
     }
 
@@ -372,6 +373,7 @@ object Pc {
                             "sharing_paused" -> set(id, Status.PAUSED)
                             "sharing_resumed" -> { set(id, Status.ONLINE); refresh(id); feed?.cancel(); feed = launch { give(id) } }
                             "history_changed" -> history[id]?.trySend(Unit)
+                            "sources_changed" -> sourcesTick[id]?.trySend(Unit)
                             "cast_changed" -> PcRemote.changed(id)
                             "device_removed" -> throw PcError(PcError.REMOVED)
                             "pc_stopping", "pc_sleeping" -> Unit // la liaison va se fermer : on verra bien s'il revient
@@ -436,6 +438,7 @@ object Pc {
         launch { giveChannels(id) }
         launch { giveLibrary(id) }
         launch { shareHistory(id) }
+        launch { takeSources(id) }
         launch { PcRemote.watch(id) } // ce que le PC passe sur une télé
         Unit
     }
@@ -446,12 +449,13 @@ object Pc {
      */
     private suspend fun giveLibrary(id: String) {
         if (!isOwn(id)) return
-        combine(IptvStore.lists, Videotheque.items, Videotheque.roots, Profiles.isKid) { lists, items, roots, kid -> if (kid) null else Triple(lists, items, roots) }
+        combine(IptvStore.lists, Videotheque.items, Videotheque.roots, Profiles.isKid, sourcesApplied) { lists, items, roots, kid, _ -> if (kid) null else Triple(lists, items, roots) }
             .collectLatest { now ->
                 val (lists, items, roots) = now ?: return@collectLatest
                 delay(2500) // l'inventaire d'un NAS arrive par morceaux
                 try {
-                    val o = PcShare.library(com.rollandostudio.universaltvcast.data.Xtream.accounts(lists, false), Videotheque.visible(items, roots), roots)
+                    val o = PcShare.library(com.rollandostudio.universaltvcast.data.Xtream.accounts(lists, false), Videotheque.visible(items, roots), roots,
+                        lists, pcIds(id), sourcesSeen(id))
                     if (ask(id, "GET", "/v1/library").optString("hash") == o.getString("hash")) return@collectLatest
                     ask(id, "PUT", "/v1/library", o, wait = 60_000)
                     Log.i(TAG, "sources données au PC : ${o.getJSONArray("files").length()} vidéos")
@@ -459,6 +463,89 @@ object Pc {
                     Log.i(TAG, "sources non données : ${e.code}")
                 }
             }
+    }
+
+    // ------------------------------------------------------------------ sources ajoutées sur le PC
+
+    private val sourcesTick = ConcurrentHashMap<String, Channel<Unit>>()
+    /** Monte après chaque passage des ordres du PC : le téléphone lui redit où il en est. */
+    private val sourcesApplied = MutableStateFlow(0)
+    private val sourcePrefs get() = app.getSharedPreferences("pc_sources", Context.MODE_PRIVATE)
+    private fun sourcesSeen(id: String) = sourcePrefs.getLong("seen:$id", 0)
+
+    /** Listes importées ici pour ce PC : identifiant d'ici → identifiant sur le PC. */
+    private fun pcIds(id: String): Map<String, String> = runCatching {
+        val o = JSONObject(sourcePrefs.getString("ids:$id", "{}") ?: "{}")
+        o.keys().asSequence().associateWith { o.getString(it) }
+    }.getOrDefault(emptyMap())
+
+    /**
+     * Les listes, abonnements et dossiers réseau ajoutés, renommés ou retirés sur le PC, refaits ici : à la liaison, puis
+     * quand il prévient d'un changement. Mêmes règles que les chaînes données au PC.
+     */
+    private suspend fun takeSources(id: String) = coroutineScope {
+        if (!isOwn(id)) return@coroutineScope
+        val tick = Channel<Unit>(Channel.CONFLATED).also { sourcesTick[id] = it }
+        tick.trySend(Unit)
+        for (x in tick) {
+            if (Profiles.isKid.value) continue
+            try { applySources(id) } catch (e: PcError) {
+                Log.i(TAG, "sources du PC non reprises : ${e.code}")
+                if (e.code != PcError.UNREACHABLE) return@coroutineScope // programme du PC d'avant les sources
+            }
+        }
+    }
+
+    private suspend fun applySources(id: String) {
+        val orders = PcSources.parse(ask(id, "GET", "/v1/sources"))
+        var seen = sourcesSeen(id)
+        val ids = pcIds(id).toMutableMap()
+        val dir = File(app.filesDir, "pc-lists")
+        for ((o, steps) in PcSources.plan(orders, seen, IptvStore.lists.value, ids, Videotheque.roots.value)) {
+            try {
+                for (st in steps) when (st) {
+                    is PcSources.Step.Import -> {
+                        val source = if (o.file) {
+                            val text = ask(id, "GET", "/v1/sources/${o.id}/file", wait = 60_000).getString("text")
+                            val f = File(dir.apply { mkdirs() }, "${o.id}.m3u")
+                            withContext(Dispatchers.IO) { f.writeText(text) }
+                            Uri.fromFile(f).toString()
+                        } else o.url ?: continue
+                        val p = IptvStore.import(app, source, o.name)
+                        ids[p.id] = o.id
+                        o.name?.takeIf { it != p.name }?.let { IptvStore.rename(p.id, it) }
+                        o.guide?.let { IptvStore.setGuide(p.id, it) }
+                    }
+                    is PcSources.Step.Rename -> IptvStore.rename(st.list, st.name)
+                    is PcSources.Step.Guide -> IptvStore.setGuide(st.list, st.url)
+                    is PcSources.Step.RemoveList -> {
+                        IptvStore.remove(st.list)
+                        ids.remove(st.list)?.let { File(dir, "$it.m3u").delete() }
+                    }
+                    is PcSources.Step.AddShare -> {
+                        val host = o.host ?: continue
+                        val port = PcSources.port(o.port)
+                        val name = o.device ?: host
+                        if (o.user != null) LanStore.save(LanStore.Saved(LanDevice.Kind.SHARE, name, host, port, o.user, o.domain), o.pass)
+                        else if (LanStore.find(LanDevice.Kind.SHARE, host, port) == null) LanStore.save(LanStore.Saved(LanDevice.Kind.SHARE, name, host, port))
+                        val d = LanDevice(LanDevice.Kind.SHARE, name, host, port)
+                        val ref = o.ref.orEmpty().trim('/')
+                        if (!Videotheque.isRoot(d, ref)) Videotheque.toggle(d, ref, o.name ?: ref.substringAfterLast('/'))
+                    }
+                    is PcSources.Step.RemoveShare -> Videotheque.remove(st.root)
+                }
+            } catch (e: PcError) {
+                throw e
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                // Liste illisible d'ici (adresse morte, pas une liste) : passée, le PC la garde pour lui.
+                Log.i(TAG, "source du PC non reprise (${o.kind}) : ${e.javaClass.simpleName}")
+            }
+            seen = o.at
+            sourcePrefs.edit().putLong("seen:$id", seen).putString("ids:$id", JSONObject(ids as Map<*, *>).toString()).apply()
+        }
+        sourcesApplied.update { it + 1 }
     }
 
     private val history = ConcurrentHashMap<String, Channel<Unit>>()

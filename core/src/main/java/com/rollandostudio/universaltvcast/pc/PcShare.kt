@@ -1,6 +1,7 @@
 package com.rollandostudio.universaltvcast.pc
 
 import android.net.Uri
+import com.rollandostudio.universaltvcast.data.IptvStore
 import com.rollandostudio.universaltvcast.data.Xtream
 import com.rollandostudio.universaltvcast.lan.LanDevice
 import com.rollandostudio.universaltvcast.lan.LanStore
@@ -42,25 +43,32 @@ internal object PcShare {
     }
 
     /** Les abonnements, et les vidéos des dossiers du réseau affichés sur l'accueil. Contient des mots de passe : jamais journalisé. */
-    fun library(accounts: List<Xtream.Account>, items: List<Videotheque.Item>, roots: List<Videotheque.Root>): JSONObject {
+    /**
+     * [lists], [pcIds], [seen] : les listes de chaînes et les dossiers partagés de ce téléphone, pour que le PC les montre
+     * et sache ce qui a été retiré ici (voir [PcSources]).
+     */
+    fun library(accounts: List<Xtream.Account>, items: List<Videotheque.Item>, roots: List<Videotheque.Root>,
+                lists: List<IptvStore.Playlist> = emptyList(), pcIds: Map<String, String> = emptyMap(), seen: Long = 0): JSONObject {
         val by = roots.associateBy { it.key }
         val hosts = JSONArray()
         val rank = HashMap<String, Int>()
         val files = JSONArray()
+        fun host(r: Videotheque.Root): Int = rank.getOrPut("${r.kind}:${r.host}:${r.port}") {
+            val s = LanStore.find(r.kind, r.host, r.port)
+            hosts.put(JSONObject().put("host", r.host).put("name", r.deviceName).apply {
+                if (r.port > 0) put("port", r.port)
+                s?.user?.let { put("user", it) }
+                s?.domain?.let { put("domain", it) }
+                s?.let(LanStore::password)?.let { put("pass", it) }
+            })
+            hosts.length() - 1
+        }
+        val shared = PcSources.roots(roots, ::host)
         for (i in items) {
             if (files.length() >= MAX_FILES) break
             val r = by[i.root] ?: continue
             if (r.kind == LanDevice.Kind.PC) continue
-            val at = rank.getOrPut("${r.kind}:${r.host}:${r.port}") {
-                val s = LanStore.find(r.kind, r.host, r.port)
-                hosts.put(JSONObject().put("host", r.host).put("name", r.deviceName).apply {
-                    if (r.port > 0) put("port", r.port)
-                    s?.user?.let { put("user", it) }
-                    s?.domain?.let { put("domain", it) }
-                    s?.let(LanStore::password)?.let { put("pass", it) }
-                })
-                hosts.length() - 1
-            }
+            val at = host(r)
             val share = r.kind == LanDevice.Kind.SHARE
             files.put(JSONObject().put("host", at)
                 .put("key", if (share) "smb:${r.device().address}/${i.ref.trim('/')}" else i.url)
@@ -70,6 +78,7 @@ internal object PcShare {
         val o = JSONObject().put("accounts", JSONArray(accounts.filter { it != Xtream.FREE }.map {
             JSONObject().put("base", it.base).put("user", it.user).put("pass", it.pass)
         })).put("hosts", hosts).put("files", files)
+            .put("lists", PcSources.lists(lists, pcIds)).put("roots", shared).put("seen", seen)
         val hash = MessageDigest.getInstance("SHA-256").digest(("1" + o).toByteArray())
         return o.put("hash", PcCrypto.b64(hash))
     }
