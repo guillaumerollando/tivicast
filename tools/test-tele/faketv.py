@@ -145,7 +145,11 @@ class H(http.server.BaseHTTPRequestHandler):
         if action == 'SetVolume': return reply(self, '<u:R xmlns:u="x"/>')
         if action == 'GetProtocolInfo': return reply(self, f'<u:R xmlns:u="x"><Source></Source><Sink>{SINKS}</Sink></u:R>')
         err(self, 401, 'Invalid Action')
-class Srv(socketserver.ThreadingMixIn, http.server.HTTPServer): daemon_threads = True; allow_reuse_address = True
+class Srv(socketserver.ThreadingMixIn, http.server.HTTPServer):
+    daemon_threads = True; allow_reuse_address = True
+    def server_bind(self):
+        # HTTPServer cherche ici le nom de la machine : plus d'une minute perdue sur le Mac de GitHub.
+        socketserver.TCPServer.server_bind(self); self.server_name, self.server_port = self.server_address[:2]
 srv = Srv(('0.0.0.0', 49152), H)
 def stats():
     while True:
