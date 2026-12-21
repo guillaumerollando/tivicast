@@ -21,6 +21,8 @@ public struct LanEntry: Sendable, Hashable, Identifiable {
     public let mime: String?
     public let duration: Double?
     public let thumb: String?
+    /// Date du fichier (`dc:date`), pour « ajoutés récemment » et l'ordre des genres.
+    public var date: Date? = nil
     public var id: String { kind.rawValue + ref }
 }
 
@@ -122,6 +124,13 @@ public enum MediaServers {
         }
     }
 
+    /// « 2024-05-17 » ou « 2024-05-17T10:00:00 » : le jour seulement, comme Android.
+    static func isoDate(_ s: String) -> Date? {
+        let f = DateFormatter()
+        f.locale = Locale(identifier: "en_US_POSIX"); f.timeZone = .current; f.dateFormat = "yyyy-MM-dd"
+        return f.date(from: String(s.prefix(10)))
+    }
+
     public static func parseDidl(_ didl: String) -> [LanEntry] {
         var out: [LanEntry] = []
         for c in Upnp.elements(didl, "container") {
@@ -156,7 +165,8 @@ public enum MediaServers {
             else { kind = nil }
             guard let kind else { continue }
             out.append(LanEntry(name: title, kind: kind, ref: Upnp.unescape(b.inner), mime: mime,
-                                duration: b.attrs["duration"].map(Dlna.parseHms).flatMap { $0 > 0 ? $0 : nil }, thumb: thumb))
+                                duration: b.attrs["duration"].map(Dlna.parseHms).flatMap { $0 > 0 ? $0 : nil }, thumb: thumb,
+                                date: Upnp.tag(it.inner, "date").flatMap(isoDate)))
         }
         return out
     }

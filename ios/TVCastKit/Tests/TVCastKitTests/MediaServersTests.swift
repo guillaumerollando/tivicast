@@ -8,7 +8,7 @@ final class MediaServersTests: XCTestCase {
         let didl = """
         <DIDL-Lite xmlns="urn:schemas-upnp-org:metadata-1-0/DIDL-Lite/" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:upnp="urn:schemas-upnp-org:metadata-1-0/upnp/">
         <container id="64$1" parentID="64" restricted="1" childCount="2"><dc:title>Films &amp; séries</dc:title><upnp:class>object.container.storageFolder</upnp:class></container>
-        <item id="64$2" parentID="64" restricted="1"><dc:title>Le Film</dc:title><upnp:class>object.item.videoItem</upnp:class>
+        <item id="64$2" parentID="64" restricted="1"><dc:title>Le Film</dc:title><dc:date>2024-05-17T10:00:00</dc:date><upnp:class>object.item.videoItem</upnp:class>
         <res protocolInfo="http-get:*:image/jpeg:*">http://nas:8200/thumb.jpg</res>
         <res protocolInfo="http-get:*:video/x-matroska:DLNA.ORG_OP=01" size="123" duration="1:52:00.000">http://nas:8200/MediaItems/2.mkv?a=1&amp;b=2</res></item>
         <item id="64$3"><dc:title>Rien</dc:title><upnp:class>object.item</upnp:class><res protocolInfo="http-get:*:application/octet-stream:*">http://nas/x.bin</res></item>
@@ -24,6 +24,9 @@ final class MediaServersTests: XCTestCase {
         XCTAssertEqual(e[1].mime, "video/x-matroska")
         XCTAssertEqual(e[1].duration, 6720)
         XCTAssertEqual(e[1].thumb, "http://nas:8200/thumb.jpg")
+        let day = Calendar.current.dateComponents([.year, .month, .day], from: e[1].date ?? .distantPast)
+        XCTAssertEqual([day.year, day.month, day.day], [2024, 5, 17])
+        XCTAssertNil(e[0].date)
     }
 
     func testFakeNas() async throws {
