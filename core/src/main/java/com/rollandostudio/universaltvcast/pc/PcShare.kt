@@ -48,22 +48,26 @@ internal object PcShare {
      * et sache ce qui a été retiré ici (voir [PcSources]).
      */
     fun library(accounts: List<Xtream.Account>, items: List<Videotheque.Item>, roots: List<Videotheque.Root>,
-                lists: List<IptvStore.Playlist> = emptyList(), pcIds: Map<String, String> = emptyMap(), seen: Long = 0): JSONObject {
+                lists: List<IptvStore.Playlist> = emptyList(), pcIds: Map<String, String> = emptyMap(), seen: Long = 0,
+                folders: List<LanStore.Folder> = emptyList(), home: JSONObject? = null): JSONObject {
         val by = roots.associateBy { it.key }
         val hosts = JSONArray()
         val rank = HashMap<String, Int>()
         val files = JSONArray()
-        fun host(r: Videotheque.Root): Int = rank.getOrPut("${r.kind}:${r.host}:${r.port}") {
-            val s = LanStore.find(r.kind, r.host, r.port)
-            hosts.put(JSONObject().put("host", r.host).put("name", r.deviceName).apply {
-                if (r.port > 0) put("port", r.port)
+        fun host(kind: LanDevice.Kind, host: String, port: Int, name: String): Int = rank.getOrPut("$kind:$host:$port") {
+            val s = LanStore.find(kind, host, port)
+            hosts.put(JSONObject().put("host", host).put("name", name).apply {
+                if (port > 0) put("port", port)
                 s?.user?.let { put("user", it) }
                 s?.domain?.let { put("domain", it) }
                 s?.let(LanStore::password)?.let { put("pass", it) }
             })
             hosts.length() - 1
         }
+        fun host(r: Videotheque.Root): Int = host(r.kind, r.host, r.port, r.deviceName)
         val shared = PcSources.roots(roots, ::host)
+        // Les dossiers favoris de l'accueil s'ouvrent aussi sur le PC : il lui faut leur appareil et son compte.
+        folders.filter { it.kind == LanDevice.Kind.SHARE }.forEach { host(it.kind, it.host, it.port, it.deviceName) }
         for (i in items) {
             if (files.length() >= MAX_FILES) break
             val r = by[i.root] ?: continue
@@ -79,6 +83,7 @@ internal object PcShare {
             JSONObject().put("base", it.base).put("user", it.user).put("pass", it.pass)
         })).put("hosts", hosts).put("files", files)
             .put("lists", PcSources.lists(lists, pcIds)).put("roots", shared).put("seen", seen)
+            .apply { home?.let { put("home", it) } }
         val hash = MessageDigest.getInstance("SHA-256").digest(("1" + o).toByteArray())
         return o.put("hash", PcCrypto.b64(hash))
     }

@@ -4,10 +4,13 @@ import android.content.Context
 import android.net.Uri
 import android.os.Build
 import android.util.Log
+import com.rollandostudio.universaltvcast.cast.Ambiance
 import com.rollandostudio.universaltvcast.cast.SubSource
 import com.rollandostudio.universaltvcast.data.IptvStore
 import com.rollandostudio.universaltvcast.data.Library
 import com.rollandostudio.universaltvcast.data.Profiles
+import com.rollandostudio.universaltvcast.data.orderedFavorites
+import com.rollandostudio.universaltvcast.data.siteItems
 import com.rollandostudio.universaltvcast.lan.LanDevice
 import com.rollandostudio.universaltvcast.lan.LanEntry
 import com.rollandostudio.universaltvcast.lan.LanStore
@@ -224,7 +227,7 @@ object Pc {
         LanStore.folders.value.filter { it.kind == LanDevice.Kind.PC && it.host == id }.forEach { LanStore.toggleFolder(it.device(), it.ref, it.title) }
         catalogs.remove(id); file(id).delete()
         setOwn(id, false)
-        sourcePrefs.edit().remove("seen:$id").remove("ids:$id").apply()
+        sourcePrefs.edit().remove("seen:$id").remove("ids:$id").remove("home:$id").apply()
         _status.update { it - id }
     }
 
@@ -374,6 +377,7 @@ object Pc {
                             "sharing_resumed" -> { set(id, Status.ONLINE); refresh(id); feed?.cancel(); feed = launch { give(id) } }
                             "history_changed" -> history[id]?.trySend(Unit)
                             "sources_changed" -> sourcesTick[id]?.trySend(Unit)
+                            "home_changed" -> homeTick[id]?.trySend(Unit)
                             "cast_changed" -> PcRemote.changed(id)
                             "device_removed" -> throw PcError(PcError.REMOVED)
                             "pc_stopping", "pc_sleeping" -> Unit // la liaison va se fermer : on verra bien s'il revient
@@ -439,6 +443,7 @@ object Pc {
         launch { giveLibrary(id) }
         launch { shareHistory(id) }
         launch { takeSources(id) }
+        launch { takeHome(id) }
         launch { PcRemote.watch(id) } // ce que le PC passe sur une télé
         Unit
     }
@@ -449,13 +454,17 @@ object Pc {
      */
     private suspend fun giveLibrary(id: String) {
         if (!isOwn(id)) return
-        combine(IptvStore.lists, Videotheque.items, Videotheque.roots, Profiles.isKid, sourcesApplied) { lists, items, roots, kid, _ -> if (kid) null else Triple(lists, items, roots) }
+        // Les favoris de l'accueil partent avec : un changement de l'un d'eux suffit à renvoyer.
+        val favs = combine(LanStore.folders, Library.favChannels, Library.bookmarks, Ambiance.presets, Library.favOrder) { a, b, c, d, e -> listOf(a, b, c, d, e) }
+        val applied = combine(sourcesApplied, homeApplied, favs) { a, b, c -> Triple(a, b, c) }
+        combine(IptvStore.lists, Videotheque.items, Videotheque.roots, Profiles.isKid, applied) { lists, items, roots, kid, _ -> if (kid) null else Triple(lists, items, roots) }
             .collectLatest { now ->
                 val (lists, items, roots) = now ?: return@collectLatest
                 delay(2500) // l'inventaire d'un NAS arrive par morceaux
                 try {
                     val o = PcShare.library(com.rollandostudio.universaltvcast.data.Xtream.accounts(lists, false), Videotheque.visible(items, roots), roots,
-                        lists, pcIds(id), sourcesSeen(id))
+                        lists, pcIds(id), sourcesSeen(id), LanStore.folders.value,
+                        homeReport(id).takeIf { Profiles.key("") == "" }) // seulement le profil principal, comme l'historique
                     if (ask(id, "GET", "/v1/library").optString("hash") == o.getString("hash")) return@collectLatest
                     ask(id, "PUT", "/v1/library", o, wait = 60_000)
                     Log.i(TAG, "sources données au PC : ${o.getJSONArray("files").length()} vidéos")
@@ -546,6 +555,87 @@ object Pc {
             sourcePrefs.edit().putLong("seen:$id", seen).putString("ids:$id", JSONObject(ids as Map<*, *>).toString()).apply()
         }
         sourcesApplied.update { it + 1 }
+    }
+
+    // ------------------------------------------------------------------ favoris de l'accueil
+
+    private val homeTick = ConcurrentHashMap<String, Channel<Unit>>()
+    private val homeApplied = MutableStateFlow(0)
+    private fun homeSeen(id: String) = sourcePrefs.getLong("home:$id", 0)
+
+    /** Les favoris de l'accueil dans leur ordre, tels que le PC les reçoit. */
+    private fun homeReport(id: String): JSONObject {
+        val folders = LanStore.folders.value
+        val channels = Library.favChannels.value
+        val sites = siteItems(Library.bookmarks.value)
+        val presets = Ambiance.presets.value
+        val keys = orderedFavorites(folders, channels, sites, presets, Library.favOrder.value).map { it.first }
+        return PcHome.report(folders, channels, sites.map { PcHome.Site(it.id, it.url, it.title) },
+            presets.map { PcHome.Preset(it.id, it.name, it.icon, it.color) }, keys, homeSeen(id))
+    }
+
+    /** Les favoris changés sur le PC (ordre, nom, icône, couleur, sites ajoutés, retraits), refaits ici. */
+    private suspend fun takeHome(id: String) = coroutineScope {
+        if (!isOwn(id)) return@coroutineScope
+        val tick = Channel<Unit>(Channel.CONFLATED).also { homeTick[id] = it }
+        tick.trySend(Unit)
+        for (x in tick) {
+            if (Profiles.isKid.value || Profiles.key("") != "") continue
+            try { applyHome(id) } catch (e: PcError) {
+                Log.i(TAG, "favoris du PC non repris : ${e.code}")
+                if (e.code != PcError.UNREACHABLE) return@coroutineScope // programme du PC d'avant les favoris
+            }
+        }
+    }
+
+    private suspend fun applyHome(id: String) {
+        val orders = PcHome.parse(ask(id, "GET", "/v1/home"))
+        val first = homeSeen(id) == 0L
+        var seen = homeSeen(id)
+        for (o in orders.filter { it.at > seen }) {
+            try { applyHome(o, first) } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.i(TAG, "favori du PC non repris (${o.kind}) : ${e.javaClass.simpleName}")
+            }
+            seen = o.at
+            sourcePrefs.edit().putLong("home:$id", seen).apply()
+        }
+        homeApplied.update { it + 1 }
+    }
+
+    /** Un ordre du PC. [first] : premier passage, ses retraits d'avant la liaison ne concernent pas ce téléphone. */
+    private fun applyHome(o: PcHome.Order, first: Boolean) {
+        val key = o.key.orEmpty()
+        fun site() = Library.bookmarks.value.firstOrNull { !it.isSeries && ("s:" + it.key == key || it.url == o.url) }
+        when (o.kind) {
+            "order" -> {
+                val mine = orderedFavorites(LanStore.folders.value, Library.favChannels.value, siteItems(Library.bookmarks.value),
+                    Ambiance.presets.value, Library.favOrder.value).map { it.first }
+                Library.setFavOrder(PcHome.merge(o.keys, mine))
+            }
+            "style" -> {
+                val st = o.style ?: PcHome.Style(null, null, null)
+                when (key.substringBefore(':')) {
+                    "f" -> LanStore.folders.value.firstOrNull { "f:" + it.key == key }?.let { LanStore.customizeFolder(it.key, st.name, st.icon, PcHome.argb(st.color)) }
+                    "a" -> Ambiance.presets.value.firstOrNull { "a:" + it.id == key }?.let { Ambiance.customizePreset(it.id, st.name.orEmpty(), st.icon, PcHome.argb(st.color)) }
+                    "c" -> st.name?.let { Library.renameFavChannel(key.substring(2), it) } // le nom d'origine n'est plus connu
+                    "s" -> site()?.let { Library.renameBookmark(it, st.name.orEmpty()) }
+                }
+            }
+            "remove" -> if (!first) when (key.substringBefore(':')) {
+                "f" -> LanStore.folders.value.firstOrNull { "f:" + it.key == key }?.let { LanStore.toggleFolder(it.device(), it.ref, it.title) }
+                "c" -> Library.favChannels.value.firstOrNull { "c:" + it.url == key }?.let { Library.toggleFavChannel(it) }
+                "s" -> site()?.let { Library.removeBookmark(it) }
+                "a" -> Ambiance.presets.value.firstOrNull { "a:" + it.id == key }?.let { Ambiance.deletePreset(it) }
+            }
+            "site" -> {
+                val url = o.url ?: return
+                val b = site()
+                if (b == null) Library.toggleBookmark(o.name ?: url, url)
+                else if (!o.name.isNullOrBlank() && siteItems(listOf(b)).firstOrNull()?.title != o.name) Library.renameBookmark(b, o.name)
+            }
+        }
     }
 
     private val history = ConcurrentHashMap<String, Channel<Unit>>()
