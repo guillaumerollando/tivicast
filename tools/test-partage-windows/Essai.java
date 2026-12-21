@@ -4,7 +4,7 @@ import jcifs.config.PropertyConfiguration;
 import jcifs.context.BaseContext;
 import jcifs.smb.*;
 
-/** Connexion d'essai à un partage : titre, hôte, identifiant (« - » : invité), mot de passe, partage (« - » : la liste), puis réglages clé=valeur. */
+/** Connexion d'essai à un partage : titre, hôte, identifiant (« - » : invité), mot de passe, partage (« - » ou « * » : la liste), puis réglages clé=valeur. */
 public class Essai {
     public static void main(String[] a) throws Exception {
         Properties p = new Properties();
@@ -20,7 +20,13 @@ public class Essai {
         long t = System.currentTimeMillis();
         StringBuilder r = new StringBuilder();
         try {
-            for (SmbFile f : new SmbFile("smb://" + a[1] + "/" + (a[4].equals("-") ? "" : a[4] + "/"), c).listFiles()) r.append(f.getName()).append(' ');
+            // « * » : la liste comme l'affichait l'appli jusqu'à la 1.1.1 (type demandé à chaque partage) ; « - » : comme maintenant.
+            boolean root = a[4].equals("-") || a[4].equals("*");
+            for (SmbFile f : new SmbFile("smb://" + a[1] + "/" + (root ? "" : a[4] + "/"), c).listFiles()) {
+                if (root && (a[4].equals("*") ? f.getType() : f.getLocator().getType()) != SmbFile.TYPE_SHARE) continue;
+                if (root && f.getName().endsWith("$/")) continue;
+                r.append(f.getName()).append(' ');
+            }
             r.insert(0, "OK    ");
         } catch (Throwable e) {
             r = new StringBuilder("ECHEC ");
