@@ -137,12 +137,15 @@ final class Videotheque: ObservableObject {
     /// Met l'inventaire à jour : au plus toutes les 6 heures, sauf [force] (dossier ajouté, « Actualiser »).
     func refresh(force: Bool = false) {
         guard !scanning else { return }
-        if !force && Date().timeIntervalSince1970 - d.double(forKey: "vt_scanned_at") < 6 * 3600 { return }
         let active = roots.filter(\.on)
         guard !active.isEmpty else { return }
+        // Un dossier dont on n'a rien (jamais lu jusqu'au bout, inventaire perdu) n'attend pas les 6 heures.
+        let missing = active.contains { r in !items.contains { $0.root == r.key } }
+        if !force && !missing && Date().timeIntervalSince1970 - d.double(forKey: "vt_scanned_at") < 6 * 3600 { return }
         scanning = true
         Task {
             let old = Dictionary(items.map { ($0.url, $0) }, uniquingKeysWith: { a, _ in a })
+            var reached = false
             var next = items.filter { i in !active.contains { $0.key == i.root } && roots.contains { $0.key == i.root } }
             for root in active {
                 guard let found = try? await Self.walk(root) else {
@@ -150,6 +153,7 @@ final class Videotheque: ObservableObject {
                     next += items.filter { $0.root == root.key }
                     continue
                 }
+                reached = true
                 next += found.map { f in
                     guard var o = old[f.url] else { return f }
                     o.date = f.date
@@ -160,10 +164,13 @@ final class Videotheque: ObservableObject {
                 }
             }
             items = next
-            await enrich()
-            await ensureAges()
-            d.set(Date().timeIntervalSince1970, forKey: "vt_scanned_at")
+            // Gardé dès maintenant : quitter l'appli pendant la recherche des affiches ne perd pas l'inventaire.
             writeItems()
+            await enrich()
+            writeItems()
+            await ensureAges()
+            // Aucun appareil joignable : ce n'est pas un inventaire, on réessaiera à la prochaine ouverture.
+            if reached { d.set(Date().timeIntervalSince1970, forKey: "vt_scanned_at") }
             scanning = false
         }
     }
@@ -383,11 +390,15 @@ final class Videotheque: ObservableObject {
     /// Un profil enfant vient d'être ajouté : les âges, en arrière-plan.
     func refreshAges() { Task { await ensureAges() } }
 
+    private static let writer = DispatchQueue(label: "videotheque.write", qos: .utility)
+
     private func writeItems() {
         let list = items
         let f = file
-        DispatchQueue.global(qos: .utility).async {
-            if let data = try? JSONEncoder().encode(list) { try? data.write(to: f, options: .atomic) }
+        // Une file à elle : deux écritures rapprochées restent dans l'ordre.
+        Self.writer.async {
+            do { try JSONEncoder().encode(list).write(to: f, options: .atomic) }
+            catch { NSLog("vidéothèque non enregistrée : \(error)") }
         }
     }
 

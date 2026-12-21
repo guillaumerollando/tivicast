@@ -75,7 +75,8 @@ struct LanMedia: Hashable {
 
     /// Ce que lit le contrôleur. Une image prise sur un partage (smb://) ne passe pas : la télé ne saurait pas la lire.
     var item: MediaItem {
-        let img = [poster, backdrop].compactMap { $0 }.first { $0.hasPrefix("http") }
+        // L'image large d'abord, comme Android : l'écran Lecture et « Reprendre » sont des cadres 16:9.
+        let img = [backdrop, poster].compactMap { $0 }.first { $0.hasPrefix("http") }
         return MediaItem(url: url, title: title, image: img, mime: mime, startAt: startSec)
     }
 }
