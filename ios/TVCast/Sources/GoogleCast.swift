@@ -53,9 +53,9 @@ final class GoogleCastControl: NSObject, GCKDiscoveryManagerListener, GCKSession
             b.contentType = mime
             b.streamType = live ? .live : .buffered
             b.metadata = meta
-            if let subtitle {
-                b.mediaTracks = [GCKMediaTrack(identifier: 1, contentIdentifier: subtitle, contentType: "text/vtt", type: .text,
-                                               textSubtype: .subtitles, name: tr("subs_title"), languageCode: nil, customData: nil)]
+            if let subtitle, let track = GCKMediaTrack(identifier: 1, contentIdentifier: subtitle, contentType: "text/vtt", type: .text,
+                                                       textSubtype: .subtitles, name: tr("subs_title"), languageCode: nil, customData: nil) {
+                b.mediaTracks = [track]
             }
             return b.build()
         }()
