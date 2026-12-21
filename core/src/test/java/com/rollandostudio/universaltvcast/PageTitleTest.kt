@@ -28,6 +28,8 @@ class PageTitleTest {
         assertEquals("Mon Anime – Épisode 12", PageTitle.clean("Mon Anime – Épisode 12", "10.0.2.2"))
     }
 
+    @Test fun ardTitle() = assertEquals("Tatort – Stille Nacht", PageTitle.display("Tatort - Stille Nacht - hier anschauen", "www.ardmediathek.de"))
+
     @Test fun plexTitles() {
         fun t(s: String) = PageTitle.clean(s, "watch.plex.tv")
         assertEquals("Rashōmon (1950)", t("Regardez Rashōmon (1950), film complet, gratuitement sur Plex - Plex"))

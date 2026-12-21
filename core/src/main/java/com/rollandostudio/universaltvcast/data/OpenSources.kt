@@ -32,6 +32,8 @@ object OpenSources {
         PEERTUBE, ARCHIVE,
         ARTE(FreeServices.Service("Arte", 234, "arte.tv", ads = false, setOf("FR", "DE", "AT", "CH", "BE", "LU", "MC", "ES", "IT", "PL", "GB")) { FreeServices.artePage(it) }),
         PLEX(FreeServices.Service("Plex", 538, "plex.tv", ads = true, FreeServices.PLEX_COUNTRIES) { FreeServices.plexPage(it) }),
+        ARD(FreeServices.Service("ARD Mediathek", 219, "ardmediathek.de", ads = false, setOf("DE")) { "https://www.ardmediathek.de/suche/" + Http.enc(it.name, pathSafe = true) }),
+        ZDF(FreeServices.Service("ZDF", 537, "zdf.de", ads = false, setOf("DE", "AT", "CH")) { "https://www.zdf.de/suche?q=" + Http.enc(it.name) }),
     }
 
     private var prefs: android.content.SharedPreferences? = null
