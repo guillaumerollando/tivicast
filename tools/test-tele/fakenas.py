@@ -64,18 +64,18 @@ if os.environ.get("FAKE_STORE"):
     FILMS = list(STORE_DUR)
     SERIES = {}
 # FAKE_STORE=affiches (captures de l'App Store) : plus de films libres, dont des classiques du domaine public, du plus récemment
-# ajouté au plus ancien. L'ordre est choisi pour que les premières affiches de chaque rangée (ajoutés récemment, films,
-# animation) soient toutes différentes, dans les 7 langues. Leurs affiches, libres aussi, sont servies d'ici (affiches/).
+# ajouté au plus ancien. L'ordre est choisi (genres TMDB) pour que les premières affiches de chaque rangée (ajoutés
+# récemment, films, animation, drame, comédie) soient toutes différentes, dans les 7 langues.
+# Leurs affiches, libres aussi, sont servies d'ici (affiches/).
 if os.environ.get("FAKE_STORE") == "affiches":
-    FILMS = ["The Lost World (1925)", "His Girl Friday (1940)", "White Zombie (1932)",
-             "The Stranger (1946)", "Sita Sings the Blues (2008)", "Wing It! (2023)",
-             "Sprite Fright (2021)", "Sintel (2010)", "Coffee Run (2020)",
-             "Cosmos Laundromat (2015)", "Tears of Steel (2012)", "The Phantom of the Opera (1925)",
-             "The Most Dangerous Game (1932)", "Night of the Living Dead (1968)", "Carnival of Souls (1962)",
-             "The General (1926)", "Meet John Doe (1941)", "A Star Is Born (1937)",
-             "The Hitch-Hiker (1953)", "Cyrano de Bergerac (1950)", "Please Murder Me! (1956)",
-             "Caminandes Llamigos (2016)", "Glass Half (2015)", "Elephants Dream (2006)",
-             "Big Buck Bunny (2008)", "Agent 327 Operation Barbershop (2017)", "Abraham Lincoln (1930)"]
+    FILMS = ["The Stranger (1946)", "The Most Dangerous Game (1932)", "Please Murder Me! (1956)",
+             "White Zombie (1932)", "Cosmos Laundromat (2015)", "Elephants Dream (2006)", "His Girl Friday (1940)",
+             "Coffee Run (2020)", "Sintel (2010)", "The Hitch-Hiker (1953)", "Sita Sings the Blues (2008)",
+             "Wing It! (2023)", "Sprite Fright (2021)", "The Lost World (1925)", "Carnival of Souls (1962)",
+             "Cyrano de Bergerac (1950)", "The General (1926)", "Night of the Living Dead (1968)",
+             "Meet John Doe (1941)", "Big Buck Bunny (2008)", "Caminandes Llamigos (2016)",
+             "Agent 327 Operation Barbershop (2017)", "Tears of Steel (2012)", "A Star Is Born (1937)",
+             "The Phantom of the Opera (1925)", "Abraham Lincoln (1930)", "Glass Half (2015)"]
 PERSO = ["Vacances Bretagne 2023", "Anniversaire de Léa", "Mariage Julie et Tom", "Spectacle de fin d'année", "Rando dans les Alpes"]
 if os.environ.get("FAKE_STORE"):
     PERSO = []
