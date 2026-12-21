@@ -40,6 +40,7 @@ import com.rollandostudio.universaltvcast.lan.LanDevice
 import com.rollandostudio.universaltvcast.lan.LanStore
 import com.rollandostudio.universaltvcast.lan.MediaServers
 import com.rollandostudio.universaltvcast.lan.Smb
+import com.rollandostudio.universaltvcast.pc.Pc
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -131,7 +132,10 @@ internal fun AddDialog(onDismiss: () -> Unit, onFound: (LanDevice) -> Unit) {
                 // Port donné : serveur multimédia d'abord (8200, 9000…), sinon dossiers partagés. Sans port : partage d'abord.
                 val dlna = { runCatching { MediaServers.probe(host, port.takeIf { it > 0 }) }.getOrNull() }
                 val smb = { if (Lan.portOpen(host, if (port > 0) port else 445, 1500)) LanDevice(LanDevice.Kind.SHARE, name, host, port, share = share) else null }
-                if (port > 0 && share == null) dlna() ?: smb() else smb() ?: dlna()
+                // Le programme Tivicast de l'ordinateur d'abord : rien à régler, pas de mot de passe.
+                val pc = if (share == null) Pc.probe(host, if (port > 0) port else 47632) else null
+                if (pc != null) LanDevice(LanDevice.Kind.PC, pc.name, pc.id)
+                else if (port > 0 && share == null) dlna() ?: smb() else smb() ?: dlna()
             }
             busy = false
             if (d != null) onFound(d) else failed = true

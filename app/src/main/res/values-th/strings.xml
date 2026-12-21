@@ -530,6 +530,12 @@
     <string name="crop_title">จัดกรอบรูปภาพ</string>
     <string name="crop_hint">ลากและบีบนิ้ว: กรอบแสดงสิ่งที่ทีวีจะแสดง</string>
     <string name="backup_done_downloads">บันทึกข้อมูลสำรองไว้ในดาวน์โหลดแล้ว</string>
+    <string name="pc_app">Tivicast บนคอมพิวเตอร์นี้</string>
+    <string name="pc_to_link">แตะเพื่อจับคู่</string>
+    <string name="pc_link_how">บนคอมพิวเตอร์ เปิด Tivicast แล้วเลือกจับคู่โทรศัพท์ สแกนคิวอาร์โค้ดด้วยกล้องโทรศัพท์ หรือพิมพ์รหัสที่แสดงข้าง ๆ ที่นี่</string>
+    <string name="pc_link_ask">คุณจะเห็นวิดีโอของคอมพิวเตอร์ที่นี่และเล่นบนทีวีได้ ทุกอย่างอยู่ในเครือข่ายบ้านเท่านั้น</string>
+    <string name="pc_link_code">รหัสที่แสดงบนคอมพิวเตอร์</string>
+    <string name="pc_link_do">จับคู่</string>
     <plurals name="browser_found">
         <item quantity="other">%d วิดีโอ</item>
     </plurals>

@@ -21,5 +21,10 @@
             android:name="com.rollandostudio.universaltvcast.lan.SmbProvider"
             android:authorities="${applicationId}.smb"
             android:exported="false" />
+        <!-- Vidéos d'un ordinateur relié (programme Tivicast pour PC), de la même façon (privé à l'appli). -->
+        <provider
+            android:name="com.rollandostudio.universaltvcast.pc.PcProvider"
+            android:authorities="${applicationId}.pc"
+            android:exported="false" />
     </application>
 </manifest>

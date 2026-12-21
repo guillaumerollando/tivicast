@@ -530,6 +530,12 @@
     <string name="crop_title">अपनी फ़ोटो फ़्रेम करें</string>
     <string name="crop_hint">खींचें और पिंच करें: फ़्रेम दिखाता है कि टीवी पर क्या दिखेगा।</string>
     <string name="backup_done_downloads">बैकअप डाउनलोड में सहेजा गया</string>
+    <string name="pc_app">इस कंप्यूटर पर Tivicast</string>
+    <string name="pc_to_link">जोड़ने के लिए टैप करें</string>
+    <string name="pc_link_how">कंप्यूटर पर Tivicast खोलें और फ़ोन जोड़ने का विकल्प चुनें। फ़ोन के कैमरे से QR कोड स्कैन करें, या उसके पास दिखा कोड यहाँ लिखें।</string>
+    <string name="pc_link_ask">आपको इसके वीडियो यहाँ दिखेंगे और आप उन्हें टीवी पर चला सकेंगे। सब कुछ घर के नेटवर्क में ही रहता है।</string>
+    <string name="pc_link_code">कंप्यूटर पर दिखा कोड</string>
+    <string name="pc_link_do">जोड़ें</string>
     <plurals name="browser_found">
         <item quantity="one">%d वीडियो</item>
         <item quantity="other">%d वीडियो</item>

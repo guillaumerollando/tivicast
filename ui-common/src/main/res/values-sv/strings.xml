@@ -118,6 +118,15 @@
     <string name="profile_explain">Varje profil har sin egen ”Fortsätt” och sina sedda titlar. En barnprofil visar bara filmer och serier för sin ålder.</string>
     <string name="profile_kid_until">Barn · upp till %1$d år</string>
     <string name="profile_kid_sub">Bara filmer och serier för sin ålder, utan kanaler och tjänster</string>
+    <string name="pc_online">Ansluten</string>
+    <string name="pc_connecting">Ansluter…</string>
+    <string name="pc_off">Avstängd eller i viloläge</string>
+    <string name="pc_paused">Delningen är pausad</string>
+    <string name="pc_link_title">Länka ”%1$s”</string>
+    <string name="pc_link_ok">”%1$s” är länkad: filmerna dyker upp på startskärmen.</string>
+    <string name="pc_computers">Datorer</string>
+    <string name="pc_none_tv">Ingen dator hittades. Installera Tivicast på datorn eller länka den från telefonen: tv:n får också åtkomst.</string>
+    <string name="pc_link_how_tv">Öppna Tivicast på datorn, välj att länka en telefon och skriv här koden som visas bredvid QR-koden.</string>
     <plurals name="lan_episodes">
         <item quantity="one">%d avsnitt</item>
         <item quantity="other">%d avsnitt</item>

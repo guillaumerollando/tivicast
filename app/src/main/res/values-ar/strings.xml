@@ -530,6 +530,12 @@
     <string name="crop_title">اضبط إطار صورتك</string>
     <string name="crop_hint">اسحب وقرّب بإصبعين: الإطار يُظهر ما سيعرضه التلفاز.</string>
     <string name="backup_done_downloads">حُفظت النسخة الاحتياطية في التنزيلات</string>
+    <string name="pc_app">Tivicast على هذا الكمبيوتر</string>
+    <string name="pc_to_link">اضغط للربط</string>
+    <string name="pc_link_how">على الكمبيوتر، افتح Tivicast واختر ربط هاتف. امسح رمز QR بكاميرا الهاتف، أو اكتب هنا الرمز الظاهر بجانبه.</string>
+    <string name="pc_link_ask">سترى مقاطع الفيديو الخاصة به هنا ويمكنك تشغيلها على التلفاز. كل شيء يبقى داخل شبكة المنزل.</string>
+    <string name="pc_link_code">الرمز الظاهر على الكمبيوتر</string>
+    <string name="pc_link_do">ربط</string>
     <plurals name="browser_found">
         <item quantity="zero">%d فيديو</item>
         <item quantity="one">%d فيديو</item>

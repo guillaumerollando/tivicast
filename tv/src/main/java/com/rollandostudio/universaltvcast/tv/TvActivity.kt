@@ -52,6 +52,21 @@ class TvActivity : ComponentActivity() {
         }
     }
 
+    override fun onStart() {
+        super.onStart()
+        // Ordinateurs reliés (programme Tivicast) : leurs vidéos restent à jour tant que l'appli est à l'écran.
+        com.rollandostudio.universaltvcast.pc.Pc.live(true)
+        // Débogage : `--es addpc 10.0.2.2:47632`, un ordinateur donné par son adresse.
+        if (applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE != 0) intent?.getStringExtra("addpc")?.let { a ->
+            lifecycleScope.launch { com.rollandostudio.universaltvcast.pc.Pc.probe(a.substringBefore(':'), a.substringAfter(':').toInt()) }
+        }
+    }
+
+    override fun onStop() {
+        super.onStop()
+        com.rollandostudio.universaltvcast.pc.Pc.live(false)
+    }
+
     override fun onResume() {
         super.onResume()
         // Vidéothèque du réseau (films et séries du NAS) : la télé fait son propre inventaire, comme le téléphone (au
@@ -125,6 +140,7 @@ fun TvApp() {
                 is Screen.Detail -> WithMenu(s.from) { DetailScreen(s) }
                 Screen.Settings -> WithMenu(s) { SettingsScreen() }
                 Screen.Link -> PairScreen()
+                is Screen.LinkPc -> PcPairScreen(s.pc)
                 is Screen.Folder -> WithMenu(Screen.Home) { FolderScreen(s) }
                 Screen.Player -> PlayerScreen()
                 Screen.AmbiancePlay -> AmbiancePlayScreen()

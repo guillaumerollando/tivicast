@@ -259,6 +259,12 @@
     <string name="net_login_denied">Conta aceita, mas ela não tem permissão para abrir esta pasta.</string>
     <string name="net_empty_folder">Nenhum vídeo, música ou foto aqui.</string>
     <string name="net_error">Não foi possível abrir esta pasta. O aparelho ainda está ligado?</string>
+    <string name="pc_app">Tivicast neste computador</string>
+    <string name="pc_to_link">Toque para vincular</string>
+    <string name="pc_link_how">No computador, abra o Tivicast e escolha vincular um telefone. Escaneie o QR code com a câmera do telefone ou digite aqui o código ao lado.</string>
+    <string name="pc_link_ask">Você verá os vídeos dele aqui e poderá reproduzi-los na TV. Tudo fica na rede de casa.</string>
+    <string name="pc_link_code">Código exibido no computador</string>
+    <string name="pc_link_do">Vincular</string>
     <string name="net_pc_title">O mais fácil: Tivicast no seu computador</string>
     <string name="net_pc_body">Instale, escolha suas pastas e seus vídeos aparecem aqui. Sem senha, sem compartilhamento para configurar. Grátis, para Windows e Linux.</string>
     <string name="net_pc_open">No seu computador, abra:</string>

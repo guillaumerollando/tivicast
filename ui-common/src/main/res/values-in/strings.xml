@@ -118,6 +118,15 @@
     <string name="profile_explain">Setiap profil punya “Lanjutkan” dan daftar tontonan sendiri. Profil anak hanya menampilkan film dan serial sesuai usianya.</string>
     <string name="profile_kid_until">Anak · hingga %1$d tahun</string>
     <string name="profile_kid_sub">Hanya film dan serial sesuai usianya, tanpa saluran atau layanan</string>
+    <string name="pc_online">Terhubung</string>
+    <string name="pc_connecting">Menghubungkan…</string>
+    <string name="pc_off">Mati atau tidur</string>
+    <string name="pc_paused">Berbagi dijeda</string>
+    <string name="pc_link_title">Tautkan “%1$s”</string>
+    <string name="pc_link_ok">“%1$s” tertaut: filmnya muncul di layar utama.</string>
+    <string name="pc_computers">Komputer</string>
+    <string name="pc_none_tv">Komputer tidak ditemukan. Pasang Tivicast di komputer, atau tautkan dari ponsel: TV juga mendapat akses.</string>
+    <string name="pc_link_how_tv">Di komputer, buka Tivicast, pilih menautkan ponsel, lalu ketik di sini kode di sebelah kode QR.</string>
     <plurals name="lan_episodes">
         <item quantity="other">%d episode</item>
     </plurals>

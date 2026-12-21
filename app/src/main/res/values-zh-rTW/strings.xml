@@ -530,6 +530,12 @@
     <string name="crop_title">裁剪相片</string>
     <string name="crop_hint">拖曳並雙指縮放：框內即電視顯示的內容。</string>
     <string name="backup_done_downloads">備份已儲存到「下載」</string>
+    <string name="pc_app">這台電腦上的 Tivicast</string>
+    <string name="pc_to_link">輕觸以連結</string>
+    <string name="pc_link_how">在電腦上開啟 Tivicast，選擇連結手機。用手機相機掃描 QR 碼，或在此輸入旁邊顯示的代碼。</string>
+    <string name="pc_link_ask">你會在這裡看到電腦裡的影片，並可在電視上播放。一切都只在家用網路內。</string>
+    <string name="pc_link_code">電腦上顯示的代碼</string>
+    <string name="pc_link_do">連結</string>
     <plurals name="browser_found">
         <item quantity="other">%d 部影片</item>
     </plurals>

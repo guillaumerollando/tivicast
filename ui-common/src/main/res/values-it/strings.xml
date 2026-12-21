@@ -84,6 +84,15 @@
     <string name="skip_intro">Salta intro</string>
     <string name="skip_recap">Salta riassunto</string>
     <string name="skip_credits">Salta titoli di coda</string>
+    <string name="pc_online">Connesso</string>
+    <string name="pc_connecting">Connessione…</string>
+    <string name="pc_off">Spento o in standby</string>
+    <string name="pc_paused">Condivisione in pausa</string>
+    <string name="pc_link_title">Collega “%1$s”</string>
+    <string name="pc_link_ok">“%1$s” è collegato: i suoi film arrivano nella schermata iniziale.</string>
+    <string name="pc_computers">Computer</string>
+    <string name="pc_none_tv">Nessun computer trovato. Installa Tivicast sul computer o collegalo dal telefono: anche la TV avrà accesso.</string>
+    <string name="pc_link_how_tv">Sul computer, apri Tivicast e scegli di collegare un telefono, poi scrivi qui il codice accanto al QR.</string>
     <string name="home_resume">Riprendi</string>
     <string name="subs_none">Nessuno</string>
     <string name="settings_title">Impostazioni</string>

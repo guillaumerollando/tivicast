@@ -780,6 +780,11 @@ class ProxyServer(private val ctx: Context) {
         return if (patches.isEmpty()) out else PatchStream(out, from, patches)
     }
 
+    /** Ce fichier est-il un MKV dont la déclaration Dolby Vision serait à masquer pour une télé DLNA ? */
+    fun hidesDolbyVision(uri: Uri, type: String): Boolean = type.contains("matroska", true) && runCatching {
+        ctx.contentResolver.openInputStream(uri)!!.use { MkvProbe.dolbyVisionMask(Io.readUpTo(it, MkvProbe.HEAD_BYTES)).any() }
+    }.getOrDefault(false)
+
     /** Écrit en remplaçant, aux positions données du fichier, les octets par d'autres de même longueur. */
     private class PatchStream(private val inner: OutputStream, private var pos: Long,
                               private val patches: List<Pair<Long, ByteArray>>) : OutputStream() {

@@ -2,6 +2,7 @@ package com.rollandostudio.universaltvcast.lan
 
 import com.rollandostudio.universaltvcast.cast.Media
 import com.rollandostudio.universaltvcast.data.Details
+import com.rollandostudio.universaltvcast.pc.Pc
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -13,7 +14,11 @@ import kotlinx.coroutines.withContext
 object LanBrowser {
     /** Adresse de lecture d'une vidéo (celle que l'historique et « vu » retiennent). */
     fun playUrl(e: LanEntry, device: LanDevice? = e.device): String =
-        if (device?.kind == LanDevice.Kind.SHARE) Smb.contentUri(device, e.ref).toString() else e.ref
+        when (device?.kind) {
+            LanDevice.Kind.SHARE -> Smb.contentUri(device, e.ref).toString()
+            LanDevice.Kind.PC -> Pc.contentUri(device, e.ref).toString()
+            else -> e.ref
+        }
 
     /**
      * Le contenu d'un dossier ([ref] null : la racine, les partages d'un ordinateur). Les photos sont écartées, sauf à
@@ -23,10 +28,12 @@ object LanBrowser {
     suspend fun list(device: LanDevice, ref: String?): List<LanEntry> = withContext(Dispatchers.IO) {
         val out = when {
             device.kind == LanDevice.Kind.MEDIA_SERVER -> keepPosters(MediaServers.browse(MediaServers.resolve(device), ref ?: "0"))
+            device.kind == LanDevice.Kind.PC -> Pc.list(device, ref.orEmpty())
             ref == null -> Smb.answering { Smb.shares(device) }
             else -> Smb.answering { Smb.list(device, ref) }
         }
-        if (ref == null && LanStore.find(device.kind, device.host, device.port) == null)
+        // (Un PC avec le programme est retenu quand on le relie.)
+        if (ref == null && device.kind != LanDevice.Kind.PC && LanStore.find(device.kind, device.host, device.port) == null)
             LanStore.save(LanStore.Saved(device.kind, device.name, device.host, device.port, location = device.location, share = device.share))
         out
     }
@@ -35,7 +42,11 @@ object LanBrowser {
     suspend fun children(folder: LanEntry): List<LanEntry> = withContext(Dispatchers.IO) {
         runCatching {
             val d = folder.device!!
-            if (d.kind == LanDevice.Kind.MEDIA_SERVER) MediaServers.browse(d, folder.ref) else Smb.list(d, folder.ref)
+            when (d.kind) {
+                LanDevice.Kind.MEDIA_SERVER -> MediaServers.browse(d, folder.ref)
+                LanDevice.Kind.PC -> Pc.list(d, folder.ref)
+                LanDevice.Kind.SHARE -> Smb.list(d, folder.ref)
+            }
         }.getOrDefault(emptyList())
     }
 

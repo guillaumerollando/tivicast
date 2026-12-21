@@ -84,6 +84,15 @@
     <string name="skip_intro">Passer l’intro</string>
     <string name="skip_recap">Passer le récap</string>
     <string name="skip_credits">Passer le générique</string>
+    <string name="pc_online">Connecté</string>
+    <string name="pc_connecting">Connexion…</string>
+    <string name="pc_off">Éteint ou en veille</string>
+    <string name="pc_paused">Partage en pause</string>
+    <string name="pc_link_title">Relier « %1$s »</string>
+    <string name="pc_link_ok">« %1$s » est relié : ses films arrivent sur l’accueil.</string>
+    <string name="pc_computers">Ordinateurs</string>
+    <string name="pc_none_tv">Aucun ordinateur trouvé. Installe Tivicast sur ton ordinateur, ou relie-le depuis ton téléphone : la télé y aura accès aussi.</string>
+    <string name="pc_link_how_tv">Sur l’ordinateur, ouvre Tivicast et choisis « Relier un téléphone », puis tape ici le code affiché à côté du QR code.</string>
     <string name="home_resume">Reprendre</string>
     <string name="subs_none">Aucun</string>
     <string name="settings_title">Réglages</string>

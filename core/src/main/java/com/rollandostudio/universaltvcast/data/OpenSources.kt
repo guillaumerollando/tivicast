@@ -3,11 +3,13 @@ package com.rollandostudio.universaltvcast.data
 import android.content.Context
 import com.rollandostudio.universaltvcast.cast.Media
 import com.rollandostudio.universaltvcast.lan.Catalog
+import com.rollandostudio.universaltvcast.lan.LanBrowser
 import com.rollandostudio.universaltvcast.lan.LanDevice
 import com.rollandostudio.universaltvcast.lan.LanEntry
 import com.rollandostudio.universaltvcast.lan.LanStore
 import com.rollandostudio.universaltvcast.lan.MediaServers
 import com.rollandostudio.universaltvcast.lan.Smb
+import com.rollandostudio.universaltvcast.pc.Pc
 import com.rollandostudio.universaltvcast.net.Http
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -187,14 +189,14 @@ object OpenSources {
     @Volatile private var lanIndex: List<LanEntry> = emptyList()
     @Volatile private var lanIndexAt = 0L
 
-    private fun indexShares(): List<LanEntry> {
+    private suspend fun indexShares(): List<LanEntry> {
         if (System.currentTimeMillis() - lanIndexAt < 30 * 60_000L) return lanIndex
         val out = ArrayList<LanEntry>()
-        for (f in LanStore.folders.value.filter { it.kind == LanDevice.Kind.SHARE }) {
+        for (f in LanStore.folders.value.filter { it.kind != LanDevice.Kind.MEDIA_SERVER }) {
             val d = f.device()
-            fun walk(ref: String, depth: Int) {
+            suspend fun walk(ref: String, depth: Int) {
                 if (depth > 4 || out.size > 5000) return
-                val list = runCatching { Smb.list(d, ref) }.getOrDefault(emptyList())
+                val list = runCatching { if (d.kind == LanDevice.Kind.PC) Pc.list(d, ref) else Smb.list(d, ref) }.getOrDefault(emptyList())
                 list.filter { it.kind == LanEntry.Kind.VIDEO }.forEach { out += it }
                 list.filter { it.folder }.forEach { walk(it.ref, depth + 1) }
             }
@@ -221,7 +223,7 @@ object OpenSources {
             val title = if (info.isEpisode) "${info.title} S%02dE%02d".format(info.season, info.episode) else info.title
             Hit("lan:${e.ref}", title, e.thumb, e.device?.name, wide = false, caption = false) {
                 val d = e.device!!
-                val url = if (d.kind == LanDevice.Kind.SHARE) Smb.contentUri(d, e.ref).toString() else e.ref
+                val url = LanBrowser.playUrl(e, d)
                 Media(url = url, title = title, mime = e.mime, fileName = e.name, posterUrl = e.thumb,
                     season = info.season, episode = info.episode).also { LanStore.remember(it, d) }
             }

@@ -44,7 +44,7 @@ fun resumeItems(recents: List<Recent>, bookmarks: List<Bookmark>): List<ResumeIt
         val bookmarkAhead = b != null && (b.episode ?: b.titleEpisode ?: 0) > (ep ?: 0)
         ResumeItem(
             key = r.key, title = b?.seriesTitle ?: r.seriesTitle, image = r.poster ?: b?.image,
-            host = Uri.parse(r.pageUrl ?: r.url).host?.removePrefix("www.")?.takeIf { it != "127.0.0.1" && it != "localhost" }.orEmpty(),
+            host = Library.hostOf(r.pageUrl ?: r.url).takeIf { it != "127.0.0.1" && it != "localhost" }.orEmpty(),
             season = r.season, episode = if (bookmarkAhead) b!!.episode ?: b.titleEpisode else ep, time = maxOf(r.time, b?.time ?: 0),
             recent = r, bookmark = b, openUrl = if (bookmarkAhead) b!!.url else open,
             progress = if (bookmarkAhead) null else r.progress,

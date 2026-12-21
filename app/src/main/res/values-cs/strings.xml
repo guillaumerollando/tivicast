@@ -530,6 +530,12 @@
     <string name="crop_title">Oříznout fotku</string>
     <string name="crop_hint">Táhněte a roztahujte prsty: rámeček ukazuje, co zobrazí televize.</string>
     <string name="backup_done_downloads">Záloha uložena do Stažených souborů</string>
+    <string name="pc_app">Tivicast v tomto počítači</string>
+    <string name="pc_to_link">Klepnutím propojíte</string>
+    <string name="pc_link_how">Na počítači otevři Tivicast a zvol propojení telefonu. Naskenuj QR kód fotoaparátem telefonu, nebo sem napiš kód zobrazený vedle něj.</string>
+    <string name="pc_link_ask">Uvidíš tu jeho videa a pustíš je na televizi. Vše zůstává v domácí síti.</string>
+    <string name="pc_link_code">Kód zobrazený na počítači</string>
+    <string name="pc_link_do">Propojit</string>
     <plurals name="browser_found">
         <item quantity="one">%d video</item>
         <item quantity="few">%d videa</item>

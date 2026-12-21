@@ -14,6 +14,7 @@ import com.rollandostudio.universaltvcast.lan.Localized
 import com.rollandostudio.universaltvcast.lan.Smb
 import com.rollandostudio.universaltvcast.lan.Tmdb
 import com.rollandostudio.universaltvcast.lan.Videotheque
+import com.rollandostudio.universaltvcast.pc.Pc
 
 /**
  * Le démarrage du moteur, en un seul endroit et dans l'ordre : appelé par le fournisseur de fichiers du réseau
@@ -28,6 +29,7 @@ object Engine {
             if (started) return
             val app = ctx.applicationContext
             Smb.init(app) // avant tout le reste : le réseau sert aux autres
+            Pc.init(app)
             Profiles.init(app) // avant « vu » et l'historique, propres à chaque profil
             LanStore.init(app)
             Catalog.init(app)

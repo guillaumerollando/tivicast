@@ -133,4 +133,14 @@
     <string name="viz_dance_desc">Vừa phải: những màn ánh sáng màu trôi khắp màn hình.</string>
     <string name="amb_mood_reggae">Reggae</string>
     <string name="notice_sent_tv_app">Đã gửi tới TV: đang phát trên TV.</string>
+    <string name="pc_err_off">Máy tính không phản hồi. Hãy kiểm tra máy đang bật, không ngủ, cùng mạng và Tivicast đang chạy.</string>
+    <string name="pc_err_paused">Chia sẻ đang tạm dừng trên máy tính. Hãy tiếp tục trong Tivicast.</string>
+    <string name="pc_err_removed">Thiết bị này không còn liên kết với máy tính. Hãy liên kết lại.</string>
+    <string name="pc_err_disk">Ổ đĩa chứa các video này chưa cắm vào máy tính.</string>
+    <string name="pc_err_gone">Video này không còn trên máy tính.</string>
+    <string name="pc_err_folder">Máy tính không mở được thư mục này nữa.</string>
+    <string name="pc_err_code">Mã không đúng. Hãy xem mã trên máy tính.</string>
+    <string name="pc_err_expired">Mã này không còn dùng được. Hãy hiện mã mới trên máy tính.</string>
+    <string name="pc_err_update">Máy tính này có Tivicast mới hơn. Hãy cập nhật ứng dụng để dùng.</string>
+    <string name="pc_err_other">Máy tính trả về lỗi (%1$s).</string>
 </resources>

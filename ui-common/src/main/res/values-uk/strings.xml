@@ -118,6 +118,15 @@
     <string name="profile_explain">Кожен профіль має своє «Продовжити» й переглянуте. Дитячий профіль показує лише фільми й серіали за віком.</string>
     <string name="profile_kid_until">Дитячий · до %1$d років</string>
     <string name="profile_kid_sub">Лише фільми й серіали за віком, без каналів і сервісів</string>
+    <string name="pc_online">Підключено</string>
+    <string name="pc_connecting">Підключення…</string>
+    <string name="pc_off">Вимкнений або в режимі сну</string>
+    <string name="pc_paused">Доступ призупинено</string>
+    <string name="pc_link_title">Зв’язати «%1$s»</string>
+    <string name="pc_link_ok">«%1$s» зв’язано: його фільми з’являться на головному екрані.</string>
+    <string name="pc_computers">Комп’ютери</string>
+    <string name="pc_none_tv">Комп’ютер не знайдено. Установіть Tivicast на комп’ютер або зв’яжіть його з телефона: телевізор теж отримає доступ.</string>
+    <string name="pc_link_how_tv">На комп’ютері відкрийте Tivicast, виберіть прив’язку телефона й уведіть тут код поруч із QR-кодом.</string>
     <plurals name="lan_episodes">
         <item quantity="one">%d серія</item>
         <item quantity="few">%d серії</item>

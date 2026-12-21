@@ -105,6 +105,16 @@
     <string name="err_cast_format">Il lettore Cast non ha potuto leggere questo video (formato non supportato). Prova la voce DLNA della stessa TV o un’altra fonte.</string>
     <string name="home_photos">Album</string>
     <string name="stream_phone_only">Questo flusso (RTSP) si guarda sul telefono, non sulla TV.</string>
+    <string name="pc_err_off">Il computer non risponde. Controlla che sia acceso, attivo e sulla stessa rete, con Tivicast avviato.</string>
+    <string name="pc_err_paused">La condivisione è in pausa sul computer. Riprendila in Tivicast.</string>
+    <string name="pc_err_removed">Questo dispositivo non è più collegato al computer. Collegalo di nuovo.</string>
+    <string name="pc_err_disk">Il disco con questi video non è collegato al computer.</string>
+    <string name="pc_err_gone">Questo video non è più sul computer.</string>
+    <string name="pc_err_folder">Il computer non riesce più ad aprire questa cartella.</string>
+    <string name="pc_err_code">Non è il codice giusto. Guarda quello sul computer.</string>
+    <string name="pc_err_expired">Questo codice non vale più. Mostrane uno nuovo sul computer.</string>
+    <string name="pc_err_update">Questo computer ha una versione più recente di Tivicast. Aggiorna l’app per usarlo.</string>
+    <string name="pc_err_other">Il computer ha risposto con un errore (%1$s).</string>
     <string name="cd_prev_photo">Foto precedente</string>
     <string name="cd_next_photo">Foto successiva</string>
     <string name="cd_rewind">Indietro di 10 secondi</string>

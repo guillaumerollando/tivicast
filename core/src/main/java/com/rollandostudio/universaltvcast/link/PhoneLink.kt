@@ -1,11 +1,10 @@
 package com.rollandostudio.universaltvcast.link
 
 import android.content.Context
-import android.net.nsd.NsdManager
-import android.net.nsd.NsdServiceInfo
 import android.os.Build
 import android.util.Log
 import com.rollandostudio.universaltvcast.cast.Media
+import com.rollandostudio.universaltvcast.net.NsdWatch
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -20,7 +19,6 @@ import java.io.DataInputStream
 import java.io.DataOutputStream
 import java.net.InetSocketAddress
 import java.net.Socket
-import java.util.concurrent.ConcurrentLinkedQueue
 
 /**
  * Côté téléphone : trouve les télés qui ont l'appli (mDNS, [Wire.SERVICE]), s'y relie par le code affiché, puis leur
@@ -41,9 +39,6 @@ object PhoneLink {
     val found: StateFlow<List<Tv>> = _found
     private val _linked = MutableStateFlow<List<Linked>>(emptyList())
     val linked: StateFlow<List<Linked>> = _linked
-    private var listener: NsdManager.DiscoveryListener? = null
-    private val toResolve = ConcurrentLinkedQueue<NsdServiceInfo>()
-    @Volatile private var resolving = false
 
     val id: String get() = prefs.getString("id", null) ?: Wire.randomId().also { prefs.edit().putString("id", it).apply() }
 
@@ -57,43 +52,17 @@ object PhoneLink {
         prefs.getString("selected", null)?.takeIf { s -> _linked.value.any { it.id == s } }?.let { select(it) }
     }
 
-    /** Recherche des télés avec l'appli (à l'écran de liaison, et au démarrage pour la recopie). */
-    fun discover(on: Boolean) {
-        val nsd = app.getSystemService(Context.NSD_SERVICE) as NsdManager
-        if (!on) { listener?.let { runCatching { nsd.stopServiceDiscovery(it) } }; listener = null; return }
-        if (listener != null) return
-        val l = object : NsdManager.DiscoveryListener {
-            override fun onServiceFound(s: NsdServiceInfo) { toResolve.add(s); resolveNext(nsd) }
-            override fun onServiceLost(s: NsdServiceInfo) { _found.update { f -> f.filter { it.name != s.serviceName } } }
-            override fun onDiscoveryStarted(t: String) {}
-            override fun onDiscoveryStopped(t: String) {}
-            override fun onStartDiscoveryFailed(t: String, e: Int) { listener = null }
-            override fun onStopDiscoveryFailed(t: String, e: Int) {}
+    private val watch by lazy {
+        NsdWatch(app, Wire.SERVICE, onLost = { name -> _found.update { f -> f.filter { it.name != name } } }) { s ->
+            val tv = Tv(s["id"] ?: return@NsdWatch, s.name, s.host, s.port)
+            _found.update { f -> f.filter { it.id != tv.id } + tv }
+            // Télé déjà reliée et de nouveau en vue : on lui recopie les réglages.
+            if (_linked.value.any { it.id == tv.id }) scope.launch { sync(tv) }
         }
-        listener = l
-        nsd.discoverServices(Wire.SERVICE, NsdManager.PROTOCOL_DNS_SD, l)
     }
 
-    @Suppress("DEPRECATION")
-    private fun resolveNext(nsd: NsdManager) {
-        if (resolving) return
-        val s = toResolve.poll() ?: return
-        resolving = true
-        nsd.resolveService(s, object : NsdManager.ResolveListener {
-            override fun onResolveFailed(i: NsdServiceInfo, e: Int) { resolving = false; resolveNext(nsd) }
-            override fun onServiceResolved(i: NsdServiceInfo) {
-                val host = (if (Build.VERSION.SDK_INT >= 34) i.hostAddresses.firstOrNull() else i.host)?.hostAddress
-                val tvId = i.attributes["id"]?.let { String(it) }
-                if (host != null && tvId != null) {
-                    val tv = Tv(tvId, i.serviceName, host, i.port)
-                    _found.update { f -> f.filter { it.id != tvId } + tv }
-                    // Télé déjà reliée et de nouveau en vue : on lui recopie les réglages.
-                    if (_linked.value.any { it.id == tvId }) scope.launch { sync(tv) }
-                }
-                resolving = false; resolveNext(nsd)
-            }
-        })
-    }
+    /** Recherche des télés avec l'appli (à l'écran de liaison, et au démarrage pour la recopie). */
+    fun discover(on: Boolean) = watch.on(on)
 
     /** Ajout par adresse (essais, ou réseau qui bloque mDNS). */
     fun addByAddress(host: String, port: Int, id: String, name: String) { _found.update { f -> f.filter { it.id != id } + Tv(id, name, host, port) } }
@@ -158,6 +127,9 @@ object PhoneLink {
         r.optString("profiles").takeIf { it.startsWith("[") }?.let { com.rollandostudio.universaltvcast.data.Profiles.mergeFrom(it) }
         return r.optBoolean("ok")
     }
+    /** Recopie maintenant vers les télés reliées en vue (un PC vient d'être relié : elles en reçoivent l'accès). */
+    fun syncAll() { _found.value.filter { t -> _linked.value.any { it.id == t.id } }.forEach { t -> scope.launch { sync(t) } } }
+
     suspend fun play(tv: Tv, m: Media): Boolean = send(tv, JSONObject().put("t", "play").put("media", MediaJson.write(m)))
 
     private suspend fun send(tv: Tv, msg: JSONObject): Boolean = request(tv, msg)?.optBoolean("ok") == true

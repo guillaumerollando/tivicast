@@ -133,4 +133,14 @@
     <string name="viz_dance_desc">適中：彩色光幕在整個畫面流動。</string>
     <string name="amb_mood_reggae">雷鬼</string>
     <string name="notice_sent_tv_app">已傳送到電視：正在電視上播放。</string>
+    <string name="pc_err_off">電腦沒有回應。請確認它已開機、未睡眠、在同一個網路，而且 Tivicast 正在執行。</string>
+    <string name="pc_err_paused">電腦上的分享已暫停。請在 Tivicast 中繼續。</string>
+    <string name="pc_err_removed">此裝置已不再與電腦連結。請重新連結。</string>
+    <string name="pc_err_disk">存放這些影片的硬碟未連接到電腦。</string>
+    <string name="pc_err_gone">這部影片已不在電腦上。</string>
+    <string name="pc_err_folder">電腦無法再開啟這個資料夾。</string>
+    <string name="pc_err_code">代碼不正確。請查看電腦上的代碼。</string>
+    <string name="pc_err_expired">此代碼已失效。請在電腦上顯示新代碼。</string>
+    <string name="pc_err_update">這台電腦上的 Tivicast 版本較新。請更新應用程式後使用。</string>
+    <string name="pc_err_other">電腦傳回錯誤（%1$s）。</string>
 </resources>

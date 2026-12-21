@@ -133,4 +133,14 @@
     <string name="viz_dance_desc">中間：色とりどりの光のヴェールが画面いっぱいに流れる。</string>
     <string name="amb_mood_reggae">レゲエ</string>
     <string name="notice_sent_tv_app">テレビに送りました：テレビで再生中です。</string>
+    <string name="pc_err_off">パソコンが応答しません。電源が入っていてスリープしておらず、同じネットワークにあり、Tivicast が起動しているか確認してください。</string>
+    <string name="pc_err_paused">パソコンで共有が一時停止されています。Tivicast で再開してください。</string>
+    <string name="pc_err_removed">この端末はパソコンとのつながりが解除されています。もう一度つないでください。</string>
+    <string name="pc_err_disk">この動画が入ったディスクがパソコンに接続されていません。</string>
+    <string name="pc_err_gone">この動画はもうパソコンにありません。</string>
+    <string name="pc_err_folder">パソコンがこのフォルダを開けなくなりました。</string>
+    <string name="pc_err_code">コードが違います。パソコンのコードを確認してください。</string>
+    <string name="pc_err_expired">このコードは無効になりました。パソコンで新しいコードを表示してください。</string>
+    <string name="pc_err_update">このパソコンの Tivicast の方が新しいバージョンです。アプリを更新してください。</string>
+    <string name="pc_err_other">パソコンがエラーを返しました（%1$s）。</string>
 </resources>

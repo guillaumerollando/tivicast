@@ -133,4 +133,14 @@
     <string name="viz_dance_desc">Pośrodku: kolorowe welony światła płyną po całym ekranie.</string>
     <string name="amb_mood_reggae">Reggae</string>
     <string name="notice_sent_tv_app">Wysłano do telewizora: tam jest odtwarzane.</string>
+    <string name="pc_err_off">Komputer nie odpowiada. Sprawdź, czy jest włączony, nieuśpiony, w tej samej sieci i czy działa Tivicast.</string>
+    <string name="pc_err_paused">Udostępnianie jest wstrzymane na komputerze. Wznów je w Tivicast.</string>
+    <string name="pc_err_removed">To urządzenie nie jest już połączone z komputerem. Połącz je ponownie.</string>
+    <string name="pc_err_disk">Dysk z tymi filmami nie jest podłączony do komputera.</string>
+    <string name="pc_err_gone">Tego filmu nie ma już na komputerze.</string>
+    <string name="pc_err_folder">Komputer nie może już otworzyć tego folderu.</string>
+    <string name="pc_err_code">To nie jest właściwy kod. Sprawdź kod na komputerze.</string>
+    <string name="pc_err_expired">Ten kod już nie działa. Wyświetl nowy na komputerze.</string>
+    <string name="pc_err_update">Na tym komputerze jest nowszy Tivicast. Zaktualizuj aplikację, aby z niego korzystać.</string>
+    <string name="pc_err_other">Komputer odpowiedział błędem (%1$s).</string>
 </resources>

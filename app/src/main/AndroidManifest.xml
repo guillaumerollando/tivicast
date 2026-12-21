@@ -52,6 +52,14 @@
                 <data android:scheme="universaltvcast" android:host="title" />
             </intent-filter>
 
+            <!-- Relier un ordinateur : QR code du programme Tivicast pour PC, lu par l'appareil photo -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="tivicast" android:host="pair" />
+            </intent-filter>
+
             <!-- « Partager » un lien ou un fichier -->
             <intent-filter android:label="@string/intent_cast_label">
                 <action android:name="android.intent.action.SEND" />

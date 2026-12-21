@@ -530,6 +530,12 @@
     <string name="crop_title">Wykadruj zdjęcie</string>
     <string name="crop_hint">Przeciągnij i uszczypnij: ramka pokazuje, co wyświetli telewizor.</string>
     <string name="backup_done_downloads">Kopię zapisano w Pobranych</string>
+    <string name="pc_app">Tivicast na tym komputerze</string>
+    <string name="pc_to_link">Dotknij, aby połączyć</string>
+    <string name="pc_link_how">Na komputerze otwórz Tivicast i wybierz połączenie telefonu. Zeskanuj kod QR aparatem telefonu albo wpisz tu kod widoczny obok.</string>
+    <string name="pc_link_ask">Zobaczysz tu jego filmy i włączysz je na telewizorze. Wszystko zostaje w sieci domowej.</string>
+    <string name="pc_link_code">Kod widoczny na komputerze</string>
+    <string name="pc_link_do">Połącz</string>
     <plurals name="browser_found">
         <item quantity="one">%d wideo</item>
         <item quantity="few">%d wideo</item>

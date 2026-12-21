@@ -32,6 +32,8 @@ import com.rollandostudio.universaltvcast.net.HttpError
 import com.rollandostudio.universaltvcast.net.Mime
 import com.rollandostudio.universaltvcast.net.Net
 import com.rollandostudio.universaltvcast.net.Streams
+import com.rollandostudio.universaltvcast.pc.Pc
+import com.rollandostudio.universaltvcast.pc.PcError
 import com.rollandostudio.universaltvcast.proxy.Dash
 import com.rollandostudio.universaltvcast.proxy.Hls
 import com.rollandostudio.universaltvcast.proxy.ProxyServer
@@ -262,6 +264,7 @@ object TvCast {
 
     private fun fail(e: Exception) {
         val n = when (e) {
+            is PcError -> Notice(Pc.message(e), e.code, true)
             is NoTv -> Notice(R.string.notice_pick_tv, error = true)
             is NoWifi -> Notice(R.string.err_no_wifi, error = true)
             is SourceGone -> Notice(R.string.err_source_app_closed, sourceLabel(_state.value.media ?: return), true)
@@ -479,7 +482,7 @@ object TvCast {
         // Télé avec l'appli choisie : elle lit la vidéo elle-même. Les fichiers du téléphone restent ici (la télé
         // ne les voit pas) ; ceux du réseau (NAS) passent, la télé reliée en a les accès.
         val remote = appRemote
-        if (remote != null && autoCast && (!media.isLocal || media.url.startsWith("content://" + app.packageName + ".smb")) && remote.play(media)) {
+        if (remote != null && autoCast && (!media.isLocal || media.url.startsWith("content://" + app.packageName + ".smb") || Pc.owns(media.url)) && remote.play(media)) {
             if (_state.value.onPhone) PhoneEngine.stop()
             _state.update { it.copy(media = media, onPhone = false, phase = Phase.SENDING, position = media.startSec, duration = 0.0,
                 notice = Notice(R.string.notice_sent_tv_app), remote = remote.name) }
@@ -502,6 +505,8 @@ object TvCast {
                 embeddedSubs = emptyList(), skips = emptyList(), live = false, liveBehind = 0.0, liveWindow = 0.0, audioTracks = emptyList(), audioIndex = -1)
         }
         forgetSource()
+        // Éteint, en pause, disque débranché : dit tout de suite, avec la vraie raison.
+        if (Pc.owns(media.url)) Pc.link(media.url, fresh = true)
         if (!media.isLocal) {
             remoteId = proxy.register(media.url, media.headers, audio = media.audioUrl)
             // Multicast ou RTSP : un direct, sans durée ni retour en arrière.
@@ -737,6 +742,14 @@ object TvCast {
      * d'après le nom du fichier, avant le premier envoi à la télé (5 s au plus).
      */
     private suspend fun identify() {
+        // Vidéo d'un PC relié : les sous-titres rangés à côté d'elle sont proposés, qu'on reconnaisse le film ou non.
+        _state.value.media?.takeIf { it.subs.isEmpty() }?.let { v ->
+            val near = Pc.subs(v.url)
+            if (near.isNotEmpty()) {
+                val lang = java.util.Locale.getDefault().language
+                _state.update { it.copy(media = v.copy(subs = near.map { n -> n.first }), subIndex = near.indexOfFirst { n -> n.second?.let(SubtitleFinder::norm) == lang }) }
+            }
+        }
         val m = _state.value.media ?: return
         // Vidéo d'une autre appli (Stremio…) dont l'adresse n'a pas de nom de fichier (« …/<code>/0 ») : on cherche
         // d'après le titre qu'elle a transmis. Pas pour une page web (son titre n'est pas celui du film).
@@ -761,9 +774,11 @@ object TvCast {
         }
         val parsed = SubtitleFinder.parse(name)
         val nice = result?.name ?: parsed.display
-        val keepSubs = m.subs.isNotEmpty() // l'appli source en a fourni : on les garde
+        // Ceux du PC d'abord, puis ceux trouvés en ligne.
+        val near = Pc.subs(m.url).takeIf { l -> l.map { it.first } == m.subs }.orEmpty()
+        val keepSubs = m.subs.isNotEmpty() && near.isEmpty() // l'appli source en a fourni : on les garde
         val counts = HashMap<String, Int>()
-        val subs = if (keepSubs) m.subs else result?.subs.orEmpty().map { f ->
+        val subs = if (keepSubs) m.subs else near.map { it.first } + result?.subs.orEmpty().map { f ->
             val label = SubtitleFinder.label(f.lang)
             val n = (counts[label] ?: 0) + 1
             counts[label] = n
@@ -771,7 +786,7 @@ object TvCast {
         }
         // Sélection automatique : la langue du téléphone, sinon l'anglais.
         val auto = if (keepSubs) _state.value.subIndex else preferred.firstNotNullOfOrNull { lang ->
-            result?.subs?.indexOfFirst { SubtitleFinder.norm(it.lang) == lang }?.takeIf { it >= 0 }
+            (near.map { it.second } + result?.subs.orEmpty().map { it.lang }).indexOfFirst { it != null && SubtitleFinder.norm(it) == lang }.takeIf { it >= 0 }
         } ?: -1
         val titleIsFileName = m.title == name || m.title.contains('.') && !m.title.contains(' ')
         _state.update {
@@ -924,6 +939,7 @@ object TvCast {
             return
         }
         if (!keepRetry) { liveRetried = false; startRetried = false }
+        pcDirect = false
         lastCastStart = start
         val chosen = _state.value.renderer ?: throw NoTv()
         // Télé en veille (son service Cast, d'habitude ouvert, est fermé) : son récepteur DLNA prendrait la vidéo
@@ -974,7 +990,7 @@ object TvCast {
         val embedUrl = embeddedUrl(m, s, continuous, base)
         val (url, rawMime) = when {
             embedUrl != null -> embedUrl to "video/mp4"
-            m.isLocal -> localUrl(m, base)
+            m.isLocal -> pcUrl(m, r, tvMimes) ?: localUrl(m, base)
             continuous -> continuousUrl(base, start, fmp4) to (if (fmp4) "video/mp4" else "video/mp2t")
             s.isHls -> relayUrl(base, "index.m3u8") to "application/vnd.apple.mpegurl"
             Streams.multicast(m.url) -> relayUrl(base, "stream.ts") to "video/mp2t"
@@ -1052,6 +1068,27 @@ object TvCast {
         return "$base/l/${proxy.registerLocal(uri)}/media.${Mime.ext(m.title).ifEmpty { "mp4" }}" to type
     }
 
+    /** La vidéo part du PC relié tout droit vers la télé, sans passer par le téléphone. */
+    private var pcDirect: Boolean
+        get() = _state.value.direct
+        set(v) = _state.update { it.copy(direct = v) }
+    /** Télés qui n'ont pas réussi à lire directement sur le PC (Wi-Fi « invité » isolé…) : le téléphone relaie. */
+    private val pcRelayed = java.util.concurrent.ConcurrentHashMap.newKeySet<String>()
+
+    /**
+     * Vidéo d'un PC relié : le lien que la télé lira elle-même (le téléphone peut dormir, le Wi-Fi ne la porte qu'une
+     * fois). Null : à relayer, quand la télé n'y arrive pas seule ou que le relais doit retoucher la vidéo.
+     */
+    private suspend fun pcUrl(m: Media, r: Renderer, tvMimes: List<String>? = null): Pair<String, String>? {
+        if (!Pc.owns(m.url) || r.host in pcRelayed) return null
+        val link = Pc.link(m.url, fresh = true)
+        // DLNA : type que la télé n'accepte que sous un autre nom, ou Dolby Vision à masquer.
+        if (tvMimes != null && (Dlna.adaptMime(link.mime, tvMimes) != link.mime || proxy.hidesDolbyVision(Uri.parse(m.url), link.mime))) return null
+        pcDirect = true
+        Log.i("TvCast", "${r.name} lit la vidéo directement sur le PC")
+        return link.url to link.mime
+    }
+
     /** Code de langue ISO 639-2 à partir du nom affiché (« Français » → fre). */
     private fun langOf(label: String): String = runCatching {
         java.util.Locale.getAvailableLocales().firstOrNull {
@@ -1062,7 +1099,7 @@ object TvCast {
     /** Envoi vers un appareil Google Cast : vidéo par le relais, sous-titres en piste WebVTT, titre et affiche. */
     private suspend fun castViaGoogleCast(r: Renderer, s: CastState, m: Media, start: Double, base: String, paused: Boolean = false) {
         val (url, mime) = when {
-            m.isLocal -> localUrl(m, base)
+            m.isLocal -> pcUrl(m, r) ?: localUrl(m, base)
             // DASH : le flux continu du relais (image et son recollés), en MP4.
             dash -> continuousUrl(base, start, mp4 = true) to "video/mp4"
             Streams.multicast(m.url) -> relayUrl(base, "stream.ts") to "video/mp2t"
@@ -1123,7 +1160,13 @@ object TvCast {
                         rel = snap.first; dur = snap.second; t = snap.third
                         if (CastControl.lastError() != null) {
                             val fb = r.fallback
-                            if (fb != null) {
+                            if (pcDirect && !busy) {
+                                Log.i("TvCast", "${r.name} n'a pas pu lire sur le PC : le téléphone relaie")
+                                pcRelayed += r.host
+                                val at = _state.value.position
+                                exec { castAt(at, keepRetry = true) }
+                                break
+                            } else if (fb != null) {
                                 // Le lecteur Cast refuse ce format : on repasse en DLNA, au même endroit.
                                 Log.i("TvCastCast", "format refusé par Cast : repli sur le DLNA")
                                 CastControl.disconnect()
@@ -1144,7 +1187,8 @@ object TvCast {
                     if ((t == "CLOSED" || t == "QUIT") && sawPlaying && !busy) { stoppedOnTv(if (t == "CLOSED") "lecteur Cast fermé" else "arrêtée sur la télé"); break }
                     // La télé se dit en lecture mais ne vient plus chercher la vidéo depuis 45 s : elle est partie sur
                     // une autre appli sans le dire (vu sur une LG : le téléphone restait « en lecture »).
-                    if (sawPlaying && !busy && (t == "PLAYING" || t == "TRANSITIONING") && !_state.value.onPhone &&
+                    // (Vidéo lue directement sur le PC : le relais n'en voit rien, on ne peut pas en juger.)
+                    if (sawPlaying && !busy && !pcDirect && (t == "PLAYING" || t == "TRANSITIONING") && !_state.value.onPhone &&
                         System.currentTimeMillis() - castTime > 60_000 && proxy.idleForMs() > 45_000) {
                         stoppedOnTv("la télé ne lit plus la vidéo depuis 45 s ($t)"); break
                     }
@@ -1232,6 +1276,7 @@ object TvCast {
                     // passant de l'écran d'attente au lecteur vidéo) : on renvoie une fois, comme on le ferait à la main.
                     if (stopped && !sawPlaying && !busy && !grace && !startRetried && !r.cast) {
                         startRetried = true
+                        if (pcDirect) pcRelayed += r.host
                         Log.w("TvCast", "la télé n'a pas démarré la lecture : nouvel envoi")
                         val again = lastCastStart
                         exec { castAt(again, keepRetry = true) }

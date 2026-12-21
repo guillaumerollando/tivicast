@@ -128,7 +128,7 @@ internal fun LanFolderView(
     }
     // Image voisine : chemin content:// pour un dossier partagé, adresse http (ou sa miniature) pour un serveur multimédia.
     fun uriOf(e: LanEntry): String? = e.device?.let { d ->
-        if (d.kind == LanDevice.Kind.SHARE) Smb.contentUri(d, e.ref).toString() else e.thumb ?: e.ref.takeIf { it.startsWith("http") }
+        if (d.kind != LanDevice.Kind.MEDIA_SERVER) LanBrowser.playUrl(e, d) else e.thumb ?: e.ref.takeIf { it.startsWith("http") }
     }
 
     // Titres et affiches : d'abord le nom du fichier (tout de suite), puis l'annuaire, au fil de l'eau.

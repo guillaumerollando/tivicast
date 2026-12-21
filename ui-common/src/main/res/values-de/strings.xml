@@ -84,6 +84,15 @@
     <string name="skip_intro">Intro überspringen</string>
     <string name="skip_recap">Rückblick überspringen</string>
     <string name="skip_credits">Abspann überspringen</string>
+    <string name="pc_online">Verbunden</string>
+    <string name="pc_connecting">Verbinden…</string>
+    <string name="pc_off">Aus oder im Ruhezustand</string>
+    <string name="pc_paused">Freigabe pausiert</string>
+    <string name="pc_link_title">„%1$s“ verbinden</string>
+    <string name="pc_link_ok">„%1$s“ ist verbunden: Seine Filme erscheinen auf der Startseite.</string>
+    <string name="pc_computers">Computer</string>
+    <string name="pc_none_tv">Kein Computer gefunden. Installiere Tivicast auf deinem Computer oder verbinde ihn über dein Handy: Der Fernseher erhält dann auch Zugriff.</string>
+    <string name="pc_link_how_tv">Öffne Tivicast auf dem Computer, wähle dort, ein Handy zu verbinden, und gib hier den Code neben dem QR-Code ein.</string>
     <string name="home_resume">Weiterschauen</string>
     <string name="subs_none">Keine</string>
     <string name="settings_title">Einstellungen</string>

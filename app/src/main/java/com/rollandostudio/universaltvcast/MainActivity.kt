@@ -27,7 +27,10 @@ import com.rollandostudio.universaltvcast.lan.Videotheque
 import com.rollandostudio.universaltvcast.link.PhoneLink
 import com.rollandostudio.universaltvcast.net.Http
 import com.rollandostudio.universaltvcast.net.Mime
+import com.rollandostudio.universaltvcast.pc.Pc
+import com.rollandostudio.universaltvcast.pc.PcInvite
 import com.rollandostudio.universaltvcast.ui.Nav
+import com.rollandostudio.universaltvcast.ui.PcToLink
 import com.rollandostudio.universaltvcast.ui.Tab
 import com.rollandostudio.universaltvcast.ui.TvCastApp
 import com.rollandostudio.universaltvcast.ui.TvCastTheme
@@ -64,6 +67,8 @@ class MainActivity : ComponentActivity(), SensorEventListener {
         // (`--es addtv 10.0.2.2 --es ambiance HIPHOP`), sans passer par les écrans.
         if (applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE != 0) {
             intent?.getStringExtra("addtv")?.let { TvCast.addByIp(it) }
+            // `--es addpc 10.0.2.2:47632` : un ordinateur avec le programme Tivicast.
+            intent?.getStringExtra("addpc")?.let { a -> lifecycleScope.launch { Pc.probe(a.substringBefore(':'), a.substringAfter(':').toInt()) } }
             intent?.getStringExtra("ambiance")?.let { m ->
                 runCatching { com.rollandostudio.universaltvcast.cast.Ambiance.Mood.valueOf(m) }.getOrNull()?.let { mood ->
                     // `--es theme LAKES` : une ambiance photos (plus légère à dessiner qu'un visualiseur sur émulateur).
@@ -124,12 +129,15 @@ class MainActivity : ComponentActivity(), SensorEventListener {
         TvCast.watchTvs(true)
         // Télés avec l'appli : celles qui sont reliées reçoivent les réglages du téléphone dès qu'on les voit.
         PhoneLink.discover(true)
+        // Ordinateurs reliés : leurs vidéos restent à jour tant que l'appli est à l'écran.
+        Pc.live(true)
     }
 
     override fun onStop() {
         super.onStop()
         TvCast.watchTvs(false)
         PhoneLink.discover(false)
+        Pc.live(false)
         // En petite fenêtre, la vidéo continue ; fenêtre fermée (ou appli quittée sans elle) : on met en pause.
         if (!isInPictureInPictureMode) TvCast.appHidden()
         // Nouvelle icône choisie : posée seulement quand on quitte vraiment l'appli (Accueil, autre appli, fermeture),
@@ -196,6 +204,7 @@ class MainActivity : ComponentActivity(), SensorEventListener {
         if (intent != null && intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0) return
         if (widget(intent)) return
         if (titleLink(intent)) return
+        if (pcLink(intent)) return
         val parsed = Intake.parse(this, intent) ?: return
         val from = referrer?.takeIf { it.scheme == "android-app" }?.host?.takeIf { it != packageName }
         val media = parsed.copy(sourceApp = from)
@@ -234,6 +243,15 @@ class MainActivity : ComponentActivity(), SensorEventListener {
             Nav.searchQuery.value = title
             Nav.tab.value = Tab.SEARCH
         }
+        return true
+    }
+
+    /** QR code du programme pour ordinateur, lu par l'appareil photo : « tivicast://pair?… ». Rien n'est relié sans un oui. */
+    private fun pcLink(intent: Intent?): Boolean {
+        val link = intent?.dataString?.takeIf { it.startsWith("tivicast:") } ?: return false
+        val invite = PcInvite.parse(link)
+        if (invite != null) Nav.pcToLink.value = PcToLink(invite.name, invite = invite)
+        else android.widget.Toast.makeText(this, R.string.pc_err_expired, android.widget.Toast.LENGTH_LONG).show()
         return true
     }
 

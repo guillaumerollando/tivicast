@@ -133,4 +133,14 @@
     <string name="viz_dance_desc">Посередине: цветные вуали света плывут по всему экрану.</string>
     <string name="amb_mood_reggae">Регги</string>
     <string name="notice_sent_tv_app">Отправлено на телевизор: воспроизводится там.</string>
+    <string name="pc_err_off">Компьютер не отвечает. Проверьте, что он включён, не спит, находится в той же сети и Tivicast запущен.</string>
+    <string name="pc_err_paused">Доступ на компьютере приостановлен. Возобновите его в Tivicast.</string>
+    <string name="pc_err_removed">Это устройство больше не связано с компьютером. Свяжите его снова.</string>
+    <string name="pc_err_disk">Диск с этими видео не подключён к компьютеру.</string>
+    <string name="pc_err_gone">Этого видео больше нет на компьютере.</string>
+    <string name="pc_err_folder">Компьютер больше не может открыть эту папку.</string>
+    <string name="pc_err_code">Неверный код. Посмотрите код на компьютере.</string>
+    <string name="pc_err_expired">Этот код больше не действует. Откройте новый на компьютере.</string>
+    <string name="pc_err_update">На этом компьютере более новая версия Tivicast. Обновите приложение.</string>
+    <string name="pc_err_other">Компьютер ответил ошибкой (%1$s).</string>
 </resources>

@@ -403,6 +403,10 @@ private fun AppOverlays(top: AppTop, tab: Tab, iptvOpen: String?) {
     if (sourcesOpen) SourcesSheet(onDismiss = { Nav.sources.value = false })
     val sourceAdded by Nav.sourceAdded.collectAsState()
     if (sourceAdded) SourceAddedDialog { Nav.sourceAdded.value = false }
+    val pcToLink by Nav.pcToLink.collectAsState()
+    pcToLink?.let { pc ->
+        PcLinkDialog(pc, onDismiss = { Nav.pcToLink.value = null }) { Nav.pcToLink.value = null; Nav.tab.value = Tab.HOME }
+    }
     val showHelp by Nav.help.collectAsState()
     if (showHelp) HelpSheet(onDismiss = { Nav.help.value = false })
 }

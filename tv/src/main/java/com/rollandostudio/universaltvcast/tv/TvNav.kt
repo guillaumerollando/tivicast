@@ -14,6 +14,8 @@ sealed class Screen {
     data object Player : Screen()
     data object AmbiancePlay : Screen()
     data object Link : Screen()
+    /** Relier un ordinateur : le code qu'il affiche se tape à la télécommande. */
+    data class LinkPc(val pc: com.rollandostudio.universaltvcast.pc.Pc.Found) : Screen()
     /** La fiche d'un film ou d'une série ; [from] : l'écran d'où on l'ouvre (son entrée reste allumée dans le menu). */
     data class Detail(val item: com.rollandostudio.universaltvcast.data.HomeFeed.Item, val from: Screen = Home) : Screen()
 }

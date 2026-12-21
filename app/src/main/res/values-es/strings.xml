@@ -259,6 +259,12 @@
     <string name="net_login_denied">Cuenta aceptada, pero no tiene permiso para abrir esta carpeta.</string>
     <string name="net_empty_folder">No hay vídeos, música ni fotos aquí.</string>
     <string name="net_error">No se puede abrir esta carpeta. ¿Sigue encendido el equipo?</string>
+    <string name="pc_app">Tivicast en este ordenador</string>
+    <string name="pc_to_link">Toca para vincular</string>
+    <string name="pc_link_how">En el ordenador, abre Tivicast y elige vincular un teléfono. Escanea el código QR con la cámara del teléfono, o escribe aquí el código que aparece al lado.</string>
+    <string name="pc_link_ask">Verás sus vídeos aquí y podrás ponerlos en la tele. Todo se queda en la red de casa.</string>
+    <string name="pc_link_code">Código que muestra el ordenador</string>
+    <string name="pc_link_do">Vincular</string>
     <string name="net_pc_title">Lo más fácil: Tivicast en tu ordenador</string>
     <string name="net_pc_body">Instálalo, elige tus carpetas y tus vídeos aparecerán aquí. Sin contraseña ni carpetas compartidas que configurar. Gratis, para Windows y Linux.</string>
     <string name="net_pc_open">En tu ordenador, abre:</string>

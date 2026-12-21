@@ -530,6 +530,12 @@
     <string name="crop_title">Кадруйте фото</string>
     <string name="crop_hint">Перетягуйте й масштабуйте: у рамці те, що покаже телевізор.</string>
     <string name="backup_done_downloads">Резервну копію збережено в «Завантаження»</string>
+    <string name="pc_app">Tivicast на цьому комп’ютері</string>
+    <string name="pc_to_link">Торкніться, щоб зв’язати</string>
+    <string name="pc_link_how">На комп’ютері відкрийте Tivicast і виберіть прив’язку телефона. Відскануйте QR-код камерою телефона або введіть тут код поруч із ним.</string>
+    <string name="pc_link_ask">Тут з’являться відео з комп’ютера, їх можна ввімкнути на телевізорі. Усе залишається в домашній мережі.</string>
+    <string name="pc_link_code">Код на екрані комп’ютера</string>
+    <string name="pc_link_do">Зв’язати</string>
     <plurals name="browser_found">
         <item quantity="one">%d відео</item>
         <item quantity="few">%d відео</item>

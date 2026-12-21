@@ -1355,11 +1355,26 @@
    "en": "The computer answered, but the connection failed: %1$s",
    "fr": "L’ordinateur a répondu, mais la connexion a échoué : %1$s"
   },
-  "amb_customize": {"en": "Make it yours", "fr": "Personnaliser"},
-  "net_pc_title": {"en": "The easy way: Tivicast on your computer", "fr": "Le plus simple : Tivicast sur ton ordinateur"},
-  "net_pc_body": {"en": "Install it, pick your folders, and your videos show up here. No password, no sharing to set up. Free, for Windows and Linux.", "fr": "Installe-le, choisis tes dossiers, et tes vidéos apparaissent ici. Pas de mot de passe, pas de partage à régler. Gratuit, pour Windows et Linux."},
-  "net_pc_open": {"en": "On your computer, open:", "fr": "Sur ton ordinateur, ouvre :"},
-  "net_pc_send": {"en": "Send me the link", "fr": "M’envoyer le lien"},
+  "amb_customize": {
+   "en": "Make it yours",
+   "fr": "Personnaliser"
+  },
+  "net_pc_title": {
+   "en": "The easy way: Tivicast on your computer",
+   "fr": "Le plus simple : Tivicast sur ton ordinateur"
+  },
+  "net_pc_body": {
+   "en": "Install it, pick your folders, and your videos show up here. No password, no sharing to set up. Free, for Windows and Linux.",
+   "fr": "Installe-le, choisis tes dossiers, et tes vidéos apparaissent ici. Pas de mot de passe, pas de partage à régler. Gratuit, pour Windows et Linux."
+  },
+  "net_pc_open": {
+   "en": "On your computer, open:",
+   "fr": "Sur ton ordinateur, ouvre :"
+  },
+  "net_pc_send": {
+   "en": "Send me the link",
+   "fr": "M’envoyer le lien"
+  },
   "net_login_denied": {
    "en": "Signed in, but this account isn’t allowed to open this folder.",
    "fr": "Compte accepté, mais il n’a pas le droit d’ouvrir ce dossier."
@@ -2136,6 +2151,106 @@
   "tv_type_app": {
    "en": "Tivicast app on the TV",
    "fr": "Appli Tivicast sur la télé"
+  },
+  "pc_app": {
+   "en": "Tivicast on this computer",
+   "fr": "Tivicast sur cet ordinateur"
+  },
+  "pc_online": {
+   "en": "Connected",
+   "fr": "Connecté"
+  },
+  "pc_connecting": {
+   "en": "Connecting…",
+   "fr": "Connexion…"
+  },
+  "pc_off": {
+   "en": "Off or asleep",
+   "fr": "Éteint ou en veille"
+  },
+  "pc_paused": {
+   "en": "Sharing paused",
+   "fr": "Partage en pause"
+  },
+  "pc_to_link": {
+   "en": "Tap to link",
+   "fr": "Touche pour relier"
+  },
+  "pc_link_title": {
+   "en": "Link “%1$s”",
+   "fr": "Relier « %1$s »"
+  },
+  "pc_link_how": {
+   "en": "On the computer, open Tivicast and choose to link a phone. Scan the QR code with your phone’s camera, or type here the code shown next to it.",
+   "fr": "Sur l’ordinateur, ouvre Tivicast et choisis « Relier un téléphone ». Scanne le QR code avec l’appareil photo du téléphone, ou tape ici le code affiché à côté."
+  },
+  "pc_link_ask": {
+   "en": "You’ll see its videos here and play them on your TV. Everything stays on your home network.",
+   "fr": "Tu verras ses vidéos ici et tu pourras les lancer sur ta télé. Tout reste sur le réseau de la maison."
+  },
+  "pc_link_code": {
+   "en": "Code shown on the computer",
+   "fr": "Code affiché sur l’ordinateur"
+  },
+  "pc_link_do": {
+   "en": "Link",
+   "fr": "Relier"
+  },
+  "pc_link_ok": {
+   "en": "“%1$s” is linked: its films arrive on your home screen.",
+   "fr": "« %1$s » est relié : ses films arrivent sur l’accueil."
+  },
+  "pc_err_off": {
+   "en": "The computer isn’t answering. Check that it’s on, awake and on the same network, with Tivicast running.",
+   "fr": "L’ordinateur ne répond pas. Vérifie qu’il est allumé, réveillé et sur le même réseau, avec Tivicast lancé."
+  },
+  "pc_err_paused": {
+   "en": "Sharing is paused on the computer. Turn it back on in Tivicast.",
+   "fr": "Le partage est en pause sur l’ordinateur. Reprends-le dans Tivicast."
+  },
+  "pc_err_removed": {
+   "en": "This device is no longer linked to the computer. Link it again.",
+   "fr": "Cet appareil n’est plus relié à l’ordinateur. Relie-le de nouveau."
+  },
+  "pc_err_disk": {
+   "en": "The drive holding these videos isn’t plugged into the computer.",
+   "fr": "Le disque de ces vidéos n’est pas branché à l’ordinateur."
+  },
+  "pc_err_gone": {
+   "en": "This video is no longer on the computer.",
+   "fr": "Cette vidéo n’est plus sur l’ordinateur."
+  },
+  "pc_err_folder": {
+   "en": "The computer can’t open this folder anymore.",
+   "fr": "L’ordinateur ne peut plus ouvrir ce dossier."
+  },
+  "pc_err_code": {
+   "en": "That’s not the right code. Check the one on the computer.",
+   "fr": "Ce n’est pas le bon code. Regarde celui de l’ordinateur."
+  },
+  "pc_err_expired": {
+   "en": "This code no longer works. Show a new one on the computer.",
+   "fr": "Ce code ne marche plus. Affiches-en un nouveau sur l’ordinateur."
+  },
+  "pc_err_update": {
+   "en": "This computer has a newer Tivicast. Update the app to use it.",
+   "fr": "Cet ordinateur a une version plus récente de Tivicast. Mets l’appli à jour pour l’utiliser."
+  },
+  "pc_err_other": {
+   "en": "The computer answered with an error (%1$s).",
+   "fr": "L’ordinateur a répondu par une erreur (%1$s)."
+  },
+  "pc_computers": {
+   "en": "Computers",
+   "fr": "Ordinateurs"
+  },
+  "pc_none_tv": {
+   "en": "No computer found. Install Tivicast on your computer, or link it from your phone: the TV gets access too.",
+   "fr": "Aucun ordinateur trouvé. Installe Tivicast sur ton ordinateur, ou relie-le depuis ton téléphone : la télé y aura accès aussi."
+  },
+  "pc_link_how_tv": {
+   "en": "On the computer, open Tivicast and choose to link a phone, then type here the code shown next to the QR code.",
+   "fr": "Sur l’ordinateur, ouvre Tivicast et choisis « Relier un téléphone », puis tape ici le code affiché à côté du QR code."
   }
  },
  "plurals": {

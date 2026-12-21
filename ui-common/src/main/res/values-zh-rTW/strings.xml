@@ -118,6 +118,15 @@
     <string name="profile_explain">每個檔案都有自己的「繼續觀看」和已看紀錄。兒童檔案只顯示適合其年齡的電影和影集。</string>
     <string name="profile_kid_until">兒童 · %1$d 歲以下</string>
     <string name="profile_kid_sub">只顯示適合其年齡的電影和影集，不含頻道和服務</string>
+    <string name="pc_online">已連線</string>
+    <string name="pc_connecting">正在連線…</string>
+    <string name="pc_off">已關機或睡眠</string>
+    <string name="pc_paused">分享已暫停</string>
+    <string name="pc_link_title">連結「%1$s」</string>
+    <string name="pc_link_ok">已連結「%1$s」：它的影片會出現在首頁。</string>
+    <string name="pc_computers">電腦</string>
+    <string name="pc_none_tv">找不到電腦。請在電腦上安裝 Tivicast，或從手機連結：電視也會取得存取權。</string>
+    <string name="pc_link_how_tv">在電腦上開啟 Tivicast，選擇連結手機，然後在此輸入 QR 碼旁顯示的代碼。</string>
     <plurals name="lan_episodes">
         <item quantity="other">%d 集</item>
     </plurals>

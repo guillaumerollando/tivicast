@@ -530,6 +530,12 @@
     <string name="crop_title">Fotoğrafını çerçevele</string>
     <string name="crop_hint">Sürükle ve iki parmakla yakınlaştır: çerçeve, TV\'de görüneceği gösterir.</string>
     <string name="backup_done_downloads">Yedek İndirilenler\'e kaydedildi</string>
+    <string name="pc_app">Bu bilgisayardaki Tivicast</string>
+    <string name="pc_to_link">Eşlemek için dokun</string>
+    <string name="pc_link_how">Bilgisayarda Tivicast’i aç ve telefon eşlemeyi seç. QR kodunu telefonun kamerasıyla tara ya da yanında gösterilen kodu buraya yaz.</string>
+    <string name="pc_link_ask">Videolarını burada görür ve televizyonda oynatabilirsin. Her şey ev ağında kalır.</string>
+    <string name="pc_link_code">Bilgisayarda gösterilen kod</string>
+    <string name="pc_link_do">Eşle</string>
     <plurals name="browser_found">
         <item quantity="one">%d video</item>
         <item quantity="other">%d video</item>

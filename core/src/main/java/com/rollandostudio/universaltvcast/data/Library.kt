@@ -448,7 +448,8 @@ object Library {
         }.toString()).apply()
     }
 
-    fun hostOf(url: String): String = runCatching { android.net.Uri.parse(url).host?.removePrefix("www.") }.getOrNull().orEmpty()
+    /** Le site d'une adresse, ou le nom de l'ordinateur ou du NAS d'où vient la vidéo. */
+    fun hostOf(url: String): String = if (url.startsWith("content:")) LanStore.sharedBy(url) else runCatching { android.net.Uri.parse(url).host?.removePrefix("www.") }.getOrNull().orEmpty()
 
     private val _events = kotlinx.coroutines.flow.MutableSharedFlow<BookmarkEvent>(extraBufferCapacity = 4)
     val events: kotlinx.coroutines.flow.SharedFlow<BookmarkEvent> = _events

@@ -3,7 +3,10 @@ package com.rollandostudio.universaltvcast.lan
 import com.rollandostudio.universaltvcast.net.Mime
 import com.rollandostudio.universaltvcast.net.Net
 
-/** Un appareil du réseau qui partage des vidéos : serveur multimédia (DLNA) ou ordinateur / NAS (dossiers partagés). */
+/**
+ * Un appareil du réseau qui partage des vidéos : serveur multimédia (DLNA), ordinateur / NAS (dossiers partagés), ou
+ * ordinateur avec le programme Tivicast ([Kind.PC], voir pc/Pc : [host] est alors son identifiant).
+ */
 data class LanDevice(
     val kind: Kind,
     val name: String,
@@ -14,12 +17,12 @@ data class LanDevice(
     val controlUrl: String? = null,
     val controlType: String? = null,
     val model: String? = null,
-    /** Serveur multimédia : adresse de sa description (pour le retrouver sans recherche). */
+    /** Serveur multimédia : adresse de sa description (pour le retrouver sans recherche). PC : ses adresses et son empreinte. */
     val location: String? = null,
     /** Dossiers partagés : partage donné à la main (« \\PC\Films »), ouvert sans demander la liste des partages. */
     val share: String? = null,
 ) {
-    enum class Kind { MEDIA_SERVER, SHARE }
+    enum class Kind { MEDIA_SERVER, SHARE, PC }
 
     /** « 192.168.1.40 » ou « 192.168.1.40:4450 » (port non habituel). */
     val address: String get() = if (kind == Kind.SHARE && port > 0 && port != 445) "$host:$port" else host

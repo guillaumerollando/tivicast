@@ -118,6 +118,15 @@
     <string name="profile_explain">Mỗi hồ sơ có “Xem tiếp” và danh sách đã xem riêng. Hồ sơ trẻ em chỉ hiện phim và loạt phim hợp lứa tuổi.</string>
     <string name="profile_kid_until">Trẻ em · đến %1$d tuổi</string>
     <string name="profile_kid_sub">Chỉ phim và loạt phim hợp lứa tuổi, không có kênh hay dịch vụ</string>
+    <string name="pc_online">Đã kết nối</string>
+    <string name="pc_connecting">Đang kết nối…</string>
+    <string name="pc_off">Đang tắt hoặc ngủ</string>
+    <string name="pc_paused">Đang tạm dừng chia sẻ</string>
+    <string name="pc_link_title">Liên kết “%1$s”</string>
+    <string name="pc_link_ok">Đã liên kết “%1$s”: phim sẽ hiện trên màn hình chính.</string>
+    <string name="pc_computers">Máy tính</string>
+    <string name="pc_none_tv">Không tìm thấy máy tính. Cài Tivicast trên máy tính, hoặc liên kết từ điện thoại: TV cũng sẽ truy cập được.</string>
+    <string name="pc_link_how_tv">Trên máy tính, mở Tivicast, chọn liên kết điện thoại, rồi nhập vào đây mã hiện cạnh mã QR.</string>
     <plurals name="lan_episodes">
         <item quantity="other">%d tập</item>
     </plurals>

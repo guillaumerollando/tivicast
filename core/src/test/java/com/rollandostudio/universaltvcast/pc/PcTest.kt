@@ -1,0 +1,109 @@
+package com.rollandostudio.universaltvcast.pc
+
+import com.rollandostudio.universaltvcast.lan.LanDevice
+import org.json.JSONObject
+import org.junit.Assert.assertArrayEquals
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertThrows
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import java.io.IOException
+import java.net.ServerSocket
+import kotlin.concurrent.thread
+
+class PcTest {
+    private val print = ByteArray(32) { it.toByte() }
+    private val f = PcCrypto.b64(print)
+
+    @Test fun preuveDuCodeCommeLeProgramme() {
+        // Mêmes valeurs que tivicast-desktop/internal/pairing/testdata/reference.py.
+        val key = PcCrypto.codeKey("k7qm-4xpd", print)
+        assertEquals("PVvlky3MaPPcN8dB4ddq_98zI2HreN7NWELF3bm-XbI", PcCrypto.proof(key, "phone", "0123456789abcdef"))
+        assertEquals("hxUEIgZc7jraKH-g-Ql-Mb5uVS_RI_m-bjyecKRjK3I", PcCrypto.proof(key, "pc", "0123456789abcdef"))
+        assertTrue(PcCrypto.random().length >= 16)
+    }
+
+    @Test fun lectureDuQrCode() {
+        val i = PcInvite.parse("tivicast://pair?v=1&id=abc_D-9&n=PC%20du%20salon&a=192.168.1.20,8.8.8.8,10.0.0.4&p=47632&f=$f&s=S3cret")!!
+        assertEquals("abc_D-9", i.id); assertEquals("PC du salon", i.name); assertEquals("S3cret", i.secret)
+        // Une adresse d'Internet est écartée : un lien piégé ne mène pas hors de la maison.
+        assertEquals(PcAddress(listOf("192.168.1.20", "10.0.0.4"), 47632, f), i.address)
+        assertEquals(i.address, PcAddress.decode(i.address.encode()))
+        for (bad in listOf(null, "", "https://x/pair?id=a", "tivicast://pair?id=a&a=192.168.1.2&p=1&f=court&s=x", "tivicast://pair?id=a&a=8.8.8.8&p=1&f=$f&s=x",
+            "tivicast://pair?id=a&a=192.168.1.2&p=99999&f=$f&s=x", "tivicast://pair?id=../a&a=192.168.1.2&p=1&f=$f&s=x", "tivicast://pair?id=a&a=192.168.1.2&p=1&f=$f"))
+            assertNull(bad, PcInvite.parse(bad))
+    }
+
+    @Test fun adressesLocales() {
+        for (a in listOf("10.1.2.3", "172.16.0.1", "172.31.255.1", "192.168.0.1", "169.254.1.1", "127.0.0.1")) assertTrue(a, PcAddresses.isLocal(a))
+        for (a in listOf("172.32.0.1", "11.0.0.1", "192.169.0.1", "exemple.fr", "1.2.3", "10.0.0.256", "")) assertFalse(a, PcAddresses.isLocal(a))
+    }
+
+    @Test fun accordDuDirect() = assertEquals("s3pPLMBiTxaQ9kYGzzhZRbK+xOo=", PcSocket.accept("dGhlIHNhbXBsZSBub25jZQ=="))
+
+    private val pc = LanDevice(LanDevice.Kind.PC, "PC", "id")
+    private fun item(id: String, path: String, folder: String = "F", kind: String = "video", at: Int = 1) =
+        """{"id":"$id","folder":"$folder","path":"$path","kind":"$kind","mime":"video/x-matroska","size":10,"modified":$at,"subtitles":[{"path":"a.srt","lang":"fr"}],"seq":1}"""
+    private fun answer(full: Boolean, seq: Int, items: List<String>, removed: String = "", folders: String = """{"id":"F","name":"Films","available":true}""") =
+        JSONObject("""{"epoch":"e","seq":$seq,"full":$full,"folders":[$folders],"items":[${items.joinToString(",")}],"removed":[$removed]}""")
+
+    @Test fun catalogueRangeEtMisAJour() {
+        var c = PcCatalog().merge(answer(true, 5, listOf(item("1", "Alien.mkv"), item("2", "Series/Dark/S01E01.mkv", at = 7), item("3", "photo.jpg", kind = "photo"))))
+        assertEquals(listOf("Films"), c.list(pc, "").map { it.name })
+        assertEquals(listOf("Series", "Alien.mkv"), c.list(pc, "F").map { it.name })
+        assertEquals("F/Series", c.list(pc, "F").first().ref)
+        assertEquals(7L, c.list(pc, "F").first().date)
+        assertEquals("2/S01E01.mkv", c.list(pc, "F/Series/Dark").single().ref)
+        // Seulement ce qui change.
+        c = c.merge(answer(false, 6, listOf(item("4", "Dune.mkv")), "\"1\""))
+        assertEquals(listOf("Series", "Dune.mkv"), c.list(pc, "F").map { it.name })
+        // Gardé sur le téléphone, puis relu : identique.
+        val again = PcCatalog().merge(JSONObject(c.toJson().toString()))
+        assertEquals(c.items, again.items); assertEquals(c.folders, again.folders); assertEquals(6L, again.seq)
+        // Disque débranché : dit clairement ; l'inventaire garde les vidéos. Dossier retiré : ses vidéos partent.
+        val off = c.merge(answer(false, 7, emptyList(), folders = """{"id":"F","name":"Films","available":false,"code":"disque_absent"}"""))
+        assertEquals("disque_absent", assertThrows(PcError::class.java) { off.list(pc, "F") }.code)
+        assertEquals(2, off.list(pc, "F", all = true).size)
+        assertTrue(c.merge(answer(false, 8, emptyList(), folders = """{"id":"G","name":"Autre"}""")).items.isEmpty())
+    }
+
+    /** Un petit serveur HTTP à plages, qui note chaque demande ; [dead] : adresses qui ne répondent plus. */
+    @Test fun lectureSuivieSansRedemander() {
+        val data = ByteArray(2_000_000) { (it * 31 % 251).toByte() }
+        val asked = java.util.Collections.synchronizedList(ArrayList<String>())
+        ServerSocket(0, 5, java.net.InetAddress.getByName("127.0.0.1")).use { srv ->
+            thread(isDaemon = true) {
+                while (true) {
+                    val s = try { srv.accept() } catch (_: IOException) { return@thread }
+                    thread(isDaemon = true) {
+                        runCatching { s.use {
+                            val r = s.getInputStream().bufferedReader(); val first = r.readLine(); var from = 0
+                            while (true) { val l = r.readLine(); if (l.isNullOrEmpty()) break; if (l.startsWith("Range:")) from = l.substringAfter("bytes=").substringBefore('-').toInt() }
+                            asked += "${first.split(' ')[1]}@$from"
+                            val o = s.getOutputStream()
+                            if (first.contains("/vieux")) { o.write("HTTP/1.1 404 X\r\nContent-Length: 0\r\nConnection: close\r\n\r\n".toByteArray()); return@use }
+                            o.write("HTTP/1.1 206 X\r\nContent-Length: ${data.size - from}\r\nConnection: close\r\n\r\n".toByteArray())
+                            o.write(data, from, data.size - from); o.flush()
+                        } }
+                    }
+                }
+            }
+            val base = "http://127.0.0.1:${srv.localPort}"
+            val r = RangeReader { "$base/film" }
+            fun check(at: Int, n: Int) { val b = ByteArray(n); assertEquals(n, r.read(at.toLong(), b, n)); assertArrayEquals(data.copyOfRange(at, at + n), b) }
+            check(0, 1000); check(1000, 50_000); check(60_000, 1000)
+            assertEquals(1, asked.size)
+            check(1_900_000, 100_000); check(10, 10)
+            assertEquals(listOf("/film@0", "/film@1900000", "/film@10"), asked.toList())
+            r.close()
+            // Lien expiré : un neuf est demandé, sans que la lecture s'en aperçoive.
+            asked.clear()
+            val old = RangeReader { fresh -> if (fresh) "$base/neuf" else "$base/vieux" }
+            val b = ByteArray(5); old.read(7, b, 5); old.close()
+            assertArrayEquals(data.copyOfRange(7, 12), b)
+            assertEquals(listOf("/vieux@7", "/neuf@7"), asked.toList())
+        }
+    }
+}

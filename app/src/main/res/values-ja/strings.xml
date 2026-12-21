@@ -530,6 +530,12 @@
     <string name="crop_title">写真をトリミング</string>
     <string name="crop_hint">ドラッグとピンチで調整：枠内がテレビに表示されます。</string>
     <string name="backup_done_downloads">バックアップをダウンロードに保存しました</string>
+    <string name="pc_app">このパソコンの Tivicast</string>
+    <string name="pc_to_link">タップしてつなぐ</string>
+    <string name="pc_link_how">パソコンで Tivicast を開き、スマホをつなぐ項目を選んでください。スマホのカメラで QR コードを読み取るか、横に表示されたコードをここに入力してください。</string>
+    <string name="pc_link_ask">パソコンの動画がここに表示され、テレビで再生できます。すべて家のネットワーク内で完結します。</string>
+    <string name="pc_link_code">パソコンに表示されたコード</string>
+    <string name="pc_link_do">つなぐ</string>
     <plurals name="browser_found">
         <item quantity="other">%d 本の動画</item>
     </plurals>

@@ -44,6 +44,8 @@ object Nav {
     val network = MutableStateFlow(false)
     /** Dossier favori à ouvrir directement en arrivant sur « Réseau ». */
     val networkFolder = MutableStateFlow<LanStore.Folder?>(null)
+    /** Ordinateur à relier, dont le QR code vient d'être lu : une fenêtre demande confirmation. */
+    val pcToLink = MutableStateFlow<PcToLink?>(null)
     /** Fiche d'un film ou d'une série à ouvrir (lien « universaltvcast://title/… » venu de Contrechamp). */
     val openTitle = MutableStateFlow<HomeFeed.Item?>(null)
     /** Texte à chercher en arrivant sur l'onglet Rechercher (titre demandé qui n'est plus disponible). */

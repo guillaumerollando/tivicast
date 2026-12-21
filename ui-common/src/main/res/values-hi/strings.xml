@@ -118,6 +118,15 @@
     <string name="profile_explain">हर प्रोफ़ाइल का अपना “जारी रखें” और देखी गई सूची होती है। बच्चों की प्रोफ़ाइल सिर्फ़ उम्र के अनुसार फ़िल्में और सीरीज़ दिखाती है।</string>
     <string name="profile_kid_until">बच्चा · %1$d साल तक</string>
     <string name="profile_kid_sub">सिर्फ़ उम्र के अनुसार फ़िल्में और सीरीज़, बिना चैनल या सेवाओं के</string>
+    <string name="pc_online">कनेक्टेड</string>
+    <string name="pc_connecting">कनेक्ट हो रहा है…</string>
+    <string name="pc_off">बंद है या स्लीप में है</string>
+    <string name="pc_paused">शेयरिंग रुकी हुई है</string>
+    <string name="pc_link_title">“%1$s” को जोड़ें</string>
+    <string name="pc_link_ok">“%1$s” जुड़ गया: इसकी फ़िल्में होम स्क्रीन पर आ रही हैं।</string>
+    <string name="pc_computers">कंप्यूटर</string>
+    <string name="pc_none_tv">कोई कंप्यूटर नहीं मिला। कंप्यूटर पर Tivicast इंस्टॉल करें, या उसे फ़ोन से जोड़ें: टीवी को भी पहुँच मिल जाएगी।</string>
+    <string name="pc_link_how_tv">कंप्यूटर पर Tivicast खोलें, फ़ोन जोड़ने का विकल्प चुनें, फिर QR कोड के पास दिखा कोड यहाँ लिखें।</string>
     <plurals name="lan_episodes">
         <item quantity="one">%d एपिसोड</item>
         <item quantity="other">%d एपिसोड</item>

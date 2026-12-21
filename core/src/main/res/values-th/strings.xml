@@ -133,4 +133,14 @@
     <string name="viz_dance_desc">กลางๆ: ม่านแสงสีไหลทั่วทั้งจอ</string>
     <string name="amb_mood_reggae">เร้กเก้</string>
     <string name="notice_sent_tv_app">ส่งไปที่ทีวีแล้ว: กำลังเล่นบนทีวี</string>
+    <string name="pc_err_off">คอมพิวเตอร์ไม่ตอบสนอง ตรวจสอบว่าเปิดอยู่ ไม่ได้สลีป อยู่ในเครือข่ายเดียวกัน และเปิด Tivicast ไว้</string>
+    <string name="pc_err_paused">การแชร์บนคอมพิวเตอร์หยุดชั่วคราว เปิดต่อใน Tivicast</string>
+    <string name="pc_err_removed">อุปกรณ์นี้ไม่ได้จับคู่กับคอมพิวเตอร์แล้ว จับคู่ใหม่อีกครั้ง</string>
+    <string name="pc_err_disk">ดิสก์ที่เก็บวิดีโอเหล่านี้ไม่ได้เสียบกับคอมพิวเตอร์</string>
+    <string name="pc_err_gone">วิดีโอนี้ไม่อยู่บนคอมพิวเตอร์แล้ว</string>
+    <string name="pc_err_folder">คอมพิวเตอร์เปิดโฟลเดอร์นี้ไม่ได้แล้ว</string>
+    <string name="pc_err_code">รหัสไม่ถูกต้อง ดูรหัสบนคอมพิวเตอร์</string>
+    <string name="pc_err_expired">รหัสนี้ใช้ไม่ได้แล้ว แสดงรหัสใหม่บนคอมพิวเตอร์</string>
+    <string name="pc_err_update">คอมพิวเตอร์นี้ใช้ Tivicast รุ่นใหม่กว่า อัปเดตแอปเพื่อใช้งาน</string>
+    <string name="pc_err_other">คอมพิวเตอร์ตอบกลับด้วยข้อผิดพลาด (%1$s)</string>
 </resources>

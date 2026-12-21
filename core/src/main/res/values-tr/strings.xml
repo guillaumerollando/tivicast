@@ -133,4 +133,14 @@
     <string name="viz_dance_desc">Orta: tüm ekranda akan renkli ışık perdeleri.</string>
     <string name="amb_mood_reggae">Reggae</string>
     <string name="notice_sent_tv_app">TV\'ye gönderildi: orada oynatılıyor.</string>
+    <string name="pc_err_off">Bilgisayar yanıt vermiyor. Açık ve uyanık olduğunu, aynı ağda bulunduğunu ve Tivicast’in çalıştığını kontrol et.</string>
+    <string name="pc_err_paused">Paylaşım bilgisayarda duraklatıldı. Tivicast’te devam ettir.</string>
+    <string name="pc_err_removed">Bu cihaz artık bilgisayarla eşli değil. Yeniden eşle.</string>
+    <string name="pc_err_disk">Bu videoların bulunduğu disk bilgisayara takılı değil.</string>
+    <string name="pc_err_gone">Bu video artık bilgisayarda değil.</string>
+    <string name="pc_err_folder">Bilgisayar bu klasörü artık açamıyor.</string>
+    <string name="pc_err_code">Kod yanlış. Bilgisayardaki koda bak.</string>
+    <string name="pc_err_expired">Bu kod artık geçerli değil. Bilgisayarda yenisini göster.</string>
+    <string name="pc_err_update">Bu bilgisayarda daha yeni bir Tivicast var. Kullanmak için uygulamayı güncelle.</string>
+    <string name="pc_err_other">Bilgisayar bir hatayla yanıt verdi (%1$s).</string>
 </resources>

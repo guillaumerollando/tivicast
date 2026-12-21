@@ -133,4 +133,14 @@
     <string name="viz_dance_desc">Sedang: tirai cahaya berwarna mengalir di seluruh layar.</string>
     <string name="amb_mood_reggae">Reggae</string>
     <string name="notice_sent_tv_app">Dikirim ke TV: sedang diputar di sana.</string>
+    <string name="pc_err_off">Komputer tidak merespons. Pastikan menyala, tidak tidur, di jaringan yang sama, dan Tivicast berjalan.</string>
+    <string name="pc_err_paused">Berbagi sedang dijeda di komputer. Lanjutkan di Tivicast.</string>
+    <string name="pc_err_removed">Perangkat ini tidak lagi tertaut ke komputer. Tautkan lagi.</string>
+    <string name="pc_err_disk">Disk berisi video ini tidak terpasang di komputer.</string>
+    <string name="pc_err_gone">Video ini sudah tidak ada di komputer.</string>
+    <string name="pc_err_folder">Komputer tidak bisa lagi membuka folder ini.</string>
+    <string name="pc_err_code">Kodenya salah. Periksa kode di komputer.</string>
+    <string name="pc_err_expired">Kode ini sudah tidak berlaku. Tampilkan yang baru di komputer.</string>
+    <string name="pc_err_update">Komputer ini memakai Tivicast yang lebih baru. Perbarui aplikasi untuk memakainya.</string>
+    <string name="pc_err_other">Komputer menjawab dengan kesalahan (%1$s).</string>
 </resources>

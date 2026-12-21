@@ -9,6 +9,7 @@ import com.rollandostudio.universaltvcast.data.Downloads
 import com.rollandostudio.universaltvcast.data.Profiles
 import com.rollandostudio.universaltvcast.data.Resume
 import com.rollandostudio.universaltvcast.data.Xtream
+import com.rollandostudio.universaltvcast.pc.Pc
 import com.rollandostudio.universaltvcast.util.DelayedWrite
 import com.rollandostudio.universaltvcast.util.JsonFileCache
 import com.rollandostudio.universaltvcast.util.entryList
@@ -182,7 +183,10 @@ object LanStore {
         )
     }
 
-    /** Nom de l'appareil d'où vient la vidéo (pour « … ne répond pas »). */
+    /** Nom de l'appareil d'où vient la vidéo, vide si on ne le connaît pas. */
+    fun sharedBy(url: String): String = known[url]?.optString("device").orEmpty()
+
+    /** Le même, ou à défaut son adresse (pour « … ne répond pas »). */
     fun deviceName(url: String): String = known[url]?.optString("device")?.ifEmpty { null } ?: android.net.Uri.parse(url).host.orEmpty()
 
     /**
@@ -191,6 +195,7 @@ object LanStore {
      */
     fun reachable(url: String): Boolean = runCatching {
         if (Downloads.local(url) != null) true
+        else if (Pc.owns(url)) kotlinx.coroutines.runBlocking { Pc.reachable(url) }
         else if (url.startsWith("content:")) Smb.open(android.net.Uri.parse(url)).exists()
         else {
             val c = java.net.URL(url).openConnection() as java.net.HttpURLConnection

@@ -78,6 +78,8 @@ import com.rollandostudio.universaltvcast.lan.LanStore
 import com.rollandostudio.universaltvcast.lan.MediaServers
 import com.rollandostudio.universaltvcast.lan.Smb
 import com.rollandostudio.universaltvcast.lan.Videotheque
+import com.rollandostudio.universaltvcast.pc.Pc
+import com.rollandostudio.universaltvcast.pc.PcError
 import com.rollandostudio.universaltvcast.util.Text.fold
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -107,6 +109,10 @@ fun NetworkScreen(onClose: () -> Unit, start: LanStore.Folder? = null) {
     var adding by remember { mutableStateOf(false) }
     var savedKeys by remember { mutableStateOf(LanStore.all().map { it.key }.toSet()) }
     val errFolder = stringResource(R.string.net_error)
+    var linkFor by remember { mutableStateOf<PcToLink?>(null) }
+    val pcs by Pc.found.collectAsState()
+    val pcStatus by Pc.status.collectAsState()
+    val pcChanges by Pc.changes.collectAsState()
 
     fun addDevice(d: LanDevice) {
         val i = devices.indexOfFirst { it.kind == d.kind && it.host == d.host && (it.port == d.port || d.kind == LanDevice.Kind.MEDIA_SERVER) }
@@ -136,6 +142,14 @@ fun NetworkScreen(onClose: () -> Unit, start: LanStore.Folder? = null) {
         scanning = false
     }
 
+    // Ordinateurs avec le programme Tivicast : ils s'annoncent eux-mêmes.
+    LaunchedEffect(pcs) { pcs.forEach { addDevice(LanDevice(LanDevice.Kind.PC, it.name, it.id)) } }
+
+    fun askLink(d: LanDevice) {
+        val f = Pc.found.value.firstOrNull { it.id == d.host }
+        if (f != null) linkFor = PcToLink(d.name, found = f) else error = ctx.getString(R.string.pc_err_off)
+    }
+
     fun open(place: Place) {
         loading = true; error = null; entries = null
         scope.launch {
@@ -148,13 +162,20 @@ fun NetworkScreen(onClose: () -> Unit, start: LanStore.Folder? = null) {
                 entries = it
                 if (place.ref == null) savedKeys = LanStore.all().map { s -> s.key }.toSet()
             }.onFailure { e ->
-                if (e is Smb.NeedLogin) { loginFor = d; if (path.lastOrNull() == place) path.removeAt(path.lastIndex) }
+                if (e is PcError && e.needsLink && Pc.found.value.any { it.id == d.host }) { if (path.lastOrNull() == place) path.removeAt(path.lastIndex); askLink(d) }
+                else if (e is PcError) error = ctx.getString(Pc.message(e), e.code)
+                else if (e is Smb.NeedLogin) { loginFor = d; if (path.lastOrNull() == place) path.removeAt(path.lastIndex) }
                 else error = if (d.kind == LanDevice.Kind.SHARE) smbErrorText(ctx, d, e) else errFolder
             }
         }
     }
 
     fun go(place: Place) { path += place; open(place) }
+    // Le contenu d'un PC vient de changer : le dossier ouvert suit, sans clignoter.
+    LaunchedEffect(pcChanges) {
+        val p = path.lastOrNull()?.takeIf { it.device.kind == LanDevice.Kind.PC && entries != null } ?: return@LaunchedEffect
+        runCatching { LanBrowser.list(p.device, p.ref) }.onSuccess { if (path.lastOrNull() == p) entries = it }
+    }
     // Ouvert depuis un dossier favori de l'accueil : directement dedans (« retour » mène à la liste des appareils).
     LaunchedEffect(start) { start?.let { go(Place(it.device(), it.ref.ifEmpty { null }, it.title)) } }
     val favs by LanStore.folders.collectAsState()
@@ -183,7 +204,7 @@ fun NetworkScreen(onClose: () -> Unit, start: LanStore.Folder? = null) {
             LanEntry.Kind.VIDEO -> TvCast.open(LanBrowser.playlist(all, d, infos, e).first)
             else -> {
                 val m = if (d.kind == LanDevice.Kind.MEDIA_SERVER) Media(url = e.ref, title = e.name, mime = e.mime, posterUrl = e.thumb)
-                else Media(url = Smb.contentUri(d, e.ref).toString(), title = e.name, mime = e.mime, fileName = e.name)
+                else Media(url = LanBrowser.playUrl(e, d), title = e.name, mime = e.mime, fileName = e.name)
                 LanStore.remember(m, d)
                 TvCast.open(m)
             }
@@ -300,13 +321,21 @@ fun NetworkScreen(onClose: () -> Unit, start: LanStore.Folder? = null) {
                         val saved = "${d.kind.name}:${d.host}:${d.port}" in savedKeys
                         Box {
                             Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(Radius.card)).background(c.surfaceContainerHigh)
-                                .combinedClickable(onLongClick = { if (saved) menu = true }) { go(Place(d, null, d.name)) }
+                                .combinedClickable(onLongClick = { if (saved) menu = true }) {
+                                    if (d.kind == LanDevice.Kind.PC && !saved) askLink(d) else go(Place(d, null, d.name))
+                                }
                                 .padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
                                 IconBadge(if (d.kind == LanDevice.Kind.MEDIA_SERVER) Icons.Rounded.Dns else Icons.Rounded.Computer)
                                 Spacer(Modifier.width(14.dp))
                                 Column(Modifier.weight(1f)) {
                                     Text(d.name, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                                    Text(stringResource(if (d.kind == LanDevice.Kind.MEDIA_SERVER) R.string.net_media_server else R.string.net_shared_folders) +
+                                    Text(if (d.kind == LanDevice.Kind.PC) stringResource(R.string.pc_app) + " · " + stringResource(when {
+                                        !saved || pcStatus[d.host] == Pc.Status.REMOVED -> R.string.pc_to_link
+                                        pcStatus[d.host] == Pc.Status.ONLINE -> R.string.pc_online
+                                        pcStatus[d.host] == Pc.Status.PAUSED -> R.string.pc_paused
+                                        pcStatus[d.host] == Pc.Status.OFFLINE -> R.string.pc_off
+                                        else -> R.string.pc_connecting
+                                    }) else stringResource(if (d.kind == LanDevice.Kind.MEDIA_SERVER) R.string.net_media_server else R.string.net_shared_folders) +
                                         " · " + (d.model ?: d.address), style = MaterialTheme.typography.bodySmall, color = c.onSurfaceVariant,
                                         maxLines = 1, overflow = TextOverflow.Ellipsis)
                                 }
@@ -314,13 +343,20 @@ fun NetworkScreen(onClose: () -> Unit, start: LanStore.Folder? = null) {
                             DropdownMenu(menu, onDismissRequest = { menu = false }, shape = MenuShape) {
                                 DropdownMenuItem(text = { Text(stringResource(R.string.net_forget)) }, onClick = {
                                     menu = false
-                                    LanStore.forget("${d.kind.name}:${d.host}:${d.port}")
-                                    Smb.closeAll()
+                                    if (d.kind == LanDevice.Kind.PC) {
+                                        Pc.forget(d.host)
+                                        com.rollandostudio.universaltvcast.link.PhoneLink.syncAll()
+                                        if (pcs.none { it.id == d.host }) devices.remove(d)
+                                    } else {
+                                        LanStore.forget("${d.kind.name}:${d.host}:${d.port}")
+                                        Smb.closeAll()
+                                    }
                                     savedKeys = LanStore.all().map { it.key }.toSet()
                                 })
                             }
                         }
                     }
+                    error?.let { item { Text(it, color = c.error, modifier = Modifier.padding(vertical = 8.dp)) } }
                     if (devices.isEmpty() && !scanning) item {
                         Text(stringResource(R.string.net_none), style = MaterialTheme.typography.bodyMedium, color = c.onSurfaceVariant,
                             modifier = Modifier.padding(vertical = 8.dp))
@@ -332,7 +368,7 @@ fun NetworkScreen(onClose: () -> Unit, start: LanStore.Folder? = null) {
                             Text(stringResource(R.string.net_add))
                         }
                     }
-                    item { ComputerAppCard() }
+                    if (devices.none { it.kind == LanDevice.Kind.PC }) item { ComputerAppCard() }
                     item { ShareHelp(startOpen = devices.isEmpty() && !scanning) }
                 }
             } else {
@@ -375,8 +411,20 @@ fun NetworkScreen(onClose: () -> Unit, start: LanStore.Folder? = null) {
             go(Place(d, null, d.name))
         }
     }
+    linkFor?.let { pc ->
+        PcLinkDialog(pc, onDismiss = { linkFor = null }) { d ->
+            linkFor = null
+            savedKeys = LanStore.all().map { it.key }.toSet()
+            go(Place(d, null, d.name))
+        }
+    }
     if (adding) AddDialog(onDismiss = { adding = false }) { d ->
         adding = false
+        if (d.kind == LanDevice.Kind.PC) {
+            addDevice(d)
+            if (LanStore.find(d.kind, d.host, d.port) == null) askLink(d) else go(Place(d, null, d.name))
+            return@AddDialog
+        }
         // Ajouté à la main : retenu tout de suite, même si l'identifiant reste à donner.
         val old = LanStore.find(d.kind, d.host, d.port)
         LanStore.save((old ?: LanStore.Saved(d.kind, d.name, d.host, d.port)).copy(location = d.location ?: old?.location, share = d.share ?: old?.share))

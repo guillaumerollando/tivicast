@@ -6,6 +6,7 @@ import com.rollandostudio.universaltvcast.cast.Media
 import com.rollandostudio.universaltvcast.data.Downloads
 import com.rollandostudio.universaltvcast.data.Available
 import com.rollandostudio.universaltvcast.data.Profiles
+import com.rollandostudio.universaltvcast.pc.Pc
 import com.rollandostudio.universaltvcast.util.Text
 import com.rollandostudio.universaltvcast.util.objects
 import com.rollandostudio.universaltvcast.util.strings
@@ -177,11 +178,15 @@ object Videotheque {
 
     // ------------------------------------------------------------------ inventaire
 
-    /** Met l'inventaire à jour : au plus toutes les 6 heures, sauf [force] (dossier ajouté, « Actualiser »). */
-    fun refresh(force: Boolean = false) {
-        if (!::app.isInitialized || _scanning.value) return
+    /**
+     * Met l'inventaire à jour : au plus toutes les 6 heures, sauf [force] (dossier ajouté, « Actualiser »).
+     * [only] : seulement les dossiers dont la clé commence ainsi (un PC qui vient de changer) ; les autres attendent leur tour.
+     */
+    fun refresh(force: Boolean = false, only: String = "") {
+        if (!::app.isInitialized) return
+        if (_scanning.value) { if (only.isNotEmpty()) again += only; return }
         if (!force && System.currentTimeMillis() - prefs.getLong("scannedAt", 0L) < 6 * 3_600_000L) return
-        val roots = _roots.value.filter { it.on }
+        val roots = _roots.value.filter { it.on && it.key.startsWith(only) }
         if (roots.isEmpty()) return
         _scanning.value = true
         scope.launch {
@@ -203,15 +208,18 @@ object Videotheque {
                 // Affiches et genres des vidéos nouvelles, par paquets (l'accueil se remplit au fur et à mesure).
                 enrich()
                 ensureAges()
-                prefs.edit().putLong("scannedAt", System.currentTimeMillis()).apply()
+                if (only.isEmpty()) prefs.edit().putLong("scannedAt", System.currentTimeMillis()).apply()
             } catch (e: Exception) {
                 Log.w(TAG, "inventaire", e)
             } finally {
                 writeItems(_items.value)
                 _scanning.value = false
+                // Un PC a changé pendant l'inventaire : on le relit.
+                again.firstOrNull()?.let { again -= it; refresh(force = true, only = it) }
             }
         }
     }
+    private val again = java.util.concurrent.ConcurrentHashMap.newKeySet<String>()
 
     /** Dossier technique d'un NAS (corbeille, @eaDir, miniatures…) : ni parcouru ni montré (vidéothèque, télé). */
     fun technicalFolder(name: String) = SKIP_DIR.containsMatchIn(name)
@@ -220,7 +228,7 @@ object Videotheque {
     private val SEASON_DIR = Regex("^(season|saison|staffel|temporada|stagione|seizoen|s)\\s*\\d{1,2}\\b|^specials?$", RegexOption.IGNORE_CASE)
 
     /** Les vidéos d'un dossier et de ses sous-dossiers (sans leurs affiches : [enrich] s'en charge). */
-    private fun walk(root: Root): List<Item> {
+    private suspend fun walk(root: Root): List<Item> {
         var d = root.device()
         if (d.kind == LanDevice.Kind.MEDIA_SERVER) {
             d = MediaServers.resolve(d)
@@ -237,6 +245,7 @@ object Videotheque {
             val (ref, parents) = queue.removeFirst()
             val entries = runCatching {
                 if (d.kind == LanDevice.Kind.MEDIA_SERVER) MediaServers.browse(d, ref.ifEmpty { "0" })
+                else if (d.kind == LanDevice.Kind.PC) Pc.list(d, ref, all = true)
                 else if (ref.isEmpty()) Smb.shares(d) else Smb.list(d, ref, sidecars = true)
             }.getOrElse { if (listed == 0) throw it else emptyList() }
             listed++
@@ -260,7 +269,7 @@ object Videotheque {
                     val parent = parents.last()
                     if (SEASON_DIR.containsMatchIn(parent.first) && parents.size >= 2) parents[parents.size - 2] else parent
                 } else null
-                val url = if (d.kind == LanDevice.Kind.SHARE) Smb.contentUri(d, e.ref).toString() else e.ref
+                val url = LanBrowser.playUrl(e, d)
                 // Conventions de Kodi et Jellyfin : « Film-poster.jpg » ou « poster.jpg » (film seul dans son dossier),
                 // « tvshow.nfo » et « poster.jpg » dans le dossier de la série.
                 val base = e.name.substringBeforeLast('.').lowercase()

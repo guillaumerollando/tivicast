@@ -118,6 +118,15 @@
     <string name="profile_explain">Fiecare profil are „Continuă” și vizionările lui. Un profil de copil arată doar filme și seriale potrivite vârstei.</string>
     <string name="profile_kid_until">Copil · până la %1$d ani</string>
     <string name="profile_kid_sub">Doar filme și seriale potrivite vârstei, fără canale sau servicii</string>
+    <string name="pc_online">Conectat</string>
+    <string name="pc_connecting">Se conectează…</string>
+    <string name="pc_off">Oprit sau în repaus</string>
+    <string name="pc_paused">Partajare întreruptă</string>
+    <string name="pc_link_title">Asociază „%1$s”</string>
+    <string name="pc_link_ok">„%1$s” este asociat: filmele lui apar pe ecranul principal.</string>
+    <string name="pc_computers">Computere</string>
+    <string name="pc_none_tv">Niciun computer găsit. Instalează Tivicast pe computer sau asociază-l de pe telefon: și televizorul va avea acces.</string>
+    <string name="pc_link_how_tv">Pe computer, deschide Tivicast, alege asocierea unui telefon, apoi scrie aici codul afișat lângă codul QR.</string>
     <plurals name="lan_episodes">
         <item quantity="one">%d episod</item>
         <item quantity="few">%d episoade</item>

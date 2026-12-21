@@ -530,6 +530,12 @@
     <string name="crop_title">Căn khung ảnh</string>
     <string name="crop_hint">Kéo và chụm: khung cho thấy nội dung TV sẽ hiển thị.</string>
     <string name="backup_done_downloads">Đã lưu bản sao lưu vào Tải xuống</string>
+    <string name="pc_app">Tivicast trên máy tính này</string>
+    <string name="pc_to_link">Chạm để liên kết</string>
+    <string name="pc_link_how">Trên máy tính, mở Tivicast và chọn liên kết điện thoại. Quét mã QR bằng camera điện thoại, hoặc nhập vào đây mã hiện bên cạnh.</string>
+    <string name="pc_link_ask">Bạn sẽ thấy video của máy tính tại đây và phát được trên TV. Mọi thứ chỉ ở trong mạng nhà bạn.</string>
+    <string name="pc_link_code">Mã hiện trên máy tính</string>
+    <string name="pc_link_do">Liên kết</string>
     <plurals name="browser_found">
         <item quantity="other">%d video</item>
     </plurals>

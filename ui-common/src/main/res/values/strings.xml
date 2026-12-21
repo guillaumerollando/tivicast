@@ -84,6 +84,15 @@
     <string name="skip_intro">Skip intro</string>
     <string name="skip_recap">Skip recap</string>
     <string name="skip_credits">Skip credits</string>
+    <string name="pc_online">Connected</string>
+    <string name="pc_connecting">Connecting…</string>
+    <string name="pc_off">Off or asleep</string>
+    <string name="pc_paused">Sharing paused</string>
+    <string name="pc_link_title">Link “%1$s”</string>
+    <string name="pc_link_ok">“%1$s” is linked: its films arrive on your home screen.</string>
+    <string name="pc_computers">Computers</string>
+    <string name="pc_none_tv">No computer found. Install Tivicast on your computer, or link it from your phone: the TV gets access too.</string>
+    <string name="pc_link_how_tv">On the computer, open Tivicast and choose to link a phone, then type here the code shown next to the QR code.</string>
     <string name="home_resume">Pick up where you left off</string>
     <string name="subs_none">None</string>
     <string name="settings_title">Settings</string>

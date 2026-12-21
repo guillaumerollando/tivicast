@@ -530,6 +530,12 @@
     <string name="crop_title">Bingkai foto Anda</string>
     <string name="crop_hint">Geser dan cubit: bingkai menunjukkan yang akan tampil di TV.</string>
     <string name="backup_done_downloads">Cadangan disimpan di Download</string>
+    <string name="pc_app">Tivicast di komputer ini</string>
+    <string name="pc_to_link">Ketuk untuk menautkan</string>
+    <string name="pc_link_how">Di komputer, buka Tivicast dan pilih menautkan ponsel. Pindai kode QR dengan kamera ponsel, atau ketik di sini kode di sebelahnya.</string>
+    <string name="pc_link_ask">Kamu akan melihat videonya di sini dan bisa memutarnya di TV. Semuanya tetap di jaringan rumah.</string>
+    <string name="pc_link_code">Kode yang tampil di komputer</string>
+    <string name="pc_link_do">Tautkan</string>
     <plurals name="browser_found">
         <item quantity="other">%d video</item>
     </plurals>

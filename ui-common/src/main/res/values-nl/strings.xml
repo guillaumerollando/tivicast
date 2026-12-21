@@ -84,6 +84,15 @@
     <string name="skip_intro">Intro overslaan</string>
     <string name="skip_recap">Samenvatting overslaan</string>
     <string name="skip_credits">Aftiteling overslaan</string>
+    <string name="pc_online">Verbonden</string>
+    <string name="pc_connecting">Verbinden…</string>
+    <string name="pc_off">Uit of in slaapstand</string>
+    <string name="pc_paused">Delen gepauzeerd</string>
+    <string name="pc_link_title">“%1$s” koppelen</string>
+    <string name="pc_link_ok">“%1$s” is gekoppeld: de films verschijnen op je startscherm.</string>
+    <string name="pc_computers">Computers</string>
+    <string name="pc_none_tv">Geen computer gevonden. Installeer Tivicast op je computer of koppel hem via je telefoon: de tv krijgt dan ook toegang.</string>
+    <string name="pc_link_how_tv">Open Tivicast op de computer, kies om een telefoon te koppelen en typ hier de code naast de QR-code.</string>
     <string name="home_resume">Verder kijken</string>
     <string name="subs_none">Geen</string>
     <string name="settings_title">Instellingen</string>

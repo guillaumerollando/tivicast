@@ -259,6 +259,12 @@
     <string name="net_login_denied">Signed in, but this account isn’t allowed to open this folder.</string>
     <string name="net_empty_folder">No video, music or photo here.</string>
     <string name="net_error">Can’t open this folder. Is the device still on?</string>
+    <string name="pc_app">Tivicast on this computer</string>
+    <string name="pc_to_link">Tap to link</string>
+    <string name="pc_link_how">On the computer, open Tivicast and choose to link a phone. Scan the QR code with your phone’s camera, or type here the code shown next to it.</string>
+    <string name="pc_link_ask">You’ll see its videos here and play them on your TV. Everything stays on your home network.</string>
+    <string name="pc_link_code">Code shown on the computer</string>
+    <string name="pc_link_do">Link</string>
     <string name="net_pc_title">The easy way: Tivicast on your computer</string>
     <string name="net_pc_body">Install it, pick your folders, and your videos show up here. No password, no sharing to set up. Free, for Windows and Linux.</string>
     <string name="net_pc_open">On your computer, open:</string>

@@ -105,6 +105,16 @@
     <string name="err_cast_format">De Cast-speler kon deze video niet afspelen (formaat niet ondersteund). Probeer de DLNA-optie van dezelfde tv of een andere bron.</string>
     <string name="home_photos">Album</string>
     <string name="stream_phone_only">Deze stream (RTSP) speelt op de telefoon, niet op de tv.</string>
+    <string name="pc_err_off">De computer reageert niet. Controleer of hij aan en wakker is, op hetzelfde netwerk zit en Tivicast draait.</string>
+    <string name="pc_err_paused">Delen is gepauzeerd op de computer. Hervat het in Tivicast.</string>
+    <string name="pc_err_removed">Dit apparaat is niet meer gekoppeld aan de computer. Koppel het opnieuw.</string>
+    <string name="pc_err_disk">De schijf met deze video’s is niet op de computer aangesloten.</string>
+    <string name="pc_err_gone">Deze video staat niet meer op de computer.</string>
+    <string name="pc_err_folder">De computer kan deze map niet meer openen.</string>
+    <string name="pc_err_code">Dat is niet de juiste code. Kijk op de computer.</string>
+    <string name="pc_err_expired">Deze code werkt niet meer. Toon een nieuwe op de computer.</string>
+    <string name="pc_err_update">Deze computer heeft een nieuwere Tivicast. Werk de app bij om hem te gebruiken.</string>
+    <string name="pc_err_other">De computer gaf een fout (%1$s).</string>
     <string name="cd_prev_photo">Vorige foto</string>
     <string name="cd_next_photo">Volgende foto</string>
     <string name="cd_rewind">10 seconden terug</string>

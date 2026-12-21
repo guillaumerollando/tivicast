@@ -530,6 +530,12 @@
     <string name="crop_title">裁剪照片</string>
     <string name="crop_hint">拖动并双指缩放：框内即电视显示的内容。</string>
     <string name="backup_done_downloads">备份已保存到“下载”</string>
+    <string name="pc_app">此电脑上的 Tivicast</string>
+    <string name="pc_to_link">点按以关联</string>
+    <string name="pc_link_how">在电脑上打开 Tivicast，选择关联手机。用手机相机扫描二维码，或在此输入旁边显示的代码。</string>
+    <string name="pc_link_ask">你会在这里看到电脑里的视频，并可在电视上播放。一切都只在家庭网络内。</string>
+    <string name="pc_link_code">电脑上显示的代码</string>
+    <string name="pc_link_do">关联</string>
     <plurals name="browser_found">
         <item quantity="other">%d 个视频</item>
     </plurals>

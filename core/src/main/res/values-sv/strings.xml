@@ -133,4 +133,14 @@
     <string name="viz_dance_desc">Mittemellan: slöjor av färgat ljus över hela skärmen.</string>
     <string name="amb_mood_reggae">Reggae</string>
     <string name="notice_sent_tv_app">Skickat till tv:n: den spelas där.</string>
+    <string name="pc_err_off">Datorn svarar inte. Kontrollera att den är på, vaken och på samma nätverk, med Tivicast igång.</string>
+    <string name="pc_err_paused">Delningen är pausad på datorn. Återuppta den i Tivicast.</string>
+    <string name="pc_err_removed">Den här enheten är inte längre länkad till datorn. Länka den igen.</string>
+    <string name="pc_err_disk">Disken med videorna är inte ansluten till datorn.</string>
+    <string name="pc_err_gone">Videon finns inte längre på datorn.</string>
+    <string name="pc_err_folder">Datorn kan inte längre öppna mappen.</string>
+    <string name="pc_err_code">Det är inte rätt kod. Titta på datorn.</string>
+    <string name="pc_err_expired">Koden fungerar inte längre. Visa en ny på datorn.</string>
+    <string name="pc_err_update">Datorn har en nyare Tivicast. Uppdatera appen för att använda den.</string>
+    <string name="pc_err_other">Datorn svarade med ett fel (%1$s).</string>
 </resources>

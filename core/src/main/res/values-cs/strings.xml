@@ -133,4 +133,14 @@
     <string name="viz_dance_desc">Mezi tím: barevné závoje světla plují po celé obrazovce.</string>
     <string name="amb_mood_reggae">Reggae</string>
     <string name="notice_sent_tv_app">Odesláno do televize: přehrává se tam.</string>
+    <string name="pc_err_off">Počítač neodpovídá. Zkontroluj, že je zapnutý, neuspaný, ve stejné síti a že běží Tivicast.</string>
+    <string name="pc_err_paused">Sdílení je na počítači pozastavené. Obnov ho v Tivicastu.</string>
+    <string name="pc_err_removed">Toto zařízení už není s počítačem propojené. Propoj ho znovu.</string>
+    <string name="pc_err_disk">Disk s těmito videi není připojený k počítači.</string>
+    <string name="pc_err_gone">Toto video už na počítači není.</string>
+    <string name="pc_err_folder">Počítač už tuto složku nemůže otevřít.</string>
+    <string name="pc_err_code">To není správný kód. Podívej se na počítač.</string>
+    <string name="pc_err_expired">Tento kód už neplatí. Zobraz na počítači nový.</string>
+    <string name="pc_err_update">Na tomto počítači je novější Tivicast. Aktualizuj aplikaci.</string>
+    <string name="pc_err_other">Počítač odpověděl chybou (%1$s).</string>
 </resources>

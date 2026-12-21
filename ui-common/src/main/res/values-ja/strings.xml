@@ -118,6 +118,15 @@
     <string name="profile_explain">プロフィールごとに「続きを見る」と視聴済みが分かれます。キッズプロフィールでは年齢に合った映画とシリーズだけが表示されます。</string>
     <string name="profile_kid_until">キッズ・%1$d歳まで</string>
     <string name="profile_kid_sub">年齢に合った映画とシリーズのみ。チャンネルやサービスは表示しません</string>
+    <string name="pc_online">接続済み</string>
+    <string name="pc_connecting">接続中…</string>
+    <string name="pc_off">電源オフまたはスリープ中</string>
+    <string name="pc_paused">共有は一時停止中</string>
+    <string name="pc_link_title">「%1$s」とつなぐ</string>
+    <string name="pc_link_ok">「%1$s」とつながりました。映画がホームに表示されます。</string>
+    <string name="pc_computers">パソコン</string>
+    <string name="pc_none_tv">パソコンが見つかりません。パソコンに Tivicast を入れるか、スマホからつないでください。テレビでも使えるようになります。</string>
+    <string name="pc_link_how_tv">パソコンで Tivicast を開き、スマホをつなぐ項目を選んで、QR コードの横のコードをここに入力してください。</string>
     <plurals name="lan_episodes">
         <item quantity="other">%d話</item>
     </plurals>

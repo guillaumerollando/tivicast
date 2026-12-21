@@ -5,9 +5,13 @@ import com.rollandostudio.universaltvcast.Engine
 import com.rollandostudio.universaltvcast.data.Backup
 import com.rollandostudio.universaltvcast.data.Library
 import com.rollandostudio.universaltvcast.data.Profiles
+import com.rollandostudio.universaltvcast.lan.LanDevice
 import com.rollandostudio.universaltvcast.lan.LanStore
+import com.rollandostudio.universaltvcast.pc.Pc
 import com.rollandostudio.universaltvcast.util.PrefsCodec
+import com.rollandostudio.universaltvcast.util.objects
 import com.rollandostudio.universaltvcast.util.toStringMap
+import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
 
@@ -56,6 +60,14 @@ object Snapshot {
         val snap = runCatching { JSONObject(f.readText()) }.getOrNull()
         f.delete()
         snap ?: return false
+        // Ordinateurs reliés sur la télé même (code tapé à la télécommande) : la recopie du téléphone ne les efface pas.
+        val ownPcs = Pc.own(ctx)
+        fun isOwnPc(o: JSONObject) = o.optString("kind") == LanDevice.Kind.PC.name && o.optString("host") in ownPcs
+        fun withOwnPcs(tv: String?, phone: String?): String {
+            val mine = runCatching { JSONArray(tv ?: "[]").objects().filter(::isOwnPc) }.getOrDefault(emptyList())
+            val theirs = runCatching { JSONArray(phone ?: "[]").objects().filterNot(::isOwnPc) }.getOrDefault(emptyList())
+            return JSONArray(mine + theirs).toString()
+        }
         for (pf in PREFS) {
             val name = pf.name
             val o = snap.optJSONObject(name) ?: continue
@@ -66,8 +78,11 @@ object Snapshot {
                 (name == "lan" && (k == "watched" || k.startsWith("watched:"))) || (name == "profiles" && k == "list")
             val tvOwn = ctx.getSharedPreferences(name, Context.MODE_PRIVATE).all.filter { (k, v) -> merged(k) && v is String }.mapValues { it.value as String }
             val phone = PrefsCodec.decodeAll(o)
+            val pcList = when (name) { "lan" -> "devices"; "videotheque" -> "roots"; else -> null }?.takeIf { ownPcs.isNotEmpty() }
+            val pcs = pcList?.let { withOwnPcs(ctx.getSharedPreferences(name, Context.MODE_PRIVATE).getString(it, null), phone[it] as? String) }
             // Les mots de passe déjà enregistrés sur la télé restent ; le reste est remplacé par celui du téléphone.
             Backup.replacePrefs(ctx, pf, phone) { e ->
+                if (pcList != null) e.putString(pcList, pcs)
                 tvOwn.forEach { (k, tv) ->
                     val p = phone[k] as? String
                     e.putString(k, when (name) {
@@ -86,7 +101,7 @@ object Snapshot {
         }
         LanStore.init(ctx)
         LanStore.absorbMedia()
-        snap.optJSONObject("pw")?.let { pw -> LanStore.importPasswords(pw.toStringMap()) }
+        snap.optJSONObject("pw")?.let { pw -> LanStore.importPasswords(pw.toStringMap().filterKeys { k -> ownPcs.none { k == "${LanDevice.Kind.PC.name}:$it:-1" } }) }
         // Pack soutien pris sur le téléphone : il vaut aussi sur la télé (même personne, téléphone relié par code).
         // Retenu à part (« fromPhone ») : la vérification de la boutique de la télé ne doit pas le retirer.
         ctx.getSharedPreferences("support", Context.MODE_PRIVATE).edit().putBoolean("fromPhone", snap.optBoolean("pack"))

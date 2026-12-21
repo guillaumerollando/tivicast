@@ -118,6 +118,15 @@
     <string name="profile_explain">Każdy profil ma własne „Wznów” i obejrzane. Profil dziecka pokazuje tylko filmy i seriale dla jego wieku.</string>
     <string name="profile_kid_until">Dziecko · do %1$d lat</string>
     <string name="profile_kid_sub">Tylko filmy i seriale dla jego wieku, bez kanałów i serwisów</string>
+    <string name="pc_online">Połączono</string>
+    <string name="pc_connecting">Łączenie…</string>
+    <string name="pc_off">Wyłączony lub uśpiony</string>
+    <string name="pc_paused">Udostępnianie wstrzymane</string>
+    <string name="pc_link_title">Połącz „%1$s”</string>
+    <string name="pc_link_ok">„%1$s” połączony: jego filmy pojawią się na ekranie głównym.</string>
+    <string name="pc_computers">Komputery</string>
+    <string name="pc_none_tv">Nie znaleziono komputera. Zainstaluj Tivicast na komputerze albo połącz go z telefonu: telewizor też dostanie dostęp.</string>
+    <string name="pc_link_how_tv">Na komputerze otwórz Tivicast, wybierz połączenie telefonu i wpisz tu kod widoczny obok kodu QR.</string>
     <plurals name="lan_episodes">
         <item quantity="one">%d odcinek</item>
         <item quantity="few">%d odcinki</item>

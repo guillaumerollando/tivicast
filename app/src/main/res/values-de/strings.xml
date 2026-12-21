@@ -259,6 +259,12 @@
     <string name="net_login_denied">Angemeldet, aber dieses Konto darf diesen Ordner nicht öffnen.</string>
     <string name="net_empty_folder">Hier gibt es keine Videos, Musik oder Fotos.</string>
     <string name="net_error">Dieser Ordner lässt sich nicht öffnen. Ist das Gerät noch an?</string>
+    <string name="pc_app">Tivicast auf diesem Computer</string>
+    <string name="pc_to_link">Zum Verbinden tippen</string>
+    <string name="pc_link_how">Öffne Tivicast auf dem Computer und wähle dort, ein Handy zu verbinden. Scanne den QR-Code mit der Kamera des Handys oder gib hier den Code daneben ein.</string>
+    <string name="pc_link_ask">Du siehst seine Videos hier und spielst sie auf dem Fernseher ab. Alles bleibt in deinem Heimnetz.</string>
+    <string name="pc_link_code">Code auf dem Computer</string>
+    <string name="pc_link_do">Verbinden</string>
     <string name="net_pc_title">Am einfachsten: Tivicast auf deinem Computer</string>
     <string name="net_pc_body">Installieren, Ordner wählen, und deine Videos erscheinen hier. Kein Passwort, keine Freigabe einzurichten. Kostenlos, für Windows und Linux.</string>
     <string name="net_pc_open">Öffne auf deinem Computer:</string>

@@ -133,4 +133,14 @@
     <string name="viz_dance_desc">متوسط: ستائر من الضوء الملون تتموج على الشاشة كلها.</string>
     <string name="amb_mood_reggae">ريغي</string>
     <string name="notice_sent_tv_app">أُرسل إلى التلفاز: يُعرض هناك.</string>
+    <string name="pc_err_off">الكمبيوتر لا يستجيب. تأكد من أنه يعمل وغير نائم وعلى الشبكة نفسها وأن Tivicast مفتوح.</string>
+    <string name="pc_err_paused">المشاركة متوقفة مؤقتًا على الكمبيوتر. استأنفها في Tivicast.</string>
+    <string name="pc_err_removed">لم يعد هذا الجهاز مرتبطًا بالكمبيوتر. اربطه من جديد.</string>
+    <string name="pc_err_disk">القرص الذي يحتوي على هذه المقاطع غير موصول بالكمبيوتر.</string>
+    <string name="pc_err_gone">لم يعد هذا الفيديو موجودًا على الكمبيوتر.</string>
+    <string name="pc_err_folder">لم يعد الكمبيوتر قادرًا على فتح هذا المجلد.</string>
+    <string name="pc_err_code">الرمز غير صحيح. تحقق من الرمز على الكمبيوتر.</string>
+    <string name="pc_err_expired">هذا الرمز لم يعد صالحًا. اعرض رمزًا جديدًا على الكمبيوتر.</string>
+    <string name="pc_err_update">على هذا الكمبيوتر إصدار أحدث من Tivicast. حدّث التطبيق لاستخدامه.</string>
+    <string name="pc_err_other">أجاب الكمبيوتر بخطأ (%1$s).</string>
 </resources>

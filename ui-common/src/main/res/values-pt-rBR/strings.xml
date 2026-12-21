@@ -84,6 +84,15 @@
     <string name="skip_intro">Pular abertura</string>
     <string name="skip_recap">Pular resumo</string>
     <string name="skip_credits">Pular créditos</string>
+    <string name="pc_online">Conectado</string>
+    <string name="pc_connecting">Conectando…</string>
+    <string name="pc_off">Desligado ou suspenso</string>
+    <string name="pc_paused">Compartilhamento pausado</string>
+    <string name="pc_link_title">Vincular “%1$s”</string>
+    <string name="pc_link_ok">“%1$s” está vinculado: os filmes dele chegam à tela inicial.</string>
+    <string name="pc_computers">Computadores</string>
+    <string name="pc_none_tv">Nenhum computador encontrado. Instale o Tivicast no computador ou vincule-o pelo telefone: a TV também terá acesso.</string>
+    <string name="pc_link_how_tv">No computador, abra o Tivicast e escolha vincular um telefone; depois digite aqui o código ao lado do QR code.</string>
     <string name="home_resume">Continuar</string>
     <string name="subs_none">Nenhuma</string>
     <string name="settings_title">Configurações</string>

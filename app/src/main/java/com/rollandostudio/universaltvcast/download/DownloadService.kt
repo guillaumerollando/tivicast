@@ -44,6 +44,7 @@ import androidx.media3.transformer.VideoEncoderSettings
 import com.rollandostudio.universaltvcast.R
 import com.rollandostudio.universaltvcast.data.Downloads
 import com.rollandostudio.universaltvcast.lan.Smb
+import com.rollandostudio.universaltvcast.pc.Pc
 import java.io.File
 import java.io.FileOutputStream
 import java.io.IOException
@@ -163,7 +164,8 @@ class DownloadService : Service() {
             Downloads.update(d.source) { it.copy(bytes = now, total = total) }
             notify(d, if (total > 0) now.toFloat() / total else 0f)
         }
-        if (d.source.startsWith("content:")) {
+        val pc = Pc.owns(d.source)
+        if (d.source.startsWith("content:") && !pc) {
             Smb.openForCopy(Uri.parse(d.source)).use { raf ->
                 val total = raf.length()
                 if (from > total) { part.delete(); from = 0 }
@@ -179,7 +181,9 @@ class DownloadService : Service() {
                 if (from < total) throw IOException("incomplet")
             }
         } else {
-            val c = java.net.URL(d.source).openConnection() as java.net.HttpURLConnection
+            // Vidéo d'un PC relié : un lien neuf à chaque essai (il pourrait avoir expiré).
+            val url = if (pc) kotlinx.coroutines.runBlocking { Pc.link(d.source, fresh = true).url } else d.source
+            val c = java.net.URL(url).openConnection() as java.net.HttpURLConnection
             c.connectTimeout = 8000; c.readTimeout = 30_000
             if (from > 0) c.setRequestProperty("Range", "bytes=$from-")
             try {

@@ -118,6 +118,15 @@
     <string name="profile_explain">لكل ملف «متابعة» وقائمة مشاهدات خاصة به. ملف الطفل لا يعرض إلا الأفلام والمسلسلات المناسبة لعمره.</string>
     <string name="profile_kid_until">طفل · حتى %1$d سنوات</string>
     <string name="profile_kid_sub">فقط الأفلام والمسلسلات المناسبة لعمره، دون قنوات أو خدمات</string>
+    <string name="pc_online">متصل</string>
+    <string name="pc_connecting">جارٍ الاتصال…</string>
+    <string name="pc_off">مطفأ أو في وضع السكون</string>
+    <string name="pc_paused">المشاركة متوقفة مؤقتًا</string>
+    <string name="pc_link_title">ربط «%1$s»</string>
+    <string name="pc_link_ok">تم ربط «%1$s»: ستظهر أفلامه في الشاشة الرئيسية.</string>
+    <string name="pc_computers">أجهزة الكمبيوتر</string>
+    <string name="pc_none_tv">لم يُعثر على أي كمبيوتر. ثبّت Tivicast على الكمبيوتر، أو اربطه من هاتفك: سيحصل التلفاز على الوصول أيضًا.</string>
+    <string name="pc_link_how_tv">على الكمبيوتر، افتح Tivicast واختر ربط هاتف، ثم اكتب هنا الرمز الظاهر بجانب رمز QR.</string>
     <plurals name="lan_episodes">
         <item quantity="zero">%d حلقة</item>
         <item quantity="one">حلقة واحدة</item>

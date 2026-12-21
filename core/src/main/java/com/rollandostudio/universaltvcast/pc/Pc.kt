@@ -1,0 +1,414 @@
+package com.rollandostudio.universaltvcast.pc
+
+import android.content.Context
+import android.net.Uri
+import android.os.Build
+import android.util.Log
+import com.rollandostudio.universaltvcast.cast.SubSource
+import com.rollandostudio.universaltvcast.lan.LanDevice
+import com.rollandostudio.universaltvcast.lan.LanEntry
+import com.rollandostudio.universaltvcast.lan.LanStore
+import com.rollandostudio.universaltvcast.lan.Videotheque
+import com.rollandostudio.universaltvcast.net.Http
+import com.rollandostudio.universaltvcast.net.NsdWatch
+import com.rollandostudio.universaltvcast.core.R
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
+import org.json.JSONObject
+import java.io.File
+import java.net.URL
+import java.util.Locale
+import java.util.concurrent.ConcurrentHashMap
+
+/**
+ * Les ordinateurs qui ont le programme Tivicast : les trouver, s'y relier (QR code ou code tapé), garder la liste de
+ * leurs vidéos à jour en direct, et obtenir de quoi les lire. Rien ne passe par Internet.
+ *
+ * Un PC relié est un appareil du réseau comme un autre ([LanDevice.Kind.PC], [LanDevice.host] : son identifiant), retenu
+ * par [LanStore] ; sa clé y est chiffrée comme un mot de passe, et recopiée avec eux vers la télé reliée.
+ */
+object Pc {
+    private const val TAG = "TvCastPc"
+    private const val SERVICE = "_tivicast-pc._tcp"
+
+    /** Un PC vu sur le réseau. */
+    data class Found(val id: String, val name: String, val host: String, val port: Int)
+    enum class Status { CONNECTING, ONLINE, PAUSED, OFFLINE, REMOVED }
+
+    private lateinit var app: Context
+    private var authority = ""
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+
+    private val _found = MutableStateFlow<List<Found>>(emptyList())
+    val found: StateFlow<List<Found>> = _found
+    private val _status = MutableStateFlow<Map<String, Status>>(emptyMap())
+    /** Où en est chaque PC relié, tant que l'appli est à l'écran. */
+    val status: StateFlow<Map<String, Status>> = _status
+    private val _changes = MutableStateFlow(0)
+    /** Monte à chaque changement dans la liste d'un PC : un dossier ouvert se remet à jour. */
+    val changes: StateFlow<Int> = _changes
+
+    fun init(ctx: Context) {
+        app = ctx.applicationContext
+        authority = app.packageName + ".pc"
+    }
+
+    /** Ce qu'il faut dire à l'écran pour cette erreur (texte sans argument, sauf [R.string.pc_err_other] : le code). */
+    fun message(e: PcError): Int = when (e.code) {
+        PcError.UNREACHABLE -> R.string.pc_err_off
+        "partage_en_pause" -> R.string.pc_err_paused
+        PcError.NOT_LINKED, PcError.REMOVED -> R.string.pc_err_removed
+        "disque_absent" -> R.string.pc_err_disk
+        "introuvable", "fichier_introuvable" -> R.string.pc_err_gone
+        "dossier_introuvable", "acces_refuse" -> R.string.pc_err_folder
+        "code_incorrect" -> R.string.pc_err_code
+        "appairage_ferme", "appairage_expire", "trop_d_essais" -> R.string.pc_err_expired
+        "version_trop_ancienne" -> R.string.pc_err_update
+        else -> R.string.pc_err_other
+    }
+
+    // ------------------------------------------------------------------ PC reliés
+
+    fun saved(id: String): LanStore.Saved? = LanStore.find(LanDevice.Kind.PC, id, -1)
+    private fun linked(): List<LanStore.Saved> = LanStore.all().filter { it.kind == LanDevice.Kind.PC }
+    fun device(s: LanStore.Saved) = LanDevice(LanDevice.Kind.PC, s.name, s.host, location = s.location)
+
+    /** Dernière adresse qui a répondu, par PC. */
+    private val clients = ConcurrentHashMap<String, PcClient>()
+
+    /** Joint le PC : la connexion déjà ouverte, sinon la première de ses adresses connues qui répond. */
+    private suspend fun client(id: String): PcClient = withContext(Dispatchers.IO) {
+        clients[id]?.let { return@withContext it }
+        val s = saved(id) ?: throw PcError(PcError.NOT_LINKED)
+        val key = LanStore.password(s)
+        val at = PcAddress.decode(s.location)
+        if (s.user == null || key == null || at?.print == null) throw PcError(PcError.NOT_LINKED)
+        // L'annonce sur le réseau d'abord : elle suit un changement d'adresse.
+        val seen = _found.value.firstOrNull { it.id == id }
+        val port = seen?.port ?: at.port
+        val hosts = (listOfNotNull(seen?.host) + at.hosts).distinct()
+        val c = firstAnswer(hosts, port, at.print) { h -> PcClient(h, port, at.print, "${s.user}.$key") }
+        if (at.hosts.firstOrNull() != c.host || at.port != port)
+            LanStore.save(s.copy(location = PcAddress((listOf(c.host) + hosts).distinct().take(6), port, at.print).encode()))
+        clients[id] = c
+        c
+    }
+
+    /** Essaie toutes les adresses en même temps, garde la première qui répond avec le bon certificat. */
+    private suspend fun firstAnswer(hosts: List<String>, port: Int, print: String, make: (String) -> PcClient): PcClient {
+        val answers = Channel<PcClient?>(hosts.size)
+        val jobs = hosts.map { h ->
+            scope.launch {
+                answers.send(runCatching { PcClient(h, port, print).call("GET", "/v1/info", readTimeout = 5000); make(h) }
+                    .onFailure { Log.i(TAG, "$h:$port ne répond pas : ${it.message}") }.getOrNull())
+            }
+        }
+        try {
+            repeat(hosts.size) { answers.receive()?.let { return it } }
+        } finally { jobs.forEach { it.cancel() } }
+        throw PcError(PcError.UNREACHABLE)
+    }
+
+    /** Une demande au PC ; s'il a changé d'adresse ou redémarré, un second essai par une connexion neuve. */
+    private suspend fun ask(id: String, method: String, path: String, body: JSONObject? = null): JSONObject = withContext(Dispatchers.IO) {
+        try {
+            val fresh = !clients.containsKey(id)
+            val c = client(id)
+            try { c.call(method, path, body) } catch (e: PcError) {
+                if (e.code != PcError.UNREACHABLE || fresh) throw e
+                clients.remove(id, c)
+                client(id).call(method, path, body)
+            }
+        } catch (e: PcError) {
+            if (e.code == PcError.UNREACHABLE) clients.remove(id)
+            if (e.needsLink) set(id, Status.REMOVED)
+            throw e
+        }
+    }
+
+    private fun set(id: String, s: Status) = _status.update { it + (id to s) }
+
+    // ------------------------------------------------------------------ relier
+
+    /** Relie avec le QR code (déjà lu). Lève [PcError]. */
+    suspend fun link(i: PcInvite): LanDevice = withContext(Dispatchers.IO) {
+        val c = firstAnswer(i.address.hosts, i.address.port, i.address.print!!) { PcClient(it, i.address.port, i.address.print) }
+        val r = c.call("POST", "/v1/pair", me().put("secret", i.secret))
+        keep(r, PcAddress((listOf(c.host) + i.address.hosts).distinct(), i.address.port, i.address.print))
+    }
+
+    /** Relie avec le code tapé : chacun prouve à l'autre qu'il le connaît, sans l'envoyer. Lève [PcError]. */
+    suspend fun link(pc: Found, code: String): LanDevice = withContext(Dispatchers.IO) {
+        val first = PcClient(pc.host, pc.port, null)
+        first.call("GET", "/v1/info")
+        val print = first.seenPrint ?: throw PcError("erreur_interne")
+        val c = PcClient(pc.host, pc.port, PcCrypto.b64(print))
+        val key = PcCrypto.codeKey(code, print)
+        val nonce = PcCrypto.random()
+        val r = c.call("POST", "/v1/pair", me().put("nonce", nonce).put("proof", PcCrypto.proof(key, "phone", nonce)))
+        // Le PC doit prouver à son tour qu'il connaît le code : sinon, ce n'est pas lui, et on n'enregistre rien.
+        if (!java.security.MessageDigest.isEqual(r.optString("proof").toByteArray(), PcCrypto.proof(key, "pc", nonce).toByteArray()))
+            throw PcError("code_incorrect")
+        keep(r, PcAddress(listOf(pc.host), pc.port, PcCrypto.b64(print)))
+    }
+
+    private fun me(): JSONObject {
+        val prefs = app.getSharedPreferences("link_pc", Context.MODE_PRIVATE)
+        val install = prefs.getString("id", null) ?: PcCrypto.random().also { prefs.edit().putString("id", it).apply() }
+        val name = runCatching { android.provider.Settings.Global.getString(app.contentResolver, android.provider.Settings.Global.DEVICE_NAME) }
+            .getOrNull()?.ifBlank { null } ?: Build.MODEL
+        return JSONObject().put("name", name.take(60)).put("platform", "android").put("installId", install)
+    }
+
+    private fun keep(r: JSONObject, at: PcAddress): LanDevice {
+        val id = r.getString("pc")
+        clients.remove(id)
+        LanStore.save(LanStore.Saved(LanDevice.Kind.PC, r.optString("name").ifEmpty { "PC" }, id, -1, user = r.getString("device"),
+            location = at.encode()), r.getString("key"))
+        _status.update { it - id }
+        setOwn(id, true)
+        val d = device(saved(id)!!)
+        // Ses films remplissent l'accueil tout de suite : c'est pour ça qu'on l'a relié (réglable dans Sources).
+        if (!Videotheque.isRoot(d, null)) Videotheque.toggle(d, null, d.name) else Videotheque.refresh(force = true, only = rootKey(id))
+        if (live) follow()
+        return d
+    }
+
+    /**
+     * Les PC reliés sur cet appareil même. Sur la télé, les autres viennent du téléphone, avec sa clé : ils partent quand
+     * le téléphone les oublie, alors que ceux-ci restent à chaque recopie (voir link/Snapshot).
+     */
+    fun own(ctx: Context): Set<String> = ctx.getSharedPreferences("link_pc", Context.MODE_PRIVATE).getStringSet("own", null).orEmpty().toSet()
+    fun isOwn(id: String) = id in own(app)
+    private fun setOwn(id: String, on: Boolean) = app.getSharedPreferences("link_pc", Context.MODE_PRIVATE).edit()
+        .putStringSet("own", if (on) own(app) + id else own(app) - id).apply()
+
+    /** « Oublier » : le PC est prévenu s'il répond, et tout ce qu'on savait de lui est effacé. */
+    fun forget(id: String) {
+        val c = clients.remove(id)
+        val s = saved(id)
+        followers.remove(id)?.cancel()
+        sockets.remove(id)?.close()
+        if (s != null) {
+            val key = LanStore.password(s)
+            val at = PcAddress.decode(s.location)
+            LanStore.forget(s.key)
+            scope.launch {
+                runCatching {
+                    (c ?: at?.print?.let { p -> firstAnswer(at.hosts, at.port, p) { PcClient(it, at.port, p, "${s.user}.$key") } })?.call("DELETE", "/v1/pair")
+                }
+            }
+        }
+        Videotheque.roots.value.filter { it.kind == LanDevice.Kind.PC && it.host == id }.forEach { Videotheque.remove(it.key) }
+        LanStore.folders.value.filter { it.kind == LanDevice.Kind.PC && it.host == id }.forEach { LanStore.toggleFolder(it.device(), it.ref, it.title) }
+        catalogs.remove(id); file(id).delete()
+        setOwn(id, false)
+        _status.update { it - id }
+    }
+
+    // ------------------------------------------------------------------ liste des vidéos
+
+    private val catalogs = ConcurrentHashMap<String, PcCatalog>()
+    private fun file(id: String) = File(File(app.filesDir, "pc").apply { mkdirs() }, "$id.json")
+
+    /** Ce qu'on sait déjà de ce PC, sans rien lui demander ; null si on ne l'a jamais lu. */
+    fun known(id: String): PcCatalog? = catalogs[id] ?: runCatching {
+        file(id).takeIf { it.exists() }?.let { PcCatalog().merge(JSONObject(it.readText())) }
+    }.getOrNull()?.also { catalogs[id] = it }
+
+    private val syncing = ConcurrentHashMap<String, kotlinx.coroutines.sync.Mutex>()
+
+    /** Met la liste à jour (le PC n'envoie que ce qui a changé). Vrai si quelque chose a changé. */
+    private suspend fun sync(id: String): Boolean {
+        val m = syncing.getOrPut(id) { kotlinx.coroutines.sync.Mutex() }
+        m.lock()
+        try {
+            val old = known(id) ?: PcCatalog()
+            val o = ask(id, "GET", "/v1/catalog?epoch=${Http.enc(old.epoch)}&since=${old.seq}")
+            val next = old.merge(o)
+            val same = next.folders == old.folders && next.items == old.items
+            catalogs[id] = next
+            if (same && next.seq == old.seq && next.epoch == old.epoch) return false
+            withContext(Dispatchers.IO) {
+                val f = file(id); val tmp = File(f.path + ".tmp")
+                runCatching { tmp.writeText(next.toJson().toString()); tmp.renameTo(f) }
+            }
+            if (same) return false
+            _changes.update { it + 1 }
+            return true
+        } finally { m.unlock() }
+    }
+
+    /**
+     * Le contenu d'un dossier. Ce qu'on sait déjà vient tout de suite quand le PC est suivi en direct ; sinon on lui
+     * demande, et s'il ne répond pas on montre ce qu'on savait. Lève [PcError] si on ne sait rien, ou plus relié.
+     * [all] : même les vidéos d'un disque débranché (l'accueil les garde).
+     */
+    suspend fun list(d: LanDevice, ref: String, all: Boolean = false): List<LanEntry> {
+        if (known(d.host) == null || _status.value[d.host] != Status.ONLINE) try {
+            // ([all] : c'est l'inventaire de l'accueil lui-même qui demande.)
+            if (sync(d.host) && !all) Videotheque.refresh(force = true, only = rootKey(d.host))
+        } catch (e: PcError) {
+            if (e.needsLink || known(d.host) == null) throw e
+        }
+        return known(d.host)!!.list(d, ref, all)
+    }
+
+    // ------------------------------------------------------------------ en direct
+
+    @Volatile private var live = false
+    private val followers = ConcurrentHashMap<String, Job>()
+    private val sockets = ConcurrentHashMap<String, PcSocket>()
+    private val retry = Channel<Unit>(Channel.CONFLATED)
+
+    private val watch by lazy {
+        NsdWatch(app, SERVICE) { s ->
+            val pc = Found(s["id"] ?: return@NsdWatch, s["n"]?.ifEmpty { null } ?: s.name, s.host, s["p"]?.toIntOrNull() ?: s.port)
+            add(pc)
+        }
+    }
+
+    private fun add(pc: Found) {
+        val before = _found.value.firstOrNull { it.id == pc.id }
+        _found.update { f -> f.filter { it.id != pc.id } + pc }
+        // Il vient de s'allumer, ou de changer d'adresse : on n'attend pas le prochain essai.
+        if (before != pc) clients.remove(pc.id)
+        if (_status.value[pc.id] == Status.OFFLINE) retry.trySend(Unit)
+    }
+
+    /** Un PC donné par son adresse (réseau qui bloque les annonces, essais) ; null si ce n'en est pas un. */
+    suspend fun probe(host: String, port: Int = 47632): Found? = withContext(Dispatchers.IO) {
+        runCatching {
+            val o = PcClient(host, port, null).call("GET", "/v1/info", readTimeout = 4000)
+            Found(o.getString("id"), o.getString("name"), host, port).also { add(it) }
+        }.getOrNull()
+    }
+
+    /** L'appli est à l'écran ou non : à l'écran, les PC reliés préviennent des changements ; sinon rien ne reste ouvert. */
+    fun live(on: Boolean) {
+        live = on
+        runCatching { watch.on(on) }
+        if (on) { _status.update { m -> m.filterValues { it == Status.REMOVED } }; follow() } else {
+            followers.values.forEach { it.cancel() }; followers.clear()
+            sockets.values.forEach { it.close() }; sockets.clear()
+        }
+    }
+
+    @Synchronized
+    private fun follow() {
+        for (s in linked()) if (followers[s.host]?.isActive != true) followers[s.host] = scope.launch { follow(s.host) }
+    }
+
+    private val WAITS = longArrayOf(1000, 2000, 5000, 15_000)
+
+    private suspend fun follow(id: String) = coroutineScope {
+        var tries = 0
+        while (isActive && live) {
+            if (_status.value[id] != Status.OFFLINE) set(id, Status.CONNECTING)
+            try {
+                val c = client(id)
+                // La liaison d'abord, la liste ensuite : rien de ce qui change entre les deux n'est perdu.
+                val ws = PcSocket(c, "/v1/events").also { sockets[id] = it }
+                if (!live) { ws.close(); return@coroutineScope }
+                try {
+                    refresh(id)
+                    while (isActive) {
+                        val e = JSONObject(ws.next())
+                        tries = 0
+                        when (e.optString("type")) {
+                            "hello" -> set(id, if (e.optBoolean("paused")) Status.PAUSED else Status.ONLINE)
+                            "sharing_paused" -> set(id, Status.PAUSED)
+                            "sharing_resumed" -> { set(id, Status.ONLINE); refresh(id) }
+                            "device_removed" -> throw PcError(PcError.REMOVED)
+                            "pc_stopping", "pc_sleeping" -> Unit // la liaison va se fermer : on verra bien s'il revient
+                            "resync", "catalog_changed", "folder_added", "folder_removed", "folder_unavailable", "folder_available" -> refresh(id)
+                        }
+                    }
+                } finally { sockets.remove(id, ws); ws.close() }
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.i(TAG, "liaison coupée : ${e.message}")
+                clients.remove(id)
+                if ((e as? PcError)?.needsLink == true || (e as? PcSocket.Closed)?.code == 4001) { set(id, Status.REMOVED); return@coroutineScope }
+                set(id, Status.OFFLINE)
+            }
+            // De plus en plus espacé, sauf si le PC se montre sur le réseau entre-temps.
+            withTimeoutOrNull(WAITS[tries.coerceAtMost(WAITS.lastIndex)]) { retry.receive() }
+            tries++
+        }
+    }
+
+    private suspend fun refresh(id: String) {
+        // En pause, le PC ne donne plus sa liste : on garde celle qu'on a.
+        val changed = try { sync(id) } catch (e: PcError) { if (e.code == "partage_en_pause") { set(id, Status.PAUSED); return } else throw e }
+        if (changed) Videotheque.refresh(force = true, only = rootKey(id))
+    }
+
+    /** Début de la clé de ses dossiers montrés sur l'accueil (tout le PC, ou un seul dossier). */
+    private fun rootKey(id: String) = "${LanDevice.Kind.PC.name}:$id:"
+
+    // ------------------------------------------------------------------ lecture
+
+    /** Adresse stable d'une vidéo : l'historique, « vu » et la reprise la retiennent (voir [PcProvider]). */
+    fun contentUri(d: LanDevice, ref: String): Uri = Uri.Builder().scheme("content").authority(authority).appendPath(d.host)
+        .apply { ref.split('/').filter { it.isNotEmpty() }.forEach { appendPath(it) } }.build()
+
+    fun owns(url: String): Boolean = authority.isNotEmpty() && url.startsWith("content://$authority/")
+
+    /** Un lien temporaire (HTTP, 12 h), et de quoi le lire. Ne jamais l'enregistrer. */
+    class Link(val url: String, val mime: String, val size: Long, val subs: List<String>, val at: Long = System.currentTimeMillis())
+    private val links = ConcurrentHashMap<String, Link>()
+
+    /**
+     * Un lien pour lire cette vidéo : pour la télé, qui la prend directement sur le PC, ou pour ce téléphone. Le même
+     * pendant quelques minutes ([fresh] : un neuf). Lève [PcError], avec la vraie raison.
+     */
+    suspend fun link(url: String, fresh: Boolean = false): Link {
+        val seg = Uri.parse(url).pathSegments
+        val id = seg[0]; val video = seg[1]
+        if (!fresh) links[video]?.takeIf { System.currentTimeMillis() - it.at < 10 * 60_000 }?.let { return it }
+        val o = ask(id, "POST", "/v1/play", JSONObject().put("id", video))
+        // Par l'adresse qui marche d'ici, quoi que le PC pense de la sienne.
+        val host = clients[id]?.host
+        fun local(u: String) = if (host == null) u else URL(u).let { URL(it.protocol, host, it.port, it.file).toString() }
+        val subs = o.optJSONArray("subtitles")
+        return Link(local(o.getString("url")), o.optString("mime"), o.optLong("size"),
+            (0 until (subs?.length() ?: 0)).map { local(subs!!.getJSONObject(it).getString("url")) }).also { links[video] = it }
+    }
+
+    /** Le PC répond-il, et la vidéo est-elle toujours là ? */
+    suspend fun reachable(url: String): Boolean = runCatching { link(url, fresh = true) }.isSuccess
+
+    /** Les sous-titres rangés à côté de cette vidéo sur le PC, et leur langue (null : inconnue, ou « forcés »). */
+    fun subs(url: String): List<Pair<SubSource, String?>> {
+        if (!owns(url)) return emptyList()
+        val seg = Uri.parse(url).pathSegments
+        return known(seg[0])?.items?.get(seg[1])?.subs.orEmpty().mapIndexed { i, s ->
+            SubSource(Uri.Builder().scheme("content").authority(authority).appendPath(seg[0]).appendPath(seg[1]).appendPath("sub").appendPath("$i")
+                .appendPath(s.path.substringAfterLast('/')).build().toString(), subName(s)) to s.lang?.takeIf { '.' !in it }
+        }
+    }
+
+    /** « fr.forced » → « Français (forced) » ; sans langue : le nom du fichier. */
+    private fun subName(s: PcCatalog.Sub): String {
+        val parts = s.lang?.split('.').orEmpty()
+        val lang = parts.firstOrNull()?.let { Locale.forLanguageTag(it) }?.takeIf { it.language.isNotEmpty() }
+        val shown = lang?.getDisplayLanguage(Locale.getDefault())?.replaceFirstChar { it.titlecase(Locale.getDefault()) }
+        if (shown.isNullOrEmpty()) return s.path.substringAfterLast('/')
+        return if (parts.size > 1) "$shown (${parts.drop(1).joinToString(" ")})" else shown
+    }
+}

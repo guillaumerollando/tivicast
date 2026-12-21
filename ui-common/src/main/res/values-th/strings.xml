@@ -118,6 +118,15 @@
     <string name="profile_explain">แต่ละโปรไฟล์มี “ดูต่อ” และรายการที่ดูแล้วของตัวเอง โปรไฟล์เด็กจะแสดงเฉพาะภาพยนตร์และซีรีส์ที่เหมาะกับวัย</string>
     <string name="profile_kid_until">เด็ก · ไม่เกิน %1$d ปี</string>
     <string name="profile_kid_sub">เฉพาะภาพยนตร์และซีรีส์ที่เหมาะกับวัย ไม่มีช่องหรือบริการ</string>
+    <string name="pc_online">เชื่อมต่อแล้ว</string>
+    <string name="pc_connecting">กำลังเชื่อมต่อ…</string>
+    <string name="pc_off">ปิดอยู่หรือสลีป</string>
+    <string name="pc_paused">หยุดการแชร์ชั่วคราว</string>
+    <string name="pc_link_title">จับคู่ “%1$s”</string>
+    <string name="pc_link_ok">จับคู่ “%1$s” แล้ว ภาพยนตร์จะปรากฏบนหน้าหลัก</string>
+    <string name="pc_computers">คอมพิวเตอร์</string>
+    <string name="pc_none_tv">ไม่พบคอมพิวเตอร์ ติดตั้ง Tivicast บนคอมพิวเตอร์ หรือจับคู่จากโทรศัพท์ แล้วทีวีจะเข้าถึงได้ด้วย</string>
+    <string name="pc_link_how_tv">บนคอมพิวเตอร์ เปิด Tivicast เลือกจับคู่โทรศัพท์ แล้วพิมพ์รหัสที่แสดงข้างคิวอาร์โค้ดที่นี่</string>
     <plurals name="lan_episodes">
         <item quantity="other">%d ตอน</item>
     </plurals>

@@ -52,6 +52,8 @@ data class CastState(
     val ambiance: Ambiance.Now? = null,
     /** La vidéo passe sur une télé reliée qui a l'appli (son nom) : le téléphone la pilote. */
     val remote: String? = null,
+    /** La télé lit la vidéo elle-même sur l'ordinateur relié : rien ne passe par le téléphone. */
+    val direct: Boolean = false,
 ) {
     val active: Boolean get() = phase in setOf(Phase.SENDING, Phase.BUFFERING, Phase.PLAYING, Phase.PAUSED)
 

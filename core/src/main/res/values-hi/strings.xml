@@ -133,4 +133,14 @@
     <string name="viz_dance_desc">बीच का: पूरी स्क्रीन पर बहते रंगीन रोशनी के परदे।</string>
     <string name="amb_mood_reggae">रेगे</string>
     <string name="notice_sent_tv_app">टीवी पर भेजा गया: वहाँ चल रहा है।</string>
+    <string name="pc_err_off">कंप्यूटर जवाब नहीं दे रहा। देखें कि वह चालू है, स्लीप में नहीं है, उसी नेटवर्क पर है और Tivicast चल रहा है।</string>
+    <string name="pc_err_paused">कंप्यूटर पर शेयरिंग रुकी हुई है। इसे Tivicast में फिर शुरू करें।</string>
+    <string name="pc_err_removed">यह डिवाइस अब कंप्यूटर से जुड़ा नहीं है। इसे फिर से जोड़ें।</string>
+    <string name="pc_err_disk">इन वीडियो वाली डिस्क कंप्यूटर से जुड़ी नहीं है।</string>
+    <string name="pc_err_gone">यह वीडियो अब कंप्यूटर पर नहीं है।</string>
+    <string name="pc_err_folder">कंप्यूटर अब यह फ़ोल्डर नहीं खोल पा रहा।</string>
+    <string name="pc_err_code">यह सही कोड नहीं है। कंप्यूटर पर दिखा कोड देखें।</string>
+    <string name="pc_err_expired">यह कोड अब काम नहीं करता। कंप्यूटर पर नया कोड दिखाएँ।</string>
+    <string name="pc_err_update">इस कंप्यूटर पर Tivicast का नया संस्करण है। इस्तेमाल के लिए ऐप अपडेट करें।</string>
+    <string name="pc_err_other">कंप्यूटर ने त्रुटि भेजी (%1$s)।</string>
 </resources>

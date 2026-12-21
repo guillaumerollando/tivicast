@@ -49,6 +49,7 @@ fun SettingsScreen() {
             }
         }
         Row { Pill(Icons.Rounded.PhoneAndroid, stringResource(R.string.tv_link_phone)) { TvNav.go(Screen.Link) } }
+        PcSection()
         Text(stringResource(R.string.tv_content), style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(top = 18.dp))
         Row { Pill(Icons.Rounded.Movie, stringResource(if (free) R.string.tv_free_films_on else R.string.tv_free_films)) { Xtream.setFree(!free) } }
         Row {

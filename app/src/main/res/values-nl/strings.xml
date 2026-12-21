@@ -259,6 +259,12 @@
     <string name="net_login_denied">Aangemeld, maar dit account mag deze map niet openen.</string>
     <string name="net_empty_folder">Geen video’s, muziek of foto’s hier.</string>
     <string name="net_error">Kan deze map niet openen. Staat het apparaat nog aan?</string>
+    <string name="pc_app">Tivicast op deze computer</string>
+    <string name="pc_to_link">Tik om te koppelen</string>
+    <string name="pc_link_how">Open Tivicast op de computer en kies om een telefoon te koppelen. Scan de QR-code met de camera van je telefoon, of typ hier de code die ernaast staat.</string>
+    <string name="pc_link_ask">Je ziet de video’s hier en speelt ze af op je tv. Alles blijft op je thuisnetwerk.</string>
+    <string name="pc_link_code">Code op de computer</string>
+    <string name="pc_link_do">Koppelen</string>
     <string name="net_pc_title">Het makkelijkst: Tivicast op je computer</string>
     <string name="net_pc_body">Installeer het, kies je mappen en je video’s verschijnen hier. Geen wachtwoord, niets te delen of in te stellen. Gratis, voor Windows en Linux.</string>
     <string name="net_pc_open">Open op je computer:</string>

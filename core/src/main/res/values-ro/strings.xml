@@ -133,4 +133,14 @@
     <string name="viz_dance_desc">La mijloc: văluri de lumină colorată pe tot ecranul.</string>
     <string name="amb_mood_reggae">Reggae</string>
     <string name="notice_sent_tv_app">Trimis la televizor: se redă acolo.</string>
+    <string name="pc_err_off">Computerul nu răspunde. Verifică dacă este pornit, activ și în aceeași rețea, cu Tivicast deschis.</string>
+    <string name="pc_err_paused">Partajarea este întreruptă pe computer. Reia-o în Tivicast.</string>
+    <string name="pc_err_removed">Acest dispozitiv nu mai este asociat cu computerul. Asociază-l din nou.</string>
+    <string name="pc_err_disk">Discul cu aceste videoclipuri nu este conectat la computer.</string>
+    <string name="pc_err_gone">Acest videoclip nu mai este pe computer.</string>
+    <string name="pc_err_folder">Computerul nu mai poate deschide acest dosar.</string>
+    <string name="pc_err_code">Codul nu este corect. Verifică-l pe cel de pe computer.</string>
+    <string name="pc_err_expired">Acest cod nu mai este valabil. Afișează unul nou pe computer.</string>
+    <string name="pc_err_update">Acest computer are un Tivicast mai nou. Actualizează aplicația pentru a-l folosi.</string>
+    <string name="pc_err_other">Computerul a răspuns cu o eroare (%1$s).</string>
 </resources>
