@@ -2255,6 +2255,98 @@
   "pc_link_how_tv": {
    "en": "On the computer, open Tivicast and choose to link a phone, then type here the code shown next to the QR code.",
    "fr": "Sur l’ordinateur, ouvre Tivicast et choisis « Relier un téléphone », puis tape ici le code affiché à côté du QR code."
+  },
+  "chan_group_auto": {
+   "en": "Cars",
+   "fr": "Auto et moto"
+  },
+  "chan_group_business": {
+   "en": "Business",
+   "fr": "Économie"
+  },
+  "chan_group_classic": {
+   "en": "Classics",
+   "fr": "Classiques"
+  },
+  "chan_group_cooking": {
+   "en": "Cooking",
+   "fr": "Cuisine"
+  },
+  "chan_group_culture": {
+   "en": "Culture",
+   "fr": "Culture"
+  },
+  "chan_group_education": {
+   "en": "Education",
+   "fr": "Éducation"
+  },
+  "chan_group_entertainment": {
+   "en": "Entertainment",
+   "fr": "Divertissement"
+  },
+  "chan_group_general": {
+   "en": "General",
+   "fr": "Généralistes"
+  },
+  "chan_group_kids": {
+   "en": "Kids",
+   "fr": "Enfants"
+  },
+  "chan_group_politics": {
+   "en": "Politics",
+   "fr": "Politique"
+  },
+  "chan_group_lifestyle": {
+   "en": "Lifestyle",
+   "fr": "Art de vivre"
+  },
+  "chan_group_movies": {
+   "en": "Movies",
+   "fr": "Films"
+  },
+  "chan_group_news": {
+   "en": "News",
+   "fr": "Infos"
+  },
+  "chan_group_outdoor": {
+   "en": "Outdoors",
+   "fr": "Plein air"
+  },
+  "chan_group_relax": {
+   "en": "Relaxation",
+   "fr": "Détente"
+  },
+  "chan_group_religious": {
+   "en": "Religion",
+   "fr": "Religion"
+  },
+  "chan_group_series": {
+   "en": "Series",
+   "fr": "Séries"
+  },
+  "chan_group_science": {
+   "en": "Science",
+   "fr": "Sciences"
+  },
+  "chan_group_shop": {
+   "en": "Shopping",
+   "fr": "Téléachat"
+  },
+  "chan_group_sports": {
+   "en": "Sports",
+   "fr": "Sport"
+  },
+  "chan_group_travel": {
+   "en": "Travel",
+   "fr": "Voyage"
+  },
+  "chan_group_weather": {
+   "en": "Weather",
+   "fr": "Météo"
+  },
+  "chan_group_other": {
+   "en": "Other",
+   "fr": "Autres"
   }
  },
  "plurals": {

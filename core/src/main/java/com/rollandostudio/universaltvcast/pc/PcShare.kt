@@ -1,0 +1,81 @@
+package com.rollandostudio.universaltvcast.pc
+
+import android.net.Uri
+import com.rollandostudio.universaltvcast.data.Xtream
+import com.rollandostudio.universaltvcast.lan.LanDevice
+import com.rollandostudio.universaltvcast.lan.LanStore
+import com.rollandostudio.universaltvcast.lan.Videotheque
+import org.json.JSONArray
+import org.json.JSONObject
+import java.security.MessageDigest
+
+/**
+ * Ce que le téléphone met en commun avec ses PC, en plus des chaînes : ses abonnements et ses disques réseau
+ * (« /v1/library »), et où l'on en est de chaque vidéo (« /v1/history »).
+ *
+ * Une vidéo a la même clé des deux côtés : « pc:<identifiant> » pour un fichier du PC, « smb:<appareil>/<chemin> » pour
+ * un partage, sinon son adresse.
+ */
+internal object PcShare {
+    const val MAX_FILES = 30_000
+
+    /** La clé commune de cette adresse, ou null si le PC [pc] n'a rien à en faire. */
+    fun key(url: String, pc: String, pcAuthority: String, smbAuthority: String): String? {
+        if (url.startsWith("http://") || url.startsWith("https://")) return url
+        if (!url.startsWith("content://")) return null
+        val u = Uri.parse(url)
+        val seg = u.pathSegments
+        return when (u.authority) {
+            pcAuthority -> seg.getOrNull(1)?.takeIf { seg[0] == pc }?.let { "pc:$it" }
+            smbAuthority -> if (seg.size < 3) null else "smb:" + seg.joinToString("/")
+            else -> null
+        }
+    }
+
+    /** L'adresse de cette clé sur ce téléphone ; null : pas (ou plus) une vidéo qu'il connaît. */
+    fun url(key: String, pc: LanDevice, catalog: PcCatalog?, smbAuthority: String): String? = when {
+        key.startsWith("pc:") -> catalog?.items?.get(key.substring(3))?.let { Pc.contentUri(pc, "${it.id}/${it.name}").toString() }
+        key.startsWith("smb:") -> Uri.Builder().scheme("content").authority(smbAuthority)
+            .apply { key.substring(4).split('/').filter { it.isNotEmpty() }.forEach { appendPath(it) } }.build().toString()
+        key.startsWith("http") -> key
+        else -> null
+    }
+
+    /** Les abonnements, et les vidéos des dossiers du réseau affichés sur l'accueil. Contient des mots de passe : jamais journalisé. */
+    fun library(accounts: List<Xtream.Account>, items: List<Videotheque.Item>, roots: List<Videotheque.Root>): JSONObject {
+        val by = roots.associateBy { it.key }
+        val hosts = JSONArray()
+        val rank = HashMap<String, Int>()
+        val files = JSONArray()
+        for (i in items) {
+            if (files.length() >= MAX_FILES) break
+            val r = by[i.root] ?: continue
+            if (r.kind == LanDevice.Kind.PC) continue
+            val at = rank.getOrPut("${r.kind}:${r.host}:${r.port}") {
+                val s = LanStore.find(r.kind, r.host, r.port)
+                hosts.put(JSONObject().put("host", r.host).put("name", r.deviceName).apply {
+                    if (r.port > 0) put("port", r.port)
+                    s?.user?.let { put("user", it) }
+                    s?.domain?.let { put("domain", it) }
+                    s?.let(LanStore::password)?.let { put("pass", it) }
+                })
+                hosts.length() - 1
+            }
+            val share = r.kind == LanDevice.Kind.SHARE
+            files.put(JSONObject().put("host", at)
+                .put("key", if (share) "smb:${r.device().address}/${i.ref.trim('/')}" else i.url)
+                .put("path", if (share) i.ref.trim('/') else i.name)
+                .apply { if (!share) put("url", i.url); i.date?.let { put("modified", it) } })
+        }
+        val o = JSONObject().put("accounts", JSONArray(accounts.filter { it != Xtream.FREE }.map {
+            JSONObject().put("base", it.base).put("user", it.user).put("pass", it.pass)
+        })).put("hosts", hosts).put("files", files)
+        val hash = MessageDigest.getInstance("SHA-256").digest(("1" + o).toByteArray())
+        return o.put("hash", PcCrypto.b64(hash))
+    }
+
+    /** Un relevé pour le PC. [pos], [dur] en secondes, [at] en millisecondes. */
+    fun entry(key: String, w: LanStore.Watch, title: String?, poster: String?): JSONObject =
+        JSONObject().put("key", key).put("pos", w.pos).put("dur", w.dur).put("done", w.finished).put("at", w.at)
+            .apply { title?.ifBlank { null }?.let { put("title", it.take(100)) }; poster?.takeIf { it.startsWith("http") }?.let { put("poster", it) } }
+}

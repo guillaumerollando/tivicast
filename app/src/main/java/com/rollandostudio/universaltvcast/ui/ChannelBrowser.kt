@@ -93,11 +93,14 @@ internal fun ChannelBrowser(channels: List<Iptv.Channel>?, onClose: () -> Unit) 
     var vodCat by rememberSaveable(section) { mutableStateOf(start?.takeIf { it.first == section }?.second) }
     val vodState = rememberLazyGridState()
     val all = channels.orEmpty()
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    // Les catégories dans la langue du téléphone ; une chaîne peut en avoir plusieurs (« News;Sports »).
+    val names = remember(all) { all.mapNotNull { it.group }.distinct().associateWith { ChannelGroups.of(ctx, it) } }
     val groups = remember(all) {
         // Le pays du téléphone en premier (les listes classées par pays les nomment en anglais), puis les plus fournis.
         val here = setOf(java.util.Locale.getDefault().getDisplayCountry(java.util.Locale.ENGLISH),
             java.util.Locale.getDefault().displayCountry).map { fold(it) }
-        all.mapNotNull { it.group }.groupingBy { it }.eachCount().entries
+        all.flatMap { names[it.group].orEmpty() }.groupingBy { it }.eachCount().entries
             .sortedWith(compareByDescending<Map.Entry<String, Int>> { fold(it.key) in here }.thenByDescending { it.value })
             .map { it.key }.take(60)
     }
@@ -117,7 +120,7 @@ internal fun ChannelBrowser(channels: List<Iptv.Channel>?, onClose: () -> Unit) 
     val shown = remember(all, folded, query, group, hidden) {
         val q = fold(query.trim())
         val ready = folded.size == all.size
-        val list = all.filterIndexed { i, it -> it.url !in hidden && (group == null || it.group == group) &&
+        val list = all.filterIndexed { i, it -> it.url !in hidden && (group == null || group in names[it.group].orEmpty()) &&
             (q.isEmpty() || (if (ready) folded[i] else fold(it.name)).contains(q)) }
         // Sans recherche ni catégorie : les chaînes du pays du téléphone d'abord (l'ordre reste celui des listes).
         val here = java.util.Locale.getDefault().country.lowercase()

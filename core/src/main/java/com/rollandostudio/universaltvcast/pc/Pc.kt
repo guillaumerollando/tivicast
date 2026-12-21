@@ -334,14 +334,15 @@ object Pc {
                 var feed: Job? = null
                 try {
                     refresh(id)
-                    feed = launch { giveChannels(id) }
+                    feed = launch { give(id) }
                     while (isActive) {
                         val e = JSONObject(ws.next())
                         tries = 0
                         when (e.optString("type")) {
                             "hello" -> set(id, if (e.optBoolean("paused")) Status.PAUSED else Status.ONLINE)
                             "sharing_paused" -> set(id, Status.PAUSED)
-                            "sharing_resumed" -> { set(id, Status.ONLINE); refresh(id); feed?.cancel(); feed = launch { giveChannels(id) } }
+                            "sharing_resumed" -> { set(id, Status.ONLINE); refresh(id); feed?.cancel(); feed = launch { give(id) } }
+                            "history_changed" -> history[id]?.trySend(Unit)
                             "device_removed" -> throw PcError(PcError.REMOVED)
                             "pc_stopping", "pc_sleeping" -> Unit // la liaison va se fermer : on verra bien s'il revient
                             "resync", "catalog_changed", "folder_added", "folder_removed", "folder_unavailable", "folder_available" -> refresh(id)
@@ -392,6 +393,104 @@ object Pc {
                     Log.i(TAG, "chaînes non données : ${e.code}") // « introuvable » : programme du PC d'avant les chaînes
                 }
             }
+    }
+
+    private suspend fun give(id: String) = coroutineScope {
+        launch { giveChannels(id) }
+        launch { giveLibrary(id) }
+        launch { shareHistory(id) }
+        Unit
+    }
+
+    /**
+     * Les abonnements et les disques réseau de ce téléphone, pour que le PC montre et lise aussi leurs films. Mêmes règles
+     * que les chaînes. La liaison est chiffrée, et le PC efface tout quand on l'oublie.
+     */
+    private suspend fun giveLibrary(id: String) {
+        if (!isOwn(id)) return
+        combine(IptvStore.lists, Videotheque.items, Videotheque.roots, Profiles.isKid) { lists, items, roots, kid -> if (kid) null else Triple(lists, items, roots) }
+            .collectLatest { now ->
+                val (lists, items, roots) = now ?: return@collectLatest
+                delay(2500) // l'inventaire d'un NAS arrive par morceaux
+                try {
+                    val o = PcShare.library(com.rollandostudio.universaltvcast.data.Xtream.accounts(lists, false), Videotheque.visible(items, roots), roots)
+                    if (ask(id, "GET", "/v1/library").optString("hash") == o.getString("hash")) return@collectLatest
+                    ask(id, "PUT", "/v1/library", o, wait = 60_000)
+                    Log.i(TAG, "sources données au PC : ${o.getJSONArray("files").length()} vidéos")
+                } catch (e: PcError) {
+                    Log.i(TAG, "sources non données : ${e.code}")
+                }
+            }
+    }
+
+    private val history = ConcurrentHashMap<String, Channel<Unit>>()
+
+    /**
+     * Où l'on en est de chaque vidéo, en commun avec le PC : à la liaison, quand il prévient d'un changement, et pendant une
+     * lecture ici au plus une fois par minute. Seulement le profil principal : le PC n'a pas de profils.
+     */
+    private suspend fun shareHistory(id: String) = coroutineScope {
+        if (!isOwn(id)) return@coroutineScope
+        val tick = Channel<Unit>(Channel.CONFLATED).also { history[id] = it }
+        tick.trySend(Unit)
+        launch { LanStore.watched.collectLatest { delay(4000); tick.trySend(Unit) } }
+        launch { while (isActive) { delay(60_000); if (LanStore.watched.value !== sent) tick.trySend(Unit) } }
+        for (x in tick) {
+            if (Profiles.key("") != "") continue
+            try { exchange(id) } catch (e: PcError) {
+                Log.i(TAG, "historique non partagé : ${e.code}")
+                if (e.code != PcError.UNREACHABLE) return@coroutineScope // programme du PC d'avant l'historique
+            }
+            delay(3000)
+        }
+    }
+
+    @Volatile private var sent: Map<String, LanStore.Watch>? = null
+
+    private suspend fun exchange(id: String) {
+        val pc = device(saved(id) ?: return)
+        val smb = app.packageName + ".smb"
+        val mine = LanStore.watched.value
+        val recents = Library.recents.value.associateBy { it.url }
+        val inventory = Videotheque.items.value.associateBy { it.url }
+        val out = org.json.JSONArray()
+        for ((url, w) in mine) {
+            val key = PcShare.key(url, id, authority, smb) ?: continue
+            val r = recents[url]; val i = inventory[url]
+            out.put(PcShare.entry(key, w, i?.let { it.seriesTitle ?: it.title } ?: r?.title, i?.poster ?: r?.poster))
+        }
+        val back = ask(id, "POST", "/v1/history", JSONObject().put("entries", out), wait = 30_000).optJSONArray("entries")
+        sent = mine
+        if (back == null || back.length() == 0) return
+        val watched = JSONObject()
+        val resume = org.json.JSONArray()
+        for (n in 0 until back.length()) {
+            val e = back.getJSONObject(n)
+            val url = PcShare.url(e.getString("key"), pc, known(id), smb) ?: continue
+            val w = LanStore.Watch(e.optDouble("pos", 0.0), e.optDouble("dur", 0.0), e.optBoolean("done"), e.optLong("at"))
+            watched.put(url, org.json.JSONArray().put(w.pos).put(w.dur).put(w.done).put(w.at))
+            // Commencé sur le PC : dans « Reprendre » ici aussi.
+            val title = inventory[url]?.let { it.seriesTitle ?: it.title } ?: e.optString("title")
+            if (w.resumeAt <= 0 && recents[url] == null || title.isEmpty()) continue
+            val file = Uri.parse(url).lastPathSegment.orEmpty()
+            val poster = inventory[url]?.poster ?: e.optString("poster")
+            val info = com.rollandostudio.universaltvcast.lan.Catalog.parse(file)
+            if (url.startsWith("content:") && !LanStore.isLan(url)) LanStore.remember(com.rollandostudio.universaltvcast.cast.Media(url = url, title = title, fileName = file,
+                posterUrl = poster.ifEmpty { null }, season = info.season, episode = info.episode), pc.takeIf { owns(url) })
+            resume.put(JSONObject().put("title", title).put("url", url).put("poster", poster).put("file", file).put("pos", w.pos).put("dur", w.dur).put("done", w.done).put("time", w.at)
+                .put("season", info.season ?: -1).put("ep", info.episode ?: -1).apply {
+                    // Déjà dans l'historique d'ici : on ne perd rien de ce qu'on savait d'elle.
+                    recents[url]?.let { r ->
+                        put("title", r.title); put("mime", r.mime.orEmpty()); put("page", r.pageUrl.orEmpty()); put("next", r.nextUrl.orEmpty()); put("headers", JSONObject(r.headers))
+                        r.fileName?.let { put("file", it) }; r.poster?.let { put("poster", it) }; r.season?.let { put("season", it) }; r.episode?.let { put("ep", it) }
+                    }
+                })
+        }
+        if (watched.length() == 0) return
+        LanStore.mergeWatched(watched.toString())
+        sent = LanStore.watched.value
+        if (resume.length() > 0) Library.mergeRecents(resume.toString())
+        Log.i(TAG, "relevés repris du PC : ${watched.length()}")
     }
 
     /** Début de la clé de ses dossiers montrés sur l'accueil (tout le PC, ou un seul dossier). */
