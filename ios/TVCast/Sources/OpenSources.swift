@@ -15,7 +15,18 @@ enum OpenSources {
         let image: String?
         let sub: String?
         let wide: Bool
+        /// L'image manque : la carte écrit le titre.
+        var caption = false
+        /// Les services gratuits où le voir (leur site s'ouvre) ; vide : la vidéo se lance directement par [open].
+        var places: [Place] = []
         let open: () async -> MediaItem?
+    }
+
+    /// Un service où voir le film, et l'adresse à ouvrir (cherchée au toucher ; nil : plus gratuit).
+    struct Place: Identifiable {
+        let service: FreeServices.Service
+        let url: () async -> String?
+        var id: String { service.rawValue }
     }
 
     struct Row: Identifiable {
@@ -24,8 +35,8 @@ enum OpenSources {
         var id: String { title }
     }
 
-    private static let unsafe = try! NSRegularExpression(pattern: "(?i)\\b(sex|nude|nudi|naked|erotic|porn|xxx|nazi)")
-    private static func isUnsafe(_ s: String) -> Bool {
+    private static let unsafe = try! NSRegularExpression(pattern: "(?i)\\b(sex|nude|nudi|naked|erotic|porn|xxx|nazi|nymph)")
+    static func isUnsafe(_ s: String) -> Bool {
         unsafe.firstMatch(in: s, range: NSRange(s.startIndex..., in: s)) != nil
     }
 
@@ -37,7 +48,7 @@ enum OpenSources {
         return (try JSONSerialization.jsonObject(with: data)) as? [String: Any] ?? [:]
     }
 
-    private static func enc(_ s: String) -> String {
+    static func enc(_ s: String) -> String {
         s.addingPercentEncoding(withAllowedCharacters: .alphanumerics) ?? s
     }
 
@@ -137,9 +148,27 @@ enum OpenSources {
     // MARK: Accueil
 
     nonisolated(unsafe) private static var cache: [String: (Date, [Hit])] = [:]
+    private static let lock = NSLock()
+    private static func cached(_ key: String) -> [Hit]? {
+        lock.withLock { cache[key].flatMap { Date().timeIntervalSince($0.0) < 6 * 3600 ? $0.1 : nil } }
+    }
+    private static func keep(_ key: String, _ hits: [Hit]) { lock.withLock { cache[key] = (Date(), hits) } }
+    /// Un film n'est plus gratuit : les rangées des services sont refaites à la prochaine demande.
+    static func forgetServiceRows() { lock.withLock { cache = cache.filter { !$0.key.hasPrefix("fs-") } } }
 
     /// Rangées de l'accueil pour les sources ajoutées (gardées 6 h ; une rangée injoignable est sautée).
-    static func homeRows(peertube: Bool, archive: Bool) async -> [Row] {
+    static func homeRows(peertube: Bool, archive: Bool, services: [FreeServices.Service]) async -> [Row] {
+        var rows: [Row] = []
+        // Services gratuits d'abord. Un film présent chez deux d'entre eux n'est montré qu'une fois (les deux endroits
+        // sont proposés au toucher) : la rangée dépend donc de tous les services ajoutés.
+        var seen = Set<String>()
+        for s in services {
+            let key = "fs-\(s.rawValue)-" + services.map(\.rawValue).joined(separator: "+")
+            var hits = cached(key) ?? []
+            if hits.isEmpty { hits = await FreeServices.row(s, on: services); if !hits.isEmpty { keep(key, hits) } }
+            let fresh = hits.filter { seen.insert($0.id).inserted }
+            if !fresh.isEmpty { rows.append(Row(title: s.name, hits: fresh)) }
+        }
         var wanted: [(String, String, () async -> [Hit])] = []
         if peertube { wanted.append(("pt-blender", tr("open_peertube"), { await peertubeChannel(host: "video.blender.org", path: "/api/v1/videos?sort=-publishedAt&count=24&isLocal=true") })) }
         if archive {
@@ -148,11 +177,9 @@ enum OpenSources {
             wanted.append(("ia-silent", tr("open_ia_silent"), { await archiveCollection("silent_films") }))
             wanted.append(("ia-prelinger", tr("open_ia_prelinger"), { await archiveCollection("prelinger") }))
         }
-        var rows: [Row] = []
         for (key, title, load) in wanted {
-            var hits: [Hit]
-            if let c = cache[key], Date().timeIntervalSince(c.0) < 6 * 3600 { hits = c.1 }
-            else { hits = await load(); if !hits.isEmpty { cache[key] = (Date(), hits) } }
+            var hits = cached(key) ?? []
+            if hits.isEmpty { hits = await load(); if !hits.isEmpty { keep(key, hits) } }
             if !hits.isEmpty { rows.append(Row(title: title, hits: hits)) }
         }
         return rows
@@ -165,11 +192,25 @@ struct HitCard: View {
     let hit: OpenSources.Hit
     @State private var busy = false
     @State private var failed = false
+    @State private var choose = false
+    /// Le service qui ne montre plus ce film gratuitement (message).
+    @State private var gone: String?
+
+    /// Service gratuit : son site s'ouvre dans le navigateur de l'appli, d'où la vidéo part sur la télé.
+    @MainActor private func visit(_ p: OpenSources.Place) {
+        busy = true
+        Task {
+            if let u = await p.url() { Nav.shared.browse(u) } else { gone = p.service.name }
+            busy = false
+        }
+    }
 
     var body: some View {
         let w: CGFloat = hit.wide ? 200 : 112
         Button {
             guard !busy else { return }
+            if hit.places.count > 1 { choose = true; return }
+            if let p = hit.places.first { visit(p); return }
             busy = true
             Task {
                 if let m = await hit.open() { cast.playNow(m) } else { failed = true }
@@ -183,7 +224,7 @@ struct HitCard: View {
                 }
                 .frame(width: w, height: hit.wide ? w * 9 / 16 : w * 3 / 2)
                 .clipShape(RoundedRectangle(cornerRadius: Radius.tile))
-                if hit.wide {
+                if hit.wide || hit.caption {
                     Text(hit.title).font(AppFont.labelMedium).foregroundStyle(Palette.onSurface).lineLimit(2)
                         .multilineTextAlignment(.leading)
                 }
@@ -193,10 +234,16 @@ struct HitCard: View {
         .buttonStyle(PressStyle())
         .accessibilityLabel(hit.title)
         .alert(tr("search_unavailable"), isPresented: $failed) { Button(tr("action_close")) {} }
+        .alert(tr("no_longer_free", gone ?? ""), isPresented: Binding(get: { gone != nil }, set: { if !$0 { gone = nil } })) {
+            Button(tr("action_close")) {}
+        }
+        .confirmationDialog(tr("where_to_watch"), isPresented: $choose, titleVisibility: .visible) {
+            ForEach(hit.places) { p in Button(p.service.name) { visit(p) } }
+        }
     }
 }
 
-/// Rangées PeerTube / Internet Archive sur l'accueil (une par chaîne ou collection).
+/// Rangées des services gratuits, de PeerTube et d'Internet Archive sur l'accueil (une par chaîne ou collection).
 struct OpenSourceRows: View {
     @EnvironmentObject var library: Library
     @State private var rows: [OpenSources.Row] = []
@@ -215,8 +262,8 @@ struct OpenSourceRows: View {
                 }
             }
         }
-        .task(id: "\(library.peertube)-\(library.archive)") {
-            rows = await OpenSources.homeRows(peertube: library.peertube, archive: library.archive)
+        .task(id: "\(library.peertube)-\(library.archive)-\(library.serviceList.map(\.rawValue))") {
+            rows = await OpenSources.homeRows(peertube: library.peertube, archive: library.archive, services: library.serviceList)
         }
     }
 }

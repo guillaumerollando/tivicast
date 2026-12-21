@@ -184,7 +184,7 @@ struct RegularHome: View {
             HomeChannelsRow()
             VideothequeRows()
             if library.freeFilms { FreeFilmsRows() }
-            if library.peertube || library.archive { OpenSourceRows() }
+            if library.peertube || library.archive || !library.services.isEmpty { OpenSourceRows() }
             if library.anySource {
                 Button { nav.showSources = true } label: {
                     Label(tr("sources_change"), systemImage: "slider.horizontal.3").font(AppFont.labelLarge)

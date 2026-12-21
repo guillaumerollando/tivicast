@@ -12,7 +12,7 @@ enum FreeChannels {
     /// La carte est à proposer (pas écartée, et la liste gratuite pas encore importée).
     @MainActor
     static func visible(_ library: Library) -> Bool {
-        !library.dismissedStarters.contains(starterId) && !IptvStore.shared.lists.contains { $0.source == FREE_TV_LIST }
+        !library.dismissedStarters.contains(starterId) && !hasFreeList(IptvStore.shared.lists.map(\.source))
     }
 }
 
@@ -33,7 +33,7 @@ struct FreeChannelsCard: View {
     }
 }
 
-/// Les chaînes TV gratuites et officielles : le lien en entier (sélectionnable), « Copier » et « Coller un lien ».
+/// Les chaînes TV gratuites du pays (nos listes) : le lien en entier (sélectionnable), « Copier » et « Coller un lien ».
 struct FreeChannelsSheet: View {
     @EnvironmentObject var nav: Nav
     @Environment(\.dismiss) private var dismiss
