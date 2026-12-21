@@ -47,8 +47,10 @@ New-LocalUser sansmdp -NoPassword | Out-Null
 Essai "compte sans mot de passe" $ip sansmdp '' -
 New-LocalUser coupe -Password (ConvertTo-SecureString $mdp -AsPlainText -Force) -Disabled | Out-Null
 Essai "compte désactivé" $ip coupe $mdp -
-New-Item -ItemType Directory C:\Prive -Force | Out-Null
-icacls C:\Prive /inheritance:r /grant '*S-1-5-32-544:(OI)(CI)F' | Out-Null
+New-Item -ItemType Directory C:\Prive -Force | Out-Null; 'x' | Set-Content C:\Prive\Secret.mkv
+icacls C:\Prive /inheritance:r /grant '*S-1-5-32-544:(OI)(CI)F'
+icacls C:\Prive
+Get-LocalGroupMember Administrators | Out-String
 New-SmbShare -Name PRIVE -Path C:\Prive -FullAccess (New-Object Security.Principal.SecurityIdentifier 'S-1-1-0').Translate([Security.Principal.NTAccount]).Value | Out-Null
 Essai "bon compte, dossier sans droit : liste" $ip partage $mdp -
 Essai "bon compte, dossier sans droit : dossier" $ip partage $mdp PRIVE
