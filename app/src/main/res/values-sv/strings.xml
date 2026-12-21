@@ -297,6 +297,11 @@
     <string name="net_login">Logga in</string>
     <string name="net_login_failed">Namnet eller lösenordet godkändes inte.</string>
     <string name="net_login_error">Datorn svarade, men anslutningen misslyckades: %1$s</string>
+    <string name="amb_customize">Anpassa</string>
+    <string name="net_pc_title">Enklast: Tivicast på datorn</string>
+    <string name="net_pc_body">Installera, välj dina mappar så dyker dina videor upp här. Inget lösenord, ingen delning att ställa in. Gratis, för Windows och Linux.</string>
+    <string name="net_pc_open">Öppna på datorn:</string>
+    <string name="net_pc_send">Skicka länken till mig</string>
     <string name="net_login_denied">Inloggad, men kontot har inte behörighet att öppna den här mappen.</string>
     <string name="net_empty_folder">Inga videor, ingen musik och inga foton här.</string>
     <string name="net_error">Kan inte öppna mappen. Är enheten fortfarande på?</string>

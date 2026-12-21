@@ -31,7 +31,22 @@ def player(gen, target):
     t0 = time.time()
     try:
         req = urllib.request.Request(url, headers={'Range': f'bytes={off}-', 'User-Agent': 'GStreamer souphttpsrc'})
-        r = urllib.request.urlopen(req, timeout=PATIENCE); r.read(65536); r.close()
+        r = urllib.request.urlopen(req, timeout=PATIENCE); r.read(65536)
+        # Flux de l'ambiance : lu sans fin, comme une vraie télé, jusqu'à ce qu'on quitte ou qu'on change de vidéo.
+        # FAKE_ERROR=30 : au bout de 30 s, la télé coupe et signale une erreur (« problème réseau »).
+        if '/s/live' in S['uri']:
+            S['pos'] = 0.0; S['t'] = time.time(); S['state'] = 'PLAYING'; S['error'] = False
+            log('   flux continu : la télé lit')
+            n = 65536
+            while gen == S['gen']:
+                b = r.read1(65536)
+                if not b: break
+                n += len(b)
+                if os.environ.get('FAKE_ERROR') and time.time() - t0 > float(os.environ['FAKE_ERROR']): S['error'] = True; break
+            r.close(); log(f'   flux lâché après {time.time()-t0:.0f} s, {n//1024} Ko')
+            if gen == S['gen']: S['state'] = 'STOPPED'; S['t'] = None
+            return
+        r.close()
     except Exception as e:
         if gen == S['gen']: hdmi(f'vidéo pas arrivée en 10 s ({type(e).__name__}) à {target:.0f}s')
         return
@@ -51,6 +66,8 @@ DESC = '''<?xml version="1.0"?><root xmlns="urn:schemas-upnp-org:device-1-0"><de
 <service><serviceType>urn:schemas-upnp-org:service:RenderingControl:1</serviceType><controlURL>/rcr_control</controlURL></service>
 <service><serviceType>urn:schemas-upnp-org:service:ConnectionManager:1</serviceType><controlURL>/cmr_control</controlURL></service>
 <service><serviceType>urn:schemas-upnp-org:service:AVTransport:1</serviceType><controlURL>/avt_control</controlURL></service></serviceList></device></root>'''
+# FAKE_MAKER : marque annoncée (« Samsung Electronics »).
+if os.environ.get('FAKE_MAKER'): DESC = DESC.replace('<manufacturer>Smart TV<', f"<manufacturer>{os.environ['FAKE_MAKER']}<")
 # FAKE_NAME : nom affiché de la télé (captures des stores : « TV du salon », « Living Room TV »).
 if os.environ.get('FAKE_NAME'): DESC = DESC.replace('55OLED760/12 Test(10.0.2.2)', os.environ['FAKE_NAME'])
 SINKS = ','.join(f'http-get:*:{m}:*' for m in ['video/mpeg','video/mp4','video/x-mkv','video/avi','audio/mpeg','audio/mp4','video/vnd.dlna.mpeg-tts'])
@@ -123,7 +140,7 @@ class H(http.server.BaseHTTPRequestHandler):
             return reply(self, f'<u:GetPositionInfoResponse xmlns:u="x"><TrackDuration>{'0:00:00' if os.environ.get('FAKE_NODUR') else hms(DUR)}</TrackDuration><RelTime>{hms(now_pos())}</RelTime></u:GetPositionInfoResponse>')
         if action == 'GetTransportInfo':
             now_pos()
-            return reply(self, f'<u:GetTransportInfoResponse xmlns:u="x"><CurrentTransportState>{S["state"]}</CurrentTransportState></u:GetTransportInfoResponse>')
+            return reply(self, f'<u:GetTransportInfoResponse xmlns:u="x"><CurrentTransportState>{S["state"]}</CurrentTransportState><CurrentTransportStatus>{"ERROR_OCCURRED" if S.get("error") else "OK"}</CurrentTransportStatus></u:GetTransportInfoResponse>')
         if action == 'GetVolume': return reply(self, '<u:R xmlns:u="x"><CurrentVolume>12</CurrentVolume></u:R>')
         if action == 'SetVolume': return reply(self, '<u:R xmlns:u="x"/>')
         if action == 'GetProtocolInfo': return reply(self, f'<u:R xmlns:u="x"><Source></Source><Sink>{SINKS}</Sink></u:R>')

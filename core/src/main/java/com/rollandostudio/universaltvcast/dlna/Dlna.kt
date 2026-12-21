@@ -312,7 +312,13 @@ object Dlna {
         return parseHms(tag(x, "RelTime")) to parseHms(tag(x, "TrackDuration"))
     }
 
-    fun transportState(r: Renderer): String? = tag(av(r, "GetTransportInfo"), "CurrentTransportState")
+    fun transportState(r: Renderer): String? = transport(r).first
+
+    /** État de la lecture, et vrai si la télé signale une erreur (et non quelqu'un qui a quitté la lecture). */
+    fun transport(r: Renderer): Pair<String?, Boolean> {
+        val x = av(r, "GetTransportInfo")
+        return tag(x, "CurrentTransportState") to (tag(x, "CurrentTransportStatus") == "ERROR_OCCURRED")
+    }
 
     /**
      * La télé a-t-elle son service Google Cast ouvert ? Sur les Philips Titan OS, il se ferme en veille (connexion

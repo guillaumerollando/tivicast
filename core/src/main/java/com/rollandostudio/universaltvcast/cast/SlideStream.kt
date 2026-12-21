@@ -41,6 +41,8 @@ class SlideStream private constructor(private val codec: MediaCodec, private val
          * télé LG (webOS) était sans cesse à court : une image toutes les deux secondes.
          */
         private const val KEEP = 12
+        /** Morceaux donnés d'avance à une télé qui se branche ([reserve]) : ~8 s. */
+        const val RESERVE = 4
         /** Durée visée d'un morceau HLS (90 kHz) : une image clé par seconde, un morceau toutes les deux. */
         private const val SEG_PTS = 2 * 90_000L - 4500
 
@@ -307,8 +309,8 @@ class SlideStream private constructor(private val codec: MediaCodec, private val
                 pendingAudio.removeFirst()
             }
             val packets = ts.audio(frame, pts)
-            synchronized(lock) { if (segStartPts >= 0) { seg.write(packets); curA += HlsPack.Sample(frame, pts, true) } }
-            for (q in subscribers) {
+            val to = synchronized(lock) { if (segStartPts >= 0) { seg.write(packets); curA += HlsPack.Sample(frame, pts, true) }; subscribers.toList() }
+            for (q in to) {
                 if (q in waiting) continue // un nouveau client commence sur une image clé
                 if (!q.offer(packets)) { q.clear(); waiting.add(q) } // en retard : rattrape à la prochaine image clé
             }
@@ -355,7 +357,8 @@ class SlideStream private constructor(private val codec: MediaCodec, private val
         if (key) giveUpSilentRadio(pts)
         val tables = if (key) ts.tables() else null
         val packets = ts.frame(annexB, pts, key)
-        synchronized(lock) {
+        // Télés à servir, relevées avec le morceau : celle qui se branche avec une réserve ne reçoit rien en double.
+        val to = synchronized(lock) {
             // Un morceau HLS par tranche de ~2 s, coupé sur une image clé (il y en a une par seconde).
             val cut = key && (segStartPts < 0 || pts - segStartPts >= SEG_PTS)
             if (cut) {
@@ -379,16 +382,17 @@ class SlideStream private constructor(private val codec: MediaCodec, private val
                 if (key) { curVts.write(tsVideo.tables()); if (paramSets == null) paramSets = HlsPack.paramSets(annexB) }
                 curVts.write(tsVideo.frame(annexB, pts, key))
             }
+            subscribers.toList()
         }
         val live = if (tables != null) tables + packets else packets
-        for (q in subscribers) {
+        for (q in to) {
             if (q in waiting) { if (!key) continue; waiting.remove(q) } // un nouveau client commence sur une image clé
             // Client en retard (la télé lit un peu moins vite que le temps réel : l'écart s'accumule, surtout avec le
             // visualiseur dont les images sont lourdes) : on ne coupe plus ; on vide son retard et il reprend à la
             // prochaine image clé (un petit saut, au lieu d'un arrêt au bout d'une demi-heure).
             // Retard qui s'installe (plus de ~4 s en attente) : on le rattrape tout de suite, d'un petit saut propre
             // à cette image clé, avant que la télé ne s'essouffle à courir après le direct.
-            if (key && q.size > 280) { q.clear(); catchUps++; Log.i(TAG, "client en retard de ~4 s : on repart de cette image clé"); AmbLog.add("télé en retard de ~4 s : petit saut au direct") }
+            if (key && q.size > (if (q in reserved) 1200 else 280)) { q.clear(); catchUps++; Log.i(TAG, "client en retard de ~4 s : on repart de cette image clé"); AmbLog.add("télé en retard de ~4 s : petit saut au direct") }
             if (!q.offer(live)) { q.clear(); waiting.add(q); catchUps++; Log.i(TAG, "client en retard : on rattrape le direct"); AmbLog.add("télé en retard (file pleine) : on rattrape le direct") }
         }
         flushAudio(pts)
@@ -507,8 +511,31 @@ class SlideStream private constructor(private val codec: MediaCodec, private val
 
     /** Flux continu : les paquets arrivent dans la file, en commençant à la prochaine image clé. Fin = tableau vide. */
     // Environ 30 s de marge (images et trames son) avant de devoir rattraper le direct.
-    fun subscribe(): BlockingQueue<ByteArray> = ArrayBlockingQueue<ByteArray>(2000).also { waiting += it; subscribers += it; AmbLog.add("télé branchée sur le flux") }
-    fun unsubscribe(q: BlockingQueue<ByteArray>) { if (subscribers.remove(q)) AmbLog.add("télé débranchée du flux") }
+    fun subscribe(): BlockingQueue<ByteArray> {
+        val q = ArrayBlockingQueue<ByteArray>(2000)
+        val ahead = if (reserve) synchronized(lock) {
+            // Les derniers morceaux finis puis celui en cours : la télé part avec quelques secondes d'avance.
+            val b = ByteArrayOutputStream()
+            segments.toList().takeLast(RESERVE).forEach { b.write(it.second) }
+            if (b.size() == 0) null else {
+                b.write(seg.toByteArray()); q.offer(b.toByteArray()); reserved += q; subscribers += q
+                b.size()
+            }
+        } else null
+        if (ahead == null) { waiting += q; subscribers += q }
+        AmbLog.add("télé branchée sur le flux" + (ahead?.let { " (réserve de ${it / 1024} Ko)" } ?: ""))
+        return q
+    }
+    fun unsubscribe(q: BlockingQueue<ByteArray>) {
+        reserved -= q
+        if (subscribers.remove(q)) AmbLog.add("télé débranchée du flux (${q.size} paquets en attente, $catchUps rattrapage(s))")
+    }
+    /**
+     * Donner quelques secondes d'avance à la télé qui se branche (voir [subscribe]). Seulement pour les Samsung : elles
+     * coupaient l'ambiance au bout d'une ou deux minutes (« problème réseau ») ; les autres lisent bien sans.
+     */
+    @Volatile var reserve = false
+    private val reserved = java.util.Collections.newSetFromMap(java.util.concurrent.ConcurrentHashMap<BlockingQueue<ByteArray>, Boolean>())
     val alive: Boolean get() = running
     /** Télés branchées sur le flux continu (DLNA) en ce moment. */
     val clients: Int get() = subscribers.size

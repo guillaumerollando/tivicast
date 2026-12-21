@@ -111,7 +111,8 @@ internal object Album {
         TvCast.proxy.slidesMime = mime
         AmbLog.add("envoi du flux en DLNA à ${chosen.name} (${chosen.manufacturer ?: "?"} ${chosen.model ?: ""}) en $mime ; la télé accepte : " +
             sinks.filter { it.startsWith("video/") || it.startsWith("audio/") }.distinct().joinToString(" ").ifEmpty { "(liste vide)" })
-        kotlinx.coroutines.withContext(Dispatchers.IO) { st.awaitSegments(1, 5000) }
+        st.reserve = chosen.manufacturer?.contains("samsung", true) == true
+        kotlinx.coroutines.withContext(Dispatchers.IO) { if (st.reserve) st.awaitSegments(SlideStream.RESERVE, 15_000) else st.awaitSegments(1, 5000) }
         val url = "$base/s/live.ts"
         TvSteps.replaceMedia(chosen, url, Dlna.didl(title, url, mime, null, false))
         Dlna.play(chosen)
@@ -324,15 +325,56 @@ internal object Album {
         shownAt = System.currentTimeMillis()
         if (TvCast._state.value.idle || TvCast._state.value.phase == Phase.STOPPED) TvCast.exec { showItem(sl.index + 1) }
         slideJob = TvCast.scope.launch {
+            val quit = PhotoQuit()
+            var asked = 0L
             while (isActive) {
                 delay(500)
                 val cur = TvCast._state.value.slides ?: break
                 if (!cur.auto) break
-                if (cur.isVideo || TvCast.busy || TvCast._state.value.phase != Phase.PLAYING) continue
-                if (System.currentTimeMillis() - shownAt < 6000) continue
+                if (cur.isVideo || TvCast.busy || TvCast._state.value.phase != Phase.PLAYING) { quit.newPhoto(); continue }
+                // Quelqu'un a quitté les photos sur la télé (retour à son accueil) : on n'envoie pas la suivante.
+                if (!streamOnTv && System.currentTimeMillis() - asked > 1500) {
+                    val r = TvCast.via ?: TvCast._state.value.renderer
+                    val state = if (r == null) null else kotlinx.coroutines.withContext(Dispatchers.IO) {
+                        runCatching { if (r.cast) CastControl.snapshot().third else Dlna.transportState(r) }.getOrNull()
+                    }
+                    asked = System.currentTimeMillis()
+                    if (quit.check(state)) { TvCast.stoppedOnTv("photos quittées sur la télé ($state)"); break }
+                }
+                if (System.currentTimeMillis() - shownAt < 6000 || quit.doubt) continue
+                quit.photoDone()
                 shownAt = System.currentTimeMillis()
                 kotlinx.coroutines.withContext(TvCast.cmd) { runCatching { showItem(cur.index + 1) } }
             }
         }
+    }
+}
+
+/**
+ * Reconnaît, pendant un diaporama, que quelqu'un a quitté les photos sur la télé (télécommande) : sans ça, la photo
+ * suivante la ramenait dans l'appli toutes les 6 secondes. Certaines télés se disent « à l'arrêt » alors qu'elles
+ * montrent encore la photo : on ne se fie à l'arrêt que sur une télé qui est restée « en lecture » pendant une photo entière.
+ */
+internal class PhotoQuit {
+    private var reliable = false
+    private var held = false
+    private var gone = 0
+    /** La télé vient de se dire à l'arrêt : attendre le relevé suivant avant d'envoyer une autre photo. */
+    val doubt: Boolean get() = gone > 0
+
+    fun newPhoto() { held = false; gone = 0 }
+    /** La photo est restée affichée jusqu'au bout. */
+    fun photoDone() { if (held) reliable = true; newPhoto() }
+
+    /** Un relevé de l'état de la télé ; vrai : la lecture a été quittée. */
+    fun check(state: String?): Boolean {
+        val left = when (state) {
+            "PLAYING", "PAUSED_PLAYBACK" -> { held = true; false }
+            "CLOSED", "QUIT" -> true // Google Cast : sans ambiguïté
+            "STOPPED", "NO_MEDIA_PRESENT" -> { if (!reliable) held = false; reliable && held }
+            else -> false
+        }
+        gone = if (left) gone + 1 else 0
+        return gone >= 2
     }
 }

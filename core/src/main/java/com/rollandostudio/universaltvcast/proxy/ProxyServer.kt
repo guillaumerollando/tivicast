@@ -928,6 +928,8 @@ class ProxyServer(private val ctx: Context) {
                     "transferMode.dlna.org" to "Streaming",
                     "contentFeatures.dlna.org" to "DLNA.ORG_OP=00;DLNA.ORG_CI=0;DLNA.ORG_FLAGS=01700000000000000000000000000000",
                 ))
+                // Pour comprendre une télé qui coupe : ce qu'elle demande, et si elle revient chercher la suite.
+                com.rollandostudio.universaltvcast.cast.AmbLog.add("la télé demande le flux : ${req.method} plage=${req.headers["range"] ?: "-"} (${req.headers["user-agent"] ?: "?"})")
                 if (req.method == "HEAD") return
                 out.flush()
                 val q = st.subscribe()

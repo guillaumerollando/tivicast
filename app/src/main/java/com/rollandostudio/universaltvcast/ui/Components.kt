@@ -174,13 +174,15 @@ internal fun AppSheet(
     full: Boolean = false,
     edgeToEdge: Boolean = false,
     gap: Dp = Sheet.gap,
+    /** Toujours visible en bas de la fenêtre, sous la liste qui défile (l'action principale). */
+    footer: (@Composable ColumnScope.() -> Unit)? = null,
     content: LazyListScope.() -> Unit,
 ) {
     AppSheetFrame(onDismiss, full) {
         val list = rememberLazyListState()
         val side = if (edgeToEdge) Sheet.edge - 16.dp else Sheet.edge
-        LazyColumn(Modifier.sheetScroll(list), state = list,
-            contentPadding = PaddingValues(start = side, end = side, bottom = Sheet.bottom),
+        LazyColumn((if (footer != null) Modifier.weight(1f, fill = false) else Modifier).sheetScroll(list), state = list,
+            contentPadding = PaddingValues(start = side, end = side, bottom = if (footer != null) Sheet.gap else Sheet.bottom),
             verticalArrangement = Arrangement.spacedBy(gap)) {
             if (title != null) item(key = "sheet-title") {
                 Text(title, style = MaterialTheme.typography.titleLarge,
@@ -188,6 +190,7 @@ internal fun AppSheet(
             }
             content()
         }
+        footer?.invoke(this)
     }
 }
 

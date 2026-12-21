@@ -89,6 +89,7 @@
     <string name="amb_radio">Radio · %1$s</string>
     <string name="amb_no_radio">Nessuna radio raggiungibile per ora</string>
     <string name="amb_credits_note">Foto da Wikimedia Commons, accreditate sullo schermo. Radio dalla directory Radio Browser.</string>
+    <string name="amb_customize">Personalizza</string>
     <string name="amb_change">Cambia atmosfera</string>
     <string name="share_text">Guarda i video del web e i canali TV sul grande schermo, gratis: %1$s</string>
     <string name="intent_cast_label">Trasmetti alla TV</string>
@@ -258,6 +259,10 @@
     <string name="net_login_denied">Account accettato, ma non ha il permesso di aprire questa cartella.</string>
     <string name="net_empty_folder">Nessun video, musica o foto qui.</string>
     <string name="net_error">Impossibile aprire questa cartella. Il dispositivo è ancora acceso?</string>
+    <string name="net_pc_title">Il modo più semplice: Tivicast sul tuo computer</string>
+    <string name="net_pc_body">Installalo, scegli le cartelle e i tuoi video compaiono qui. Nessuna password, nessuna condivisione da impostare. Gratis, per Windows e Linux.</string>
+    <string name="net_pc_open">Sul tuo computer, apri:</string>
+    <string name="net_pc_send">Inviami il link</string>
     <string name="net_help_title">Guarda qui i video del tuo computer</string>
     <string name="net_help_intro">Telefono, computer e TV devono essere sulla stessa rete (lo stesso router).</string>
     <string name="net_help_windows">1. Clic destro sulla cartella dei tuoi video → Proprietà → scheda Condivisione → Condividi.\n2. Scegli il tuo nome, poi Condividi.\n3. Verifica che la rete sia «Privata»: Impostazioni → Rete e Internet → il tuo Wi-Fi o Ethernet → Privata.\n4. Qui, tocca il computer e accedi con il tuo account Windows.</string>

@@ -89,6 +89,7 @@
     <string name="amb_radio">Radio · %1$s</string>
     <string name="amb_no_radio">Gerade kein Radio erreichbar</string>
     <string name="amb_credits_note">Fotos von Wikimedia Commons, mit Bildnachweis. Radios aus dem Radio-Browser-Verzeichnis.</string>
+    <string name="amb_customize">Anpassen</string>
     <string name="amb_change">Ambiente ändern</string>
     <string name="share_text">Web-Videos und TV-Sender kostenlos auf dem großen Bildschirm: %1$s</string>
     <string name="intent_cast_label">Auf den Fernseher streamen</string>
@@ -258,6 +259,10 @@
     <string name="net_login_denied">Angemeldet, aber dieses Konto darf diesen Ordner nicht öffnen.</string>
     <string name="net_empty_folder">Hier gibt es keine Videos, Musik oder Fotos.</string>
     <string name="net_error">Dieser Ordner lässt sich nicht öffnen. Ist das Gerät noch an?</string>
+    <string name="net_pc_title">Am einfachsten: Tivicast auf deinem Computer</string>
+    <string name="net_pc_body">Installieren, Ordner wählen, und deine Videos erscheinen hier. Kein Passwort, keine Freigabe einzurichten. Kostenlos, für Windows und Linux.</string>
+    <string name="net_pc_open">Öffne auf deinem Computer:</string>
+    <string name="net_pc_send">Link an mich senden</string>
     <string name="net_help_title">Videos deines Computers hier ansehen</string>
     <string name="net_help_intro">Handy, Computer und Fernseher müssen im selben Netzwerk sein (am selben Router).</string>
     <string name="net_help_windows">1. Rechtsklick auf den Ordner mit deinen Videos → Eigenschaften → Registerkarte Freigabe → Freigabe.\n2. Wähle deinen Namen, dann Freigabe.\n3. Prüfe, dass dein Netzwerk „Privat“ ist: Einstellungen → Netzwerk und Internet → dein WLAN oder Ethernet → Privat.\n4. Tippe hier auf deinen Computer und melde dich mit deinem Windows-Konto an.</string>

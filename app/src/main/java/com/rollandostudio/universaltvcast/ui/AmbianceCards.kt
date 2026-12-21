@@ -23,6 +23,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.BatteryAlert
 import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Forest
 import androidx.compose.material.icons.rounded.GraphicEq
@@ -56,6 +57,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.rollandostudio.universaltvcast.R
@@ -142,12 +145,17 @@ internal fun themeIcon(t: Ambiance.Theme) = when (t) {
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 internal fun AmbTile(icon: ImageVector, title: String, sub: String, color: Color = Color(AMBIANCE_COLOR),
-                    selected: Boolean = false, enabled: Boolean = true, onLongClick: (() -> Unit)? = null, onClick: () -> Unit) {
-    Column(Modifier.width(140.dp).height(92.dp).clip(RoundedCornerShape(Radius.card)).background(favBrush(color))
-        .then(if (selected) Modifier.border(2.dp, Color.White, RoundedCornerShape(Radius.card)) else Modifier)
+                    selected: Boolean = false, enabled: Boolean = true, modifier: Modifier = Modifier.width(140.dp),
+                    onLongClick: (() -> Unit)? = null, onClick: () -> Unit) {
+    Column(modifier.height(92.dp).semantics { this.selected = selected }.clip(RoundedCornerShape(Radius.card)).background(favBrush(color))
+        .then(if (selected) Modifier.border(3.dp, Color.White, RoundedCornerShape(Radius.card)) else Modifier)
         .combinedClickable(enabled = enabled, onClick = onClick, onLongClick = onLongClick).padding(12.dp),
         verticalArrangement = Arrangement.SpaceBetween) {
-        Icon(icon, null, tint = Color.White, modifier = Modifier.size(22.dp))
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Icon(icon, null, tint = Color.White, modifier = Modifier.size(22.dp))
+            Spacer(Modifier.weight(1f))
+            if (selected) Icon(Icons.Rounded.CheckCircle, null, tint = Color.White, modifier = Modifier.size(20.dp))
+        }
         Column {
             Text(title, color = Color.White, style = MaterialTheme.typography.labelLarge,
                 maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -157,20 +165,20 @@ internal fun AmbTile(icon: ImageVector, title: String, sub: String, color: Color
 }
 
 @Composable
-internal fun IdeaCard(idea: AmbianceIdea, selected: Boolean, onClick: () -> Unit) =
+internal fun IdeaCard(idea: AmbianceIdea, selected: Boolean, modifier: Modifier, onClick: () -> Unit) =
     // Toujours la musique en titre, puis ce qu'on voit (« Électro » / « Visualiseur », « Jazz » / « Villes ») :
     // c'est elle qui distingue les idées, et on sait à quoi s'attendre d'une tuile à l'autre.
-    AmbTile(themeIcon(idea.theme), stringResource(idea.mood.label), stringResource(idea.theme.label), color = Color(idea.color), selected = selected, onClick = onClick)
+    AmbTile(themeIcon(idea.theme), stringResource(idea.mood.label), stringResource(idea.theme.label), color = Color(idea.color), selected = selected, modifier = modifier, onClick = onClick)
 
-/** Une ambiance gardée : toucher la lance ; appui long propose de la retirer. */
+/** Une ambiance gardée : toucher la choisit ; appui long propose de la retirer. */
 @Composable
-internal fun PresetCard(p: Ambiance.Preset, enabled: Boolean, onClick: () -> Unit) {
+internal fun PresetCard(p: Ambiance.Preset, selected: Boolean, onClick: () -> Unit) {
     var menu by remember { mutableStateOf(false) }
     val sub = if (p.mood == Ambiance.Mood.MY_RADIO) p.radio?.name ?: stringResource(p.mood.label) else stringResource(p.mood.label)
     Box {
         AmbTile(FolderStyle.icons.firstOrNull { it.first == p.icon }?.second ?: themeIcon(p.theme), p.name, sub,
             color = Color(p.color ?: AMBIANCE_COLOR),
-            enabled = enabled, onLongClick = { menu = true }, onClick = onClick)
+            selected = selected, onLongClick = { menu = true }, onClick = onClick)
         DropdownMenu(menu, onDismissRequest = { menu = false }, shape = MenuShape) {
             DropdownMenuItem(text = { Text(stringResource(R.string.amb_radio_forget)) },
                 leadingIcon = { Icon(Icons.Rounded.Close, null) }, onClick = { menu = false; Ambiance.deletePreset(p) })

@@ -1199,6 +1199,11 @@ object TvCast {
                     val total = _state.value.duration
                     val stopped = t == "STOPPED" || t == "NO_MEDIA_PRESENT"
                     val inAlbum = _state.value.slides?.isVideo == true
+                    // Vidéo arrêtée loin de sa fin, ou dont on ignore la durée : quelqu'un l'a quittée à la télécommande. On
+                    // ne renvoie rien (ni la suite de l'album, ni l'écran d'attente) : la télé reste où la personne l'a mise.
+                    if (stopped && sawPlaying && !busy && !_state.value.live && !grace && quitEarly(lastPlaying, total, inAlbum)) {
+                        stoppedOnTv("vidéo quittée à ${lastPlaying.toInt()} s sur ${total.toInt()}"); break
+                    }
                     // Un direct ne finit jamais : si la télé l'arrête, on le renvoie une fois ; si elle l'arrête
                     // encore, on le dit (au lieu de basculer en silence sur l'écran d'attente).
                     // Direct arrêté par la télé après moins de 30 min de lecture : c'est quelqu'un qui l'a quitté à la
@@ -1243,6 +1248,13 @@ object TvCast {
             }
         }
     }
+
+    /**
+     * La télé s'est arrêtée à [last] secondes d'une vidéo de [total] (0 : inconnue) : quittée en route, ou finie ? Dans
+     * un album, une vidéo sans durée ou sans position connue est tenue pour finie (on enchaîne).
+     */
+    internal fun quitEarly(last: Double, total: Double, inAlbum: Boolean): Boolean =
+        if (total <= 0) !inAlbum else last > 0 && last < total - 20 && last < total * 0.9
 
     private fun sourceLabel(m: Media): String {
         val pkg = m.sourceApp ?: return app.getString(R.string.source_generic)

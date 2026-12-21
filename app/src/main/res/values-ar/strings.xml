@@ -297,6 +297,11 @@
     <string name="net_login">تسجيل الدخول</string>
     <string name="net_login_failed">تم رفض الاسم أو كلمة المرور.</string>
     <string name="net_login_error">استجاب الكمبيوتر، لكن فشل الاتصال: %1$s</string>
+    <string name="amb_customize">خصّصها</string>
+    <string name="net_pc_title">الأسهل: Tivicast على حاسوبك</string>
+    <string name="net_pc_body">ثبّته واختر مجلداتك، فتظهر فيديوهاتك هنا. بلا كلمة مرور وبلا إعداد للمشاركة. مجاني، لنظامي Windows وLinux.</string>
+    <string name="net_pc_open">على حاسوبك، افتح:</string>
+    <string name="net_pc_send">أرسل لي الرابط</string>
     <string name="net_login_denied">تم قبول الحساب، لكن لا يُسمح له بفتح هذا المجلد.</string>
     <string name="net_empty_folder">لا توجد فيديوهات أو موسيقى أو صور هنا.</string>
     <string name="net_error">تعذّر فتح هذا المجلد. هل الجهاز ما زال قيد التشغيل؟</string>

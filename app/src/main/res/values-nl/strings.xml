@@ -89,6 +89,7 @@
     <string name="amb_radio">Radio · %1$s</string>
     <string name="amb_no_radio">Nu geen radio bereikbaar</string>
     <string name="amb_credits_note">Foto’s van Wikimedia Commons, met vermelding op het scherm. Radio’s uit de Radio Browser-gids.</string>
+    <string name="amb_customize">Aanpassen</string>
     <string name="amb_change">Sfeer wijzigen</string>
     <string name="share_text">Bekijk webvideo’s en tv-zenders gratis op je grote scherm: %1$s</string>
     <string name="intent_cast_label">Casten naar tv</string>
@@ -258,6 +259,10 @@
     <string name="net_login_denied">Aangemeld, maar dit account mag deze map niet openen.</string>
     <string name="net_empty_folder">Geen video’s, muziek of foto’s hier.</string>
     <string name="net_error">Kan deze map niet openen. Staat het apparaat nog aan?</string>
+    <string name="net_pc_title">Het makkelijkst: Tivicast op je computer</string>
+    <string name="net_pc_body">Installeer het, kies je mappen en je video’s verschijnen hier. Geen wachtwoord, niets te delen of in te stellen. Gratis, voor Windows en Linux.</string>
+    <string name="net_pc_open">Open op je computer:</string>
+    <string name="net_pc_send">Stuur mij de link</string>
     <string name="net_help_title">Bekijk hier de video’s van je computer</string>
     <string name="net_help_intro">Je telefoon, computer en tv moeten op hetzelfde netwerk zitten (dezelfde router).</string>
     <string name="net_help_windows">1. Klik met rechts op de map met je video’s → Eigenschappen → tabblad Delen → Delen.\n2. Kies je naam en dan Delen.\n3. Controleer dat je netwerk „Privé” is: Instellingen → Netwerk en internet → je wifi of ethernet → Privé.\n4. Tik hier op je computer en meld je aan met je Windows-account.</string>

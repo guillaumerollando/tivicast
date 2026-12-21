@@ -1,17 +1,22 @@
 package com.rollandostudio.universaltvcast.ui
 
+import android.content.Intent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Computer
 import androidx.compose.material.icons.rounded.ExpandLess
 import androidx.compose.material.icons.rounded.ExpandMore
+import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -23,11 +28,47 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.rollandostudio.universaltvcast.BuildConfig
 import com.rollandostudio.universaltvcast.R
 
 // L'aide de l'écran Réseau : comment partager un dossier depuis Windows, Mac, Linux ou un NAS.
+
+/** La page du programme pour ordinateur : courte, parce qu'on la tape sur le clavier de l'ordinateur. */
+private const val PC_PAGE = "rollandostudio.com/pc"
+
+/**
+ * La page et le programme sont-ils en ligne ? Tant que non, la carte ne se voit que dans la version de débogage. À passer à
+ * vrai dans la version qui sait se relier au programme.
+ */
+private const val PC_ONLINE = false
+
+/** Le programme pour ordinateur, proposé là où l'on cherche les vidéos de son ordinateur : l'adresse, ou se l'envoyer. */
+@Composable
+internal fun ComputerAppCard() {
+    if (!PC_ONLINE && !BuildConfig.DEBUG) return
+    val c = MaterialTheme.colorScheme
+    val ctx = LocalContext.current
+    Column(Modifier.fillMaxWidth().padding(top = 8.dp).clip(RoundedCornerShape(Radius.panel)).background(c.primaryContainer.copy(alpha = Alpha.scrim)).padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            IconBadge(Icons.Rounded.Computer)
+            Spacer(Modifier.width(14.dp))
+            Text(stringResource(R.string.net_pc_title), style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+        }
+        Text(stringResource(R.string.net_pc_body), style = MaterialTheme.typography.bodyMedium)
+        Column {
+            Text(stringResource(R.string.net_pc_open), style = MaterialTheme.typography.bodySmall, color = c.onSurfaceVariant)
+            Text(PC_PAGE, style = MaterialTheme.typography.titleLarge, color = c.primary)
+        }
+        BigButton(stringResource(R.string.net_pc_send), icon = Icons.Rounded.Share, onClick = {
+            val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, "https://$PC_PAGE")
+            runCatching { ctx.startActivity(Intent.createChooser(send, null)) }
+        })
+    }
+}
 
 /** Comment partager un dossier depuis un ordinateur : Windows, Mac, NAS. Ouvert d'office tant que rien n'est trouvé. */
 @Composable

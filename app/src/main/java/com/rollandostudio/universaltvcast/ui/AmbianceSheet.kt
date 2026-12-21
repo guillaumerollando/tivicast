@@ -127,7 +127,13 @@ fun AmbianceSheet(onDismiss: () -> Unit) {
     LaunchedEffect(unlocked) {
         if (!unlocked) (AMBIANCE_IDEAS.firstOrNull { it.matches(Ambiance.theme.value, Ambiance.mood.value, Ambiance.vizSet.value) } ?: AMBIANCE_IDEAS.first()).apply()
     }
-    AppSheet(onDismiss, full = true) {
+    // Ce que fait « Lancer » ; sans télé choisie : on la choisit, et l'ambiance part aussitôt après.
+    val launch: () -> Unit = {
+        onDismiss()
+        if (tv.renderer == null) { Ambiance.startWhenTvChosen { Nav.tab.value = Tab.PLAYER }; Nav.tvs.value = true }
+        else { if (running) Ambiance.apply() else Ambiance.start(); Nav.tab.value = Tab.PLAYER }
+    }
+    AppSheet(onDismiss, full = true, footer = { LaunchBar(running, busy, theme, mood, tv.renderer?.name, launch) }) {
             item {
                 // En-tête à la couleur de l'ambiance.
                 Column(
@@ -142,17 +148,20 @@ fun AmbianceSheet(onDismiss: () -> Unit) {
                     Text(stringResource(R.string.amb_sub), style = MaterialTheme.typography.bodyMedium, color = Color.White.copy(alpha = Alpha.onColorSecondary))
                 }
             }
-            // Ambiances : celles gardées (toucher : la lancer ; appui long : la retirer), puis des idées toutes faites
-            // (toucher : règle photos, musique et visualiseurs ; on lance ensuite avec le bouton du bas).
+            // Ambiances : celles gardées (toucher : la choisir ; appui long : la retirer), puis des idées toutes faites,
+            // toutes visibles d'un coup (en rangée qui défile, on ratait les dernières et l'appui se perdait). « Lancer »
+            // reste affiché en bas.
             item {
                 val presets by Ambiance.presets.collectAsState()
+                val seconds by Ambiance.seconds.collectAsState()
+                val radio by Ambiance.myRadio.collectAsState()
                 AmbCard(Icons.Rounded.Favorite, stringResource(if (unlocked) R.string.amb_presets else R.string.amb_ideas)) {
                     if (!unlocked) AmbNote(stringResource(R.string.amb_free_hint))
                     else if (presets.isEmpty()) AmbNote(stringResource(R.string.amb_presets_hint))
                     else LazyRow(Modifier.bleed(16.dp), contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         items(presets.size) { i ->
                             val p = presets[i]
-                            PresetCard(p, enabled = true) {
+                            PresetCard(p, selected = remember(theme, mood, vizSet, clock, seconds, radio) { Ambiance.matches(p) }) {
                                 // Comme une vidéo : rien ne part sans qu'on appuie sur « Lancer sur la télé » (la télé
                                 // retenue n'est peut-être pas la bonne). On charge seulement ses réglages.
                                 Ambiance.applyPreset(p, start = false)
@@ -160,14 +169,18 @@ fun AmbianceSheet(onDismiss: () -> Unit) {
                         }
                     }
                     if (unlocked) AmbLabel(stringResource(R.string.amb_ideas))
-                    LazyRow(Modifier.bleed(16.dp), contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        items(AMBIANCE_IDEAS.size) { i ->
-                            val idea = AMBIANCE_IDEAS[i]
-                            IdeaCard(idea, selected = idea.matches(theme, mood, vizSet)) { idea.apply() }
+                    AMBIANCE_IDEAS.chunked(3).forEach { row ->
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            row.forEach { idea ->
+                                IdeaCard(idea, selected = idea.matches(theme, mood, vizSet), Modifier.weight(1f)) { idea.apply() }
+                            }
+                            repeat(3 - row.size) { Spacer(Modifier.weight(1f)) }
                         }
                     }
                 }
             }
+            // Le reste est facultatif : dit comme tel, sous les idées.
+            item { SectionTitle(stringResource(R.string.amb_customize), inset = 4.dp) }
             // Images : photos (les miennes ou un thème) ou visualiseurs de la musique.
             item {
                 AmbCard(Icons.Rounded.PhotoLibrary, stringResource(R.string.amb_photos), locked = !unlocked, onLocked = buy) {
@@ -251,24 +264,9 @@ fun AmbianceSheet(onDismiss: () -> Unit) {
                     if (!vizMode || vizSet.size > 1) DurationSlider(if (vizMode) R.string.amb_viz_switch else R.string.amb_each)
                 }
             }
-            item {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    BigButton(stringResource(if (running) R.string.amb_apply else R.string.amb_start), icon = Icons.Rounded.Tv, enabled = !busy,
-                        onClick = {
-                            // Pas encore de télé choisie : on la choisit d'abord (sinon l'écran de lecture serait vide).
-                            if (TvCast.state.value.renderer == null) { onDismiss(); Nav.tvs.value = true }
-                            else { if (running) Ambiance.apply() else Ambiance.start(); Nav.tab.value = Tab.PLAYER; onDismiss() }
-                        })
-                    // La télé qui va recevoir l'ambiance, sous le bouton : on voit où ça part avant d'appuyer.
-                    TvCast.state.collectAsState().value.renderer?.let { tv ->
-                        Text(stringResource(R.string.player_on_tv, tv.name), style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.fillMaxWidth(), textAlign = androidx.compose.ui.text.style.TextAlign.Center)
-                    }
-                    if (unlocked) BigButton(stringResource(R.string.amb_save_preset), icon = Icons.Rounded.StarBorder, kind = ButtonKind.Outlined,
-                        onClick = { saving = true })
-                }
+            if (unlocked) item {
+                BigButton(stringResource(R.string.amb_save_preset), icon = Icons.Rounded.StarBorder, kind = ButtonKind.Outlined, onClick = { saving = true })
             }
-            if (tv.renderer == null) item { AmbNote(stringResource(CoreR.string.notice_pick_tv)) }
             // Sans le pack : l'invitation à soutenir, sous le bouton (l'ambiance, elle, se lance quand même).
             if (!unlocked) item {
                 Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(Radius.panel)).background(c.primaryContainer.copy(alpha = Alpha.scrim)).padding(16.dp),
@@ -283,6 +281,29 @@ fun AmbianceSheet(onDismiss: () -> Unit) {
                 }
             }
             item { AmbNote(stringResource(R.string.amb_credits_note)) }
+    }
+}
+
+/**
+ * La barre du bas, toujours visible : l'ambiance choisie, la télé qui va la recevoir, et « Lancer sur la télé ». On la
+ * voit changer dès qu'on touche une idée, sans avoir à descendre dans la page.
+ */
+@Composable
+private fun LaunchBar(running: Boolean, busy: Boolean, theme: Ambiance.Theme, mood: Ambiance.Mood, tvName: String?, onLaunch: () -> Unit) {
+    val c = MaterialTheme.colorScheme
+    Column(Modifier.fillMaxWidth().background(c.surfaceContainerHigh).padding(horizontal = Sheet.edge, vertical = 12.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Icon(themeIcon(theme), null, Modifier.clip(RoundedCornerShape(Radius.row)).background(favBrush(ambianceColor(theme, mood))).padding(8.dp).size(20.dp), tint = Color.White)
+            Spacer(Modifier.width(12.dp))
+            Column(Modifier.weight(1f)) {
+                Text(stringResource(mood.label) + " · " + stringResource(theme.label), style = MaterialTheme.typography.titleSmall,
+                    maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(if (tvName != null) stringResource(R.string.player_on_tv, tvName) else stringResource(R.string.tv_choose),
+                    style = MaterialTheme.typography.bodySmall, color = c.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
+        }
+        BigButton(stringResource(if (running) R.string.amb_apply else R.string.amb_start), icon = Icons.Rounded.Tv, enabled = !busy, onClick = onLaunch)
     }
 }
 

@@ -297,6 +297,11 @@
     <string name="net_login">Zaloguj</string>
     <string name="net_login_failed">Nazwa lub hasło odrzucone.</string>
     <string name="net_login_error">Komputer odpowiedział, ale połączenie się nie powiodło: %1$s</string>
+    <string name="amb_customize">Dostosuj</string>
+    <string name="net_pc_title">Najprościej: Tivicast na komputerze</string>
+    <string name="net_pc_body">Zainstaluj, wybierz foldery, a Twoje filmy pojawią się tutaj. Bez hasła i bez ustawiania udostępniania. Za darmo, na Windows i Linux.</string>
+    <string name="net_pc_open">Na komputerze otwórz:</string>
+    <string name="net_pc_send">Wyślij mi link</string>
     <string name="net_login_denied">Zalogowano, ale to konto nie ma uprawnień do otwarcia tego folderu.</string>
     <string name="net_empty_folder">Brak tu wideo, muzyki i zdjęć.</string>
     <string name="net_error">Nie można otworzyć tego folderu. Czy urządzenie jest nadal włączone?</string>

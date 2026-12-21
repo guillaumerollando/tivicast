@@ -89,6 +89,7 @@
     <string name="amb_radio">Radio · %1$s</string>
     <string name="amb_no_radio">No radio found right now</string>
     <string name="amb_credits_note">Photos from Wikimedia Commons, credited on screen. Radios from the Radio Browser directory.</string>
+    <string name="amb_customize">Make it yours</string>
     <string name="amb_change">Change the ambiance</string>
     <string name="share_text">Watch web videos and TV channels on your big screen, for free: %1$s</string>
     <string name="intent_cast_label">Cast to TV</string>
@@ -258,6 +259,10 @@
     <string name="net_login_denied">Signed in, but this account isn’t allowed to open this folder.</string>
     <string name="net_empty_folder">No video, music or photo here.</string>
     <string name="net_error">Can’t open this folder. Is the device still on?</string>
+    <string name="net_pc_title">The easy way: Tivicast on your computer</string>
+    <string name="net_pc_body">Install it, pick your folders, and your videos show up here. No password, no sharing to set up. Free, for Windows and Linux.</string>
+    <string name="net_pc_open">On your computer, open:</string>
+    <string name="net_pc_send">Send me the link</string>
     <string name="net_help_title">Watch your computer’s videos here</string>
     <string name="net_help_intro">Your phone, your computer and your TV must be on the same network (the same router).</string>
     <string name="net_help_windows">1. Right-click the folder with your videos → Properties → Sharing tab → Share.\n2. Pick your name, then Share.\n3. Make sure your network is “Private”: Settings → Network &amp; internet → your Wi-Fi or Ethernet → Private.\n4. Here, tap your computer and sign in with your Windows account.</string>

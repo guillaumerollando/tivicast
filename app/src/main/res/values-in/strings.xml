@@ -297,6 +297,11 @@
     <string name="net_login">Masuk</string>
     <string name="net_login_failed">Nama atau kata sandi ditolak.</string>
     <string name="net_login_error">Komputer merespons, tetapi koneksi gagal: %1$s</string>
+    <string name="amb_customize">Sesuaikan</string>
+    <string name="net_pc_title">Paling mudah: Tivicast di komputermu</string>
+    <string name="net_pc_body">Pasang, pilih foldermu, dan videomu muncul di sini. Tanpa kata sandi, tanpa mengatur berbagi. Gratis, untuk Windows dan Linux.</string>
+    <string name="net_pc_open">Di komputermu, buka:</string>
+    <string name="net_pc_send">Kirim tautan ke saya</string>
     <string name="net_login_denied">Akun diterima, tetapi tidak diizinkan membuka folder ini.</string>
     <string name="net_empty_folder">Tidak ada video, musik, atau foto di sini.</string>
     <string name="net_error">Tidak dapat membuka folder ini. Apakah perangkat masih menyala?</string>

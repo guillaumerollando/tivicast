@@ -8,7 +8,8 @@ const val AMBIANCE_COLOR = 0xFF16A3B8
  * durée de chaque photo ou visualiseur ([seconds]) : longue pour les ambiances calmes, courte pour les rythmées.
  */
 class AmbianceIdea(val theme: Ambiance.Theme, val mood: Ambiance.Mood, val seconds: Int, val color: Long, val viz: List<Visualizer.Style>? = null) {
-    fun matches(t: Ambiance.Theme, m: Ambiance.Mood, v: List<Visualizer.Style>) = t == theme && m == mood && (viz == null || v == viz)
+    // Les visualiseurs sans leur ordre : ceux réglés sont rangés dans l'ordre de la liste (Électro ne se voyait jamais choisie).
+    fun matches(t: Ambiance.Theme, m: Ambiance.Mood, v: List<Visualizer.Style>) = t == theme && m == mood && (viz == null || v.toSet() == viz.toSet())
     fun apply() { Ambiance.setTheme(theme); Ambiance.setMood(mood); viz?.let { Ambiance.setVizSet(it) }; Ambiance.setSeconds(seconds) }
 }
 

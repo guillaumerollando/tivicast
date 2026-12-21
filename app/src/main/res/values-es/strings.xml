@@ -89,6 +89,7 @@
     <string name="amb_radio">Radio · %1$s</string>
     <string name="amb_no_radio">Ninguna radio disponible por ahora</string>
     <string name="amb_credits_note">Fotos de Wikimedia Commons, con créditos en pantalla. Radios del directorio Radio Browser.</string>
+    <string name="amb_customize">Personalizar</string>
     <string name="amb_change">Cambiar el ambiente</string>
     <string name="share_text">Mira vídeos de la web y canales de TV en tu pantalla grande, gratis: %1$s</string>
     <string name="intent_cast_label">Enviar a la TV</string>
@@ -258,6 +259,10 @@
     <string name="net_login_denied">Cuenta aceptada, pero no tiene permiso para abrir esta carpeta.</string>
     <string name="net_empty_folder">No hay vídeos, música ni fotos aquí.</string>
     <string name="net_error">No se puede abrir esta carpeta. ¿Sigue encendido el equipo?</string>
+    <string name="net_pc_title">Lo más fácil: Tivicast en tu ordenador</string>
+    <string name="net_pc_body">Instálalo, elige tus carpetas y tus vídeos aparecerán aquí. Sin contraseña ni carpetas compartidas que configurar. Gratis, para Windows y Linux.</string>
+    <string name="net_pc_open">En tu ordenador, abre:</string>
+    <string name="net_pc_send">Enviarme el enlace</string>
     <string name="net_help_title">Ver aquí los vídeos de tu ordenador</string>
     <string name="net_help_intro">El móvil, el ordenador y la TV deben estar en la misma red (el mismo router).</string>
     <string name="net_help_windows">1. Clic derecho en la carpeta de tus vídeos → Propiedades → pestaña Compartir → Compartir.\n2. Elige tu nombre y luego Compartir.\n3. Comprueba que tu red es «Privada»: Configuración → Red e Internet → tu wifi o Ethernet → Privada.\n4. Aquí, toca tu ordenador e inicia sesión con tu cuenta de Windows.</string>

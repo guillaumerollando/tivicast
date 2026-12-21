@@ -89,6 +89,7 @@
     <string name="amb_radio">Radio · %1$s</string>
     <string name="amb_no_radio">Aucune radio joignable pour l’instant</string>
     <string name="amb_credits_note">Photos de Wikimedia Commons, créditées à l’écran. Radios de l’annuaire Radio Browser.</string>
+    <string name="amb_customize">Personnaliser</string>
     <string name="amb_change">Changer l’ambiance</string>
     <string name="share_text">Regarde les vidéos du web et les chaînes de télé sur ton grand écran, gratuitement : %1$s</string>
     <string name="intent_cast_label">Caster sur la télé</string>
@@ -258,6 +259,10 @@
     <string name="net_login_denied">Compte accepté, mais il n’a pas le droit d’ouvrir ce dossier.</string>
     <string name="net_empty_folder">Pas de vidéo, musique ou photo ici.</string>
     <string name="net_error">Impossible d’ouvrir ce dossier. L’appareil est-il toujours allumé ?</string>
+    <string name="net_pc_title">Le plus simple : Tivicast sur ton ordinateur</string>
+    <string name="net_pc_body">Installe-le, choisis tes dossiers, et tes vidéos apparaissent ici. Pas de mot de passe, pas de partage à régler. Gratuit, pour Windows et Linux.</string>
+    <string name="net_pc_open">Sur ton ordinateur, ouvre :</string>
+    <string name="net_pc_send">M’envoyer le lien</string>
     <string name="net_help_title">Regarder les vidéos de ton ordinateur</string>
     <string name="net_help_intro">Ton téléphone, ton ordinateur et ta télé doivent être sur le même réseau (la même box).</string>
     <string name="net_help_windows">1. Clic droit sur le dossier de tes vidéos → Propriétés → onglet Partage → Partager.\n2. Choisis ton nom, puis Partager.\n3. Vérifie que ton réseau est « Privé » : Paramètres → Réseau et Internet → ton Wi-Fi ou Ethernet → Privé.\n4. Ici, touche ton ordinateur et connecte-toi avec ton compte Windows.</string>

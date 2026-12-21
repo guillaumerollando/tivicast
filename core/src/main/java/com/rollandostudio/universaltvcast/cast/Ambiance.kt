@@ -22,6 +22,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
@@ -203,6 +204,11 @@ object Ambiance {
     fun suggestedName(): String = app.getString(theme.value.label) + " · " +
         (if (mood.value == Mood.MY_RADIO) myRadio.value?.name ?: app.getString(mood.value.label) else app.getString(mood.value.label))
 
+    /** Les réglages du moment sont-ils ceux de cette ambiance gardée ? */
+    fun matches(p: Preset): Boolean = p.theme == theme.value && p.mood == mood.value && p.clock == clock.value && p.seconds == seconds.value &&
+        (p.mood != Mood.MY_RADIO || p.radio?.url == myRadio.value?.url) &&
+        (p.theme != Theme.VISUALIZER || p.viz == null || p.viz.toSet() == vizSet.value.toSet())
+
     /** Garde l'ambiance réglée sous [name] ; [color] : sa couleur (celle de l'idée d'où elle vient), sinon celle de l'Ambiance. */
     fun savePreset(name: String, color: Long? = null) {
         val p = Preset(name.trim().ifEmpty { suggestedName() }.take(40), theme.value, mood.value, myRadio.value.takeIf { mood.value == Mood.MY_RADIO },
@@ -336,6 +342,20 @@ object Ambiance {
                 ambiance = Now(theme.value, mood.value, null, null)) }
         }
         launch()
+    }
+
+    private var waitTv: Job? = null
+
+    /** « Lancer » sans télé choisie : l'ambiance part toute seule dès qu'on en a choisi une (dans les 2 minutes). */
+    fun startWhenTvChosen(onStart: () -> Unit) {
+        waitTv?.cancel()
+        val before = TvCast.state.value
+        waitTv = TvCast.scope.launch {
+            kotlinx.coroutines.withTimeoutOrNull(120_000) { TvCast.state.first { it.renderer != null } } ?: return@launch
+            // Entre-temps, autre chose a été lancé : on n'y touche pas.
+            if (TvCast.state.value.let { it.active || it.media?.url != before.media?.url || it.slides?.uris != before.slides?.uris }) return@launch
+            start(); onStart()
+        }
     }
 
     /** Heure affichée sur la télé : celle choisie au lancement (ou au dernier « Appliquer »), pas en direct. */
@@ -592,57 +612,65 @@ object Ambiance {
                 runCatching { Album.sendStreamToTv(r, st, app.getString(R.string.amb_title)) }
                     .onFailure { AmbLog.add("nouvel envoi refusé : ${it.message}") }
             }
-            delay(20_000) // le temps que la télé s'installe
-            var stoppedChecks = 0
+            var played = 0L       // la télé s'est dite en lecture depuis (0 : pas encore, ou relancée)
+            var away = 0L         // elle ne lit plus le flux depuis
             var silentSince = 0L
-            var readingSince = 0L // la télé a commencé à lire le flux (0 : pas encore)
-            var relaunches = 0
-            var lastRelaunch = 0L
+            var stops = 0
+            val relaunches = ArrayDeque<Long>()
+            var asked = 0L
             while (isActive && st.alive && current === st) {
-                delay(10_000)
-                if (st.clients > 0) { stoppedChecks = 0; silentSince = 0L; if (readingSince == 0L) readingSince = System.currentTimeMillis(); continue } // la télé lit le flux
-                val state = runCatching { Dlna.transportState(r) }.getOrNull()
+                delay(3000)
                 val now = System.currentTimeMillis()
-                when (state) {
-                    null -> {
-                        if (silentSince == 0L) { silentSince = now; AmbLog.add("la télé ne répond plus") }
-                        if (now - silentSince > 60_000) {
-                            AmbLog.add("télé injoignable depuis une minute : ambiance arrêtée")
-                            if (current === st) TvCast.stop()
-                            break
-                        }
+                if (st.clients > 0) { // la télé lit le flux
+                    away = 0L; silentSince = 0L; stops = 0
+                    if (played == 0L && now - asked > 8000) {
+                        asked = now
+                        if (runCatching { Dlna.transportState(r) }.getOrNull() == "PLAYING") played = now
                     }
-                    "PAUSED_PLAYBACK" -> { stoppedChecks = 0; silentSince = 0L } // mise en pause à la télécommande : on la laisse
-                    else -> {
-                        // Arrêtée, ou coincée en « TRANSITIONING » (vu sur la Philips : l'adresse reçue, jamais lue), ou
-                        // « PLAYING » sans être branchée : deux relevés de suite (20 s) sans lire le flux, on relance.
-                        silentSince = 0L
-                        // « En lecture » sans être branchée : peut-être une télé qui relit le flux par morceaux ; on lui
-                        // laisse une minute. Arrêtée ou coincée : 20 s suffisent.
-                        if (++stoppedChecks < (if (state == "PLAYING") 6 else 2)) continue
-                        stoppedChecks = 0
-                        // La télé lisait et se dit arrêtée depuis moins de 30 min de lecture : quelqu'un a quitté
-                        // l'ambiance à la télécommande. On s'arrête aussi au lieu de la relancer.
-                        if ((state == "STOPPED" || state == "NO_MEDIA_PRESENT") && readingSince > 0 && now - readingSince < 30 * 60_000L) {
-                            if (current === st) TvCast.stoppedOnTv("ambiance arrêtée sur la télé")
-                            break
-                        }
-                        // Relancée il y a moins de 2 min et de nouveau à l'arrêt, trois fois : on n'insiste plus.
-                        relaunches = if (now - lastRelaunch < 120_000) relaunches + 1 else 1
-                        if (relaunches > 3) {
-                            AmbLog.add("la télé s'arrête sans cesse ($state) : ambiance arrêtée")
-                            if (current === st) TvCast.stop()
-                            break
-                        }
-                        lastRelaunch = now
-                        AmbLog.add("la télé ne lit plus le flux ($state) : Stop puis relance")
-                        Log.i(TAG, "la télé ne lit plus le flux ($state) : relance")
-                        runCatching { Dlna.stop(r) }
-                        delay(1500)
-                        runCatching { Album.sendStreamToTv(r, st, app.getString(R.string.amb_title)) }
-                            .onFailure { AmbLog.add("relance refusée : ${it.message}") }
-                    }
+                    continue
                 }
+                val info = runCatching { Dlna.transport(r) }.getOrNull()
+                val state = info?.first
+                val error = info?.second == true
+                if (state == null) {
+                    if (silentSince == 0L) { silentSince = now; AmbLog.add("la télé ne répond plus") }
+                    if (now - silentSince > 60_000) {
+                        AmbLog.add("télé injoignable depuis une minute : ambiance arrêtée")
+                        if (current === st) TvCast.stop()
+                        break
+                    }
+                    continue
+                }
+                silentSince = 0L
+                if (state == "PAUSED_PLAYBACK") { away = 0L; stops = 0; continue } // en pause à la télécommande : on la laisse
+                if (away == 0L) { away = now; AmbLog.add("la télé ne lit plus le flux ($state${if (error) ", erreur signalée par la télé" else ""})") }
+                // Elle lisait et se dit arrêtée, sans erreur : quelqu'un a quitté l'ambiance à la télécommande. On
+                // s'arrête aussi au lieu de la relancer. Au-delà de 30 min, c'est peut-être une télé qui coupe seule (vu
+                // sur une Philips) : une relance, après quoi un nouvel arrêt sera le bon.
+                val stopped = state == "STOPPED" || state == "NO_MEDIA_PRESENT"
+                stops = if (stopped && !error && played > 0 && now - played < 30 * 60_000L) stops + 1 else 0
+                if (stops >= 2) { if (current === st) TvCast.stoppedOnTv("ambiance arrêtée sur la télé"); break }
+                // « En lecture » sans être branchée : on lui laisse une minute (une télé peut relire par morceaux).
+                // Arrêtée ou coincée en « TRANSITIONING » (vu sur la Philips : l'adresse reçue, jamais lue) : 20 s.
+                if (now - away < (if (state == "PLAYING") 60_000 else 20_000)) continue
+                if (state == "PLAYING" && played > 0) {
+                    if (current === st) TvCast.stoppedOnTv("la télé ne lit plus l'ambiance depuis une minute")
+                    break
+                }
+                while (relaunches.isNotEmpty() && now - relaunches.first() > 10 * 60_000L) relaunches.removeFirst()
+                if (relaunches.size >= 2) {
+                    AmbLog.add("la télé s'arrête sans cesse ($state) : ambiance arrêtée")
+                    if (current === st) TvCast.stop()
+                    break
+                }
+                relaunches.addLast(now)
+                AmbLog.add("la télé ne lit plus le flux ($state) : Stop puis relance")
+                Log.i(TAG, "la télé ne lit plus le flux ($state) : relance")
+                runCatching { Dlna.stop(r) }
+                delay(1500)
+                runCatching { Album.sendStreamToTv(r, st, app.getString(R.string.amb_title)) }
+                    .onFailure { AmbLog.add("relance refusée : ${it.message}") }
+                played = 0L; away = 0L; stops = 0
             }
         }
     }
