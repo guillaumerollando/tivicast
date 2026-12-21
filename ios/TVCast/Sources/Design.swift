@@ -412,8 +412,12 @@ struct AmbientBackdrop: View {
         ZStack(alignment: .top) {
             Palette.background
             if let image, let u = URL(string: image) {
-                AsyncImage(url: u) { img in img.resizable().scaledToFill() } placeholder: { Color.clear }
-                    .frame(height: 460).clipped().blur(radius: 56).opacity(0.55)
+                // En surimpression d'un cadre vide : posée directement, une image large (16:9) prenait 818 points
+                // et élargissait tout l'écran, commandes comprises.
+                Color.clear.frame(height: 460)
+                    .overlay { AsyncImage(url: u) { img in img.resizable().scaledToFill() } placeholder: { Color.clear } }
+                    .clipped().blur(radius: 56).opacity(0.55)
+                    .allowsHitTesting(false)
             } else {
                 RadialGradient(colors: [Palette.secondaryContainer.opacity(0.85), .clear],
                                center: UnitPoint(x: 0.15, y: -0.1), startRadius: 0, endRadius: 520)
@@ -439,7 +443,8 @@ struct RemoteImage: View {
         if let url, let u = URL(string: url) {
             AsyncImage(url: u) { phase in
                 if let img = phase.image {
-                    if fill { img.resizable().scaledToFill() } else { img.resizable().scaledToFit() }
+                    // « Remplir » en surimpression d'un cadre vide : l'image prend la place donnée, jamais plus.
+                    if fill { Color.clear.overlay { img.resizable().scaledToFill() }.clipped() } else { img.resizable().scaledToFit() }
                 } else { Palette.surfaceHighest }
             }
         } else {

@@ -370,7 +370,7 @@ struct AmbiancePlayer: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 12) {
                 ZStack(alignment: .bottomLeading) {
-                    if let p = amb.preview { Image(uiImage: p).resizable().scaledToFill() }
+                    if let p = amb.preview { Color.clear.overlay { Image(uiImage: p).resizable().scaledToFill() }.clipped() }
                     else { tileGradient(ActionColors.ambiance) }
                     LinearGradient(colors: [.clear, .black.opacity(0.7)], startPoint: .center, endPoint: .bottom)
                     HStack(spacing: 8) {

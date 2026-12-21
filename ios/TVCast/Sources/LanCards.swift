@@ -44,6 +44,7 @@ struct LanImage: View {
     var fill = true
     var onLoad: (Bool) -> Void = { _ in }
     @State private var smb: UIImage?
+    @State private var tries = 0
 
     var body: some View {
         Group {
@@ -52,8 +53,16 @@ struct LanImage: View {
             } else if let url, let u = URL(string: url) {
                 AsyncImage(url: u) { phase in
                     if let img = phase.image { shown(img).onAppear { onLoad(true) } }
-                    else { Color.clear.onAppear { if phase.error != nil { onLoad(false) } } }
+                    else if phase.error != nil {
+                        // AsyncImage ne réessaie jamais (chargement annulé quand la rangée bouge, coupure) : deux nouveaux essais.
+                        Color.clear.task {
+                            guard tries < 2 else { onLoad(false); return }
+                            try? await Task.sleep(for: .seconds(1))
+                            if !Task.isCancelled { tries += 1 }
+                        }
+                    } else { Color.clear }
                 }
+                .id(tries)
             } else {
                 Color.clear
             }
@@ -66,7 +75,7 @@ struct LanImage: View {
     }
 
     @ViewBuilder private func shown(_ img: Image) -> some View {
-        if fill { img.resizable().scaledToFill() } else { img.resizable().scaledToFit() }
+        if fill { Color.clear.overlay { img.resizable().scaledToFill() }.clipped() } else { img.resizable().scaledToFit() }
     }
 }
 
