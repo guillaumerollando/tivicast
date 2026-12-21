@@ -28,6 +28,7 @@
     <string name="lan_sort_year">年份</string>
     <string name="lan_hide_watched">隱藏已看</string>
     <string name="lan_season">第 %1$d 季</string>
+    <string name="home_away">未偵測到：%1$s。影片已暫時隱藏。</string>
     <string name="net_unreachable">%1$s 沒有回應。請確認它已開機，並連在同一個 Wi-Fi。</string>
     <string name="genre_action">動作</string>
     <string name="genre_adventure">冒險</string>

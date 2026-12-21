@@ -28,6 +28,7 @@
     <string name="lan_sort_year">ปี</string>
     <string name="lan_hide_watched">ซ่อนที่ดูแล้ว</string>
     <string name="lan_season">ซีซัน %1$d</string>
+    <string name="home_away">ไม่พบ: %1$s ซ่อนภาพยนตร์ไว้ชั่วคราว</string>
     <string name="net_unreachable">%1$s ไม่ตอบสนอง ตรวจสอบว่าเปิดอยู่และอยู่ใน Wi-Fi เดียวกัน</string>
     <string name="genre_action">แอ็กชัน</string>
     <string name="genre_adventure">ผจญภัย</string>

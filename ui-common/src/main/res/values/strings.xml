@@ -57,6 +57,7 @@
     <string name="fav_icon_series">Series</string>
     <string name="lan_hide_watched">Hide watched</string>
     <string name="lan_season">Season %1$d</string>
+    <string name="home_away">Not detected: %1$s. Films hidden for now.</string>
     <string name="net_unreachable">%1$s isn’t answering. Check that it’s on and on the same Wi-Fi.</string>
     <string name="genre_action">Action</string>
     <string name="genre_adventure">Adventure</string>

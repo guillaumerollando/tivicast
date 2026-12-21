@@ -78,6 +78,7 @@ import com.rollandostudio.universaltvcast.data.Xtream
 import com.rollandostudio.universaltvcast.data.orderedFavorites
 import com.rollandostudio.universaltvcast.data.resumeItems
 import com.rollandostudio.universaltvcast.lan.LanStore
+import com.rollandostudio.universaltvcast.lan.Presence
 import com.rollandostudio.universaltvcast.lan.Catalog
 import com.rollandostudio.universaltvcast.lan.Videotheque
 import com.rollandostudio.universaltvcast.ui.Labels
@@ -119,7 +120,11 @@ fun HomeScreen() {
     val order by Library.favOrder.collectAsState()
     val presetsAll by Ambiance.presets.collectAsState()
     val packOn by Supporter.unlocked.collectAsState()
-    val resume = remember(recents, bookmarks) { resumeItems(recents, bookmarks).filter { it.recent != null }.distinctBy { it.key } }
+    val away by Presence.away.collectAsState()
+    val missing by Presence.missing.collectAsState()
+    val resume = remember(recents, bookmarks, away) {
+        resumeItems(recents, bookmarks).filter { r -> r.recent?.let { !Presence.hides(it.url, away) } == true }.distinctBy { it.key }
+    }
     // Profil enfant : son « Reprendre » et la vidéothèque de son âge ; ni favoris, ni chaînes, ni services.
     val kid = kidProfile()
     val channels = remember(recents, kid) { if (kid) emptyList() else recents.filter { it.live }.distinctBy { it.url } }
@@ -134,27 +139,44 @@ fun HomeScreen() {
 
     var hero by remember { mutableStateOf(TvNav.homeHero) }
     LaunchedEffect(hero) { TvNav.homeHero = hero }
+    // En revenant (lecteur, fiche), la sélection retourne sur la vignette qu'on avait quittée.
+    val spot = remember { TvNav.homeSpot }
+    val list = rememberLazyListState(initialFirstVisibleItemIndex = spot?.first ?: 0)
     // À l'arrivée sur l'accueil (ou quand le contenu apparaît), la sélection va sur la première vignette.
     val first = remember { androidx.compose.ui.focus.FocusRequester() }
     val hasContent = resume.isNotEmpty() || favs.isNotEmpty() || channels.isNotEmpty() || feed.isNotEmpty()
-    // En revenant (lecteur, fiche), la sélection retourne sur la vignette qu'on avait quittée.
-    val spot = remember { TvNav.homeSpot }
     val back = remember { androidx.compose.ui.focus.FocusRequester() }
     LaunchedEffect(hasContent) {
         if (!hasContent) return@LaunchedEffect
         kotlinx.coroutines.delay(150)
         if (spot == null || runCatching { back.requestFocus() }.isFailure) runCatching { first.requestFocus() }
     }
+    // L'élément sélectionné vient de disparaître (son PC s'est éteint) : le haut de l'écran ne reste pas sur lui, la
+    // sélection repart de la première vignette.
+    val titles = remember(resume, feed) {
+        resume.mapTo(HashSet()) { com.rollandostudio.universaltvcast.lan.Catalog.displayTitle(it.title) }.apply { feed.forEach { r -> r.items.forEach { add(it.hero().title) } } }
+    }
+    val before = remember { mutableStateOf(titles) }
+    LaunchedEffect(titles) {
+        val gone = hero?.title?.let { it in before.value && it !in titles } == true
+        before.value = titles
+        if (!gone) return@LaunchedEffect
+        hero = null
+        TvNav.homeSpot = null
+        runCatching { list.scrollToItem(0) }
+        kotlinx.coroutines.delay(150)
+        runCatching { first.requestFocus() }
+    }
     fun f(row: Int, k: Int): Modifier = Modifier
         .onFocusChanged { if (it.isFocused) TvNav.homeSpot = row to k }
         .then(if (spot == row to k) Modifier.focusRequester(back) else if (row == 0 && k == 0) Modifier.focusRequester(first) else Modifier)
     fun startAt(row: Int) = spot?.takeIf { it.first == row }?.second?.let { (it - 1).coerceAtLeast(0) } ?: 0
-    val list = rememberLazyListState(initialFirstVisibleItemIndex = spot?.first ?: 0)
 
     Box(Modifier.fillMaxSize()) {
         Cinema(hero)
         if (resume.isEmpty() && favs.isEmpty() && channels.isEmpty() && feed.isEmpty()) {
             Welcome()
+            AwayNote(missing)
             return@Box
         }
         // Les rangées défilent sous le haut de l'écran, qui reste à l'élément sélectionné.
@@ -206,7 +228,18 @@ fun HomeScreen() {
             }
         }
         }
+        AwayNote(missing)
     }
+}
+
+/** En bas de l'écran, discret : pourquoi les films de cet appareil ne sont pas là. */
+@Composable
+private fun androidx.compose.foundation.layout.BoxScope.AwayNote(names: List<String>) {
+    if (names.isEmpty()) return
+    Text(stringResource(R.string.home_away, names.joinToString(", ")), style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier.align(Alignment.BottomStart).padding(start = TvDims.edge - 12.dp, bottom = 16.dp).background(MaterialTheme.colorScheme.background.copy(alpha = 0.85f), RoundedCornerShape(10.dp))
+            .padding(horizontal = 12.dp, vertical = 6.dp))
 }
 
 /**
@@ -507,7 +540,7 @@ private fun feedRows(kid: Boolean): List<HomeFeed.Row> {
     // Profil enfant : ni services ni films libres (pas d'âge conseillé fiable) ; la vidéothèque est filtrée par âge.
     val accounts = remember(iptvLists, freeFilms, kid) { if (kid) emptyList() else Xtream.accounts(iptvLists, freeFilms) }
     val vod by produceState(HomeFeed.VodData.EMPTY, accounts) { value = if (accounts.isEmpty()) HomeFeed.VodData.EMPTY else HomeFeed.vod(accounts) }
-    val all by Videotheque.items.collectAsState()
+    val all by Presence.here.collectAsState()
     val roots by Videotheque.roots.collectAsState()
     val watched by LanStore.watched.collectAsState()
     val ctx = LocalContext.current

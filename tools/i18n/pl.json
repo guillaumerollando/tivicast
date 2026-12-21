@@ -384,6 +384,7 @@
   "lan_season": "Sezon %1$d",
   "lan_watched": "Obejrzane",
   "lan_other_files": "Inne pliki",
+  "home_away": "Nie wykryto: %1$s. Filmy są na razie ukryte.",
   "net_unreachable": "%1$s nie odpowiada. Sprawdź, czy jest włączone i w tej samej sieci Wi-Fi.",
   "genre_action": "Akcja",
   "genre_adventure": "Przygodowy",

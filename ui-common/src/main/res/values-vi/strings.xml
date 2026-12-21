@@ -28,6 +28,7 @@
     <string name="lan_sort_year">Năm</string>
     <string name="lan_hide_watched">Ẩn phim đã xem</string>
     <string name="lan_season">Mùa %1$d</string>
+    <string name="home_away">Không tìm thấy: %1$s. Tạm ẩn phim.</string>
     <string name="net_unreachable">%1$s không phản hồi. Hãy kiểm tra thiết bị đang bật và cùng mạng Wi-Fi.</string>
     <string name="genre_action">Hành động</string>
     <string name="genre_adventure">Phiêu lưu</string>

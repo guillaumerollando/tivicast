@@ -57,6 +57,7 @@
     <string name="fav_icon_series">Séries</string>
     <string name="lan_hide_watched">Masquer les vus</string>
     <string name="lan_season">Saison %1$d</string>
+    <string name="home_away">Pas détecté : %1$s. Films masqués en attendant.</string>
     <string name="net_unreachable">%1$s ne répond pas. Vérifie qu’il est allumé et sur le même Wi-Fi.</string>
     <string name="genre_action">Action</string>
     <string name="genre_adventure">Aventure</string>

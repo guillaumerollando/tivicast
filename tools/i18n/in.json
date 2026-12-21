@@ -384,6 +384,7 @@
   "lan_season": "Musim %1$d",
   "lan_watched": "Ditonton",
   "lan_other_files": "File lain",
+  "home_away": "Tidak terdeteksi: %1$s. Film disembunyikan sementara.",
   "net_unreachable": "%1$s tidak merespons. Pastikan perangkat menyala dan di Wi-Fi yang sama.",
   "genre_action": "Aksi",
   "genre_adventure": "Petualangan",

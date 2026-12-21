@@ -384,6 +384,7 @@
   "lan_season": "シーズン%1$d",
   "lan_watched": "視聴済み",
   "lan_other_files": "その他のファイル",
+  "home_away": "見つかりません：%1$s。映画は一時的に非表示です。",
   "net_unreachable": "%1$s が応答しません。電源が入っていて、同じWi-Fiにつながっているか確認してください。",
   "genre_action": "アクション",
   "genre_adventure": "アドベンチャー",

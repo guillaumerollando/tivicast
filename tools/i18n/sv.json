@@ -384,6 +384,7 @@
   "lan_season": "Säsong %1$d",
   "lan_watched": "Sedd",
   "lan_other_files": "Andra filer",
+  "home_away": "Hittades inte: %1$s. Filmerna är dolda så länge.",
   "net_unreachable": "%1$s svarar inte. Kontrollera att den är på och i samma wifi.",
   "genre_action": "Action",
   "genre_adventure": "Äventyr",

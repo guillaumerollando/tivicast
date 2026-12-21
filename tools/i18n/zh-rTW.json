@@ -384,6 +384,7 @@
   "lan_season": "第 %1$d 季",
   "lan_watched": "已看",
   "lan_other_files": "其他檔案",
+  "home_away": "未偵測到：%1$s。影片已暫時隱藏。",
   "net_unreachable": "%1$s 沒有回應。請確認它已開機，並連在同一個 Wi-Fi。",
   "genre_action": "動作",
   "genre_adventure": "冒險",

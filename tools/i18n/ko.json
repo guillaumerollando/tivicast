@@ -384,6 +384,7 @@
   "lan_season": "시즌 %1$d",
   "lan_watched": "시청함",
   "lan_other_files": "기타 파일",
+  "home_away": "찾을 수 없음: %1$s. 영화를 잠시 숨겼습니다.",
   "net_unreachable": "%1$s이(가) 응답하지 않습니다. 켜져 있고 같은 Wi-Fi에 연결되어 있는지 확인하세요.",
   "genre_action": "액션",
   "genre_adventure": "모험",

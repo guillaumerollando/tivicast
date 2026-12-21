@@ -28,6 +28,7 @@
     <string name="lan_sort_year">Tahun</string>
     <string name="lan_hide_watched">Sembunyikan yang ditonton</string>
     <string name="lan_season">Musim %1$d</string>
+    <string name="home_away">Tidak terdeteksi: %1$s. Film disembunyikan sementara.</string>
     <string name="net_unreachable">%1$s tidak merespons. Pastikan perangkat menyala dan di Wi-Fi yang sama.</string>
     <string name="genre_action">Aksi</string>
     <string name="genre_adventure">Petualangan</string>

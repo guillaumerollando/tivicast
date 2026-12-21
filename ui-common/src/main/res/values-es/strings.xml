@@ -57,6 +57,7 @@
     <string name="fav_icon_series">Series</string>
     <string name="lan_hide_watched">Ocultar vistos</string>
     <string name="lan_season">Temporada %1$d</string>
+    <string name="home_away">No detectado: %1$s. Películas ocultas por ahora.</string>
     <string name="net_unreachable">%1$s no responde. Comprueba que esté encendido y en la misma red wifi.</string>
     <string name="genre_action">Acción</string>
     <string name="genre_adventure">Aventura</string>

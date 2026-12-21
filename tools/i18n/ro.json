@@ -384,6 +384,7 @@
   "lan_season": "Sezonul %1$d",
   "lan_watched": "Vizionat",
   "lan_other_files": "Alte fișiere",
+  "home_away": "Nedetectat: %1$s. Filmele sunt ascunse deocamdată.",
   "net_unreachable": "%1$s nu răspunde. Verifică dacă e pornit și în aceeași rețea Wi-Fi.",
   "genre_action": "Acțiune",
   "genre_adventure": "Aventură",

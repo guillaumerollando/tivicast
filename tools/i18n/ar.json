@@ -384,6 +384,7 @@
   "lan_season": "الموسم %1$d",
   "lan_watched": "تمت المشاهدة",
   "lan_other_files": "ملفات أخرى",
+  "home_away": "لم يتم العثور على: %1$s. الأفلام مخفية مؤقتًا.",
   "net_unreachable": "%1$s لا يستجيب. تأكد من أنه يعمل وعلى شبكة Wi-Fi نفسها.",
   "genre_action": "أكشن",
   "genre_adventure": "مغامرة",

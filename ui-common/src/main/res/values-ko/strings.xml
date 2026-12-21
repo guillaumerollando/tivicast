@@ -28,6 +28,7 @@
     <string name="lan_sort_year">연도</string>
     <string name="lan_hide_watched">시청한 항목 숨기기</string>
     <string name="lan_season">시즌 %1$d</string>
+    <string name="home_away">찾을 수 없음: %1$s. 영화를 잠시 숨겼습니다.</string>
     <string name="net_unreachable">%1$s이(가) 응답하지 않습니다. 켜져 있고 같은 Wi-Fi에 연결되어 있는지 확인하세요.</string>
     <string name="genre_action">액션</string>
     <string name="genre_adventure">모험</string>

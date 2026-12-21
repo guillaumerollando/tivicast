@@ -384,6 +384,7 @@
   "lan_season": "Řada %1$d",
   "lan_watched": "Zhlédnuto",
   "lan_other_files": "Ostatní soubory",
+  "home_away": "Nenalezeno: %1$s. Filmy jsou zatím skryté.",
   "net_unreachable": "%1$s neodpovídá. Zkontroluj, že je zapnuté a ve stejné síti Wi-Fi.",
   "genre_action": "Akční",
   "genre_adventure": "Dobrodružný",

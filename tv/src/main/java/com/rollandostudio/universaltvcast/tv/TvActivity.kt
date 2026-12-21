@@ -56,6 +56,7 @@ class TvActivity : ComponentActivity() {
         super.onStart()
         // Ordinateurs reliés (programme Tivicast) : leurs vidéos restent à jour tant que l'appli est à l'écran.
         com.rollandostudio.universaltvcast.pc.Pc.live(true)
+        com.rollandostudio.universaltvcast.lan.Presence.live(true)
         // Débogage : `--es addpc 10.0.2.2:47632`, un ordinateur donné par son adresse.
         if (applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE != 0) intent?.getStringExtra("addpc")?.let { a ->
             lifecycleScope.launch { com.rollandostudio.universaltvcast.pc.Pc.probe(a.substringBefore(':'), a.substringAfter(':').toInt()) }
@@ -65,6 +66,7 @@ class TvActivity : ComponentActivity() {
     override fun onStop() {
         super.onStop()
         com.rollandostudio.universaltvcast.pc.Pc.live(false)
+        com.rollandostudio.universaltvcast.lan.Presence.live(false)
     }
 
     override fun onResume() {

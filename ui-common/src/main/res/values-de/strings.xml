@@ -57,6 +57,7 @@
     <string name="fav_icon_series">Serien</string>
     <string name="lan_hide_watched">Gesehene ausblenden</string>
     <string name="lan_season">Staffel %1$d</string>
+    <string name="home_away">Nicht gefunden: %1$s. Filme solange ausgeblendet.</string>
     <string name="net_unreachable">%1$s antwortet nicht. Prüfe, ob es eingeschaltet und im selben WLAN ist.</string>
     <string name="genre_action">Action</string>
     <string name="genre_adventure">Abenteuer</string>

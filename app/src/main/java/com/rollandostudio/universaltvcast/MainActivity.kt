@@ -131,6 +131,7 @@ class MainActivity : ComponentActivity(), SensorEventListener {
         PhoneLink.discover(true)
         // Ordinateurs reliés : leurs vidéos restent à jour tant que l'appli est à l'écran.
         Pc.live(true)
+        com.rollandostudio.universaltvcast.lan.Presence.live(true)
     }
 
     override fun onStop() {
@@ -138,6 +139,7 @@ class MainActivity : ComponentActivity(), SensorEventListener {
         TvCast.watchTvs(false)
         PhoneLink.discover(false)
         Pc.live(false)
+        com.rollandostudio.universaltvcast.lan.Presence.live(false)
         // En petite fenêtre, la vidéo continue ; fenêtre fermée (ou appli quittée sans elle) : on met en pause.
         if (!isInPictureInPictureMode) TvCast.appHidden()
         // Nouvelle icône choisie : posée seulement quand on quitte vraiment l'appli (Accueil, autre appli, fermeture),

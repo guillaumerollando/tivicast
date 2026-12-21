@@ -28,6 +28,7 @@
     <string name="lan_sort_year">År</string>
     <string name="lan_hide_watched">Dölj sedda</string>
     <string name="lan_season">Säsong %1$d</string>
+    <string name="home_away">Hittades inte: %1$s. Filmerna är dolda så länge.</string>
     <string name="net_unreachable">%1$s svarar inte. Kontrollera att den är på och i samma wifi.</string>
     <string name="genre_action">Action</string>
     <string name="genre_adventure">Äventyr</string>

@@ -384,6 +384,7 @@
   "lan_season": "ซีซัน %1$d",
   "lan_watched": "ดูแล้ว",
   "lan_other_files": "ไฟล์อื่น",
+  "home_away": "ไม่พบ: %1$s ซ่อนภาพยนตร์ไว้ชั่วคราว",
   "net_unreachable": "%1$s ไม่ตอบสนอง ตรวจสอบว่าเปิดอยู่และอยู่ใน Wi-Fi เดียวกัน",
   "genre_action": "แอ็กชัน",
   "genre_adventure": "ผจญภัย",

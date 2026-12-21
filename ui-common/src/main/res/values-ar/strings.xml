@@ -28,6 +28,7 @@
     <string name="lan_sort_year">السنة</string>
     <string name="lan_hide_watched">إخفاء ما تمت مشاهدته</string>
     <string name="lan_season">الموسم %1$d</string>
+    <string name="home_away">لم يتم العثور على: %1$s. الأفلام مخفية مؤقتًا.</string>
     <string name="net_unreachable">%1$s لا يستجيب. تأكد من أنه يعمل وعلى شبكة Wi-Fi نفسها.</string>
     <string name="genre_action">أكشن</string>
     <string name="genre_adventure">مغامرة</string>

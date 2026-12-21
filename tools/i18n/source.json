@@ -1475,6 +1475,10 @@
    "en": "Other files",
    "fr": "Autres fichiers"
   },
+  "home_away": {
+   "en": "Not detected: %1$s. Films hidden for now.",
+   "fr": "Pas détecté : %1$s. Films masqués en attendant."
+  },
   "net_unreachable": {
    "en": "%1$s isn’t answering. Check that it’s on and on the same Wi-Fi.",
    "fr": "%1$s ne répond pas. Vérifie qu’il est allumé et sur le même Wi-Fi."

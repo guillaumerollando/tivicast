@@ -88,6 +88,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.selection.selectable
 import com.rollandostudio.universaltvcast.R
 
@@ -518,11 +519,27 @@ internal fun SearchPill(query: String, onChange: (String) -> Unit, hint: Int = R
 // ---------------------------------------------------------------------------------------------- vignettes
 
 /**
- * Dernière vignette d'une rangée : « Tout voir », au format de ses voisines. [captioned] : la vignette a son nom écrit
- * dessous (cartes « Reprendre ») ; « Tout voir » s'écrit alors à la même place, la flèche dans l'image.
+ * Rangée restée à son début : elle y reste quand ses vignettes changent. Sinon la liste garde à l'écran la vignette
+ * d'avant, et celles qui arrivent devant (les films d'un PC qu'on rallume) restent cachées à gauche.
  */
 @Composable
-internal fun SeeAllTile(label: String, modifier: Modifier, corner: Dp, captioned: Boolean = false, aspect: Float = 16f / 9f, onClick: () -> Unit) {
+internal fun rememberRowState(items: Any): androidx.compose.foundation.lazy.LazyListState {
+    val state = rememberLazyListState()
+    remember(items) {
+        androidx.compose.runtime.snapshots.Snapshot.withoutReadObservation {
+            if (state.firstVisibleItemIndex == 0 && state.firstVisibleItemScrollOffset == 0) state.requestScrollToItem(0)
+        }
+    }
+    return state
+}
+
+/**
+ * Dernière vignette d'une rangée : « Tout voir », au format de ses voisines. [captioned] : la vignette a son nom écrit
+ * dessous (cartes « Reprendre ») ; « Tout voir » s'écrit alors à la même place, la flèche dans l'image.
+ * [low] : tuile basse (chaînes, favoris) ; la flèche seule, sans sa pastille, laisse de l'air autour du texte.
+ */
+@Composable
+internal fun SeeAllTile(label: String, modifier: Modifier, corner: Dp, captioned: Boolean = false, low: Boolean = false, aspect: Float = 16f / 9f, onClick: () -> Unit) {
     val c = MaterialTheme.colorScheme
     if (captioned) {
         Column(modifier.clip(RoundedCornerShape(corner)).clickable(role = Role.Button, onClick = onClick)) {
@@ -535,10 +552,12 @@ internal fun SeeAllTile(label: String, modifier: Modifier, corner: Dp, captioned
     }
     Surface(onClick = onClick, shape = RoundedCornerShape(corner), color = c.surfaceContainerHigh, modifier = modifier) {
         Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-            IconBadge(Icons.AutoMirrored.Rounded.ArrowForward, small = true)
-            Spacer(Modifier.height(4.dp))
-            Text(label, style = MaterialTheme.typography.labelMedium, color = c.primary, maxLines = 1, overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.padding(horizontal = 4.dp))
+            if (low) Icon(Icons.AutoMirrored.Rounded.ArrowForward, null, Modifier.size(16.dp), tint = c.primary)
+            else { IconBadge(Icons.AutoMirrored.Rounded.ArrowForward, small = true); Spacer(Modifier.height(4.dp)) }
+            // Un nom plus long que « Tout voir » (allemand, néerlandais…) rétrécit un peu au lieu d'être coupé.
+            androidx.compose.foundation.text.BasicText(label, Modifier.padding(horizontal = 8.dp),
+                style = MaterialTheme.typography.labelMedium.copy(color = c.primary), maxLines = 1, overflow = TextOverflow.Ellipsis,
+                autoSize = androidx.compose.foundation.text.TextAutoSize.StepBased(9.sp, MaterialTheme.typography.labelMedium.fontSize, 0.5.sp))
         }
     }
 }

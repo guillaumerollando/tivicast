@@ -28,6 +28,7 @@
     <string name="lan_sort_year">Рік</string>
     <string name="lan_hide_watched">Сховати переглянуті</string>
     <string name="lan_season">Сезон %1$d</string>
+    <string name="home_away">Не знайдено: %1$s. Фільми поки приховано.</string>
     <string name="net_unreachable">%1$s не відповідає. Перевірте, що пристрій увімкнено й він у тій самій мережі Wi-Fi.</string>
     <string name="genre_action">Бойовик</string>
     <string name="genre_adventure">Пригоди</string>

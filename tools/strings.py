@@ -466,6 +466,7 @@ S = {
 "lan_season": ["Season %1$d", "Saison %1$d", "Temporada %1$d", "Staffel %1$d", "Stagione %1$d", "Seizoen %1$d", "Temporada %1$d"],
 "lan_watched": ["Watched", "Vu", "Visto", "Gesehen", "Visto", "Bekeken", "Assistido"],
 "lan_other_files": ["Other files", "Autres fichiers", "Otros archivos", "Andere Dateien", "Altri file", "Andere bestanden", "Outros arquivos"],
+"home_away": ["Not detected: %1$s. Films hidden for now.", "Pas détecté : %1$s. Films masqués en attendant.", "No detectado: %1$s. Películas ocultas por ahora.", "Nicht gefunden: %1$s. Filme solange ausgeblendet.", "Non rilevato: %1$s. Film nascosti per ora.", "Niet gevonden: %1$s. Films zolang verborgen.", "Não detectado: %1$s. Filmes ocultos por enquanto."],
 "net_unreachable": ["%1$s isn’t answering. Check that it’s on and on the same Wi-Fi.", "%1$s ne répond pas. Vérifie qu’il est allumé et sur le même Wi-Fi.", "%1$s no responde. Comprueba que esté encendido y en la misma red wifi.", "%1$s antwortet nicht. Prüfe, ob es eingeschaltet und im selben WLAN ist.", "%1$s non risponde. Controlla che sia acceso e sulla stessa rete Wi-Fi.", "%1$s reageert niet. Controleer of het aanstaat en op hetzelfde wifi-netwerk zit.", "%1$s não responde. Verifique se está ligado e na mesma rede Wi-Fi."],
 "genre_action": ["Action", "Action", "Acción", "Action", "Azione", "Actie", "Ação"],
 "genre_adventure": ["Adventure", "Aventure", "Aventura", "Abenteuer", "Avventura", "Avontuur", "Aventura"],

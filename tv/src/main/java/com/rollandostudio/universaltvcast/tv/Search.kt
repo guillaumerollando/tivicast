@@ -66,6 +66,7 @@ import com.rollandostudio.universaltvcast.data.BrowsePrefs
 import com.rollandostudio.universaltvcast.data.HomeFeed
 import com.rollandostudio.universaltvcast.data.Xtream
 import com.rollandostudio.universaltvcast.lan.LanStore
+import com.rollandostudio.universaltvcast.lan.Presence
 import com.rollandostudio.universaltvcast.lan.Videotheque
 import com.rollandostudio.universaltvcast.ui.Labels
 import com.rollandostudio.universaltvcast.util.Text as TextUtil
@@ -94,7 +95,7 @@ fun SearchScreen() {
     val profile by com.rollandostudio.universaltvcast.data.Profiles.current.collectAsState()
     val accounts = remember(iptvLists, freeFilms, kid) { if (kid) emptyList() else Xtream.accounts(iptvLists, freeFilms) }
     val vod by produceState(HomeFeed.VodData.EMPTY, accounts) { value = if (accounts.isEmpty()) HomeFeed.VodData.EMPTY else HomeFeed.vod(accounts) }
-    val libItems by Videotheque.items.collectAsState()
+    val libItems by Presence.here.collectAsState()
     val libRoots by Videotheque.roots.collectAsState()
     val watched by LanStore.watched.collectAsState()
     val q = remember(query) { TextUtil.fold(query.trim()) }

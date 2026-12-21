@@ -384,6 +384,7 @@
   "lan_season": "सीज़न %1$d",
   "lan_watched": "देखा हुआ",
   "lan_other_files": "अन्य फ़ाइलें",
+  "home_away": "नहीं मिला: %1$s। फ़िल्में फ़िलहाल छिपी हैं।",
   "net_unreachable": "%1$s जवाब नहीं दे रहा। जाँचें कि वह चालू है और उसी Wi-Fi पर है।",
   "genre_action": "एक्शन",
   "genre_adventure": "साहसिक",

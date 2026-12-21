@@ -1,6 +1,9 @@
 package com.rollandostudio.universaltvcast.ui
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.material.icons.rounded.CloudOff
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -56,6 +59,7 @@ import com.rollandostudio.universaltvcast.data.Xtream
 import com.rollandostudio.universaltvcast.lan.Catalog
 import com.rollandostudio.universaltvcast.lan.Lan
 import com.rollandostudio.universaltvcast.lan.LanStore
+import com.rollandostudio.universaltvcast.lan.Presence
 import com.rollandostudio.universaltvcast.lan.Videotheque
 
 /**
@@ -65,6 +69,9 @@ import com.rollandostudio.universaltvcast.lan.Videotheque
 @Composable
 internal fun FeedRows(vod: HomeFeed.VodData, onVodSeries: (HomeFeed.Vod) -> Unit) {
     val all by Videotheque.items.collectAsState()
+    // Seulement ce qu'on peut lire : les films d'un appareil absent attendent son retour.
+    val here by Presence.here.collectAsState()
+    val missing by Presence.missing.collectAsState()
     val roots by Videotheque.roots.collectAsState()
     val scanning by Videotheque.scanning.collectAsState()
     val watched by LanStore.watched.collectAsState()
@@ -74,9 +81,9 @@ internal fun FeedRows(vod: HomeFeed.VodData, onVodSeries: (HomeFeed.Vod) -> Unit
     // Les rangées ne dépendent que de ce qui est vu ou pas (le « déjà vu » sort des récents), pas de la position de
     // lecture enregistrée toutes les 15 s : elles ne sont refaites que quand un film passe à « vu ».
     val seen = remember(watched) { watched.filterValues { it.finished }.keys }
-    val rows = remember(all, roots, seen, vod, profileNow) {
+    val rows = remember(here, roots, seen, vod, profileNow) {
         val name = { code: String -> Labels.genre(ctx, code) }
-        HomeFeed.rows(Videotheque.homeRows(all, roots, LanStore.watched.value), vod, name)
+        HomeFeed.rows(Videotheque.homeRows(here, roots, LanStore.watched.value), vod, name)
     }
     var full by remember { mutableStateOf<HomeFeed.Row?>(null) }
     // Un toucher ouvre la fiche (titre, résumé, grand bouton « Lire »), comme toutes les applis de films.
@@ -85,11 +92,12 @@ internal fun FeedRows(vod: HomeFeed.VodData, onVodSeries: (HomeFeed.Vod) -> Unit
     detail?.let { d -> DetailSheet(d) { detail = null } }
     Column(verticalArrangement = Arrangement.spacedBy(Gaps.section)) {
         if (rows.isEmpty() && scanning && roots.any { it.on }) LoadingBlock(stringResource(R.string.home_lib_scanning))
+        if (missing.isNotEmpty()) AwayNote(missing)
         DownloadedRow(all, roots, open)
         rows.forEach { row ->
             Column {
                 SectionTitle(rowTitle(row), action = stringResource(R.string.home_see_all).takeIf { row.items.size > ROW }) { full = row }
-                LazyRow(contentPadding = PaddingValues(horizontal = Tiles.edge), horizontalArrangement = Arrangement.spacedBy(Tiles.gap)) {
+                LazyRow(state = rememberRowState(row.items), contentPadding = PaddingValues(horizontal = Tiles.edge), horizontalArrangement = Arrangement.spacedBy(Tiles.gap)) {
                     items(row.items.take(ROW), key = { it.key }) { t -> Box(Modifier.width(CARD_WIDTH)) { FeedCard(t) { open(t) } } }
                     if (row.items.size > ROW) item(key = "all") {
                         SeeAllTile(stringResource(R.string.home_see_all), Modifier.width(CARD_WIDTH).aspectRatio(2f / 3f), Radius.tile) { full = row }
@@ -102,6 +110,17 @@ internal fun FeedRows(vod: HomeFeed.VodData, onVodSeries: (HomeFeed.Vod) -> Unit
 }
 
 private const val ROW = 20
+
+/** Une ligne discrète : pourquoi les films de cet appareil ne sont pas là. Un toucher ouvre les sources. */
+@Composable
+private fun AwayNote(names: List<String>) {
+    Row(Modifier.fillMaxWidth().clickable { Nav.sources.value = true }.padding(horizontal = Screen.edge, vertical = 6.dp),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        Icon(Icons.Rounded.CloudOff, null, Modifier.size(18.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(stringResource(R.string.home_away, names.joinToString(", ")), style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+}
 
 /**
  * « Téléchargés » : ce qui est gardé sur le téléphone (ou en train de l'être), en tête, pour le train. Un film, ou

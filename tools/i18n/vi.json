@@ -384,6 +384,7 @@
   "lan_season": "Mùa %1$d",
   "lan_watched": "Đã xem",
   "lan_other_files": "Tệp khác",
+  "home_away": "Không tìm thấy: %1$s. Tạm ẩn phim.",
   "net_unreachable": "%1$s không phản hồi. Hãy kiểm tra thiết bị đang bật và cùng mạng Wi-Fi.",
   "genre_action": "Hành động",
   "genre_adventure": "Phiêu lưu",

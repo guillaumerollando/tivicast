@@ -56,6 +56,7 @@ import com.rollandostudio.universaltvcast.data.orderedFavorites
 import com.rollandostudio.universaltvcast.data.resumeItems
 import com.rollandostudio.universaltvcast.data.siteItems
 import com.rollandostudio.universaltvcast.lan.LanStore
+import com.rollandostudio.universaltvcast.lan.Presence
 import com.rollandostudio.universaltvcast.lan.Videotheque
 import kotlinx.coroutines.launch
 
@@ -75,7 +76,9 @@ fun HomeScreen(
     val profileNow by Profiles.current.collectAsState()
     val kid by Profiles.isKid.collectAsState()
 
-    val resume = remember(recents, bookmarks) { resumeItems(recents, bookmarks) }
+    // Une vidéo d'un NAS ou d'un ordinateur absent ne pourrait pas reprendre : elle revient avec lui.
+    val away by Presence.away.collectAsState()
+    val resume = remember(recents, bookmarks, away) { resumeItems(recents, bookmarks).filter { r -> r.recent?.let { Presence.hides(it.url, away) } != true } }
     val sites = remember(bookmarks) { siteItems(bookmarks) }
     val channels = remember(recents) { recents.filter { it.live } }
     // Carte « Reprendre » en cours de réouverture (sa roue) : lu une fois ici, pas dans chaque carte.
@@ -175,7 +178,7 @@ fun HomeScreen(
                 Column {
                     SectionTitle(stringResource(R.string.home_resume))
                     // Même écart entre cartes que toutes les autres rangées.
-                    LazyRow(contentPadding = PaddingValues(horizontal = Tiles.edge), horizontalArrangement = Arrangement.spacedBy(Tiles.gap)) {
+                    LazyRow(state = rememberRowState(resume), contentPadding = PaddingValues(horizontal = Tiles.edge), horizontalArrangement = Arrangement.spacedBy(Tiles.gap)) {
                         items(resume.take(ROW_MAX), key = { "r" + it.key }) { r -> ResumeCard(r, resuming, onBrowse) }
                         if (resume.size > ROW_MAX) item(key = "r-all") {
                             SeeAllTile(stringResource(R.string.home_see_all), Modifier.width(RESUME_WIDTH), Radius.row, captioned = true) { showAll = 1 }
@@ -191,7 +194,7 @@ fun HomeScreen(
                     LazyRow(contentPadding = PaddingValues(horizontal = Tiles.edge), horizontalArrangement = Arrangement.spacedBy(Tiles.gap)) {
                         items(minOf(favs.size, ROW_MAX), key = { favs[it].first }) { i -> Box(Modifier.animateItem()) { favTile(i) } }
                         if (favs.size > ROW_MAX) item(key = "f-all") {
-                            SeeAllTile(stringResource(R.string.home_see_all), Modifier.width(ChannelTiles.width).aspectRatio(16f / 10f), ChannelTiles.corner) { showAll = 2 }
+                            SeeAllTile(stringResource(R.string.home_see_all), Modifier.width(ChannelTiles.width).aspectRatio(16f / 10f), ChannelTiles.corner, low = true) { showAll = 2 }
                         }
                     }
                 }
@@ -203,7 +206,7 @@ fun HomeScreen(
                         items(channels.take(ROW_MAX), key = { "c" + it.key }) { ch -> ChannelTile(ch, favChannels, onBrowse) }
                         // Toujours au bout : toutes les chaînes des listes importées (bien plus que les récentes).
                         item(key = "c-all") {
-                            SeeAllTile(stringResource(R.string.home_see_all), Modifier.width(ChannelTiles.width).aspectRatio(16f / 10f), ChannelTiles.corner) {
+                            SeeAllTile(stringResource(R.string.home_see_all), Modifier.width(ChannelTiles.width).aspectRatio(16f / 10f), ChannelTiles.corner, low = true) {
                                 Nav.iptv.value = ""
                             }
                         }

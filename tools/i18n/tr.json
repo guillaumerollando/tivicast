@@ -384,6 +384,7 @@
   "lan_season": "Sezon %1$d",
   "lan_watched": "İzlendi",
   "lan_other_files": "Diğer dosyalar",
+  "home_away": "Bulunamadı: %1$s. Filmler şimdilik gizli.",
   "net_unreachable": "%1$s yanıt vermiyor. Açık ve aynı Wi-Fi ağında olduğundan emin ol.",
   "genre_action": "Aksiyon",
   "genre_adventure": "Macera",
