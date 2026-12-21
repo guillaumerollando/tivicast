@@ -255,6 +255,7 @@
     <string name="net_login">Se connecter</string>
     <string name="net_login_failed">Nom ou mot de passe refusé.</string>
     <string name="net_login_error">L’ordinateur a répondu, mais la connexion a échoué : %1$s</string>
+    <string name="net_login_denied">Compte accepté, mais il n’a pas le droit d’ouvrir ce dossier.</string>
     <string name="net_empty_folder">Pas de vidéo, musique ou photo ici.</string>
     <string name="net_error">Impossible d’ouvrir ce dossier. L’appareil est-il toujours allumé ?</string>
     <string name="net_help_title">Regarder les vidéos de ton ordinateur</string>

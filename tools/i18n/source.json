@@ -1355,6 +1355,10 @@
    "en": "The computer answered, but the connection failed: %1$s",
    "fr": "L’ordinateur a répondu, mais la connexion a échoué : %1$s"
   },
+  "net_login_denied": {
+   "en": "Signed in, but this account isn’t allowed to open this folder.",
+   "fr": "Compte accepté, mais il n’a pas le droit d’ouvrir ce dossier."
+  },
   "net_empty_folder": {
    "en": "No video, music or photo here.",
    "fr": "Pas de vidéo, musique ou photo ici."

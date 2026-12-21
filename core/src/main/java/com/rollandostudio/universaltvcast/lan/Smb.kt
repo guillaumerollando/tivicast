@@ -33,14 +33,21 @@ object Smb {
     class NeedLogin : Exception()
 
     /** Pourquoi une connexion a échoué, pour le dire tel quel au lieu d'accuser le mot de passe. */
-    enum class Failure { REFUSED, UNREACHABLE, OTHER }
+    enum class Failure { REFUSED, DENIED, UNREACHABLE, OTHER }
 
-    /** La cause d'un échec. Un compte bloqué, désactivé ou sans droit n'est pas un mauvais mot de passe : [Failure.OTHER]. */
+    /**
+     * La cause d'un échec. Compte accepté mais sans droit sur ce dossier : [Failure.DENIED]. Compte bloqué ou désactivé :
+     * [Failure.OTHER]. Aucun des deux n'est un mauvais mot de passe.
+     */
     fun failure(e: Throwable): Failure {
         if (unreachable(e)) return Failure.UNREACHABLE
         val auth = causes(e).filterIsInstance<SmbAuthException>().firstOrNull()
         return when {
-            auth != null -> if (auth.ntStatus in BAD_LOGIN) Failure.REFUSED else Failure.OTHER
+            auth != null -> when (auth.ntStatus) {
+                in BAD_LOGIN -> Failure.REFUSED
+                ACCESS_DENIED -> Failure.DENIED
+                else -> Failure.OTHER
+            }
             e is NeedLogin && e.cause == null -> Failure.REFUSED
             else -> Failure.OTHER
         }
@@ -58,6 +65,43 @@ object Smb {
 
     /** Nom inconnu, mauvais mot de passe, échec de connexion. */
     private val BAD_LOGIN = setOf(0xC0000064.toInt(), 0xC000006A.toInt(), 0xC000006D.toInt())
+
+    private const val ACCESS_DENIED = 0xC0000022.toInt()
+
+    /** Nom de domaine sous lequel Windows range les comptes Microsoft (l'identifiant est l'adresse e-mail entière). */
+    internal const val MICROSOFT = "MicrosoftAccount"
+
+    /**
+     * Un compte envoyé tel quel. Le constructeur habituel de jcifs-ng coupe « nom@outlook.com » en « nom » du domaine
+     * « outlook.com », même quand un domaine est donné : un compte Microsoft était donc toujours refusé.
+     */
+    internal class Account(domain: String, user: String, password: String) :
+        NtlmPasswordAuthenticator(null as String?, domain, user, password, AuthenticationType.USER)
+
+    /** Domaine donné : le compte tel quel. Sinon jcifs-ng choisit (« nom@entreprise.fr » : « nom » du domaine « entreprise.fr »). */
+    internal fun credentials(user: String, password: String, domain: String?): NtlmPasswordAuthenticator =
+        if (domain.isNullOrEmpty()) NtlmPasswordAuthenticator("", user, password) else Account(domain, user, password)
+
+    /** Groupe de travail habituel : l'ordinateur cherche alors l'adresse e-mail entière parmi ses propres comptes. */
+    private const val WORKGROUP = "WORKGROUP"
+
+    /** Domaines à essayer pour ce compte : une adresse e-mail est un compte d'entreprise (ou de NAS), ou un compte Microsoft. */
+    internal fun domainsFor(user: String?, domain: String?): List<String?> =
+        if (domain.isNullOrEmpty() && user != null && '@' in user) listOf(null, MICROSOFT, WORKGROUP) else listOf(domain)
+
+    /** Un compte donné sans « Retenir » : gardé en mémoire jusqu'à la fermeture de l'appli, jamais écrit. */
+    private class Login(val user: String, val password: String?, val domain: String?)
+    private val sessionLogins = ConcurrentHashMap<String, Login>()
+
+    /**
+     * Ce qu'il faut dire à l'écran quand l'appareil refuse. Sans compte : en demander un. Avec un compte accepté mais sans
+     * droit, bloqué… : redemander le mot de passe tournerait en rond, on laisse la vraie cause.
+     */
+    private fun refused(e: jcifs.smb.SmbException, d: LanDevice): Exception =
+        if (!hasLogin(d) || failure(e) == Failure.REFUSED) NeedLogin().apply { initCause(e) } else e
+
+    private fun hasLogin(d: LanDevice) =
+        sessionLogins.containsKey("${d.host}:${d.port}") || LanStore.find(LanDevice.Kind.SHARE, d.host, d.port)?.user != null
 
     private const val TAG = "TvCastLan"
 
@@ -88,7 +132,7 @@ object Smb {
             val base = BaseContext(config)
             when {
                 user.isNullOrEmpty() -> base.withGuestCrendentials()
-                else -> base.withCredentials(NtlmPasswordAuthenticator(domain.orEmpty(), user, password.orEmpty()))
+                else -> base.withCredentials(credentials(user, password.orEmpty(), domain))
             }
         }
     }
@@ -115,12 +159,14 @@ object Smb {
     fun closeAll() {
         contexts.values.forEach { runCatching { it.close() } }
         contexts.clear()
+        sessionLogins.clear()
     }
 
     private fun root(host: String, port: Int) = if (port > 0 && port != 445) "smb://$host:$port/" else "smb://$host/"
 
-    /** Contexte à utiliser pour un appareil : l'identifiant enregistré, sinon invité. */
+    /** Contexte à utiliser pour un appareil : l'identifiant donné pour cette fois, sinon l'enregistré, sinon invité. */
     private fun contextFor(host: String, port: Int): CIFSContext {
+        sessionLogins["$host:$port"]?.let { return context(host, port, it.user, it.password, it.domain) }
         val s = LanStore.find(LanDevice.Kind.SHARE, host, port)
         return context(host, port, s?.user, s?.let { LanStore.password(it) }, s?.domain)
     }
@@ -137,28 +183,38 @@ object Smb {
      * @throws NeedLogin si l'appareil demande un identifiant (ou refuse celui-ci).
      */
     fun login(d: LanDevice, user: String?, password: String?, domain: String? = null, remember: Boolean = true): List<LanEntry> {
-        val ctx = context(d.host, d.port, user, password, domain)
-        val shares = try {
-            listShares(ctx, d)
-        } catch (e: SmbAuthException) {
-            throw NeedLogin().apply { initCause(e) }
-        } catch (e: jcifs.smb.SmbException) {
-            throw if (unreachable(e)) e else NeedLogin().apply { initCause(e) }
+        val tries = domainsFor(user, domain)
+        for ((i, dom) in tries.withIndex()) {
+            val shares = try {
+                listShares(context(d.host, d.port, user, password, dom), d)
+            } catch (e: jcifs.smb.SmbException) {
+                if (failure(e) == Failure.REFUSED && i < tries.lastIndex) continue
+                throw if (unreachable(e)) e else NeedLogin().apply { initCause(e) }
+            }
+            keep(d, user?.ifEmpty { null }, password, dom, remember)
+            return shares
         }
-        if (remember) LanStore.save(LanStore.Saved(LanDevice.Kind.SHARE, d.name, d.host, d.port, user?.ifEmpty { null }, domain,
-            share = d.share),
-            password?.takeIf { !user.isNullOrEmpty() })
-        return shares
+        throw NeedLogin()
+    }
+
+    /** Retient le compte qui vient de marcher : sur l'appareil, ou le temps de cette session. */
+    private fun keep(d: LanDevice, user: String?, password: String?, domain: String?, remember: Boolean) {
+        val key = "${d.host}:${d.port}"
+        if (remember || user == null) {
+            sessionLogins.remove(key)
+            if (remember) LanStore.save(LanStore.Saved(LanDevice.Kind.SHARE, d.name, d.host, d.port, user, domain, share = d.share),
+                password?.takeIf { user != null })
+        } else sessionLogins[key] = Login(user, password, domain)
     }
 
     /** Partages de l'appareil, avec l'identifiant enregistré. */
     fun shares(d: LanDevice): List<LanEntry> = try {
         listShares(contextFor(d.host, d.port), d)
     } catch (e: SmbAuthException) {
-        throw NeedLogin().apply { initCause(e) }
+        throw refused(e, d)
     } catch (e: jcifs.smb.SmbException) {
         // Accès invité refusé sans réponse claire (certains serveurs coupent la connexion) : on demande l'identifiant.
-        if (LanStore.find(LanDevice.Kind.SHARE, d.host, d.port)?.user == null && !unreachable(e))
+        if (!hasLogin(d) && !unreachable(e))
             throw NeedLogin().apply { initCause(e) }
         throw e
     }
@@ -177,8 +233,10 @@ object Smb {
             file(ctx, d.host, d.port, s, emptyList(), dir = true).listFiles()
             return listOf(LanEntry(name = s, folder = true, ref = s, device = d))
         }
+        // Le type vient de la liste reçue (locator) : « SmbFile.type » ouvrirait chaque partage pour le vérifier. Tout
+        // Windows a C$ et ADMIN$, interdits aux comptes ordinaires : ce refus faisait échouer la connexion entière.
         return SmbFile(root(d.host, d.port), ctx).listFiles()
-            .filter { it.type == SmbFile.TYPE_SHARE }
+            .filter { it.locator.type == SmbFile.TYPE_SHARE }
             .map { it.name.trimEnd('/') }
             // C$, ADMIN$, IPC$ : partages cachés du système, sans intérêt ici.
             .filter { !it.endsWith("$") && !it.equals("print", true) }
@@ -206,7 +264,7 @@ object Smb {
             }
         }.sortedWith(Lan.ORDER)
     } catch (e: SmbAuthException) {
-        throw NeedLogin()
+        throw refused(e, d)
     }
 
     // ------------------------------------------------------------------ lecture d'un fichier

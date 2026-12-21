@@ -20,12 +20,27 @@ class LanTest {
             .apply { isAccessible = true }.newInstance(code.toInt())
         fun login(c: Throwable) = Smb.NeedLogin().apply { initCause(c) }
         assertEquals(Smb.Failure.REFUSED, Smb.failure(login(refus(0xC000006D))))
+        assertEquals(Smb.Failure.DENIED, Smb.failure(login(refus(0xC0000022))))
         val locked = login(refus(0xC0000234))
         assertEquals(Smb.Failure.OTHER, Smb.failure(locked))
         assertEquals(true, Smb.detail(locked).endsWith("0xC0000234"))
         assertEquals(Smb.Failure.OTHER, Smb.failure(login(SmbException("Signature validation failed"))))
         assertEquals("Signature validation failed", Smb.detail(login(SmbException("Signature validation failed"))))
         assertEquals(Smb.Failure.UNREACHABLE, Smb.failure(SmbException("x", RequestTimeoutException("muet"))))
+    }
+
+    /** Une adresse e-mail (compte Microsoft) part entière : jcifs-ng la coupait au « @ » et le compte était refusé. */
+    @Test fun compteMicrosoft() {
+        assertEquals(listOf(null, "MicrosoftAccount", "WORKGROUP"), Smb.domainsFor("nom@outlook.com", null))
+        assertEquals(listOf<String?>(null), Smb.domainsFor("partage", null))
+        assertEquals(listOf<String?>("PC"), Smb.domainsFor("partage", "PC"))
+        val c = Smb.credentials("nom@outlook.com", "secret", "MicrosoftAccount")
+        assertEquals("nom@outlook.com", c.username)
+        assertEquals("MicrosoftAccount", c.userDomain)
+        assertEquals("nom@outlook.com", c.clone().username)
+        assertEquals(false, c.isGuest || c.isAnonymous)
+        // Sans domaine : compte d'entreprise, comme avant.
+        assertEquals("entreprise.fr", Smb.credentials("nom@entreprise.fr", "secret", null).userDomain)
     }
 
     @Test fun ordreNaturel() {

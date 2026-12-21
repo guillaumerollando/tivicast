@@ -297,6 +297,7 @@
     <string name="net_login">로그인</string>
     <string name="net_login_failed">이름 또는 비밀번호가 거부되었어요.</string>
     <string name="net_login_error">컴퓨터가 응답했지만 연결하지 못했어요: %1$s</string>
+    <string name="net_login_denied">로그인되었지만 이 계정에는 이 폴더를 열 권한이 없습니다.</string>
     <string name="net_empty_folder">여기에는 동영상, 음악, 사진이 없어요.</string>
     <string name="net_error">이 폴더를 열 수 없어요. 기기가 아직 켜져 있나요?</string>
     <string name="net_help_title">컴퓨터의 동영상을 여기서 보기</string>

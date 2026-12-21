@@ -354,6 +354,7 @@
   "net_login": "Masuk",
   "net_login_failed": "Nama atau kata sandi ditolak.",
   "net_login_error": "Komputer merespons, tetapi koneksi gagal: %1$s",
+  "net_login_denied": "Akun diterima, tetapi tidak diizinkan membuka folder ini.",
   "net_empty_folder": "Tidak ada video, musik, atau foto di sini.",
   "net_error": "Tidak dapat membuka folder ini. Apakah perangkat masih menyala?",
   "net_help_title": "Tonton video dari komputermu di sini",

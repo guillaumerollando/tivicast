@@ -255,6 +255,7 @@
     <string name="net_login">Accedi</string>
     <string name="net_login_failed">Nome o password rifiutati.</string>
     <string name="net_login_error">Il computer ha risposto, ma la connessione non è riuscita: %1$s</string>
+    <string name="net_login_denied">Account accettato, ma non ha il permesso di aprire questa cartella.</string>
     <string name="net_empty_folder">Nessun video, musica o foto qui.</string>
     <string name="net_error">Impossibile aprire questa cartella. Il dispositivo è ancora acceso?</string>
     <string name="net_help_title">Guarda qui i video del tuo computer</string>

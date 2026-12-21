@@ -297,6 +297,7 @@
     <string name="net_login">Conectează-te</string>
     <string name="net_login_failed">Nume sau parolă refuzate.</string>
     <string name="net_login_error">Computerul a răspuns, dar conexiunea a eșuat: %1$s</string>
+    <string name="net_login_denied">Cont acceptat, dar nu are permisiunea de a deschide acest dosar.</string>
     <string name="net_empty_folder">Niciun videoclip, nicio melodie sau poză aici.</string>
     <string name="net_error">Nu se poate deschide acest folder. Mai e dispozitivul pornit?</string>
     <string name="net_help_title">Vezi aici videoclipurile de pe computer</string>

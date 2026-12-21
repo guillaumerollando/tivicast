@@ -354,6 +354,7 @@
   "net_login": "登录",
   "net_login_failed": "名称或密码被拒绝。",
   "net_login_error": "电脑有响应，但连接失败：%1$s",
+  "net_login_denied": "已登录，但此帐户无权打开该文件夹。",
   "net_empty_folder": "这里没有视频、音乐或照片。",
   "net_error": "无法打开此文件夹。设备还开着吗？",
   "net_help_title": "在这里观看电脑里的视频",

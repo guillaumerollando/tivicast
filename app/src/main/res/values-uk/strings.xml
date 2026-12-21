@@ -297,6 +297,7 @@
     <string name="net_login">Увійти</string>
     <string name="net_login_failed">Ім’я або пароль не прийнято.</string>
     <string name="net_login_error">Комп’ютер відповів, але під’єднатися не вдалося: %1$s</string>
+    <string name="net_login_denied">Вхід виконано, але цей обліковий запис не має права відкривати цю папку.</string>
     <string name="net_empty_folder">Тут немає відео, музики чи фото.</string>
     <string name="net_error">Не вдається відкрити цю папку. Пристрій досі ввімкнено?</string>
     <string name="net_help_title">Дивись відео з комп’ютера тут</string>

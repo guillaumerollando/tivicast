@@ -354,6 +354,7 @@
   "net_login": "登入",
   "net_login_failed": "名稱或密碼被拒絕。",
   "net_login_error": "電腦有回應，但連線失敗：%1$s",
+  "net_login_denied": "已登入，但此帳戶無權開啟這個資料夾。",
   "net_empty_folder": "這裡沒有影片、音樂或照片。",
   "net_error": "無法開啟這個資料夾。裝置還開著嗎？",
   "net_help_title": "在這裡觀看電腦裡的影片",

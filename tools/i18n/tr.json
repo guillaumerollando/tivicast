@@ -354,6 +354,7 @@
   "net_login": "Oturum aç",
   "net_login_failed": "Ad veya parola reddedildi.",
   "net_login_error": "Bilgisayar yanıt verdi, ancak bağlantı kurulamadı: %1$s",
+  "net_login_denied": "Oturum açıldı, ancak bu hesabın bu klasörü açma izni yok.",
   "net_empty_folder": "Burada video, müzik veya fotoğraf yok.",
   "net_error": "Bu klasör açılamıyor. Cihaz hâlâ açık mı?",
   "net_help_title": "Bilgisayarındaki videoları burada izle",

@@ -297,6 +297,7 @@
     <string name="net_login">Masuk</string>
     <string name="net_login_failed">Nama atau kata sandi ditolak.</string>
     <string name="net_login_error">Komputer merespons, tetapi koneksi gagal: %1$s</string>
+    <string name="net_login_denied">Akun diterima, tetapi tidak diizinkan membuka folder ini.</string>
     <string name="net_empty_folder">Tidak ada video, musik, atau foto di sini.</string>
     <string name="net_error">Tidak dapat membuka folder ini. Apakah perangkat masih menyala?</string>
     <string name="net_help_title">Tonton video dari komputermu di sini</string>

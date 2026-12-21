@@ -255,6 +255,7 @@
     <string name="net_login">Entrar</string>
     <string name="net_login_failed">Nome ou senha recusados.</string>
     <string name="net_login_error">O computador respondeu, mas a conexão falhou: %1$s</string>
+    <string name="net_login_denied">Conta aceita, mas ela não tem permissão para abrir esta pasta.</string>
     <string name="net_empty_folder">Nenhum vídeo, música ou foto aqui.</string>
     <string name="net_error">Não foi possível abrir esta pasta. O aparelho ainda está ligado?</string>
     <string name="net_help_title">Assista aqui aos vídeos do seu computador</string>

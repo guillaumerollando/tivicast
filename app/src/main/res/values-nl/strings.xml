@@ -255,6 +255,7 @@
     <string name="net_login">Aanmelden</string>
     <string name="net_login_failed">Naam of wachtwoord geweigerd.</string>
     <string name="net_login_error">De computer antwoordde, maar de verbinding is mislukt: %1$s</string>
+    <string name="net_login_denied">Aangemeld, maar dit account mag deze map niet openen.</string>
     <string name="net_empty_folder">Geen video’s, muziek of foto’s hier.</string>
     <string name="net_error">Kan deze map niet openen. Staat het apparaat nog aan?</string>
     <string name="net_help_title">Bekijk hier de video’s van je computer</string>

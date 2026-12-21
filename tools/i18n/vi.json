@@ -354,6 +354,7 @@
   "net_login": "Đăng nhập",
   "net_login_failed": "Tên hoặc mật khẩu bị từ chối.",
   "net_login_error": "Máy tính đã phản hồi nhưng kết nối thất bại: %1$s",
+  "net_login_denied": "Đã đăng nhập, nhưng tài khoản này không có quyền mở thư mục này.",
   "net_empty_folder": "Ở đây không có video, nhạc hay ảnh.",
   "net_error": "Không mở được thư mục này. Thiết bị vẫn còn bật chứ?",
   "net_help_title": "Xem video trên máy tính của bạn tại đây",

@@ -49,6 +49,7 @@ import kotlinx.coroutines.withContext
 /** La vraie cause d'un échec : mot de passe refusé, ordinateur muet, ou l'erreur qu'il a donnée. */
 internal fun smbErrorText(ctx: android.content.Context, d: LanDevice, e: Throwable): String = when (Smb.failure(e)) {
     Smb.Failure.REFUSED -> ctx.getString(R.string.net_login_failed)
+    Smb.Failure.DENIED -> ctx.getString(R.string.net_login_denied)
     Smb.Failure.UNREACHABLE -> ctx.getString(R.string.net_unreachable, d.name)
     Smb.Failure.OTHER -> ctx.getString(R.string.net_login_error, Smb.detail(e))
 }
@@ -67,8 +68,8 @@ internal fun LoginDialog(d: LanDevice, onDismiss: () -> Unit, onDone: () -> Unit
     fun submit() {
         busy = true; failed = null
         scope.launch {
-            // « PC\nom » ou « nom@domaine » : le domaine est séparé de l'identifiant.
-            val (domain, name) = if ('\\' in user) user.substringBefore('\\') to user.substringAfter('\\') else null to user.trim()
+            // « PC\nom » : le domaine est séparé de l'identifiant (une adresse e-mail reste entière, voir Smb.domainsFor).
+            val (domain, name) = if ('\\' in user) user.substringBefore('\\').trim() to user.substringAfter('\\').trim() else null to user.trim()
             runCatching { Smb.answering { Smb.login(d, name, password, domain, remember) } }
                 .onSuccess { onDone() }
                 .onFailure {
