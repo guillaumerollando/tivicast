@@ -13,6 +13,12 @@ enum Demo {
     static var screen: String { UserDefaults.standard.string(forKey: "demoScreen") ?? "" }
     static var url: String? { UserDefaults.standard.string(forKey: "demoUrl") }
 
+    /// Captures : l'affiche libre de droits servie par le faux NAS (celles de l'annuaire ne le sont pas toujours).
+    static func poster(_ name: String) -> String? {
+        guard on, let n = name.addingPercentEncoding(withAllowedCharacters: .alphanumerics) else { return nil }
+        return "http://127.0.0.1:8200/affiche/\(n)"
+    }
+
     @MainActor
     static func run(_ cast: CastController) async {
         guard on else { return }

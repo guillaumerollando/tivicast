@@ -234,11 +234,11 @@ final class BrowserModel: NSObject, ObservableObject, WKScriptMessageHandler, WK
             guard let u = a.first as? String, u.hasPrefix("http"), !FreeTitles.notAVideo(u) else { return }
             let d = (a.count > 1 ? a[1] as? Double : nil) ?? 0
             let isHls = t == "hls" || Media.isHls(u)
-            if let i = videos.firstIndex(where: { $0.url == u }) {
-                if d > videos[i].duration { videos[i].duration = d }
-            } else {
-                videos.append(FoundVideo(url: u, duration: d, hls: isHls))
-            }
+            // Le même film en plusieurs qualités ne compte qu'une fois.
+            let list = PageVideos.adding(.init(url: u, duration: d, hls: isHls),
+                                         to: videos.map { .init(url: $0.url, duration: $0.duration, hls: $0.hls) }, page: address)
+                .map { FoundVideo(url: $0.url, duration: $0.duration, hls: $0.hls) }
+            if list != videos { videos = list }
         case "image": pageImage = a.first as? String
         case "track":
             guard let u = a.first as? String, !tracks.contains(where: { $0.url == u }) else { return }
@@ -400,7 +400,7 @@ struct BrowserView: View {
                     Group {
                         if !model.videos.isEmpty {
                             Button { showVideos = true } label: {
-                                Label(trp("browser_found", model.videos.count), systemImage: "tv")
+                                Label(trp("browser_found", model.sortedVideos.count), systemImage: "tv")
                                     .font(AppFont.labelLarge).padding(.horizontal, 18).frame(height: 48)
                                     .background(Palette.amber, in: Capsule()).foregroundStyle(Palette.onPrimary)
                                     .shadow(color: .black.opacity(0.35), radius: 8, y: 3)

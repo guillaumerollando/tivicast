@@ -250,7 +250,7 @@ final class Videotheque: ObservableObject {
                 out.append(Item(url: url, ref: e.ref, name: e.name, root: root.key, mime: e.mime, date: e.date?.timeIntervalSince1970,
                                 series: p.isEpisode ? p.title.lowercased() : nil, seriesRef: seriesDir?.1,
                                 seriesTitle: seriesDir?.0 ?? (p.isEpisode ? p.title : nil),
-                                title: p.title, year: p.year, dur: e.duration, nfo: nfo, lp: art("poster", "folder", "cover"),
+                                title: p.title, year: p.year, dur: e.duration, nfo: nfo, lp: art("poster", "folder", "cover") ?? Demo.poster(e.name),
                                 lb: art("fanart", "backdrop", "landscape"), ll: art("clearlogo", "logo")))
             }
         }
