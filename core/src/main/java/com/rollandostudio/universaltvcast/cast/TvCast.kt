@@ -1160,7 +1160,8 @@ object TvCast {
                         rel = snap.first; dur = snap.second; t = snap.third
                         if (CastControl.lastError() != null) {
                             val fb = r.fallback
-                            if (pcDirect && !busy) {
+                            // (Seulement si elle n'a jamais démarré : une lecture quittée sur la télé ne doit pas revenir.)
+                            if (pcDirect && !sawPlaying && !busy) {
                                 Log.i("TvCast", "${r.name} n'a pas pu lire sur le PC : le téléphone relaie")
                                 pcRelayed += r.host
                                 val at = _state.value.position
