@@ -155,4 +155,14 @@ def stats():
     while True:
         time.sleep(15); log(f'[stats] requêtes SOAP={STATS["soap"]} simultanées max={STATS["max_concurrent"]}')
 threading.Thread(target=stats, daemon=True).start()
+# FAKE_CAST : service Google Cast ouvert (port 8008), signe qu'une Philips est allumée ; sinon l'appli la croit en veille
+# et la retire de la liste dès que sa recherche la retrouve.
+if os.environ.get('FAKE_CAST'):
+    class Cast(http.server.BaseHTTPRequestHandler):
+        def log_message(self, *a): pass
+        def do_GET(self):
+            ok = self.path.startswith('/setup/eureka_info'); b = b'{}' if ok else b''
+            self.send_response(200 if ok else 404); self.send_header('Content-Type', 'application/json')
+            self.send_header('Content-Length', str(len(b))); self.end_headers(); self.wfile.write(b)
+    threading.Thread(target=Srv(('0.0.0.0', 8008), Cast).serve_forever, daemon=True).start()
 log('fausse télé prête sur :49152'); srv.serve_forever()

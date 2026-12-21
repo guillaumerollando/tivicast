@@ -333,7 +333,8 @@ struct BrowserView: View {
             }
         }
         .background(Palette.background.ignoresSafeArea())
-        .onChange(of: model.address) { _, a in if !editing { typed = a } }
+        // Dès l'affichage aussi : une page ouverte en même temps que l'écran laissait parfois la barre d'adresse vide.
+        .onChange(of: model.address, initial: true) { _, a in if !editing { typed = a } }
         .onAppear {
             if let u = Demo.url, !model.started { model.open(u) }
             // Vidéo lancée dans la page : elle part toute seule vers l'appli (sauf si c'est déjà elle qui passe).
