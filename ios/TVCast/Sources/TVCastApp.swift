@@ -213,7 +213,11 @@ struct PillTabBar: View {
                         let selected = it.tab == nav.tab
                         Button { nav.tab = it.tab } label: {
                             VStack(spacing: 2) {
-                                Image(systemName: it.icon).font(.system(size: 19, weight: .semibold))
+                                Group {
+                                    if it.tab == .player { CastGlyph(connected: casting) }
+                                    else { Image(systemName: it.icon).font(.system(size: 19, weight: .semibold)) }
+                                }
+                                .frame(height: 24)
                                     .overlay(alignment: .topTrailing) {
                                         if it.dot && !selected { Circle().fill(Palette.amber).frame(width: 7, height: 7).offset(x: 6, y: -1) }
                                     }

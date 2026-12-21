@@ -14,6 +14,11 @@ final class SubtitlesTests: XCTestCase {
                        "1\n00:00:01,500 --> 00:00:03,000\nBonjour <i>toi</i>\n\n2\n00:00:04,000 --> 00:00:05,250\nLigne\n")
     }
 
+    func testCues() {
+        let c = Subtitles.cues(Data("\u{FEFF}1\n00:00:01,500 --> 00:00:03,000\nBonjour <i>toi</i>\nÇa va ?\n\n2\n00:00:04,000 --> 00:00:05,250\nLigne\n".utf8))
+        XCTAssertEqual(c, [.init(start: 1500, end: 3000, text: "Bonjour toi\nÇa va ?"), .init(start: 4000, end: 5250, text: "Ligne")])
+    }
+
     func testAss() {
         let ass = """
         [Script Info]

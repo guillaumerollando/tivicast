@@ -40,6 +40,23 @@ public enum Subtitles {
         return Data(("\u{FEFF}" + out.trimmingCharacters(in: .whitespacesAndNewlines) + "\n").utf8)
     }
 
+    /// Un sous-titre à l'écran, de [start] à [end] (millisecondes).
+    public struct Cue: Equatable, Sendable {
+        public let start: Int, end: Int, text: String
+    }
+
+    /// Les sous-titres d'un SRT, pour les afficher sur la vidéo du téléphone (sans balises).
+    public static func cues(_ srt: Data) -> [Cue] {
+        blocks(String(decoding: srt, as: UTF8.self)).compactMap { b in
+            let ls = lines(b)
+            guard let t = ls.firstIndex(where: { $0.contains("-->") }) else { return nil }
+            let p = ls[t].components(separatedBy: "-->")
+            guard p.count == 2, let s = srtMs(p[0]), let e = srtMs(p[1]) else { return nil }
+            let text = ls[(t + 1)...].joined(separator: "\n").replacingOccurrences(of: "<[^>]+>", with: "", options: .regularExpression)
+            return Cue(start: s, end: e, text: text)
+        }
+    }
+
     // MARK: -
 
     static func decode(_ d: Data) -> String {

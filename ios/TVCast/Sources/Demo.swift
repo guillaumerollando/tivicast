@@ -43,9 +43,13 @@ enum Demo {
         guard let tv = cast.tvs.first(where: { $0.kind == .dlna }) ?? cast.tvs.first else { return }
         cast.chooseTv(tv)
         if screen == "remote", let m = FreeCatalog.movies.first(where: { $0.name == "Sintel" }) ?? FreeCatalog.movies.first {
-            // L'image large du film, comme celle qu'ont les films du réseau.
-            let wide = await Catalog.info(m.title, asSeries: false).backdrop
-            cast.playNow(MediaItem(url: m.url, title: m.title, image: wide ?? m.poster))
+            // Le même chemin que « Lire » sur la fiche d'un film libre (image large et logo cherchés ensuite).
+            cast.playNow(MediaItem(url: m.url, title: m.title, image: m.poster))
+            await cast.enrich(title: m.title, url: m.url)
+            // Comme la capture Android : la télé lit vraiment, et la barre est au tiers du film.
+            for _ in 0..<40 where !(cast.phase == .playing && cast.duration > 0) { try? await Task.sleep(for: .seconds(1)) }
+            cast.seek(to: 270)
+            for _ in 0..<20 where !(cast.phase == .playing && cast.position > 260) { try? await Task.sleep(for: .seconds(1)) }
         }
         if screen == "network" { Nav.shared.showNetwork = true }
         if screen == "tvs" { Nav.shared.showTvs = true }

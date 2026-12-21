@@ -107,6 +107,15 @@
       "it": "Backup ripristinato: chiudi e riapri l’app.",
       "nl": "Back-up hersteld: sluit de app en open hem opnieuw.",
       "pt-rBR": "Backup restaurado: feche e abra o app de novo."
+    },
+    "ios_subs_delay_hint": {
+      "en": "Subtitles before the voice? Tap +. After the voice? Tap −.",
+      "fr": "Les sous-titres arrivent avant la voix ? Appuie sur +. Après la voix ? Appuie sur −.",
+      "es": "¿Los subtítulos salen antes que la voz? Pulsa +. ¿Después de la voz? Pulsa −.",
+      "de": "Untertitel vor der Stimme? Tippe auf +. Nach der Stimme? Tippe auf −.",
+      "it": "I sottotitoli arrivano prima della voce? Tocca +. Dopo la voce? Tocca −.",
+      "nl": "Komen de ondertitels vóór de stem? Tik op +. Na de stem? Tik op −.",
+      "pt-rBR": "As legendas aparecem antes da voz? Toque em +. Depois da voz? Toque em −."
     }
   },
   "infoplist": {

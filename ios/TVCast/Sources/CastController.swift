@@ -26,13 +26,26 @@ struct TvTarget: Identifiable, Hashable, Codable {
     var host: String? { renderer?.host }
 }
 
+/// Des sous-titres proposés pour la vidéo (piste de la page, ou fichier ajouté).
+struct SubTrack: Equatable {
+    var uri: String
+    var name: String
+}
+
 /// Ce qu'on regarde : une vidéo d'un site, un lien, un fichier du téléphone (équivalent de `Media` d'Android).
 struct MediaItem: Equatable {
     var url: String
     var title: String
     var headers: [String: String] = [:]
     var image: String?
-    var subtitles: String?
+    /// Logo du titre (remplace le titre sur l'image), saison et épisode.
+    var logo: String?
+    var season: Int?
+    var episode: Int?
+    /// Sous-titres proposés, celui choisi (−1 : aucun) et son décalage en secondes.
+    var subs: [SubTrack] = []
+    var subIndex = -1
+    var subDelay: Double = 0
     /// Fichier du téléphone (photothèque, Fichiers) : servi par le relais.
     var filePath: String?
     var mime: String?
@@ -46,6 +59,7 @@ struct MediaItem: Equatable {
         return h.isEmpty ? nil : h
     }
     var isFile: Bool { filePath != nil }
+    var sub: SubTrack? { subs.indices.contains(subIndex) ? subs[subIndex] : nil }
 }
 
 /// État de la lecture, avec les mêmes étapes qu'Android (`Phase`).
@@ -68,6 +82,14 @@ final class CastController: ObservableObject {
     @Published var position: Double = 0
     @Published var duration: Double = 0 { didSet { if duration != oldValue { nowPlaying() } } }
     @Published var volume: Int = 0
+    /// Le volume de la télé a été lu (sinon on ne le règle pas à l'aveugle).
+    private var volumeKnown = false
+    /// Sous-titre à afficher sur la vidéo du téléphone.
+    @Published var caption: String?
+    private var cues: [Subtitles.Cue] = []
+    private var captionObserver: Any?
+    private var subCache: (uri: String, srt: Data)?
+    private var subJob: Task<Void, Never>?
     @Published var error: String?
     /// Diaporama : photos (chemins JPEG), photo montrée, pause.
     @Published var slides: [String]?
@@ -138,8 +160,110 @@ final class CastController: ObservableObject {
                 self.saveProgress()
             }
         }
+        captionObserver = phone.addPeriodicTimeObserver(forInterval: CMTime(seconds: 0.2, preferredTimescale: 600), queue: .main) { [weak self] t in
+            MainActor.assumeIsolated {
+                guard let self, self.onPhone, !self.cues.isEmpty || self.caption != nil else { return }
+                let now = Int((t.seconds - (self.media?.subDelay ?? 0)) * 1000)
+                let c = self.cues.first { $0.start <= now && now < $0.end }?.text
+                if c != self.caption { self.caption = c }
+            }
+        }
         search()
         startWatching()
+    }
+
+    // MARK: - Sous-titres (mêmes règles que `TvCast.kt`)
+
+    /// Choisit des sous-titres (−1 : aucun). La télé relit la vidéo avec, là où elle en était.
+    func selectSubtitle(_ i: Int) {
+        guard media != nil else { return }
+        media?.subIndex = i
+        applySubtitle(after: 0)
+    }
+
+    /// Décale les sous-titres ; les appuis rapprochés sont regroupés (la télé ne relit qu'une fois).
+    func shiftSubtitles(_ delta: Double) {
+        guard let d = media?.subDelay else { return }
+        media?.subDelay = min(max(((d + delta) * 10).rounded() / 10, -60), 60)
+        applySubtitle(after: 1.3)
+    }
+
+    /// Ajoute un fichier de sous-titres du téléphone et le choisit.
+    func addSubtitle(_ u: URL) {
+        let access = u.startAccessingSecurityScopedResource()
+        defer { if access { u.stopAccessingSecurityScopedResource() } }
+        let copy = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString + "." + u.pathExtension)
+        guard media != nil, (try? FileManager.default.copyItem(at: u, to: copy)) != nil else { return }
+        media?.subs.append(SubTrack(uri: copy.absoluteString, name: u.deletingPathExtension().lastPathComponent))
+        selectSubtitle((media?.subs.count ?? 0) - 1)
+    }
+
+    private func applySubtitle(after wait: Double) {
+        subJob?.cancel()
+        // Sur le téléphone, le décalage s'applique tout de suite à l'affichage.
+        if onPhone { loadCues(); return }
+        guard active else { return }
+        subJob = Task {
+            if wait > 0 { try? await Task.sleep(for: .seconds(wait)) }
+            guard !Task.isCancelled, active, let m = media else { return }
+            let at = position
+            media?.startAt = at
+            cast()
+            media?.startAt = m.startAt
+            position = at
+        }
+    }
+
+    /// Les sous-titres choisis, en SRT (gardés : changer le décalage ne les retélécharge pas).
+    private func srt(_ m: MediaItem) async -> Data? {
+        guard let s = m.sub else { return nil }
+        if let c = subCache, c.uri == s.uri { return c.srt }
+        let raw: Data?
+        if s.uri.hasPrefix("file:") { raw = URL(string: s.uri).flatMap { try? Data(contentsOf: $0) } }
+        else { raw = try? await Http.fetch(s.uri, headers: m.headers, timeout: 10).body }
+        guard let raw else { return nil }
+        let out = Subtitles.toSrt(raw)
+        subCache = (s.uri, out)
+        return out
+    }
+
+    /// Adresse des sous-titres pour la télé, décalés ([from] : seconde où commence un flux recollé).
+    private func subtitleUrl(_ m: MediaItem, from: Double = 0, vtt: Bool = false) async -> String? {
+        guard let s = await srt(m) else { return nil }
+        let data = Subtitles.shift(s, ms: Int((m.subDelay - from) * 1000))
+        let relay = RelayServer.shared
+        return relay.baseUrl() + (vtt ? relay.registerBytes(Subtitles.srtToVtt(data), mime: "text/vtt", ext: "vtt")
+                                      : relay.registerBytes(data, mime: "text/srt", ext: "srt"))
+    }
+
+    private func loadCues() {
+        cues = []
+        caption = nil
+        guard let m = media, m.sub != nil else { return }
+        Task {
+            guard let s = await srt(m), media?.sub == m.sub else { return }
+            cues = Subtitles.cues(s)
+        }
+    }
+
+    /// L'image large et le logo du film, cherchés d'après son titre (réglage « Affiches des films »).
+    func enrich(title: String, url: String) async {
+        let i = await Catalog.info(title, asSeries: false)
+        guard media?.url == url else { return }
+        if let b = i.backdrop { media?.image = b }
+        if let l = i.logo { media?.logo = l }
+    }
+
+    /// Boutons de volume du téléphone pendant la diffusion : ils règlent la télé (Google Cast s'en charge lui-même).
+    func phoneVolumeMoved(steps: Int) {
+        guard active, !onPhone, !onLinked, steps != 0, let tv = selected, tv.kind == .dlna, let r = tv.renderer else { return }
+        if volumeKnown { changeVolume(by: steps * 2); return }
+        Task {
+            guard let v = try? await Dlna.volume(r) else { return }
+            volume = v
+            volumeKnown = true
+            changeVolume(by: steps * 2)
+        }
     }
 
     /// Télécommande de l'écran verrouillé et maintien en éveil pendant la diffusion (voir NowPlaying).
@@ -368,6 +492,7 @@ final class CastController: ObservableObject {
         try? AVAudioSession.sharedInstance().setActive(true)
         phone.replaceCurrentItem(with: AVPlayerItem(asset: asset))
         if m.startAt > 1 { phone.seek(to: CMTime(seconds: m.startAt, preferredTimescale: 600)) }
+        loadCues()
         phone.play()
         UIApplication.shared.isIdleTimerDisabled = true
     }
@@ -469,7 +594,9 @@ final class CastController: ObservableObject {
                     // Le lecteur Cast lit le HLS lui-même ; les autres vidéos passent par le relais (en-têtes du site).
                     let u = isHls || smb || direct ? url : relay.baseUrl() + relay.register(url: url, headers: headers, mime: mime, hls: false)
                     if let plan, !plan.endList { IptvStore.shared.noteWatched(url: m.url, name: m.title, logo: m.image, headers: m.headers, page: m.pageUrl); isLive = true; liveClock.start(behind: 0) }
-                    gcast.load(device: d, url: u, mime: isHls ? "application/x-mpegURL" : mime, title: title, image: image,
+                    let sub = await subtitleUrl(m, vtt: true)
+                    guard active else { return }
+                    gcast.load(device: d, url: u, mime: isHls ? "application/x-mpegURL" : mime, title: title, image: image, subtitle: sub,
                                live: plan.map { !$0.endList } ?? false, start: startAt)
                     startPolling()
                     return
@@ -484,10 +611,7 @@ final class CastController: ObservableObject {
                 // Reprise d'un flux recollé : il part directement de la bonne seconde.
                 let relayed = isHls && startAt > 0 ? base + "?start=\(Int(startAt))" : base
                 if isHls { offset = startAt }
-                var subUrl: String?
-                if let s = m.subtitles, let raw = try? await Http.fetch(s, headers: headers, timeout: 10).body {
-                    subUrl = relay.baseUrl() + relay.registerBytes(Subtitles.toSrt(raw), mime: "text/srt", ext: "srt")
-                }
+                let subUrl = await subtitleUrl(m, from: isHls ? startAt : 0)
                 if let plan, plan.endList { duration = plan.duration }
                 // Un direct (liste HLS sans fin) lancé d'ailleurs : retenu dans les chaînes regardées.
                 if let plan, !plan.endList { IptvStore.shared.noteWatched(url: m.url, name: m.title, logo: m.image, headers: m.headers, page: m.pageUrl); isLive = true; liveClock.start(behind: 0) }
@@ -692,9 +816,11 @@ final class CastController: ObservableObject {
             // Flux recollé : relancé à partir de la bonne seconde.
             offset = seconds
             let u = h.url + "?start=\(Int(seconds))"
+            let m = media
             Task {
                 do {
-                    try await Dlna.setUri(r, url: u, meta: Dlna.didl(title: h.title, url: u, mime: h.mime, seekable: false))
+                    let sub = if let m { await subtitleUrl(m, from: seconds) } else { String?.none }
+                    try await Dlna.setUri(r, url: u, meta: Dlna.didl(title: h.title, url: u, mime: h.mime, subtitleUrl: sub, seekable: false))
                     try await Dlna.play(r)
                 } catch { show(error) }
             }
@@ -778,6 +904,8 @@ final class CastController: ObservableObject {
         phone.pause()
         phone.replaceCurrentItem(with: nil)
         onPhone = false
+        cues = []
+        caption = nil
         UIApplication.shared.isIdleTimerDisabled = false
     }
 
@@ -815,7 +943,8 @@ final class CastController: ObservableObject {
                 return
             }
             guard let r = tv.renderer else { return }
-            if let v = try? await Dlna.volume(r) { self?.volume = v }
+            self?.volumeKnown = false
+            if let v = try? await Dlna.volume(r) { self?.volume = v; self?.volumeKnown = true }
             while !Task.isCancelled {
                 guard let self else { return }
                 if let (p, d) = try? await Dlna.position(r) {

@@ -44,7 +44,7 @@ final class GoogleCastControl: NSObject, GCKDiscoveryManagerListener, GCKSession
     private var client: GCKRemoteMediaClient? { GCKCastContext.sharedInstance().sessionManager.currentCastSession?.remoteMediaClient }
 
     /// Ouvre une session sur l'appareil (si besoin), puis lance la vidéo.
-    func load(device: GCKDevice, url: String, mime: String, title: String, image: String?, live: Bool, start: Double = 0) {
+    func load(device: GCKDevice, url: String, mime: String, title: String, image: String?, subtitle: String? = nil, live: Bool, start: Double = 0) {
         let info: GCKMediaInformation = {
             let meta = GCKMediaMetadata(metadataType: .movie)
             meta.setString(title, forKey: kGCKMetadataKeyTitle)
@@ -53,6 +53,10 @@ final class GoogleCastControl: NSObject, GCKDiscoveryManagerListener, GCKSession
             b.contentType = mime
             b.streamType = live ? .live : .buffered
             b.metadata = meta
+            if let subtitle {
+                b.mediaTracks = [GCKMediaTrack(identifier: 1, contentIdentifier: subtitle, contentType: "text/vtt", type: .text,
+                                               textSubtype: .subtitles, name: tr("subs_title"), languageCode: nil, customData: nil)]
+            }
             return b.build()
         }()
         let go = { [weak self] in
@@ -61,6 +65,7 @@ final class GoogleCastControl: NSObject, GCKDiscoveryManagerListener, GCKSession
             let opts = GCKMediaLoadOptions()
             opts.autoplay = true
             opts.playPosition = start
+            if subtitle != nil { opts.activeTrackIDs = [1] }
             c.loadMedia(info, with: opts)
         }
         let sm = GCKCastContext.sharedInstance().sessionManager

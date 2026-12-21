@@ -77,7 +77,8 @@ struct LanMedia: Hashable {
     var item: MediaItem {
         // L'image large d'abord, comme Android : l'écran Lecture et « Reprendre » sont des cadres 16:9.
         let img = [backdrop, poster].compactMap { $0 }.first { $0.hasPrefix("http") }
-        return MediaItem(url: url, title: title, image: img, mime: mime, startAt: startSec)
+        return MediaItem(url: url, title: title, image: img, logo: logo?.hasPrefix("http") == true ? logo : nil,
+                         season: season, episode: episode, mime: mime, startAt: startSec)
     }
 }
 

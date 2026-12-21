@@ -12,6 +12,7 @@ import UIKit
 final class NowPlaying {
     static let shared = NowPlaying()
     private var player: AVAudioPlayer?
+    private var volumeWatch: NSKeyValueObservation?
     private var commandsReady = false
     private weak var cast: CastController?
 
@@ -55,11 +56,19 @@ final class NowPlaying {
         p.volume = 0
         p.play()
         player = p
+        // Les boutons de volume règlent la télé, comme sur Android : on suit le volume du téléphone, sans y toucher.
+        volumeWatch = s.observe(\.outputVolume, options: [.old, .new]) { [weak self] _, c in
+            guard let a = c.oldValue, let b = c.newValue, a != b else { return }
+            let steps = max(1, Int((abs(b - a) * 16).rounded())) * (b > a ? 1 : -1)
+            Task { @MainActor in self?.cast?.phoneVolumeMoved(steps: steps) }
+        }
         UIApplication.shared.beginReceivingRemoteControlEvents()
     }
 
     private func release() {
         guard let p = player else { return }
+        volumeWatch?.invalidate()
+        volumeWatch = nil
         p.stop()
         player = nil
         try? AVAudioSession.sharedInstance().setActive(false, options: [.notifyOthersOnDeactivation])

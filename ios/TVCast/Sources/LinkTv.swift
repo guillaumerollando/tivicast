@@ -259,9 +259,15 @@ final class PhoneLink: ObservableObject {
             fileName = (URLComponents(string: m.url)?.path).map { ($0 as NSString).lastPathComponent }
             url = try await LanPlayback.relayUrl(m.url, mime: m.mime)
         }
-        let subs = m.subtitles.map { [LinkMedia.Sub(uri: $0, name: tr("subs_title"))] } ?? []
+        // Un fichier ajouté sur le téléphone : la télé ne le voit pas, l'iPhone le lui sert.
+        let subs = m.subs.map { s in
+            guard s.uri.hasPrefix("file:"), let d = URL(string: s.uri).flatMap({ try? Data(contentsOf: $0) }) else {
+                return LinkMedia.Sub(uri: s.uri, name: s.name)
+            }
+            return LinkMedia.Sub(uri: relay.baseUrl() + relay.registerBytes(Subtitles.toSrt(d), mime: "text/srt", ext: "srt"), name: s.name)
+        }
         return LinkMedia(url: url, title: m.title, mime: mime, headers: m.isFile ? [:] : m.headers, subs: subs,
-                         defaultSub: subs.isEmpty ? -1 : 0, pageUrl: m.pageUrl, startSec: m.startAt, fileName: fileName,
+                         defaultSub: m.sub == nil ? -1 : m.subIndex, pageUrl: m.pageUrl, startSec: m.startAt, fileName: fileName,
                          posterUrl: m.image)
     }
 

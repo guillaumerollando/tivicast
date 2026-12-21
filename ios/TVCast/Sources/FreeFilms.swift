@@ -72,6 +72,7 @@ struct FreeMovieSheet: View {
                 BigButton(text: tr("detail_play"), icon: "play.fill") {
                     dismiss()
                     cast.playNow(MediaItem(url: movie.url, title: movie.title, image: movie.poster))
+                    Task { await cast.enrich(title: movie.title, url: movie.url) }
                 }
                 if let p = movie.plot { Text(p).font(AppFont.bodyLarge).foregroundStyle(Palette.onSurface) }
             }

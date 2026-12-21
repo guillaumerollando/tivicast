@@ -16,7 +16,7 @@ struct PlayerScreen: View {
             VStack(spacing: 0) {
                 // Sur le téléphone, la vidéo reste en haut pendant qu'on fait défiler le reste.
                 if cast.onPhone {
-                    PhoneVideoView(player: cast.phone)
+                    PhoneVideoView(player: cast.phone, caption: cast.caption)
                         .aspectRatio(16 / 9, contentMode: .fit)
                         .clipShape(RoundedRectangle(cornerRadius: Radius.card))
                         .padding(.horizontal, Metrics.edge).padding(.top, 8)
@@ -48,13 +48,14 @@ struct PlayerScreen: View {
                             MainButton()
                             if channel || cast.isLive { LiveBar(behind: cast.liveBehind, paused: cast.phase == .paused, active: cast.active || cast.onPhone, onGoLive: { cast.goLive() }) } else { ProgressBar() }
                             Controls()
-                            if cast.active && !cast.onPhone { VolumeRow() }
                             WatchElsewhereButton()
                             // Épisode suivant d'une série du réseau (NAS, ordinateur).
                             if let next = LanStore.shared.nextMedia(after: media.url) {
                                 BigButton(text: tr("next_episode"), icon: "forward.end.fill", kind: .outlined) { cast.playNow(next.item) }
                             }
+                            // Direct : de quoi zapper ; sinon la langue et les sous-titres, comme sur Android.
                             if channel { ZapSection(media: media).padding(.top, 8) }
+                            else if !cast.isLive { AudioCard(); SubtitlesCard(media: media) }
                         }
                     }
                     .padding(.horizontal, Metrics.edge)
@@ -121,7 +122,18 @@ struct FilmHeader: View {
             LinearGradient(stops: [.init(color: .clear, location: 0), .init(color: .black.opacity(0.15), location: 0.45),
                                    .init(color: .black.opacity(0.85), location: 1)], startPoint: .top, endPoint: .bottom)
             VStack(alignment: .leading, spacing: 8) {
-                Text(media.title).font(AppFont.headlineSmall).displayTracking(24).foregroundStyle(.white).lineLimit(2)
+                // Le logo du film à la place de son titre, quand on l'a (Android) ; l'épisode reste écrit dessous.
+                VStack(alignment: .leading, spacing: 6) {
+                    AsyncImage(url: media.logo.flatMap(URL.init(string:))) { phase in
+                        if let img = phase.image { img.resizable().scaledToFit().frame(maxWidth: 230, maxHeight: 64, alignment: .leading) }
+                        else { Text(media.title).font(AppFont.headlineSmall).displayTracking(24).foregroundStyle(.white).lineLimit(2) }
+                    }
+                    if media.logo != nil, let s = media.season, let e = media.episode {
+                        Text(tr("episode_label", s, e)).font(AppFont.titleMedium).foregroundStyle(.white)
+                    }
+                }
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(media.title)
                 CastStatusLine(color: .white.opacity(0.92))
             }
             .padding(18)
@@ -188,15 +200,14 @@ struct ProgressBar: View {
     var body: some View {
         let has = cast.duration > 0
         VStack(spacing: 2) {
-            Slider(value: Binding(get: { scrub ?? min(cast.position, max(cast.duration, 1)) }, set: { scrub = $0 }),
-                   in: 0...max(cast.duration, 1)) { editing in
-                if !editing, let s = scrub { cast.seek(to: s); scrub = nil }
+            SeekBar(value: Binding(get: { scrub ?? min(cast.position, cast.duration) }, set: { scrub = $0 }), total: cast.duration,
+                    enabled: has && (cast.active || cast.onPhone)) {
+                if let s = scrub { cast.seek(to: s); scrub = nil }
             }
-            .disabled(!has || !(cast.active || cast.onPhone))
             HStack {
-                Text(Dlna.hms(scrub ?? cast.position))
+                Text(clock(scrub ?? cast.position))
                 Spacer()
-                Text(has ? Dlna.hms(cast.duration) : (cast.active ? tr("player_live") : ""))
+                Text(has ? clock(cast.duration) : (cast.active ? tr("player_live") : ""))
             }
             .font(AppFont.labelMedium.monospacedDigit()).foregroundStyle(Palette.muted)
         }
@@ -215,11 +226,13 @@ struct Controls: View {
             let enabled = cast.selected != nil || cast.onPhone
             let live = cast.active || cast.onPhone
             let playing = cast.phase == .playing || cast.phase == .buffering
-            HStack {
+            // Réparties à parts égales sur toute la largeur (« SpaceEvenly » d'Android).
+            HStack(spacing: 0) {
+                Spacer(minLength: 0)
                 SkipButton(forward: false, enabled: enabled && live) { cast.skip(-10) }
                 Spacer()
                 Button { cast.togglePause() } label: {
-                    Image(systemName: playing ? "pause.fill" : "play.fill").font(.system(size: 36))
+                    Image(systemName: playing ? "pause.fill" : "play.fill").font(.system(size: 38, weight: .bold))
                         .foregroundStyle(Palette.onPrimary)
                         .frame(width: 80, height: 80)
                         .background(Palette.amber, in: Circle())
@@ -232,8 +245,8 @@ struct Controls: View {
                 SkipButton(forward: true, enabled: enabled && live) { cast.skip(10) }
                 Spacer()
                 RoundControl(icon: "stop.fill", label: tr("action_stop"), enabled: enabled && live) { cast.stop() }
+                Spacer(minLength: 0)
             }
-            .padding(.horizontal, 8)
         }
     }
 }
@@ -247,7 +260,7 @@ struct RoundControl: View {
 
     var body: some View {
         Button(action: action) {
-            Image(systemName: icon).font(.system(size: 22, weight: .semibold))
+            Image(systemName: icon).font(.system(size: 24, weight: .semibold))
                 .foregroundStyle(Palette.onSecondaryContainer)
                 .frame(width: 56, height: 56)
                 .background(Palette.secondaryContainer, in: Circle())
@@ -285,24 +298,6 @@ struct SkipButton: View {
     }
 }
 
-/// Volume de la télé (l'iPhone ne laisse pas une appli prendre ses boutons de volume).
-struct VolumeRow: View {
-    @EnvironmentObject var cast: CastController
-
-    var body: some View {
-        HStack(spacing: 14) {
-            Button { cast.changeVolume(by: -2) } label: { Image(systemName: "speaker.minus.fill") }
-                .accessibilityLabel(tr("cd_volume_down"))
-            Text("\(cast.volume)").font(AppFont.labelLarge.monospacedDigit()).frame(minWidth: 36)
-            Button { cast.changeVolume(by: 2) } label: { Image(systemName: "speaker.plus.fill") }
-                .accessibilityLabel(tr("cd_volume_up"))
-        }
-        .font(.system(size: 20))
-        .foregroundStyle(Palette.onSurface)
-        .frame(maxWidth: .infinity)
-    }
-}
-
 /// « Regarder sur le téléphone » / « Regarder sur la télé » : la vidéo change d'écran au même moment.
 struct WatchElsewhereButton: View {
     @EnvironmentObject var cast: CastController
@@ -324,6 +319,8 @@ struct WatchElsewhereButton: View {
 /// Le lecteur d'Apple, intégré à l'écran (plein écran et image dans l'image compris).
 struct PhoneVideoView: UIViewControllerRepresentable {
     let player: AVPlayer
+    /// Sous-titre du moment (fichier choisi dans l'appli) : posé sur l'image, en plein écran aussi.
+    var caption: String?
 
     func makeUIViewController(context: Context) -> AVPlayerViewController {
         let vc = AVPlayerViewController()
@@ -331,11 +328,29 @@ struct PhoneVideoView: UIViewControllerRepresentable {
         vc.allowsPictureInPicturePlayback = true
         vc.canStartPictureInPictureAutomaticallyFromInline = true
         vc.videoGravity = .resizeAspect
+        if let v = vc.contentOverlayView {
+            let l = UILabel()
+            l.tag = 77
+            l.numberOfLines = 0
+            l.textAlignment = .center
+            l.textColor = .white
+            l.font = .systemFont(ofSize: 17, weight: .semibold)
+            l.shadowColor = .black
+            l.shadowOffset = CGSize(width: 1, height: 1)
+            l.translatesAutoresizingMaskIntoConstraints = false
+            v.addSubview(l)
+            NSLayoutConstraint.activate([
+                l.leadingAnchor.constraint(equalTo: v.leadingAnchor, constant: 16),
+                l.trailingAnchor.constraint(equalTo: v.trailingAnchor, constant: -16),
+                l.bottomAnchor.constraint(equalTo: v.bottomAnchor, constant: -14),
+            ])
+        }
         return vc
     }
 
     func updateUIViewController(_ vc: AVPlayerViewController, context: Context) {
         if vc.player !== player { vc.player = player }
+        (vc.contentOverlayView?.viewWithTag(77) as? UILabel)?.text = caption
     }
 }
 

@@ -425,8 +425,12 @@ struct BrowserView: View {
             let h = await model.headers(for: v.url)
             // Sous-titres : ceux dans la langue du téléphone d'abord, sinon le premier.
             let lang = Locale.current.language.languageCode?.identifier ?? ""
-            let sub = model.tracks.first { $0.lang.hasPrefix(lang) } ?? model.tracks.first
-            cast.playNow(MediaItem(url: v.url, title: title, headers: h, image: model.pageImage, subtitles: sub?.url,
+            let best = model.tracks.firstIndex { !lang.isEmpty && $0.lang.hasPrefix(lang) } ?? (model.tracks.isEmpty ? -1 : 0)
+            let subs = model.tracks.enumerated().map { i, t in
+                SubTrack(uri: t.url, name: !t.label.isEmpty ? t.label
+                    : Locale.current.localizedString(forLanguageCode: t.lang)?.capitalized ?? "\(tr("subs_title")) \(i + 1)")
+            }
+            cast.playNow(MediaItem(url: v.url, title: title, headers: h, image: model.pageImage, subs: subs, subIndex: best,
                                    pageUrl: model.address))
         }
     }
