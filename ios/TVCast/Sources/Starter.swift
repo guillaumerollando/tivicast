@@ -44,11 +44,14 @@ enum Starters {
     ]
 
     /// Pays du téléphone, sans autorisation : la région réglée, et celle de la langue (« fr-FR »).
-    static var countries: Set<String> {
-        var s = Set<String>()
-        if let r = Locale.current.region?.identifier { s.insert(r.uppercased()) }
-        for l in Locale.preferredLanguages { if let r = Locale(identifier: l).region?.identifier { s.insert(r.uppercased()) } }
-        return s
+    static var countries: Set<String> { Set(countryList) }
+    /// Les mêmes, la région réglée d'abord.
+    static var countryList: [String] {
+        var out: [String] = []
+        for r in [Locale.current.region?.identifier] + Locale.preferredLanguages.map({ Locale(identifier: $0).region?.identifier }) {
+            if let r = r?.uppercased(), r.count == 2, !out.contains(r) { out.append(r) }
+        }
+        return out
     }
 
     /// Sites pas encore dans « Mes sites », ni écartés, et proposés dans ce pays ; la télé du pays d'abord.

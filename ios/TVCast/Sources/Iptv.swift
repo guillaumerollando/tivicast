@@ -197,6 +197,7 @@ enum Iptv {
         let file = last.contains(".") ? String(last[..<last.lastIndex(of: ".")!]) : last
         let owner: String
         if host == "raw.githubusercontent.com" || host == "github.com" { owner = parts.first ?? "" }
+        else if parts.first == "tivicast-chaines" { owner = "Tivicast" }
         else if host.hasSuffix(".github.io") { owner = String(host.dropLast(".github.io".count)) }
         else {
             let p = host.split(separator: ".")
@@ -257,14 +258,25 @@ enum Iptv {
     }
 }
 
-/// Liste officielle de chaînes gratuites, proposée pour essayer sans rien chercher : celle du pays du téléphone dans
-/// l'annuaire iptv-org (une liste par pays, bien entretenue). Sans pays connu : par langue.
+/// Chaînes gratuites du pays du téléphone, proposées pour essayer sans rien chercher : nos listes (dépôt public
+/// tivicast-chaines), refaites chaque nuit à partir d'iptv-org et d'annuaires nationaux, sans les chaînes payantes
+/// connues. Sans pays connu : par langue. L'appli, elle, ne filtre jamais rien.
 var FREE_TV_LIST: String { freeChannelsList() }
 
 func freeChannelsList(locale: Locale = .current) -> String {
+    freeList("https://guillaumerollando.github.io/tivicast-chaines", locale)
+}
+
+/// Vrai si la liste gratuite est déjà là, ou celle d'iptv-org qu'on proposait avant (gardée telle quelle).
+func hasFreeList(_ sources: [String]) -> Bool {
+    let known = [FREE_TV_LIST, freeList("https://iptv-org.github.io/iptv", .current)]
+    return sources.contains { known.contains($0) }
+}
+
+private func freeList(_ base: String, _ locale: Locale) -> String {
     var cc = (locale.region?.identifier ?? "").lowercased()
     if cc == "gb" { cc = "uk" }
-    if cc.count == 2 && cc.allSatisfy(\.isLetter) { return "https://iptv-org.github.io/iptv/countries/\(cc).m3u" }
+    if cc.count == 2 && cc.allSatisfy(\.isLetter) { return "\(base)/countries/\(cc).m3u" }
     let lang = locale.language.languageCode?.identifier(.alpha3) ?? "eng"
-    return "https://iptv-org.github.io/iptv/languages/\(lang.count == 3 ? lang : "eng").m3u"
+    return "\(base)/languages/\(lang.count == 3 ? lang : "eng").m3u"
 }

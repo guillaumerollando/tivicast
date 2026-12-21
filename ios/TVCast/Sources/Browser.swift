@@ -54,13 +54,87 @@ final class BrowserModel: NSObject, ObservableObject, WKScriptMessageHandler, WK
         webView.navigationDelegate = self
         webView.uiDelegate = self
         webView.allowsBackForwardNavigationGestures = true
-        if UserDefaults.standard.object(forKey: "adblock") as? Bool ?? true { AdBlocker.apply(to: ucc) }
+        updateBlocking()
+        // Sites « une seule page » (Arte…) : l'adresse change sans rechargement ; le titre et la liste doivent suivre.
+        urlWatch = webView.observe(\.url, options: [.new]) { [weak self] _, _ in
+            Task { @MainActor in self?.urlMoved() }
+        }
+    }
+
+    private var urlWatch: NSKeyValueObservation?
+    private var lastPage = ""
+    private func urlMoved() {
+        guard started, let u = webView.url?.absoluteString, u.hasPrefix("http") else { return }
+        // L'ancre et la position (?t=…), que certains lecteurs ajoutent en cours de lecture, ne font pas une nouvelle page.
+        let page = (u.components(separatedBy: "#").first ?? u)
+            .replacingOccurrences(of: "([?&])(t|time|start|pos|position)=[^&]*&?", with: "$1", options: .regularExpression)
+            .trimmingCharacters(in: CharacterSet(charactersIn: "?&"))
+        guard page != lastPage else { return }
+        lastPage = page
+        // Un vrai chargement a déjà tout remis à zéro (didStartProvisionalNavigation).
+        if !webView.isLoading { videos = []; tracks = []; drm = false; nextUrl = nil; pageImage = nil; notFound = false }
+        syncState()
+        checkBottom()
+    }
+
+    // MARK: Pubs
+
+    private let adSwitch = AdSwitch()
+    /// Pubs bloquées, sauf chez un service gratuit payé par la pub que l'utilisateur a ajouté à ses sources (Plex refuse
+    /// de lire un film tant qu'elle est bloquée). Les fenêtres surgissantes, elles, restent refusées.
+    private func updateBlocking() {
+        let on = (UserDefaults.standard.object(forKey: "adblock") as? Bool ?? true) && !FreeServices.needsAds(webView.url?.host)
+        guard on != adSwitch.on else { return }
+        adSwitch.on = on
+        let ucc = webView.configuration.userContentController
+        if on { AdBlocker.apply(to: ucc, adSwitch) } else { ucc.removeAllContentRuleLists() }
+    }
+
+    // MARK: Bas de page
+
+    /// La page a besoin du bas de l'écran : elle ne défile pas (panneau de Plex), ou un bouton y est fixé (bandeau de
+    /// cookies). La barre d'onglets, qui passe sur la page, le cachait : l'écran laisse alors sa hauteur libre.
+    @Published private(set) var needsBottom = false
+    static let bar: CGFloat = 74
+    private var bottomTask: Task<Void, Never>?
+    func checkBottom() {
+        bottomTask?.cancel()
+        // Refait un peu plus tard : les panneaux s'ouvrent en glissant.
+        bottomTask = Task { [weak self] in
+            for wait in [700, 1300, 3000] {
+                try? await Task.sleep(for: .milliseconds(wait))
+                guard let self, !Task.isCancelled else { return }
+                guard self.started else { self.needsBottom = false; return }
+                let bar = Self.bar + (self.webView.window?.safeAreaInsets.bottom ?? 0)
+                let js = Self.bottomJs.replacingOccurrences(of: "TAKEN", with: "\(self.needsBottom ? bar : 0)")
+                    .replacingOccurrences(of: "BAR", with: "\(bar)")
+                let r = try? await self.webView.evaluateJavaScript(js) as? Bool
+                if !Task.isCancelled { self.needsBottom = r ?? false }
+            }
+        }
+    }
+    /// Le même contrôle qu'Android (`BOTTOM_CHECK`).
+    private static let bottomJs = "(function(){try{var h=innerHeight+TAKEN,e=document.scrollingElement||document.documentElement;" +
+        "if(e.scrollHeight<=h+4)return true;" +
+        "var f=function(x){var o=getComputedStyle(x).overflowY;return o=='hidden'||o=='clip'};" +
+        "if(f(document.documentElement)||f(document.body)&&getComputedStyle(document.documentElement).overflowY=='visible'||" +
+        "getComputedStyle(document.body).position=='fixed')return true;" +
+        "var y0=innerHeight-(TAKEN?0:BAR);for(var i=0;i<4;i++)for(var j=1;j<6;j++){" +
+        "var n=document.elementFromPoint(innerWidth*j/6,TAKEN?innerHeight-6-i*BAR/4:y0+6+i*BAR/4),b=false;" +
+        "while(n&&n!=document.body){if(/^(BUTTON|A|INPUT|IFRAME)$/.test(n.tagName)||n.getAttribute('role')=='button')b=true;" +
+        "if(b&&getComputedStyle(n).position=='fixed')return true;n=n.parentElement||(n.getRootNode()&&n.getRootNode().host)}}" +
+        "return false}catch(e){return false}})()"
+
+    /// Titre du film pour la télé : celui de la page, nettoyé ; le titre passe-partout de Plex en lecture est ignoré.
+    var filmTitle: String {
+        let host = webView.url?.host ?? ""
+        let t = [webView.title ?? "", title].first { !$0.isEmpty && !FreeTitles.generic($0, host: host) } ?? title
+        return FreeTitles.display(t, host: host)
     }
 
     /// Réglage « Bloquer les pubs du navigateur » : appliqué tout de suite à la page.
     func setAdblock(_ on: Bool) {
-        let ucc = webView.configuration.userContentController
-        if on { AdBlocker.apply(to: ucc) } else { ucc.removeAllContentRuleLists() }
+        updateBlocking()
         if started { webView.reload() }
     }
 
@@ -81,6 +155,8 @@ final class BrowserModel: NSObject, ObservableObject, WKScriptMessageHandler, WK
     func goHome() {
         webView.stopLoading()
         started = false
+        needsBottom = false
+        lastPage = ""
         videos = []
         address = ""
         title = ""
@@ -155,7 +231,7 @@ final class BrowserModel: NSObject, ObservableObject, WKScriptMessageHandler, WK
     private func handle(_ t: String, _ a: [Any]) {
         switch t {
         case "found", "hls":
-            guard let u = a.first as? String, u.hasPrefix("http"), !u.hasPrefix("blob:") else { return }
+            guard let u = a.first as? String, u.hasPrefix("http"), !FreeTitles.notAVideo(u) else { return }
             let d = (a.count > 1 ? a[1] as? Double : nil) ?? 0
             let isHls = t == "hls" || Media.isHls(u)
             if let i = videos.firstIndex(where: { $0.url == u }) {
@@ -185,12 +261,20 @@ final class BrowserModel: NSObject, ObservableObject, WKScriptMessageHandler, WK
         drm = false
         pageImage = nil
         tracks = []
+        updateBlocking()
+        syncState()
+    }
+
+    func webView(_ webView: WKWebView, didCommit navigation: WKNavigation!) {
+        // Après une redirection, le site n'est plus celui demandé.
+        updateBlocking()
         syncState()
     }
 
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
         loading = false
         syncState()
+        checkBottom()
     }
 
     func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: Error) { loading = false; syncState() }
@@ -226,18 +310,21 @@ final class WeakHandler: NSObject, WKScriptMessageHandler {
     }
 }
 
+/// Le blocage est-il encore voulu ? (la liste arrive un peu après la demande)
+final class AdSwitch: @unchecked Sendable { var on = false }
+
 /// Bloqueur de pubs : règles WebKit compilées une fois (au premier lancement), puis relues.
 enum AdBlocker {
     static let id = "adblock-1"
 
-    @MainActor static func apply(to ucc: WKUserContentController) {
+    @MainActor static func apply(to ucc: WKUserContentController, _ wanted: AdSwitch) {
         let store = WKContentRuleListStore.default()
         store?.lookUpContentRuleList(forIdentifier: id) { list, _ in
-            if let list { ucc.add(list); return }
+            if let list { if wanted.on { ucc.add(list) }; return }
             guard let u = Bundle.main.url(forResource: "adblock", withExtension: "json"),
                   let json = try? String(contentsOf: u, encoding: .utf8) else { return }
             store?.compileContentRuleList(forIdentifier: id, encodedContentRuleList: json) { list, _ in
-                if let list { ucc.add(list) }
+                if let list, wanted.on { ucc.add(list) }
             }
         }
     }
@@ -295,7 +382,9 @@ struct BrowserView: View {
 
             ZStack(alignment: .bottomTrailing) {
                 if model.started {
-                    WebViewHost(webView: model.webView).ignoresSafeArea(edges: .bottom)
+                    WebViewHost(webView: model.webView)
+                        .padding(.bottom, model.needsBottom ? BrowserModel.bar : 0)
+                        .ignoresSafeArea(edges: model.needsBottom ? [] : .bottom)
                 } else {
                     BrowserHome()
                 }
@@ -421,7 +510,7 @@ struct BrowserView: View {
     }
 
     private func send(_ v: FoundVideo) {
-        let title = model.title.isEmpty ? Media.titleFromUrl(v.url) : model.title
+        let title = model.filmTitle.isEmpty ? Media.titleFromUrl(v.url) : model.filmTitle
         Task {
             let h = await model.headers(for: v.url)
             // Sous-titres : ceux dans la langue du téléphone d'abord, sinon le premier.

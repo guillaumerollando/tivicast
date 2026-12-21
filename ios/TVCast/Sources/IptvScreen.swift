@@ -166,7 +166,7 @@ struct AddListPanel: View {
             }
             BigButton(text: tr("iptv_file"), icon: "folder", kind: .outlined, enabled: !busy, action: onPickFile)
             // La liste gratuite du pays : proposée tant qu'elle n'est pas importée.
-            if !store.lists.contains(where: { $0.source == FREE_TV_LIST }) {
+            if !hasFreeList(store.lists.map(\.source)) {
                 Button { if !busy { onImport(FREE_TV_LIST) } } label: {
                     HStack(spacing: 16) {
                         Image(systemName: "globe").font(.system(size: 22)).foregroundStyle(Palette.amber)
