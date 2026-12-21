@@ -1359,7 +1359,8 @@ object TvCast {
     private fun pauseForAdjust() {
         val s = _state.value
         // Seulement si la vidéo joue vraiment : pendant le chargement, la télé refuse Pause (erreur 701).
-        if (pausedForPanel || s.slides != null || s.phase != Phase.PLAYING) return
+        // Sur le téléphone, le changement est immédiat : rien à mettre en pause.
+        if (pausedForPanel || s.onPhone || s.slides != null || s.phase != Phase.PLAYING) return
         pausedForPanel = true
         exec {
             val r = target() ?: return@exec
@@ -1675,6 +1676,12 @@ object TvCast {
     fun selectSubtitle(index: Int) {
         pauseForAdjust()
         selectSubtitleNow(index)
+    }
+
+    /** Lecture sur le téléphone : une piste de la vidéo elle-même ([PhoneEngine.textTracks]), ou aucune (-1). Rien à recharger. */
+    fun selectPhoneText(index: Int) {
+        PhoneEngine.selectText(index)
+        exec { _state.update { it.copy(subIndex = -1) }; loadSubtitle() }
     }
 
     private fun selectSubtitleNow(index: Int) = exec {

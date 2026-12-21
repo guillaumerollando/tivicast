@@ -106,4 +106,18 @@ class PcTest {
             assertEquals(listOf("/vieux@7", "/neuf@7"), asked.toList())
         }
     }
+
+    /** L'empreinte ne change que si la liste change ; le PC reçoit les champs du contrat, et rien pour ce qui manque. */
+    @Test fun chainesDonneesAuPc() {
+        val a = com.rollandostudio.universaltvcast.data.Iptv.Channel("Arte", "https://x.test/a.m3u8", "https://x.test/a.png", "Culture", mapOf("User-Agent" to "X"))
+        val b = com.rollandostudio.universaltvcast.data.Iptv.Channel("Deux", "udp://@239.0.0.1:1234")
+        val h = PcChannels.hash(listOf(a, b), setOf(b.url))
+        assertEquals(h, PcChannels.hash(listOf(a.copy(), b), setOf(b.url)))
+        assertEquals(4, setOf(h, PcChannels.hash(listOf(b, a), setOf(b.url)), PcChannels.hash(listOf(a, b), emptySet()), PcChannels.hash(listOf(a), setOf(b.url))).size)
+        val o = PcChannels.json(listOf(a, b), setOf(b.url), h)
+        assertEquals(h, o.getString("hash"))
+        val l = o.getJSONArray("channels")
+        assertEquals("X", l.getJSONObject(0).getJSONObject("headers").getString("User-Agent"))
+        assertEquals(setOf("name", "url", "fav"), l.getJSONObject(1).keys().asSequence().toSet())
+    }
 }

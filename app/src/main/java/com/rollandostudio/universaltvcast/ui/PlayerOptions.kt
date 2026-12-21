@@ -88,19 +88,23 @@ internal fun AudioCard(s: CastState) {
                 OptionRow(Icons.Rounded.Translate, stringResource(R.string.audio_language),
                     if (onTv) s.audioTracks.joinToString { it.name } else current.replaceFirstChar { it.titlecase() },
                     active = !onTv, onClick = { if (onTv) note = !note else open = true })
-                DropdownMenu(open && !onTv, onDismissRequest = { open = false }, shape = MenuShape) {
-                    s.audioTracks.forEachIndexed { i, t ->
-                        DropdownMenuItem(
-                            text = { Text(t.name.replaceFirstChar { it.titlecase() }) },
-                            leadingIcon = { if (i == s.audioIndex) Icon(Icons.Rounded.Check, null) },
-                            onClick = { open = false; TvCast.selectAudio(i) },
-                        )
-                    }
-                }
+                AudioMenu(s, open && !onTv) { open = false }
             }
             if (onTv && note) Text(stringResource(R.string.audio_on_tv_note), style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 14.dp))
         }
+    }
+}
+
+/** Les voix au choix. La même liste sous la vidéo et en plein écran. */
+@Composable
+internal fun AudioMenu(s: CastState, open: Boolean, onDismiss: () -> Unit) = DropdownMenu(open, onDismissRequest = onDismiss, shape = MenuShape) {
+    s.audioTracks.forEachIndexed { i, t ->
+        DropdownMenuItem(
+            text = { Text(t.name.replaceFirstChar { it.titlecase() }) },
+            leadingIcon = { if (i == s.audioIndex) Icon(Icons.Rounded.Check, null) },
+            onClick = { onDismiss(); TvCast.selectAudio(i) },
+        )
     }
 }
 
@@ -154,30 +158,19 @@ internal fun SubtitlesCard(s: CastState) {
         TvCast.addSubtitle(uri, Intake.nameOf(context, uri))
         if (!expanded) TvCast.panelClosed()
     }
-    // Sur le téléphone, les sous-titres intégrés à la vidéo se choisissent ici (piste ou aucune).
-    val phoneTracks by PhoneEngine.textTracks.collectAsState()
-    val phoneSel by PhoneEngine.textSelected.collectAsState()
-    val phoneEmbedded = s.onPhone && media.subs.isEmpty() && phoneTracks.isNotEmpty()
-    fun trackName(i: Int) = phoneTracks.getOrNull(i)?.let { t ->
-        listOfNotNull(t.lang?.let { SubtitleFinder.label(it) }, t.label?.takeIf { l -> l.isNotBlank() })
-            .distinct().joinToString(" · ").ifEmpty { "#${i + 1}" }
-    }
-    // Sous-titres déjà dans la vidéo (MKV) : sur la télé, on le dit simplement, ils se choisissent sur la télé.
-    val inVideo = s.embeddedSubs.isNotEmpty() && !phoneEmbedded
+    // Sur la télé, les sous-titres déjà dans la vidéo (MKV) se choisissent avec sa télécommande : on le dit simplement.
+    val inVideo = s.embeddedSubs.isNotEmpty() && !s.onPhone
     val none = stringResource(if (inVideo) R.string.subs_in_video else R.string.subs_none)
     val inVideoLangs = s.embeddedSubs.distinct().joinToString { SubtitleFinder.label(it) }
-    val current = if (phoneEmbedded) trackName(phoneSel) ?: stringResource(R.string.subs_none)
-        else media.subs.getOrNull(s.subIndex)?.name ?: none
+    val phoneTracks by PhoneEngine.textTracks.collectAsState()
+    val phoneSel by PhoneEngine.textSelected.collectAsState()
+    val inside = if (s.onPhone && s.subIndex < 0) phoneTracks.getOrNull(phoneSel)?.shownName(phoneSel) else null
+    val current = inside ?: media.subs.getOrNull(s.subIndex)?.name ?: none
     LaunchedEffect(s.subIndex) { if (s.subIndex < 0 && !inVideo) expanded = false }
     // Changer les sous-titres met la vidéo en pause ; refermer le réglage la relance.
     DisposableEffect(expanded) {
         val open = expanded // valeur figée : à la fermeture, `expanded` vaut déjà false
         onDispose { if (open) TvCast.panelClosed() }
-    }
-    fun choose(i: Int) {
-        list = false
-        TvCast.selectSubtitle(i)
-        if (!expanded) TvCast.panelClosed()
     }
     val addLabel = stringResource(R.string.subs_add)
     val c = MaterialTheme.colorScheme
@@ -190,7 +183,7 @@ internal fun SubtitlesCard(s: CastState) {
             Box {
                 OptionRow(
                     Icons.Rounded.Subtitles, stringResource(R.string.subs_title), current,
-                    active = s.subIndex >= 0 || (phoneEmbedded && phoneSel >= 0),
+                    active = s.subIndex >= 0 || inside != null,
                     onClick = { if (inVideo) expanded = !expanded else list = true },
                     onLongClick = if (inVideo) null else ({ options = true }),
                     onLongClickLabel = if (inVideo) null else addLabel,
@@ -205,35 +198,8 @@ internal fun SubtitlesCard(s: CastState) {
                         }
                     }) else null,
                 )
-                // Vidéo lue sur le téléphone avec ses propres sous-titres : on choisit la piste, ou aucune.
-                if (phoneEmbedded) DropdownMenu(expanded = list, onDismissRequest = { list = false }, shape = MenuShape) {
-                    DropdownMenuItem(
-                        text = { Text(stringResource(R.string.subs_none)) },
-                        leadingIcon = { if (phoneSel < 0) Icon(Icons.Rounded.Check, null) },
-                        onClick = { list = false; PhoneEngine.selectText(-1) },
-                    )
-                    phoneTracks.indices.forEach { i ->
-                        DropdownMenuItem(
-                            text = { Text(trackName(i) ?: "") },
-                            leadingIcon = { if (i == phoneSel) Icon(Icons.Rounded.Check, null) },
-                            onClick = { list = false; PhoneEngine.selectText(i) },
-                        )
-                    }
-                }
                 // La liste, en un appui.
-                else DropdownMenu(expanded = list, onDismissRequest = { list = false }, shape = MenuShape) {
-                    DropdownMenuItem(
-                        text = { Text(none) },
-                        leadingIcon = { if (s.subIndex < 0) Icon(Icons.Rounded.Check, null) },
-                        onClick = { choose(-1) },
-                    )
-                    media.subs.forEachIndexed { i, sub ->
-                        DropdownMenuItem(
-                            text = { Text(sub.name) },
-                            leadingIcon = { if (i == s.subIndex) Icon(Icons.Rounded.Check, null) },
-                            onClick = { choose(i) },
-                        )
-                    }
+                SubtitleMenu(s, list, onDismiss = { list = false }, onChosen = { if (!expanded) TvCast.panelClosed() }) {
                     // Rien à choisir : l'ajout d'un fichier est proposé ici aussi (sinon, appui long).
                     if (media.subs.isEmpty()) DropdownMenuItem(
                         text = { Text(addLabel) },
@@ -264,6 +230,46 @@ internal fun SubtitlesCard(s: CastState) {
                 Spacer(Modifier.height(14.dp))
             }
         }
+    }
+}
+
+/** « Français · Forcés » ; sans langue ni nom : son rang. */
+private fun PhoneEngine.TextTrack.shownName(rank: Int): String =
+    listOfNotNull(lang?.let { SubtitleFinder.label(it) }, label?.takeIf { it.isNotBlank() }).distinct().joinToString(" · ").ifEmpty { "#${rank + 1}" }
+
+/**
+ * Les sous-titres au choix : aucun, ceux de la vidéo (lue sur le téléphone, où ils se changent sans rien recharger), puis
+ * ceux trouvés ou ajoutés par l'appli. La même liste sous la vidéo et en plein écran.
+ */
+@Composable
+internal fun SubtitleMenu(s: CastState, open: Boolean, onDismiss: () -> Unit, onChosen: () -> Unit, more: @Composable () -> Unit = {}) {
+    val tracks by PhoneEngine.textTracks.collectAsState()
+    val selected by PhoneEngine.textSelected.collectAsState()
+    val subs = s.media?.subs.orEmpty()
+    val inside = if (s.onPhone) tracks else emptyList()
+    val now = if (inside.isNotEmpty() && s.subIndex < 0) selected else -1
+    val inVideo = s.embeddedSubs.isNotEmpty() && !s.onPhone
+    fun app(i: Int) { onDismiss(); TvCast.selectSubtitle(i); onChosen() }
+    @Composable fun line(name: String, on: Boolean, detail: String? = null, click: () -> Unit) = DropdownMenuItem(
+        text = {
+            Column {
+                Text(name)
+                if (detail != null) Text(detail, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        },
+        leadingIcon = { if (on) Icon(Icons.Rounded.Check, null) },
+        onClick = click,
+    )
+    DropdownMenu(expanded = open, onDismissRequest = onDismiss, shape = MenuShape) {
+        line(stringResource(if (inVideo) R.string.subs_in_video else R.string.subs_none), s.subIndex < 0 && now < 0) {
+            // Sur le téléphone, retirer un sous-titre de l'appli ou de la vidéo ne demande pas de la relancer.
+            if (s.onPhone) { onDismiss(); TvCast.selectPhoneText(-1) } else app(-1)
+        }
+        // Deux provenances : on les distingue (« Français » peut être dans les deux).
+        val origin = stringResource(R.string.subs_in_video).takeIf { subs.isNotEmpty() }
+        inside.forEachIndexed { i, t -> line(t.shownName(i), i == now, origin) { onDismiss(); TvCast.selectPhoneText(i) } }
+        subs.forEachIndexed { i, sub -> line(sub.name, i == s.subIndex) { app(i) } }
+        more()
     }
 }
 

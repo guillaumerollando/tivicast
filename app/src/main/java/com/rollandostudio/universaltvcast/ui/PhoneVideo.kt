@@ -47,6 +47,8 @@ import androidx.compose.material.icons.rounded.FullscreenExit
 import androidx.compose.material.icons.rounded.Pause
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Replay10
+import androidx.compose.material.icons.rounded.Subtitles
+import androidx.compose.material.icons.rounded.Translate
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -261,8 +263,10 @@ fun PipVideo() {
 fun PhoneFullscreen(state: CastState) {
     val activity = LocalActivity.current
     var controls by remember { mutableStateOf(true) }
-    LaunchedEffect(controls, state.phase) {
-        if (controls && state.phase == Phase.PLAYING) { kotlinx.coroutines.delay(3500); controls = false }
+    // Une liste ouverte (sous-titres, voix) garde les commandes à l'écran.
+    var menu by remember { mutableStateOf(false) }
+    LaunchedEffect(controls, state.phase, menu) {
+        if (controls && !menu && state.phase == Phase.PLAYING) { kotlinx.coroutines.delay(3500); controls = false }
     }
     fun exit() {
         activity?.orientation(ActivityInfo.SCREEN_ORIENTATION_SENSOR_PORTRAIT)
@@ -318,12 +322,30 @@ fun PhoneFullscreen(state: CastState) {
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Box(Modifier.weight(1f)) { Progress(state) }
+                    if (!state.live) TrackButtons(state) { menu = it }
                     IconButton(onClick = ::exit) {
                         Icon(Icons.Rounded.FullscreenExit, stringResource(R.string.cd_fullscreen_exit), tint = Color.White)
                     }
                 }
             }
         }
+    }
+}
+
+/** Voix et sous-titres, à portée en plein écran ; rien à choisir : rien d'affiché. */
+@Composable
+private fun TrackButtons(s: CastState, onMenu: (Boolean) -> Unit) {
+    val inside by PhoneEngine.textTracks.collectAsState()
+    var voices by remember { mutableStateOf(false) }
+    var subs by remember { mutableStateOf(false) }
+    LaunchedEffect(voices, subs) { onMenu(voices || subs) }
+    if (s.audioTracks.size >= 2) Box {
+        IconButton(onClick = { voices = true }) { Icon(Icons.Rounded.Translate, stringResource(R.string.audio_language), tint = Color.White) }
+        AudioMenu(s, voices) { voices = false }
+    }
+    if (inside.isNotEmpty() || s.media?.subs.orEmpty().isNotEmpty()) Box {
+        IconButton(onClick = { subs = true }) { Icon(Icons.Rounded.Subtitles, stringResource(R.string.subs_title), tint = Color.White) }
+        SubtitleMenu(s, subs, onDismiss = { subs = false }, onChosen = { TvCast.panelClosed() })
     }
 }
 

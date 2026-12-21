@@ -5,6 +5,9 @@ import android.net.Uri
 import android.os.Build
 import android.util.Log
 import com.rollandostudio.universaltvcast.cast.SubSource
+import com.rollandostudio.universaltvcast.data.IptvStore
+import com.rollandostudio.universaltvcast.data.Library
+import com.rollandostudio.universaltvcast.data.Profiles
 import com.rollandostudio.universaltvcast.lan.LanDevice
 import com.rollandostudio.universaltvcast.lan.LanEntry
 import com.rollandostudio.universaltvcast.lan.LanStore
@@ -20,8 +23,13 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
@@ -123,14 +131,14 @@ object Pc {
     }
 
     /** Une demande au PC ; s'il a changé d'adresse ou redémarré, un second essai par une connexion neuve. */
-    private suspend fun ask(id: String, method: String, path: String, body: JSONObject? = null): JSONObject = withContext(Dispatchers.IO) {
+    private suspend fun ask(id: String, method: String, path: String, body: JSONObject? = null, wait: Int = 15_000): JSONObject = withContext(Dispatchers.IO) {
         try {
             val fresh = !clients.containsKey(id)
             val c = client(id)
-            try { c.call(method, path, body) } catch (e: PcError) {
+            try { c.call(method, path, body, wait) } catch (e: PcError) {
                 if (e.code != PcError.UNREACHABLE || fresh) throw e
                 clients.remove(id, c)
-                client(id).call(method, path, body)
+                client(id).call(method, path, body, wait)
             }
         } catch (e: PcError) {
             if (e.code == PcError.UNREACHABLE) clients.remove(id)
@@ -323,21 +331,23 @@ object Pc {
                 // La liaison d'abord, la liste ensuite : rien de ce qui change entre les deux n'est perdu.
                 val ws = PcSocket(c, "/v1/events").also { sockets[id] = it }
                 if (!live) { ws.close(); return@coroutineScope }
+                var feed: Job? = null
                 try {
                     refresh(id)
+                    feed = launch { giveChannels(id) }
                     while (isActive) {
                         val e = JSONObject(ws.next())
                         tries = 0
                         when (e.optString("type")) {
                             "hello" -> set(id, if (e.optBoolean("paused")) Status.PAUSED else Status.ONLINE)
                             "sharing_paused" -> set(id, Status.PAUSED)
-                            "sharing_resumed" -> { set(id, Status.ONLINE); refresh(id) }
+                            "sharing_resumed" -> { set(id, Status.ONLINE); refresh(id); feed?.cancel(); feed = launch { giveChannels(id) } }
                             "device_removed" -> throw PcError(PcError.REMOVED)
                             "pc_stopping", "pc_sleeping" -> Unit // la liaison va se fermer : on verra bien s'il revient
                             "resync", "catalog_changed", "folder_added", "folder_removed", "folder_unavailable", "folder_available" -> refresh(id)
                         }
                     }
-                } finally { sockets.remove(id, ws); ws.close() }
+                } finally { feed?.cancel(); sockets.remove(id, ws); ws.close() }
             } catch (e: kotlinx.coroutines.CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -356,6 +366,32 @@ object Pc {
         // En pause, le PC ne donne plus sa liste : on garde celle qu'on a.
         val changed = try { sync(id) } catch (e: PcError) { if (e.code == "partage_en_pause") { set(id, Status.PAUSED); return } else throw e }
         if (changed) Videotheque.refresh(force = true, only = rootKey(id))
+    }
+
+    /**
+     * Les chaînes de ce téléphone, données au PC pour qu'il les montre aussi : à la liaison, puis à chaque changement (liste,
+     * favori, chaîne cachée). Elles ne partent que si le PC ne les a pas déjà. Pas depuis un profil enfant, ni depuis une
+     * télé qui tient ce PC du téléphone : c'est lui qui les donne.
+     */
+    private suspend fun giveChannels(id: String) {
+        if (!isOwn(id)) return
+        val seen = Library.recents.map { l -> l.filter { it.live }.map { it.copy(time = 0L, pos = 0.0, dur = 0.0, done = false) } }.distinctUntilChanged()
+        combine(Library.favChannels, seen, IptvStore.lists, IptvStore.hidden, Profiles.isKid) { favs, recents, _, hidden, kid -> if (kid) null else Triple(favs, recents, hidden) }
+            .collectLatest { now ->
+                val (favs, recents, hidden) = now ?: return@collectLatest
+                delay(1500) // plusieurs favoris d'affilée : un seul envoi
+                try {
+                    val fav = favs.mapTo(HashSet()) { it.url }
+                    val list = IptvStore.channelsWith(favs, recents, hidden).take(PcChannels.MAX)
+                        .map { if (it.logo == null && (it.url in fav || it.group == null)) it.copy(logo = IptvStore.logoFor(it.name, it.url)) else it }
+                    val hash = PcChannels.hash(list, fav)
+                    if (ask(id, "GET", "/v1/channels").optString("hash") == hash) return@collectLatest
+                    ask(id, "PUT", "/v1/channels", PcChannels.json(list, fav, hash), wait = 60_000)
+                    Log.i(TAG, "chaînes données au PC : ${list.size}")
+                } catch (e: PcError) {
+                    Log.i(TAG, "chaînes non données : ${e.code}") // « introuvable » : programme du PC d'avant les chaînes
+                }
+            }
     }
 
     /** Début de la clé de ses dossiers montrés sur l'accueil (tout le PC, ou un seul dossier). */

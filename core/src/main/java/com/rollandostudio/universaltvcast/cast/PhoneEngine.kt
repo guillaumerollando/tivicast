@@ -69,6 +69,9 @@ object PhoneEngine {
         p.trackSelectionParameters = p.trackSelectionParameters.buildUpon().clearOverridesOfType(C.TRACK_TYPE_AUDIO)
             .clearOverridesOfType(C.TRACK_TYPE_TEXT).setTrackTypeDisabled(C.TRACK_TYPE_TEXT, false).build()
         textTracks.value = emptyList(); textSelected.value = -1
+        // La même vidéo relancée (retour en arrière, autre voix) garde la piste choisie ; un sous-titre de l'appli la remplace.
+        if (m.url != textFor || subtitle != null) wantedText = null
+        textFor = m.url
         // Sous-titres choisis par l'appli (carte « Sous-titres ») : le lecteur n'affiche que ceux-là, jamais d'autres
         // pistes de la vidéo de lui-même (DASH, HLS : il prenait la langue du téléphone).
         appSubs = m.subs.isNotEmpty() || subtitle != null
@@ -156,59 +159,53 @@ object PhoneEngine {
         onStatus?.invoke(st)
     }
 
-    /** Sous-titres intégrés à la vidéo (MKV, MP4), tels que le lecteur du téléphone les voit. */
+    /** Sous-titres intégrés à la vidéo (MKV, MP4) que le téléphone sait afficher ; ceux de l'appli n'y sont pas. */
     data class TextTrack(val label: String?, val lang: String?)
     val textTracks = kotlinx.coroutines.flow.MutableStateFlow<List<TextTrack>>(emptyList())
-    /** Piste de sous-titres affichée sur le téléphone : son rang dans [textTracks], ou -1 (aucune). */
+    /** Piste intégrée affichée sur le téléphone : son rang dans [textTracks], ou -1 (aucune, ou un sous-titre de l'appli). */
     val textSelected = kotlinx.coroutines.flow.MutableStateFlow(-1)
 
     @Volatile private var appSubs = false
     @Volatile private var appSubtitle = false
 
+    /** Piste intégrée choisie par l'utilisateur ([textTracks]), -1 : aucune, null : pas encore choisi. Et sa vidéo. */
+    @Volatile private var wantedText: Int? = null
+    @Volatile private var textFor: String? = null
+
+    private fun isOwn(f: androidx.media3.common.Format) = f.id?.contains(OWN_SUBS) == true
+
+    /** Les pistes de sous-titres du lecteur, celle de l'appli ([own]) ou celles de la vidéo. */
+    private fun texts(p: ExoPlayer, own: Boolean) = p.currentTracks.groups.filter { it.type == C.TRACK_TYPE_TEXT }
+        .flatMap { g -> (0 until g.length).filter { g.isTrackSupported(it) && isOwn(g.getTrackFormat(it)) == own }.map { g to it } }
+
     private fun readTextTracks() {
         val p = player ?: return
-        if (appSubs) {
-            val groups = p.currentTracks.groups.filter { it.type == C.TRACK_TYPE_TEXT }
-            val own = groups.firstNotNullOfOrNull { g -> (0 until g.length).firstOrNull { g.getTrackFormat(it).id?.contains(OWN_SUBS) == true }?.let { g to it } }
-            val b = p.trackSelectionParameters.buildUpon()
-            if (appSubtitle && own != null) b.setTrackTypeDisabled(C.TRACK_TYPE_TEXT, false)
-                .setOverrideForType(androidx.media3.common.TrackSelectionOverride(own.first.mediaTrackGroup, own.second))
-            else b.setTrackTypeDisabled(C.TRACK_TYPE_TEXT, true)
-            val next = b.build()
-            if (next != p.trackSelectionParameters) p.trackSelectionParameters = next
-            textTracks.value = emptyList()
-            return
+        val inside = texts(p, own = false)
+        applyText(p, inside)
+        textTracks.value = inside.map { (g, i) -> g.getTrackFormat(i).let { TextTrack(it.label, it.language) } }
+        textSelected.value = wantedText?.takeIf { it < inside.size } ?: if (appSubs) -1 else inside.indexOfFirst { (g, i) -> g.isTrackSelected(i) }
+    }
+
+    /** Le choix de l'utilisateur d'abord, puis le sous-titre de l'appli ; sans l'un ni l'autre, le lecteur suit la langue du téléphone. */
+    private fun applyText(p: ExoPlayer, inside: List<Pair<androidx.media3.common.Tracks.Group, Int>>) {
+        val want = wantedText
+        val track = when {
+            want != null -> inside.getOrNull(want)
+            appSubtitle -> texts(p, own = true).firstOrNull()
+            else -> null
         }
-        val groups = p.currentTracks.groups.filter { it.type == C.TRACK_TYPE_TEXT }
-        val list = mutableListOf<TextTrack>()
-        var sel = -1
-        groups.forEach { g ->
-            for (i in 0 until g.length) {
-                val f = g.getTrackFormat(i)
-                if (g.isTrackSelected(i)) sel = list.size
-                list += TextTrack(f.label, f.language)
-            }
-        }
-        textTracks.value = list
-        textSelected.value = sel
+        if (track == null && want == null && !appSubs) return
+        val b = p.trackSelectionParameters.buildUpon().setTrackTypeDisabled(C.TRACK_TYPE_TEXT, track == null)
+        if (track != null) b.setOverrideForType(androidx.media3.common.TrackSelectionOverride(track.first.mediaTrackGroup, track.second))
+        val next = b.build()
+        if (next != p.trackSelectionParameters) p.trackSelectionParameters = next
     }
 
     /** Choisit la piste de sous-titres intégrée [index] sur le téléphone, ou aucune (-1). */
     fun selectText(index: Int) = main.post {
+        wantedText = index
         val p = player ?: return@post
-        val b = p.trackSelectionParameters.buildUpon()
-        if (index < 0) b.setTrackTypeDisabled(C.TRACK_TYPE_TEXT, true)
-        else {
-            var n = 0
-            loop@ for (g in p.currentTracks.groups.filter { it.type == C.TRACK_TYPE_TEXT }) for (i in 0 until g.length) {
-                if (n++ == index) {
-                    b.setTrackTypeDisabled(C.TRACK_TYPE_TEXT, false)
-                        .setOverrideForType(androidx.media3.common.TrackSelectionOverride(g.mediaTrackGroup, i))
-                    break@loop
-                }
-            }
-        }
-        p.trackSelectionParameters = b.build()
+        applyText(p, texts(p, own = false))
         textSelected.value = index
     }
 
