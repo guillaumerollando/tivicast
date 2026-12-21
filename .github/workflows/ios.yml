@@ -129,7 +129,7 @@ jobs:
             echo "::error::la fausse télé « $N » ne répond pas"; tail -5 /tmp/faketv.log; exit 1
           }
           tele en
-          FAKE_STORE=1 FAKE_NAME="Home NAS" python3 -I $T/fakenas.py /tmp/clip.mp4 > /tmp/fakenas.log 2>&1 &
+          FAKE_STORE=affiches FAKE_NAME="Home NAS" python3 -I $T/fakenas.py /tmp/clip.mp4 > /tmp/fakenas.log 2>&1 &
           sleep 3
           APP=com.rollandostudio.universaltvcast
           shot() { # langue, nom, attente, arguments…
