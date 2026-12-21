@@ -5,11 +5,29 @@ import com.rollandostudio.universaltvcast.lan.LanDevice
 import com.rollandostudio.universaltvcast.lan.LanEntry
 import com.rollandostudio.universaltvcast.lan.MediaServers
 import com.rollandostudio.universaltvcast.lan.Smb
+import jcifs.smb.SmbAuthException
+import jcifs.smb.SmbException
+import jcifs.util.transport.RequestTimeoutException
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
 
 class LanTest {
+    /** Seul un vrai refus du nom ou du mot de passe est annoncé comme tel. */
+    @Test fun causeDUnEchecSmb() {
+        // Constructeur réservé à la bibliothèque : elle seule crée ces refus, avec le code donné par l'ordinateur.
+        fun refus(code: Long) = SmbAuthException::class.java.getDeclaredConstructor(Int::class.java)
+            .apply { isAccessible = true }.newInstance(code.toInt())
+        fun login(c: Throwable) = Smb.NeedLogin().apply { initCause(c) }
+        assertEquals(Smb.Failure.REFUSED, Smb.failure(login(refus(0xC000006D))))
+        val locked = login(refus(0xC0000234))
+        assertEquals(Smb.Failure.OTHER, Smb.failure(locked))
+        assertEquals(true, Smb.detail(locked).endsWith("0xC0000234"))
+        assertEquals(Smb.Failure.OTHER, Smb.failure(login(SmbException("Signature validation failed"))))
+        assertEquals("Signature validation failed", Smb.detail(login(SmbException("Signature validation failed"))))
+        assertEquals(Smb.Failure.UNREACHABLE, Smb.failure(SmbException("x", RequestTimeoutException("muet"))))
+    }
+
     @Test fun ordreNaturel() {
         val names = listOf("Épisode 10", "Épisode 2", "Épisode 1").sortedWith { a, b -> Lan.natural(a, b) }
         assertEquals(listOf("Épisode 1", "Épisode 2", "Épisode 10"), names)

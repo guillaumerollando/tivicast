@@ -296,6 +296,7 @@
     <string name="net_remember">Запомнить на этом телефоне</string>
     <string name="net_login">Войти</string>
     <string name="net_login_failed">Имя или пароль не приняты.</string>
+    <string name="net_login_error">Компьютер ответил, но подключиться не удалось: %1$s</string>
     <string name="net_empty_folder">Здесь нет видео, музыки и фото.</string>
     <string name="net_error">Не удаётся открыть папку. Устройство ещё включено?</string>
     <string name="net_help_title">Смотри видео с компьютера здесь</string>

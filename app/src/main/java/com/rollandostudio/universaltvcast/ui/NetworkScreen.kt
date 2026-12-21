@@ -149,7 +149,7 @@ fun NetworkScreen(onClose: () -> Unit, start: LanStore.Folder? = null) {
                 if (place.ref == null) savedKeys = LanStore.all().map { s -> s.key }.toSet()
             }.onFailure { e ->
                 if (e is Smb.NeedLogin) { loginFor = d; if (path.lastOrNull() == place) path.removeAt(path.lastIndex) }
-                else error = errFolder
+                else error = if (d.kind == LanDevice.Kind.SHARE) smbErrorText(ctx, d, e) else errFolder
             }
         }
     }

@@ -296,6 +296,7 @@
     <string name="net_remember">Zapamiętaj na tym telefonie</string>
     <string name="net_login">Zaloguj</string>
     <string name="net_login_failed">Nazwa lub hasło odrzucone.</string>
+    <string name="net_login_error">Komputer odpowiedział, ale połączenie się nie powiodło: %1$s</string>
     <string name="net_empty_folder">Brak tu wideo, muzyki i zdjęć.</string>
     <string name="net_error">Nie można otworzyć tego folderu. Czy urządzenie jest nadal włączone?</string>
     <string name="net_help_title">Oglądaj tu filmy z komputera</string>

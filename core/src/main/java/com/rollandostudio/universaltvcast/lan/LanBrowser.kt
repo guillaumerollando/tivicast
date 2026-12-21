@@ -23,8 +23,8 @@ object LanBrowser {
     suspend fun list(device: LanDevice, ref: String?): List<LanEntry> = withContext(Dispatchers.IO) {
         val out = when {
             device.kind == LanDevice.Kind.MEDIA_SERVER -> keepPosters(MediaServers.browse(MediaServers.resolve(device), ref ?: "0"))
-            ref == null -> Smb.shares(device)
-            else -> Smb.list(device, ref)
+            ref == null -> Smb.answering { Smb.shares(device) }
+            else -> Smb.answering { Smb.list(device, ref) }
         }
         if (ref == null && LanStore.find(device.kind, device.host, device.port) == null)
             LanStore.save(LanStore.Saved(device.kind, device.name, device.host, device.port, location = device.location, share = device.share))

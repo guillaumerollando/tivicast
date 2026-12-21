@@ -296,6 +296,7 @@
     <string name="net_remember">تذكّر على هذا الهاتف</string>
     <string name="net_login">تسجيل الدخول</string>
     <string name="net_login_failed">تم رفض الاسم أو كلمة المرور.</string>
+    <string name="net_login_error">استجاب الكمبيوتر، لكن فشل الاتصال: %1$s</string>
     <string name="net_empty_folder">لا توجد فيديوهات أو موسيقى أو صور هنا.</string>
     <string name="net_error">تعذّر فتح هذا المجلد. هل الجهاز ما زال قيد التشغيل؟</string>
     <string name="net_help_title">شاهد فيديوهات كمبيوترك هنا</string>

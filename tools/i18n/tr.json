@@ -353,6 +353,7 @@
   "net_remember": "Bu telefonda hatırla",
   "net_login": "Oturum aç",
   "net_login_failed": "Ad veya parola reddedildi.",
+  "net_login_error": "Bilgisayar yanıt verdi, ancak bağlantı kurulamadı: %1$s",
   "net_empty_folder": "Burada video, müzik veya fotoğraf yok.",
   "net_error": "Bu klasör açılamıyor. Cihaz hâlâ açık mı?",
   "net_help_title": "Bilgisayarındaki videoları burada izle",

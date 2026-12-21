@@ -296,6 +296,7 @@
     <string name="net_remember">在這支手機上記住</string>
     <string name="net_login">登入</string>
     <string name="net_login_failed">名稱或密碼被拒絕。</string>
+    <string name="net_login_error">電腦有回應，但連線失敗：%1$s</string>
     <string name="net_empty_folder">這裡沒有影片、音樂或照片。</string>
     <string name="net_error">無法開啟這個資料夾。裝置還開著嗎？</string>
     <string name="net_help_title">在這裡觀看電腦裡的影片</string>

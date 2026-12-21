@@ -254,6 +254,7 @@
     <string name="net_remember">Recordar en este móvil</string>
     <string name="net_login">Conectarse</string>
     <string name="net_login_failed">Nombre o contraseña rechazados.</string>
+    <string name="net_login_error">El ordenador ha respondido, pero la conexión ha fallado: %1$s</string>
     <string name="net_empty_folder">No hay vídeos, música ni fotos aquí.</string>
     <string name="net_error">No se puede abrir esta carpeta. ¿Sigue encendido el equipo?</string>
     <string name="net_help_title">Ver aquí los vídeos de tu ordenador</string>

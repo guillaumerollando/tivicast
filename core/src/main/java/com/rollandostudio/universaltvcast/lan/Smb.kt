@@ -11,11 +11,18 @@ import jcifs.context.BaseContext
 import jcifs.smb.NtlmPasswordAuthenticator
 import jcifs.smb.SmbAuthException
 import jcifs.smb.SmbFile
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.TimeoutCancellationException
+import kotlinx.coroutines.async
+import kotlinx.coroutines.withTimeout
 import java.net.DatagramPacket
 import java.net.DatagramSocket
 import java.net.InetAddress
 import java.util.Properties
 import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.TimeoutException
 
 /**
  * Dossiers partagés du réseau (SMB) : un ordinateur Windows ou Mac, un NAS, une box avec un disque.
@@ -24,6 +31,33 @@ import java.util.concurrent.ConcurrentHashMap
 object Smb {
     /** Le partage demande un identifiant (ou celui donné est refusé). */
     class NeedLogin : Exception()
+
+    /** Pourquoi une connexion a échoué, pour le dire tel quel au lieu d'accuser le mot de passe. */
+    enum class Failure { REFUSED, UNREACHABLE, OTHER }
+
+    /** La cause d'un échec. Un compte bloqué, désactivé ou sans droit n'est pas un mauvais mot de passe : [Failure.OTHER]. */
+    fun failure(e: Throwable): Failure {
+        if (unreachable(e)) return Failure.UNREACHABLE
+        val auth = causes(e).filterIsInstance<SmbAuthException>().firstOrNull()
+        return when {
+            auth != null -> if (auth.ntStatus in BAD_LOGIN) Failure.REFUSED else Failure.OTHER
+            e is NeedLogin && e.cause == null -> Failure.REFUSED
+            else -> Failure.OTHER
+        }
+    }
+
+    /** Le détail donné par l'ordinateur, avec son code (« Access is denied. 0xC0000022 »), à recopier dans un signalement. */
+    fun detail(e: Throwable): String {
+        val smb = causes(e).filterIsInstance<jcifs.smb.SmbException>().firstOrNull()
+        val text = (smb ?: e).let { it.message ?: it.javaClass.simpleName }.lineSequence().first().take(120)
+        // 0xC0000001 : « échec » sans précision, mis par la bibliothèque pour ses propres erreurs.
+        return if (smb != null && smb.ntStatus < 0 && smb.ntStatus != 0xC0000001.toInt()) "$text 0x%08X".format(smb.ntStatus) else text
+    }
+
+    private fun causes(e: Throwable) = generateSequence(e) { it.cause }.take(10)
+
+    /** Nom inconnu, mauvais mot de passe, échec de connexion. */
+    private val BAD_LOGIN = setOf(0xC0000064.toInt(), 0xC000006A.toInt(), 0xC000006D.toInt())
 
     private const val TAG = "TvCastLan"
 
@@ -39,6 +73,9 @@ object Smb {
             setProperty("jcifs.smb.client.responseTimeout", "20000")
             setProperty("jcifs.smb.client.soTimeout", "60000")
             setProperty("jcifs.smb.client.dfs.disabled", "true")
+            // Sans mot de passe (invité), il n'y a pas de clé pour signer : par défaut jcifs-ng refuse alors de demander
+            // la liste des partages (« IPC signing is enforced »). On signe toujours quand l'ordinateur l'exige.
+            setProperty("jcifs.smb.client.ipcSigningEnforced", "false")
         })
     }
 
@@ -55,6 +92,24 @@ object Smb {
             }
         }
     }
+
+    /**
+     * Une réponse en [ANSWER_MS] au plus. Chaque demande a déjà son délai, mais ils s'additionnent (plusieurs demandes,
+     * nouvel essai) : un ordinateur qui se tait faisait tourner l'écran 40 s et plus. L'attente d'un disque de NAS qui
+     * se réveille (10 à 15 s) reste permise.
+     */
+    suspend fun <T> answering(work: () -> T): T {
+        val job = CoroutineScope(SupervisorJob() + Dispatchers.IO).async { work() }
+        try {
+            return withTimeout(ANSWER_MS) { job.await() }
+        } catch (e: TimeoutCancellationException) {
+            throw TimeoutException("pas de réponse en ${ANSWER_MS / 1000} s")
+        } finally {
+            job.cancel()
+        }
+    }
+
+    private const val ANSWER_MS = 25_000L
 
     /** Ferme les connexions ouvertes (appli quittée, appareil oublié) : rien ne reste en mémoire. */
     fun closeAll() {
@@ -88,8 +143,7 @@ object Smb {
         } catch (e: SmbAuthException) {
             throw NeedLogin().apply { initCause(e) }
         } catch (e: jcifs.smb.SmbException) {
-            if (!unreachable(e)) throw NeedLogin().apply { initCause(e) }
-            throw e
+            throw if (unreachable(e)) e else NeedLogin().apply { initCause(e) }
         }
         if (remember) LanStore.save(LanStore.Saved(LanDevice.Kind.SHARE, d.name, d.host, d.port, user?.ifEmpty { null }, domain,
             share = d.share),
@@ -101,16 +155,19 @@ object Smb {
     fun shares(d: LanDevice): List<LanEntry> = try {
         listShares(contextFor(d.host, d.port), d)
     } catch (e: SmbAuthException) {
-        throw NeedLogin()
+        throw NeedLogin().apply { initCause(e) }
     } catch (e: jcifs.smb.SmbException) {
         // Accès invité refusé sans réponse claire (certains serveurs coupent la connexion) : on demande l'identifiant.
-        if (LanStore.find(LanDevice.Kind.SHARE, d.host, d.port)?.user == null && !unreachable(e)) throw NeedLogin()
+        if (LanStore.find(LanDevice.Kind.SHARE, d.host, d.port)?.user == null && !unreachable(e))
+            throw NeedLogin().apply { initCause(e) }
         throw e
     }
 
     /** L'appareil ne répond pas du tout (éteint, mauvaise adresse), par opposition à un accès refusé. */
-    private fun unreachable(e: Throwable): Boolean = generateSequence(e) { it.cause }.any {
-        it is java.net.ConnectException || it is java.net.SocketTimeoutException || it is java.net.UnknownHostException ||
+    private fun unreachable(e: Throwable): Boolean = causes(e).any {
+        // Muet en cours de route (il accepte la connexion puis ne répond plus) : pas une histoire de mot de passe.
+        it is jcifs.util.transport.RequestTimeoutException || it is jcifs.util.transport.ConnectionTimeoutException ||
+            it is TimeoutException || it is java.net.ConnectException || it is java.net.SocketTimeoutException || it is java.net.UnknownHostException ||
             it is java.net.NoRouteToHostException
     }
 

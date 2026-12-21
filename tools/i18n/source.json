@@ -1351,6 +1351,10 @@
    "en": "Name or password refused.",
    "fr": "Nom ou mot de passe refusé."
   },
+  "net_login_error": {
+   "en": "The computer answered, but the connection failed: %1$s",
+   "fr": "L’ordinateur a répondu, mais la connexion a échoué : %1$s"
+  },
   "net_empty_folder": {
    "en": "No video, music or photo here.",
    "fr": "Pas de vidéo, musique ou photo ici."

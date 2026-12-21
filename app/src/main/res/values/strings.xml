@@ -254,6 +254,7 @@
     <string name="net_remember">Remember on this phone</string>
     <string name="net_login">Sign in</string>
     <string name="net_login_failed">Name or password refused.</string>
+    <string name="net_login_error">The computer answered, but the connection failed: %1$s</string>
     <string name="net_empty_folder">No video, music or photo here.</string>
     <string name="net_error">Can’t open this folder. Is the device still on?</string>
     <string name="net_help_title">Watch your computer’s videos here</string>

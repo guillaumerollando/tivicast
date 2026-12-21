@@ -353,6 +353,7 @@
   "net_remember": "Zapamiętaj na tym telefonie",
   "net_login": "Zaloguj",
   "net_login_failed": "Nazwa lub hasło odrzucone.",
+  "net_login_error": "Komputer odpowiedział, ale połączenie się nie powiodło: %1$s",
   "net_empty_folder": "Brak tu wideo, muzyki i zdjęć.",
   "net_error": "Nie można otworzyć tego folderu. Czy urządzenie jest nadal włączone?",
   "net_help_title": "Oglądaj tu filmy z komputera",

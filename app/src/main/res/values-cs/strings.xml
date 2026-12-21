@@ -296,6 +296,7 @@
     <string name="net_remember">Zapamatovat na tomto telefonu</string>
     <string name="net_login">Přihlásit se</string>
     <string name="net_login_failed">Jméno nebo heslo bylo odmítnuto.</string>
+    <string name="net_login_error">Počítač odpověděl, ale připojení se nezdařilo: %1$s</string>
     <string name="net_empty_folder">Nejsou tu žádná videa, hudba ani fotky.</string>
     <string name="net_error">Tuto složku nelze otevřít. Je zařízení pořád zapnuté?</string>
     <string name="net_help_title">Sleduj videa z počítače tady</string>

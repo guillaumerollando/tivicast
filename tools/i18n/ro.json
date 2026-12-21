@@ -353,6 +353,7 @@
   "net_remember": "Reține pe acest telefon",
   "net_login": "Conectează-te",
   "net_login_failed": "Nume sau parolă refuzate.",
+  "net_login_error": "Computerul a răspuns, dar conexiunea a eșuat: %1$s",
   "net_empty_folder": "Niciun videoclip, nicio melodie sau poză aici.",
   "net_error": "Nu se poate deschide acest folder. Mai e dispozitivul pornit?",
   "net_help_title": "Vezi aici videoclipurile de pe computer",

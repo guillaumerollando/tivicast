@@ -254,6 +254,7 @@
     <string name="net_remember">Auf diesem Handy merken</string>
     <string name="net_login">Anmelden</string>
     <string name="net_login_failed">Name oder Passwort abgelehnt.</string>
+    <string name="net_login_error">Der Computer hat geantwortet, aber die Verbindung ist fehlgeschlagen: %1$s</string>
     <string name="net_empty_folder">Hier gibt es keine Videos, Musik oder Fotos.</string>
     <string name="net_error">Dieser Ordner lässt sich nicht öffnen. Ist das Gerät noch an?</string>
     <string name="net_help_title">Videos deines Computers hier ansehen</string>

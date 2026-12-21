@@ -296,6 +296,7 @@
     <string name="net_remember">Nhớ trên điện thoại này</string>
     <string name="net_login">Đăng nhập</string>
     <string name="net_login_failed">Tên hoặc mật khẩu bị từ chối.</string>
+    <string name="net_login_error">Máy tính đã phản hồi nhưng kết nối thất bại: %1$s</string>
     <string name="net_empty_folder">Ở đây không có video, nhạc hay ảnh.</string>
     <string name="net_error">Không mở được thư mục này. Thiết bị vẫn còn bật chứ?</string>
     <string name="net_help_title">Xem video trên máy tính của bạn tại đây</string>

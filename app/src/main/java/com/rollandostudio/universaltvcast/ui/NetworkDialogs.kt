@@ -27,6 +27,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
@@ -45,6 +46,13 @@ import kotlinx.coroutines.withContext
 
 // Les fenêtres de l'écran Réseau : se connecter à un dossier partagé, ajouter un ordinateur par son adresse.
 
+/** La vraie cause d'un échec : mot de passe refusé, ordinateur muet, ou l'erreur qu'il a donnée. */
+internal fun smbErrorText(ctx: android.content.Context, d: LanDevice, e: Throwable): String = when (Smb.failure(e)) {
+    Smb.Failure.REFUSED -> ctx.getString(R.string.net_login_failed)
+    Smb.Failure.UNREACHABLE -> ctx.getString(R.string.net_unreachable, d.name)
+    Smb.Failure.OTHER -> ctx.getString(R.string.net_login_error, Smb.detail(e))
+}
+
 @Composable
 internal fun LoginDialog(d: LanDevice, onDismiss: () -> Unit, onDone: () -> Unit) {
     val scope = rememberCoroutineScope()
@@ -54,16 +62,20 @@ internal fun LoginDialog(d: LanDevice, onDismiss: () -> Unit, onDone: () -> Unit
     var show by remember { mutableStateOf(false) }
     var remember by remember { mutableStateOf(true) }
     var busy by remember { mutableStateOf(false) }
-    var failed by remember { mutableStateOf(false) }
+    var failed by remember { mutableStateOf<String?>(null) }
+    val ctx = LocalContext.current
     fun submit() {
-        busy = true; failed = false
+        busy = true; failed = null
         scope.launch {
             // « PC\nom » ou « nom@domaine » : le domaine est séparé de l'identifiant.
             val (domain, name) = if ('\\' in user) user.substringBefore('\\') to user.substringAfter('\\') else null to user.trim()
-            val ok = withContext(Dispatchers.IO) { runCatching { Smb.login(d, name, password, domain, remember) }
-                .onFailure { android.util.Log.i("TvCastLan", "connexion refusée : $it", it.cause ?: it) }.isSuccess }
+            runCatching { Smb.answering { Smb.login(d, name, password, domain, remember) } }
+                .onSuccess { onDone() }
+                .onFailure {
+                    android.util.Log.i("TvCastLan", "connexion échouée : $it", it.cause ?: it)
+                    failed = smbErrorText(ctx, d, it)
+                }
             busy = false
-            if (ok) onDone() else failed = true
         }
     }
     AlertDialog(
@@ -88,7 +100,7 @@ internal fun LoginDialog(d: LanDevice, onDismiss: () -> Unit, onDone: () -> Unit
                     Checkbox(remember, { remember = it })
                     Text(stringResource(R.string.net_remember), style = MaterialTheme.typography.bodyMedium)
                 }
-                if (failed) Text(stringResource(R.string.net_login_failed), color = MaterialTheme.colorScheme.error)
+                failed?.let { Text(it, color = MaterialTheme.colorScheme.error) }
             }
         },
         confirmButton = {

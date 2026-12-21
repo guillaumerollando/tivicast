@@ -353,6 +353,7 @@
   "net_remember": "이 휴대폰에 기억하기",
   "net_login": "로그인",
   "net_login_failed": "이름 또는 비밀번호가 거부되었어요.",
+  "net_login_error": "컴퓨터가 응답했지만 연결하지 못했어요: %1$s",
   "net_empty_folder": "여기에는 동영상, 음악, 사진이 없어요.",
   "net_error": "이 폴더를 열 수 없어요. 기기가 아직 켜져 있나요?",
   "net_help_title": "컴퓨터의 동영상을 여기서 보기",

@@ -296,6 +296,7 @@
     <string name="net_remember">Kom ihåg på den här telefonen</string>
     <string name="net_login">Logga in</string>
     <string name="net_login_failed">Namnet eller lösenordet godkändes inte.</string>
+    <string name="net_login_error">Datorn svarade, men anslutningen misslyckades: %1$s</string>
     <string name="net_empty_folder">Inga videor, ingen musik och inga foton här.</string>
     <string name="net_error">Kan inte öppna mappen. Är enheten fortfarande på?</string>
     <string name="net_help_title">Titta på datorns videor här</string>
