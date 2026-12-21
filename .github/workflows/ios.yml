@@ -177,7 +177,9 @@ jobs:
             tele $L
             : > /tmp/faketv.log
             shot $L 1-telecommande 20 -demoScreen remote
-            grep -q "SOAP Play" /tmp/faketv.log || { echo "::error::$L : la vidéo n'est pas partie sur la télé"; exit 1; }
+            # Le film vient d'internet : un raté de réseau a droit à un second essai.
+            grep -q "lecture à" /tmp/faketv.log || { tele $L; shot $L 1-telecommande 20 -demoScreen remote; }
+            grep -q "lecture à" /tmp/faketv.log || { echo "::error::$L : la vidéo n'est pas partie sur la télé"; exit 1; }
             # La première capture ratée arrête tout : inutile de refaire les six autres.
           done
           tail -20 /tmp/fakenas.log

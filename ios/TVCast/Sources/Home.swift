@@ -6,11 +6,15 @@ import TVCastKit
 struct HomeScreen: View {
     @EnvironmentObject var library: Library
     @ObservedObject private var history = History.shared
+    // Surveillés : le premier dossier, la première liste ajoutés font passer l'accueil à « habitué » tout de suite.
+    @ObservedObject private var iptv = IptvStore.shared
+    @ObservedObject private var lan = LanStore.shared
+    @ObservedObject private var videotheque = Videotheque.shared
 
     var body: some View {
         let regular = !history.resumable.isEmpty || !library.bookmarks.isEmpty || library.anySource
-            || !IptvStore.shared.recents.isEmpty || !IptvStore.shared.favs.isEmpty
-            || !LanStore.shared.folders.isEmpty || !Videotheque.shared.roots.isEmpty
+            || !iptv.recents.isEmpty || !iptv.favs.isEmpty
+            || !lan.folders.isEmpty || !videotheque.roots.isEmpty
         ScrollView {
             if regular { RegularHome() } else { NewcomerHome() }
         }
