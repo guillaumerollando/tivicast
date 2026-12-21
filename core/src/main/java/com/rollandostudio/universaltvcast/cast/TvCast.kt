@@ -134,12 +134,32 @@ object TvCast {
                 else if (seen || System.currentTimeMillis() - remoteSince > 15_000) break else continue
                 val hold = System.currentTimeMillis() < holdPositionUntil
                 _state.update { it.copy(phase = if (st.playing) Phase.PLAYING else Phase.PAUSED, live = st.live,
-                    position = if (hold) it.position else st.position, duration = st.duration.takeIf { d -> d > 0 } ?: it.duration) }
+                    position = if (hold) it.position else st.position, duration = st.duration.takeIf { d -> d > 0 } ?: it.duration,
+                    volume = if (st.volume >= 0 && !volumeSending) st.volume else it.volume) }
             }
             if (remoteOn === r) { remoteOn = null; _state.update { it.copy(phase = Phase.STOPPED, remote = null) } }
         }
     }
     @Volatile private var remoteSince = 0L
+
+    /**
+     * Une vidéo lancée ailleurs sur une télé (par l'ordinateur relié) : l'écran de lecture et la mini-barre la montrent et
+     * la pilotent par [r], sans rien envoyer à la télé. Rien si ce téléphone lit déjà quelque chose lui-même : on ne coupe
+     * pas sa lecture, et on n'envoie pas « Arrêter » à une télé qui lit peut-être celle du PC.
+     */
+    fun showRemote(r: AppRemote, media: Media) = exec {
+        val s = _state.value
+        val mine = remoteOn
+        if (mine == r) {
+            if (s.media?.title != media.title) _state.update { it.copy(media = media, position = media.startSec, duration = 0.0) }
+            return@exec
+        }
+        if (mine != null || s.active || sending() || thisDevice) return@exec
+        _state.update { it.copy(media = media, onPhone = false, phase = Phase.SENDING, position = media.startSec, duration = 0.0,
+            notice = null, remote = r.name) }
+        remoteOn = r; remoteSince = System.currentTimeMillis()
+        followRemote(r)
+    }
 
     fun init(ctx: Context) {
         if (::app.isInitialized) return
@@ -638,6 +658,7 @@ object TvCast {
         val m = s.media ?: return
         // Lecture sur la télé reliée : elle s'arrête, le téléphone reprend au même endroit.
         remoteOn?.let { r ->
+            if (!r.canHandOff) return
             remoteOn = null; remoteJob?.cancel()
             scope.launch { r.control("stop") }
             playOnTv = false
@@ -1637,6 +1658,16 @@ object TvCast {
         _state.update { it.copy(volume = x) }
         wantedVolume = x
         if (volumeSending) return
+        remoteOn?.takeIf { it.hasVolume }?.let { remote ->
+            volumeSending = true
+            scope.launch {
+                try {
+                    var sent = -1
+                    while (wantedVolume != sent) { sent = wantedVolume; remote.control("volume", sent.toDouble()) }
+                } finally { volumeSending = false }
+            }
+            return
+        }
         val r = target() ?: return
         volumeSending = true
         scope.launch {

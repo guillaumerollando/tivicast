@@ -132,7 +132,7 @@ object Pc {
     }
 
     /** Une demande au PC ; s'il a changé d'adresse ou redémarré, un second essai par une connexion neuve. */
-    private suspend fun ask(id: String, method: String, path: String, body: JSONObject? = null, wait: Int = 15_000): JSONObject = withContext(Dispatchers.IO) {
+    internal suspend fun ask(id: String, method: String, path: String, body: JSONObject? = null, wait: Int = 15_000): JSONObject = withContext(Dispatchers.IO) {
         try {
             val fresh = !clients.containsKey(id)
             val c = client(id)
@@ -372,6 +372,7 @@ object Pc {
                             "sharing_paused" -> set(id, Status.PAUSED)
                             "sharing_resumed" -> { set(id, Status.ONLINE); refresh(id); feed?.cancel(); feed = launch { give(id) } }
                             "history_changed" -> history[id]?.trySend(Unit)
+                            "cast_changed" -> PcRemote.changed(id)
                             "device_removed" -> throw PcError(PcError.REMOVED)
                             "pc_stopping", "pc_sleeping" -> Unit // la liaison va se fermer : on verra bien s'il revient
                             "resync", "catalog_changed", "folder_added", "folder_removed", "folder_unavailable", "folder_available" -> refresh(id)
@@ -407,7 +408,8 @@ object Pc {
      */
     private suspend fun giveChannels(id: String) {
         if (!isOwn(id)) return
-        val seen = Library.recents.map { l -> l.filter { it.live }.map { it.copy(time = 0L, pos = 0.0, dur = 0.0, done = false) } }.distinctUntilChanged()
+        // L'heure ne change que quand on relance une chaîne ; la place dans la vidéo, elle, bouge sans cesse : ignorée.
+        val seen = Library.recents.map { l -> l.filter { it.live }.map { it.copy(pos = 0.0, dur = 0.0, done = false) } }.distinctUntilChanged()
         combine(Library.favChannels, seen, IptvStore.lists, IptvStore.hidden, Profiles.isKid) { favs, recents, _, hidden, kid -> if (kid) null else Triple(favs, recents, hidden) }
             .collectLatest { now ->
                 val (favs, recents, hidden) = now ?: return@collectLatest
@@ -416,9 +418,13 @@ object Pc {
                     val fav = favs.mapTo(HashSet()) { it.url }
                     val list = IptvStore.channelsWith(favs, recents, hidden).take(PcChannels.MAX)
                         .map { if (it.logo == null && (it.url in fav || it.group == null)) it.copy(logo = IptvStore.logoFor(it.name, it.url)) else it }
-                    val hash = PcChannels.hash(list, fav)
+                    // Une chaîne regardée qui est aussi dans une liste n'y figure qu'une fois : retrouvée par son adresse ou son nom.
+                    val byUrl = recents.asReversed().associateBy { it.url } // la plus récente l'emporte
+                    val byName = recents.asReversed().associateBy { IptvStore.channelKey(it.channelName) } - ""
+                    val watched = list.mapNotNull { c -> (byUrl[c.url] ?: byName[IptvStore.channelKey(c.name)])?.let { c.url to it.time } }.toMap()
+                    val hash = PcChannels.hash(list, fav, watched)
                     if (ask(id, "GET", "/v1/channels").optString("hash") == hash) return@collectLatest
-                    ask(id, "PUT", "/v1/channels", PcChannels.json(list, fav, hash), wait = 60_000)
+                    ask(id, "PUT", "/v1/channels", PcChannels.json(list, fav, hash, watched), wait = 60_000)
                     Log.i(TAG, "chaînes données au PC : ${list.size}")
                 } catch (e: PcError) {
                     Log.i(TAG, "chaînes non données : ${e.code}") // « introuvable » : programme du PC d'avant les chaînes
@@ -430,6 +436,7 @@ object Pc {
         launch { giveChannels(id) }
         launch { giveLibrary(id) }
         launch { shareHistory(id) }
+        launch { PcRemote.watch(id) } // ce que le PC passe sur une télé
         Unit
     }
 
