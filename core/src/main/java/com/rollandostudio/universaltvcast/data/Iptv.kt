@@ -167,6 +167,7 @@ object Iptv {
         val file = parts.lastOrNull()?.substringBeforeLast('.').orEmpty()
         val owner = when {
             host == "raw.githubusercontent.com" || host == "github.com" -> parts.firstOrNull()
+            parts.firstOrNull() == "tivicast-chaines" -> "Tivicast"
             host.endsWith(".github.io") -> host.removeSuffix(".github.io")
             else -> host.split('.').let { if (it.size >= 2) it[it.size - 2] else host }
         }.orEmpty()

@@ -9,6 +9,9 @@ object PageTitle {
     private val PREFIX = Regex(
         "(?i)^(regarder( maintenant)?|voir( maintenant)?|watch( now)?|stream(ing)?|ver|guarda|assistir|ansehen|kijk)\\s*[:\\-–]?\\s+"
     )
+    private val PLEX = Regex("(?i)^(?:regardez|watch|film|mira la película completa|mira|guarda il film|guarda|vê|kijk de volledige film|kijk|assista ao filme|assista)?\\s*(.+? \\(\\d{4}\\)).*plex.*$")
+    /** Titre passe-partout, que Plex met pendant la lecture (« Live TV, Movies, and TV Shows ») : garder celui du film. */
+    fun generic(title: String, host: String): Boolean = host.endsWith("plex.tv") && !PLEX.containsMatchIn(title.trim())
     private val SUFFIX = Regex("(?i)\\s+(en streaming|streaming( vf| vostfr)?( gratuit)?|online free|online|free online|gratuit|en ligne|hd)$")
 
     private val EPISODE = Regex("(?iu)\\s*[–—:|·-]?\\s*(?<!\\p{L})(épisode|episode|episodio|folge|ep\\.?|e)\\s*\\d+.*$|\\s*S\\d{1,2}E\\d{1,3}.*$")
@@ -29,7 +32,7 @@ object PageTitle {
         n.takeIf { it in 1..of && of >= 2 }
     }
 
-    private val WATCH_TAIL = Regex("(?iu)\\s*[–—|:-]\\s*(regarder|voir|watch|ansehen|guarda|ver|kijk|free download|téléchargement)\\b.*$")
+    private val WATCH_TAIL = Regex("(?iu)\\s*[–—|:-]\\s*(regarder|voir|watch|ansehen|hier anschauen|guarda|ver|kijk|free download|téléchargement)\\b.*$")
 
     /** Titre à montrer pour une vidéo : nettoyé, sans « – Regarder la série » / « – Watch now » à la fin. */
     fun display(title: String, host: String): String =
@@ -49,6 +52,8 @@ object PageTitle {
 
     fun clean(title: String, host: String): String {
         if (title.isBlank()) return title
+        // Plex : « Regardez Rashōmon (1950), film complet, gratuitement sur Plex - Plex » → « Rashōmon (1950) ».
+        if (host.endsWith("plex.tv")) PLEX.find(title.trim())?.let { return it.groupValues[1].trim() }
         val site = host.removePrefix("www.").substringBefore('.').lowercase().filter { it.isLetterOrDigit() }
         // On garde les morceaux qui ne sont pas le nom du site.
         val parts = SEPARATORS.split(title.trim()).filter { p ->

@@ -418,6 +418,13 @@
     <string name="sources_sub">Katalog gratis dan legal untuk dijelajahi dan dicari, tanpa akun.</string>
     <string name="sources_peertube">Video bebas dari jaringan PeerTube: dokumenter, ceramah, kursus, kreator.</string>
     <string name="sources_archive">Film, film pendek, dan kartun domain publik dan Creative Commons.</string>
+    <string name="sources_services">Layanan gratis di negaramu</string>
+    <string name="sources_services_sub">Ketuk film: film terbuka di situs layanannya, di dalam aplikasi. Putar, lalu kirim ke TV.</string>
+    <string name="sources_service_free">Film dan serial gratis, tanpa iklan dan akun.</string>
+    <string name="sources_service_ads">Film dan serial gratis, tanpa akun. Dibiayai iklan, jadi iklan tidak diblokir di situsnya.</string>
+    <string name="sources_justwatch">Tempat menonton: data dari JustWatch, melalui TMDB.</string>
+    <string name="where_to_watch">Mau menonton di mana?</string>
+    <string name="no_longer_free">%1$s tidak lagi menyediakannya secara gratis.</string>
     <string name="sources_yours">Milik Anda</string>
     <string name="sources_iptv">Layanan saluran</string>
     <string name="sources_iptv_sub">Masuk dengan alamat dan data login layananmu.</string>

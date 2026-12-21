@@ -418,6 +418,13 @@
     <string name="sources_sub">แคตตาล็อกฟรีและถูกกฎหมายให้เลือกดูและค้นหา ไม่ต้องมีบัญชี</string>
     <string name="sources_peertube">วิดีโอเสรีจากเครือข่าย PeerTube: สารคดี บรรยาย คอร์ส ครีเอเตอร์</string>
     <string name="sources_archive">ภาพยนตร์ หนังสั้น และการ์ตูนสาธารณสมบัติและ Creative Commons</string>
+    <string name="sources_services">บริการฟรีในประเทศของคุณ</string>
+    <string name="sources_services_sub">แตะภาพยนตร์ แล้วเว็บไซต์ของบริการจะเปิดในแอป เริ่มเล่น แล้วส่งขึ้นทีวี</string>
+    <string name="sources_service_free">ภาพยนตร์และซีรีส์ฟรี ไม่มีโฆษณา ไม่ต้องมีบัญชี</string>
+    <string name="sources_service_ads">ภาพยนตร์และซีรีส์ฟรี ไม่ต้องมีบัญชี มีรายได้จากโฆษณา จึงไม่บล็อกโฆษณาบนเว็บไซต์นี้</string>
+    <string name="sources_justwatch">รับชมได้ที่ไหน: ข้อมูลจาก JustWatch ผ่าน TMDB</string>
+    <string name="where_to_watch">คุณอยากดูที่ไหน</string>
+    <string name="no_longer_free">%1$s ไม่มีเรื่องนี้ให้ดูฟรีแล้ว</string>
     <string name="sources_yours">ของคุณ</string>
     <string name="sources_iptv">บริการช่อง</string>
     <string name="sources_iptv_sub">ลงชื่อเข้าใช้ด้วยที่อยู่และข้อมูลเข้าสู่ระบบของบริการของคุณ</string>

@@ -418,6 +418,13 @@
     <string name="sources_sub">계정 없이 둘러보고 검색할 수 있는 무료 합법 카탈로그.</string>
     <string name="sources_peertube">PeerTube 네트워크의 자유 동영상: 다큐멘터리, 강연, 강의, 크리에이터.</string>
     <string name="sources_archive">퍼블릭 도메인 및 크리에이티브 커먼즈 영화, 단편, 만화.</string>
+    <string name="sources_services">우리나라의 무료 서비스</string>
+    <string name="sources_services_sub">영화를 누르면 앱 안에서 서비스 사이트가 열립니다. 재생한 다음 TV로 보내세요.</string>
+    <string name="sources_service_free">무료 영화와 시리즈, 광고와 계정 없음.</string>
+    <string name="sources_service_ads">무료 영화와 시리즈, 계정 불필요. 광고로 운영되므로 이 사이트에서는 광고를 차단하지 않습니다.</string>
+    <string name="sources_justwatch">시청 가능한 곳: TMDB를 통한 JustWatch 데이터.</string>
+    <string name="where_to_watch">어디에서 볼까요?</string>
+    <string name="no_longer_free">%1$s에서 더 이상 무료로 제공하지 않습니다.</string>
     <string name="sources_yours">내 소스</string>
     <string name="sources_iptv">채널 서비스</string>
     <string name="sources_iptv_sub">서비스 주소와 로그인 정보로 로그인하세요.</string>

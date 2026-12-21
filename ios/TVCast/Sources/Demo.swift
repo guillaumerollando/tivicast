@@ -35,7 +35,7 @@ enum Demo {
         if screen == "nas" {
             for _ in 0..<60 where Videotheque.shared.scanning { try? await Task.sleep(for: .seconds(1)) }
         }
-        for _ in 0..<5 {
+        for _ in 0..<20 {
             if await cast.addByIp("127.0.0.1") { break }
             try? await Task.sleep(for: .seconds(2))
         }

@@ -195,7 +195,10 @@ class VideoSniffer {
         if (ARCHIVED.containsMatchIn(url)) return
         // Morceaux d'un flux découpé (DASH, MSE : « init-1.3x1080p.vp9.webm », « chunk-0-00001… », « segment_12.mp4 ») :
         // pas une vidéo à part entière.
-        if (SEGMENT.containsMatchIn(url.substringBefore('?').substringAfterLast('/'))) return
+        val file = url.substringBefore('?').substringAfterLast('/')
+        if (SEGMENT.containsMatchIn(file)) return
+        // En-têtes de pistes (« video_init.mp4 ») et vidéo muette d'essai de la lecture automatique (Plex).
+        if (NOT_A_VIDEO.containsMatchIn(file)) return
         // La page elle-même (« …/wiki/File:Film.webm ») n'est pas la vidéo.
         if (url.substringBefore('#') == pageUrl.substringBefore('#')) return
         // Plusieurs fils peuvent trouver la même vidéo en même temps : une seule fois dans la liste, et pas plus de 15.
@@ -262,6 +265,7 @@ class VideoSniffer {
         return ua.path == ub.path && site(ua.host) == site(ub.host)
     }
 
+    private val NOT_A_VIDEO = Regex("(?i)_init\\.(mp4|m4a|webm)$|^auto-?play-(sample|test)\\.")
     private val FRAGMENT = Regex("(?i)-fragmented\\.mp4$")
     private val SEGMENT = Regex("(?i)^(init|chunk|segment|seg|frag|fragment)[-_.]?\\d*([-_.]\\d+)*[-_.]")
 

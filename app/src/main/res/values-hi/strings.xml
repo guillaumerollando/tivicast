@@ -418,6 +418,13 @@
     <string name="sources_sub">ब्राउज़ करने और खोजने के लिए मुफ़्त और कानूनी कैटलॉग, बिना अकाउंट।</string>
     <string name="sources_peertube">PeerTube नेटवर्क के मुक्त वीडियो: डॉक्यूमेंट्री, व्याख्यान, कोर्स, क्रिएटर।</string>
     <string name="sources_archive">सार्वजनिक डोमेन और Creative Commons की फ़िल्में, शॉर्ट फ़िल्में और कार्टून।</string>
+    <string name="sources_services">आपके देश की मुफ़्त सेवाएँ</string>
+    <string name="sources_services_sub">किसी फ़िल्म पर टैप करें: वह ऐप में ही सेवा की साइट पर खुलती है। उसे चलाएँ, फिर टीवी पर भेजें।</string>
+    <string name="sources_service_free">मुफ़्त फ़िल्में और सीरीज़, बिना विज्ञापन और अकाउंट के।</string>
+    <string name="sources_service_ads">मुफ़्त फ़िल्में और सीरीज़, बिना अकाउंट के। इनका ख़र्च विज्ञापन उठाते हैं, इसलिए इस साइट पर वे ब्लॉक नहीं होते।</string>
+    <string name="sources_justwatch">कहाँ देखें: TMDB के ज़रिए JustWatch का डेटा।</string>
+    <string name="where_to_watch">आप इसे कहाँ देखना चाहते हैं?</string>
+    <string name="no_longer_free">%1$s पर यह अब मुफ़्त नहीं है।</string>
     <string name="sources_yours">आपके</string>
     <string name="sources_iptv">चैनल सेवा</string>
     <string name="sources_iptv_sub">अपनी सेवा के पते और लॉगिन से साइन इन करें।</string>

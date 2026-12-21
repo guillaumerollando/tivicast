@@ -418,6 +418,13 @@
     <string name="sources_sub">Danh mục miễn phí, hợp pháp để duyệt và tìm, không cần tài khoản.</string>
     <string name="sources_peertube">Video tự do từ mạng PeerTube: phim tài liệu, bài nói, khóa học, nhà sáng tạo.</string>
     <string name="sources_archive">Phim, phim ngắn và hoạt hình thuộc phạm vi công cộng và Creative Commons.</string>
+    <string name="sources_services">Dịch vụ miễn phí ở nước bạn</string>
+    <string name="sources_services_sub">Chạm vào một phim: phim mở trên trang của dịch vụ, ngay trong ứng dụng. Phát phim rồi gửi lên TV.</string>
+    <string name="sources_service_free">Phim và loạt phim miễn phí, không quảng cáo, không cần tài khoản.</string>
+    <string name="sources_service_ads">Phim và loạt phim miễn phí, không cần tài khoản. Được quảng cáo tài trợ nên quảng cáo không bị chặn trên trang này.</string>
+    <string name="sources_justwatch">Nơi xem: dữ liệu của JustWatch, qua TMDB.</string>
+    <string name="where_to_watch">Bạn muốn xem ở đâu?</string>
+    <string name="no_longer_free">%1$s không còn chiếu miễn phí nội dung này.</string>
     <string name="sources_yours">Của bạn</string>
     <string name="sources_iptv">Dịch vụ kênh</string>
     <string name="sources_iptv_sub">Đăng nhập bằng địa chỉ và thông tin đăng nhập của dịch vụ của bạn.</string>

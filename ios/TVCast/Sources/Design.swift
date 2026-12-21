@@ -416,7 +416,8 @@ struct AmbientBackdrop: View {
                 // et élargissait tout l'écran, commandes comprises.
                 Color.clear.frame(height: 460)
                     .overlay { AsyncImage(url: u) { img in img.resizable().scaledToFill() } placeholder: { Color.clear } }
-                    .clipped().blur(radius: 56).opacity(0.55)
+                    // Recoupé après le flou : son débord faisait une bande plus claire sous le dégradé.
+                    .clipped().blur(radius: 56).clipped().opacity(0.55)
                     .allowsHitTesting(false)
             } else {
                 RadialGradient(colors: [Palette.secondaryContainer.opacity(0.85), .clear],

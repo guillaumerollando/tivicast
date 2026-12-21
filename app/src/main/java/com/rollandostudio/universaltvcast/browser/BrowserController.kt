@@ -65,7 +65,7 @@ class BrowserController(context: Context) {
         ) runCatching {
             ServiceWorkerControllerCompat.getInstance().setServiceWorkerClient(object : ServiceWorkerClientCompat() {
                 override fun shouldInterceptRequest(request: WebResourceRequest): WebResourceResponse? {
-                    if (Library.adBlock.value && adsAllowedHost == null && AdBlock.isAd(request.url, pageSite)) {
+                    if (blocking() && AdBlock.isAd(request.url, pageSite)) {
                         blockedCount++
                         return WebResourceResponse("text/plain", "utf-8", ByteArrayInputStream(ByteArray(0)))
                     }
@@ -234,6 +234,34 @@ class BrowserController(context: Context) {
     }
     /** Site pour lequel l'utilisateur a demandé de réessayer sans bloqueur de pubs. */
     private var adsAllowedHost: String? = null
+    /**
+     * Pubs bloquées sur cette page ? Pas chez un service gratuit payé par la pub que l'utilisateur a ajouté à ses
+     * sources (Plex refuse de lire un film tant qu'elle est bloquée). Les fenêtres surgissantes, elles, le restent.
+     */
+    private fun blocking(): Boolean = Library.adBlock.value && adsAllowedHost == null &&
+        com.rollandostudio.universaltvcast.data.FreeServices.needsAds(pageSite).not()
+
+    /**
+     * La page a besoin du bas de l'écran : elle ne défile pas (panneau « Continuer dans le navigateur » de Plex), ou un
+     * bouton y est fixé (bandeau de cookies). La barre d'onglets, qui passe sur la page, le cachait : l'écran laisse
+     * alors sa hauteur libre. [tabBarCss] : hauteur de cette barre, en pixels de page.
+     */
+    var needsBottom by mutableStateOf(false)
+        private set
+    var tabBarCss = 0f
+    private val bottomCheck = Runnable {
+        if (!started || problem != null) { needsBottom = false; return@Runnable }
+        // Mesuré comme si la page avait toute la hauteur, sinon la place laissée changerait la réponse.
+        val taken = if (needsBottom) tabBarCss else 0f
+        webView.evaluateJavascript(BOTTOM_CHECK.replace("TAKEN", taken.toString()).replace("BAR", tabBarCss.toString())) {
+            needsBottom = it == "true"
+        }
+    }
+    /** Refait la mesure un peu plus tard (les panneaux s'ouvrent en glissant). */
+    private fun checkBottom() {
+        mainHandler.removeCallbacks(bottomCheck)
+        for (d in listOf(700L, 2000L, 5000L)) mainHandler.postDelayed(bottomCheck, d)
+    }
     private var mainStatus = 0
     /**
      * File du fil principal de l'appli. Pas « handler » : dans le bloc de la vue web, ce nom désignerait
@@ -317,6 +345,20 @@ class BrowserController(context: Context) {
     }
     private var lastPage: String? = null
 
+    private companion object {
+        /** Vrai si la page est bloquée sans défilement, ou si un élément à toucher est fixé sous la barre d'onglets. */
+        const val BOTTOM_CHECK = "(function(){try{var h=innerHeight+TAKEN,e=document.scrollingElement||document.documentElement;" +
+            "if(e.scrollHeight<=h+4)return true;" +
+            "var f=function(x){var o=getComputedStyle(x).overflowY;return o=='hidden'||o=='clip'};" +
+            "if(f(document.documentElement)||f(document.body)&&getComputedStyle(document.documentElement).overflowY=='visible'||" +
+            "getComputedStyle(document.body).position=='fixed')return true;" +
+            "var y0=innerHeight-(TAKEN?0:BAR);for(var i=0;i<4;i++)for(var j=1;j<6;j++){" +
+            "var n=document.elementFromPoint(innerWidth*j/6,TAKEN?innerHeight-6-i*BAR/4:y0+6+i*BAR/4),b=false;" +
+            "while(n&&n!=document.body){if(/^(BUTTON|A|INPUT|IFRAME)$/.test(n.tagName)||n.getAttribute('role')=='button')b=true;" +
+            "if(b&&getComputedStyle(n).position=='fixed')return true;n=n.parentElement||(n.getRootNode()&&n.getRootNode().host)}}" +
+            "return false}catch(e){return false}})()"
+    }
+
     val webView: WebView = WebView(context).apply {
         layoutParams = ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
         with(settings) {
@@ -349,7 +391,7 @@ class BrowserController(context: Context) {
         }
         // Chaque toucher : le lien touché (s'il y en a un) sert à reconnaître une vraie ouverture de lien d'une pub.
         setOnTouchListener { _, e ->
-            if (e.actionMasked == android.view.MotionEvent.ACTION_UP) { tapAt = System.currentTimeMillis(); tapLink = linkUnderFinger() }
+            if (e.actionMasked == android.view.MotionEvent.ACTION_UP) { tapAt = System.currentTimeMillis(); tapLink = linkUnderFinger(); checkBottom() }
             false
         }
         setOnScrollChangeListener { v, _, y, _, oldY ->
@@ -370,7 +412,7 @@ class BrowserController(context: Context) {
         }
         webViewClient = object : WebViewClient() {
             override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse? {
-                if (Library.adBlock.value && adsAllowedHost == null && AdBlock.isAd(request.url, pageSite)) {
+                if (blocking() && AdBlock.isAd(request.url, pageSite)) {
                     blockedCount++
                     return WebResourceResponse("text/plain", "utf-8", ByteArrayInputStream(ByteArray(0)))
                 }
@@ -381,7 +423,7 @@ class BrowserController(context: Context) {
             override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
                 val scheme = request.url.scheme
                 if (scheme != "http" && scheme != "https") return true // intent://, market://… : on reste ici.
-                if (Library.adBlock.value && adsAllowedHost == null && AdBlock.blocked(request.url)) { blockedCount++; return true }
+                if (blocking() && AdBlock.blocked(request.url)) { blockedCount++; return true }
                 // La page part vers un autre site sans qu'on ait touché de lien (pas une redirection du serveur) :
                 // la pub qui remplace l'épisode quand on touche la vidéo.
                 if (request.isForMainFrame && !request.isRedirect && !jumpAllowed(request.url)) {
@@ -434,6 +476,7 @@ class BrowserController(context: Context) {
                 view.evaluateJavascript(VideoSniffer.SCRIPT, null)
                 refreshNav(view)
                 if (!u.startsWith("about:") && problem == null) scheduleBlankCheck(view, u)
+                checkBottom()
             }
 
             override fun doUpdateVisitedHistory(view: WebView, u: String, isReload: Boolean) {
@@ -454,7 +497,9 @@ class BrowserController(context: Context) {
             override fun onReceivedTitle(view: WebView, t: String?) {
                 this@BrowserController.title = t.orEmpty()
                 // Titre nettoyé (sans le nom du site ni « Regarder maintenant : ») pour la télé et la liste.
-                sniffer.pageTitle = PageTitle.clean(t.orEmpty(), Uri.parse(view.url ?: "").host ?: "")
+                val host = Uri.parse(view.url ?: "").host ?: ""
+                if (sniffer.pageTitle.isBlank() || sniffer.found.value.isEmpty() || !PageTitle.generic(t.orEmpty(), host))
+                    sniffer.pageTitle = PageTitle.clean(t.orEmpty(), host)
             }
             /**
              * Lien « nouvel onglet » (target=_blank) touché par l'utilisateur : la page s'ouvre ici, dans le même onglet
@@ -472,7 +517,7 @@ class BrowserController(context: Context) {
                     view.post { v.destroy() }
                     val u = Uri.parse(url)
                     if (u.scheme != "http" && u.scheme != "https") return
-                    if (Library.adBlock.value && adsAllowedHost == null && AdBlock.blocked(u)) { blockedCount++; return }
+                    if (blocking() && AdBlock.blocked(u)) { blockedCount++; return }
                     // Fenêtre ouverte en touchant autre chose qu'un lien vers ce site (la vidéo…) : pub « pop-under ».
                     if (!jumpAllowed(u)) { blockJump(url); return }
                     android.util.Log.i("TvCastWeb", "lien « nouvel onglet » ouvert ici : ${u.host}")
@@ -555,6 +600,7 @@ class BrowserController(context: Context) {
 
     /** Retour à la page d'accueil du navigateur (favoris, séries en cours). */
     fun goHome() {
+        needsBottom = false
         problem = null
         started = false
         url = ""

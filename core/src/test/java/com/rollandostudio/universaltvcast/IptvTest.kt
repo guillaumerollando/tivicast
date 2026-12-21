@@ -46,6 +46,7 @@ class IptvTest {
 
     @Test fun namesListsFromTheirAddress() {
         assertEquals("Free-TV", Iptv.nameFor("https://raw.githubusercontent.com/Free-TV/IPTV/master/playlist.m3u8", Locale.FRENCH))
+        assertEquals("Tivicast · France", Iptv.nameFor("https://guillaumerollando.github.io/tivicast-chaines/countries/fr.m3u", Locale.FRENCH))
         assertEquals("iptv-org · France", Iptv.nameFor("https://iptv-org.github.io/iptv/countries/fr.m3u", Locale.FRENCH))
         assertEquals("iptv-org · Français", Iptv.nameFor("https://iptv-org.github.io/iptv/languages/fra.m3u", Locale.FRENCH))
         assertEquals("iptv-org", Iptv.nameFor("https://iptv-org.github.io/iptv/index.m3u", Locale.FRENCH))

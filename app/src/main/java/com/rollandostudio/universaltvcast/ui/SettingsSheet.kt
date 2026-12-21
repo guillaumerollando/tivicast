@@ -173,7 +173,7 @@ internal fun SettingsSheet(onDismiss: () -> Unit) {
                         val uri = LocalUriHandler.current
                         Image(painterResource(R.drawable.tmdb_logo), "TMDB",
                             Modifier.height(12.dp).clickable { runCatching { uri.openUri("https://www.themoviedb.org") } })
-                        Text("Film and series data and images: TMDB. This product uses the TMDB API but is not endorsed or certified by TMDB.",
+                        Text("Film and series data and images: TMDB. This product uses the TMDB API but is not endorsed or certified by TMDB. Streaming availability: JustWatch.",
                             style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
