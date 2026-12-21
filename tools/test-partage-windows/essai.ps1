@@ -22,15 +22,15 @@ $pc = $env:COMPUTERNAME
 function Essai { java '-Dorg.slf4j.simpleLogger.defaultLogLevel=off' -cp $cp Essai @args }
 $anciens = 'jcifs.smb.client.ipcSigningEnforced=true'
 '--- Avec mot de passe'
-Essai "appli publiée : liste" $ip partage $mdp '*' $anciens
+Essai "appli publiée : liste" $ip partage $mdp + $anciens
 Essai "appli corrigée : liste" $ip partage $mdp -
 New-LocalUser chef -Password (ConvertTo-SecureString $mdp -AsPlainText -Force) | Out-Null
 Add-LocalGroupMember -SID S-1-5-32-544 -Member chef
 "Filtre des comptes administrateurs à distance (LocalAccountTokenFilterPolicy) : $((Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System').LocalAccountTokenFilterPolicy)"
-Essai "appli publiée : liste, compte administrateur" $ip chef $mdp '*' $anciens
+Essai "appli publiée : liste, compte administrateur" $ip chef $mdp + $anciens
 Essai "appli corrigée : liste, compte administrateur" $ip chef $mdp -
 Remove-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System' LocalAccountTokenFilterPolicy -ErrorAction SilentlyContinue
-Essai "idem, réglage d'origine de Windows : publiée" $ip chef $mdp '*' $anciens
+Essai "idem, réglage d'origine de Windows : publiée" $ip chef $mdp + $anciens
 Essai "idem, réglage d'origine de Windows : corrigée" $ip chef $mdp -
 Essai "appli corrigée : dossier" $ip partage $mdp VIDEOS
 Essai "appli corrigée : PC\partage" $ip "$pc\partage" $mdp -
@@ -56,7 +56,7 @@ Essai "compte sans mot de passe" $ip sansmdp '' -
 New-LocalUser coupe -Password (ConvertTo-SecureString $mdp -AsPlainText -Force) -Disabled | Out-Null
 Essai "compte désactivé" $ip coupe $mdp -
 New-Item -ItemType Directory C:\Prive -Force | Out-Null; 'x' | Set-Content C:\Prive\Secret.mkv
-icacls C:\Prive /inheritance:r /grant '*S-1-5-32-544:(OI)(CI)F'
+icacls C:\Prive /inheritance:d /remove:g '*S-1-5-11' '*S-1-5-32-545'
 icacls C:\Prive
 Get-LocalGroupMember Administrators | Out-String
 New-SmbShare -Name PRIVE -Path C:\Prive -FullAccess (New-Object Security.Principal.SecurityIdentifier 'S-1-1-0').Translate([Security.Principal.NTAccount]).Value | Out-Null
@@ -65,7 +65,7 @@ Essai "bon compte, dossier sans droit : dossier" $ip partage $mdp PRIVE
 New-SmbShare -Name AUTRE -Path C:\Films -FullAccess "$pc\$env:USERNAME" | Out-Null
 Essai "bon compte, partage réservé à un autre" $ip partage $mdp AUTRE
 '--- Invité, partage protégé par mot de passe'
-Essai "appli publiée : invité" $ip - - '*' $anciens
+Essai "appli publiée : invité" $ip - - + $anciens
 Essai "appli corrigée : invité" $ip - - -
 
 '--- « Partage protégé par mot de passe » désactivé'
@@ -74,14 +74,14 @@ Set-ItemProperty 'HKLM:\SYSTEM\CurrentControlSet\Control\Lsa' everyoneincludesan
 secedit /export /cfg s.inf /areas USER_RIGHTS | Out-Null
 (Get-Content s.inf) -replace '^SeDenyNetworkLogonRight.*', 'SeDenyNetworkLogonRight =' | Set-Content s.inf -Encoding Unicode
 secedit /configure /db s.sdb /cfg s.inf /areas USER_RIGHTS | Out-Null
-Essai "appli publiée : invité" $ip - - '*' $anciens
+Essai "appli publiée : invité" $ip - - + $anciens
 Essai "appli corrigée : invité" $ip - - -
 Essai "appli corrigée : invité, dossier" $ip - - VIDEOS
 Essai "appli corrigée : compte" $ip partage $mdp -
 Essai "appli corrigée : compte inconnu (devient invité)" $ip personne faux -
 '--- idem, signature non exigée'
 Set-SmbServerConfiguration -RequireSecuritySignature $false -Force
-Essai "appli publiée : invité" $ip - - '*' $anciens
+Essai "appli publiée : invité" $ip - - + $anciens
 Essai "appli corrigée : invité" $ip - - -
 Essai "appli corrigée : invité, dossier" $ip - - VIDEOS
 Essai "appli corrigée : compte" $ip partage $mdp -
