@@ -48,6 +48,14 @@ data class PcAddress(val hosts: List<String>, val port: Int, val print: String?)
 /** Le contenu du QR code affiché par le PC. */
 data class PcInvite(val id: String, val name: String, val address: PcAddress, val secret: String) {
     companion object {
+        private val ID = Regex("[A-Za-z0-9_-]{1,64}")
+        /** L'identifiant d'un PC sert de nom de fichier : rien d'autre que ces signes. */
+        fun validId(id: String): Boolean = ID.matches(id)
+
+        /** L'identifiant donné par le PC en réponse à la liaison : celui du PC choisi, sinon on n'enregistre rien. */
+        fun pairedId(answer: JSONObject, expected: String): String =
+            answer.optString("pc").takeIf { it == expected && validId(it) } ?: throw PcError("erreur_interne", "identifiant inattendu")
+
         /** « tivicast://pair?v=1&id=…&n=…&a=…&p=…&f=…&s=… » ; null si ce n'en est pas un, ou s'il est incomplet. */
         fun parse(link: String?): PcInvite? {
             if (link == null || !link.startsWith("tivicast://pair?")) return null
@@ -56,7 +64,7 @@ data class PcInvite(val id: String, val name: String, val address: PcAddress, va
             // Seulement des adresses de réseau local : un lien trouvé sur une page ne mène pas ailleurs.
             val hosts = q["a"].orEmpty().split(',').filter { PcAddresses.isLocal(it) }
             val port = q["p"]?.toIntOrNull()?.takeIf { it in 1..65535 } ?: return null
-            val id = q["id"]?.takeIf { Regex("[A-Za-z0-9_-]{1,64}").matches(it) } ?: return null
+            val id = q["id"]?.takeIf(::validId) ?: return null
             val secret = q["s"]?.ifEmpty { null } ?: return null
             if (hosts.isEmpty()) return null
             return PcInvite(id, q["n"]?.trim()?.take(60)?.ifEmpty { null } ?: "PC", PcAddress(hosts, port, print), secret)

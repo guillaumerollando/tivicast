@@ -16,6 +16,7 @@ import com.rollandostudio.universaltvcast.net.Http
 import com.rollandostudio.universaltvcast.net.NsdWatch
 import com.rollandostudio.universaltvcast.core.R
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
@@ -155,7 +156,7 @@ object Pc {
     suspend fun link(i: PcInvite): LanDevice = withContext(Dispatchers.IO) {
         val c = firstAnswer(i.address.hosts, i.address.port, i.address.print!!) { PcClient(it, i.address.port, i.address.print) }
         val r = c.call("POST", "/v1/pair", me().put("secret", i.secret))
-        keep(r, PcAddress((listOf(c.host) + i.address.hosts).distinct(), i.address.port, i.address.print))
+        keep(PcInvite.pairedId(r, i.id), r, PcAddress((listOf(c.host) + i.address.hosts).distinct(), i.address.port, i.address.print))
     }
 
     /** Relie avec le code tapé : chacun prouve à l'autre qu'il le connaît, sans l'envoyer. Lève [PcError]. */
@@ -170,7 +171,7 @@ object Pc {
         // Le PC doit prouver à son tour qu'il connaît le code : sinon, ce n'est pas lui, et on n'enregistre rien.
         if (!java.security.MessageDigest.isEqual(r.optString("proof").toByteArray(), PcCrypto.proof(key, "pc", nonce).toByteArray()))
             throw PcError("code_incorrect")
-        keep(r, PcAddress(listOf(pc.host), pc.port, PcCrypto.b64(print)))
+        keep(PcInvite.pairedId(r, pc.id), r, PcAddress(listOf(pc.host), pc.port, PcCrypto.b64(print)))
     }
 
     private fun me(): JSONObject {
@@ -181,9 +182,8 @@ object Pc {
         return JSONObject().put("name", name.take(60)).put("platform", "android").put("installId", install)
     }
 
-    private fun keep(r: JSONObject, at: PcAddress): LanDevice {
-        val id = r.getString("pc")
-        clients.remove(id)
+    private fun keep(id: String, r: JSONObject, at: PcAddress): LanDevice {
+        clients.remove(id); asked.remove(id)
         LanStore.save(LanStore.Saved(LanDevice.Kind.PC, r.optString("name").ifEmpty { "PC" }, id, -1, user = r.getString("device"),
             location = at.encode()), r.getString("key"))
         _status.update { it - id }
@@ -208,8 +208,8 @@ object Pc {
     fun forget(id: String) {
         val c = clients.remove(id)
         val s = saved(id)
-        followers.remove(id)?.cancel()
-        sockets.remove(id)?.close()
+        unfollow(id)
+        asked.remove(id)
         if (s != null) {
             val key = LanStore.password(s)
             val at = PcAddress.decode(s.location)
@@ -260,17 +260,26 @@ object Pc {
         } finally { m.unlock() }
     }
 
+    /** Quand ce PC a été interrogé par [list] pour la dernière fois (System.nanoTime), qu'il ait répondu ou non. */
+    private val asked = ConcurrentHashMap<String, Long>()
+    private const val ASK_AGAIN = 30_000_000_000L
+
     /**
      * Le contenu d'un dossier. Ce qu'on sait déjà vient tout de suite quand le PC est suivi en direct ; sinon on lui
      * demande, et s'il ne répond pas on montre ce qu'on savait. Lève [PcError] si on ne sait rien, ou plus relié.
+     * Une seule demande pour tous les dossiers parcourus à la suite : un PC éteint ne fait pas attendre à chacun.
      * [all] : même les vidéos d'un disque débranché (l'accueil les garde).
      */
     suspend fun list(d: LanDevice, ref: String, all: Boolean = false): List<LanEntry> {
-        if (known(d.host) == null || _status.value[d.host] != Status.ONLINE) try {
+        val justAsked = asked[d.host]?.let { System.nanoTime() - it < ASK_AGAIN } == true
+        if (known(d.host) == null || (_status.value[d.host] != Status.ONLINE && !justAsked)) try {
             // ([all] : c'est l'inventaire de l'accueil lui-même qui demande.)
-            if (sync(d.host) && !all) Videotheque.refresh(force = true, only = rootKey(d.host))
+            val changed = sync(d.host)
+            asked[d.host] = System.nanoTime()
+            if (changed && !all) Videotheque.refresh(force = true, only = rootKey(d.host))
         } catch (e: PcError) {
             if (e.needsLink || known(d.host) == null) throw e
+            asked[d.host] = System.nanoTime()
         }
         return known(d.host)!!.list(d, ref, all)
     }
@@ -280,7 +289,9 @@ object Pc {
     @Volatile private var live = false
     private val followers = ConcurrentHashMap<String, Job>()
     private val sockets = ConcurrentHashMap<String, PcSocket>()
-    private val retry = Channel<Unit>(Channel.CONFLATED)
+    /** Réveille l'attente de ce PC-là, et de lui seul. */
+    private val retries = ConcurrentHashMap<String, Channel<Unit>>()
+    private fun retry(id: String): Channel<Unit> = retries.getOrPut(id) { Channel(Channel.CONFLATED) }
 
     private val watch by lazy {
         NsdWatch(app, SERVICE) { s ->
@@ -293,8 +304,8 @@ object Pc {
         val before = _found.value.firstOrNull { it.id == pc.id }
         _found.update { f -> f.filter { it.id != pc.id } + pc }
         // Il vient de s'allumer, ou de changer d'adresse : on n'attend pas le prochain essai.
-        if (before != pc) clients.remove(pc.id)
-        if (_status.value[pc.id] == Status.OFFLINE) retry.trySend(Unit)
+        if (before != pc) { clients.remove(pc.id); asked.remove(pc.id) }
+        if (_status.value[pc.id] == Status.OFFLINE) retry(pc.id).trySend(Unit)
     }
 
     /** Un PC donné par son adresse (réseau qui bloque les annonces, essais) ; null si ce n'en est pas un. */
@@ -309,28 +320,46 @@ object Pc {
     fun live(on: Boolean) {
         live = on
         runCatching { watch.on(on) }
-        if (on) { _status.update { m -> m.filterValues { it == Status.REMOVED } }; follow() } else {
-            followers.values.forEach { it.cancel() }; followers.clear()
-            sockets.values.forEach { it.close() }; sockets.clear()
-        }
+        if (on) { _status.update { m -> m.filterValues { it == Status.REMOVED } }; follow() } else unfollow()
     }
 
     @Synchronized
     private fun follow() {
-        for (s in linked()) if (followers[s.host]?.isActive != true) followers[s.host] = scope.launch { follow(s.host) }
+        for (s in linked()) if (followers[s.host]?.isActive != true) {
+            // Inscrit avant de partir : le suivi vérifie qu'il est toujours celui de ce PC ([current]).
+            val job = scope.launch(start = CoroutineStart.LAZY) { follow(s.host, coroutineContext[Job]!!) }
+            followers[s.host] = job
+            job.start()
+        }
     }
+
+    /** Arrête le suivi de ce PC (null : de tous). */
+    @Synchronized
+    private fun unfollow(id: String? = null) {
+        for (k in if (id != null) listOf(id) else followers.keys + sockets.keys) {
+            followers.remove(k)?.cancel()
+            sockets.remove(k)?.close()
+        }
+    }
+
+    /** Ce suivi est-il toujours le bon ? Appli quittée puis rouverte, l'ancien peut finir après le début du nouveau. */
+    private fun current(id: String, me: Job) = live && followers[id] === me
+
+    /** Retient la liaison de ce suivi, pour pouvoir la couper ; faux s'il a été remplacé pendant qu'elle s'ouvrait. */
+    @Synchronized
+    private fun hold(id: String, me: Job, ws: PcSocket): Boolean = current(id, me).also { if (it) sockets[id] = ws }
 
     private val WAITS = longArrayOf(1000, 2000, 5000, 15_000)
 
-    private suspend fun follow(id: String) = coroutineScope {
+    private suspend fun follow(id: String, me: Job) = coroutineScope {
         var tries = 0
-        while (isActive && live) {
+        while (isActive && current(id, me)) {
             if (_status.value[id] != Status.OFFLINE) set(id, Status.CONNECTING)
             try {
                 val c = client(id)
                 // La liaison d'abord, la liste ensuite : rien de ce qui change entre les deux n'est perdu.
-                val ws = PcSocket(c, "/v1/events").also { sockets[id] = it }
-                if (!live) { ws.close(); return@coroutineScope }
+                val ws = PcSocket(c, "/v1/events")
+                if (!hold(id, me, ws)) { ws.close(); return@coroutineScope }
                 var feed: Job? = null
                 try {
                     refresh(id)
@@ -353,12 +382,14 @@ object Pc {
                 throw e
             } catch (e: Exception) {
                 Log.i(TAG, "liaison coupée : ${e.message}")
+                // Coupée par nous : l'état du PC est l'affaire du suivi qui a pris la place.
+                if (!current(id, me)) return@coroutineScope
                 clients.remove(id)
                 if ((e as? PcError)?.needsLink == true || (e as? PcSocket.Closed)?.code == 4001) { set(id, Status.REMOVED); return@coroutineScope }
                 set(id, Status.OFFLINE)
             }
             // De plus en plus espacé, sauf si le PC se montre sur le réseau entre-temps.
-            withTimeoutOrNull(WAITS[tries.coerceAtMost(WAITS.lastIndex)]) { retry.receive() }
+            withTimeoutOrNull(WAITS[tries.coerceAtMost(WAITS.lastIndex)]) { retry(id).receive() }
             tries++
         }
     }

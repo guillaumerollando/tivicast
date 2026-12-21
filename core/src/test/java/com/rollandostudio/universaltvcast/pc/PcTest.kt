@@ -36,6 +36,14 @@ class PcTest {
             assertNull(bad, PcInvite.parse(bad))
     }
 
+    @Test fun identifiantRenduParLePc() {
+        assertEquals("abc_D-9", PcInvite.pairedId(JSONObject("""{"pc":"abc_D-9"}"""), "abc_D-9"))
+        // Un autre PC, un chemin de fichier ou rien : on n'enregistre pas.
+        for (bad in listOf("""{"pc":"autre"}""", """{"pc":"../videotheque"}""", "{}"))
+            assertThrows(bad, PcError::class.java) { PcInvite.pairedId(JSONObject(bad), "abc_D-9") }
+        assertThrows(PcError::class.java) { PcInvite.pairedId(JSONObject("""{"pc":"../x"}"""), "../x") }
+    }
+
     @Test fun adressesLocales() {
         for (a in listOf("10.1.2.3", "172.16.0.1", "172.31.255.1", "192.168.0.1", "169.254.1.1", "127.0.0.1")) assertTrue(a, PcAddresses.isLocal(a))
         for (a in listOf("172.32.0.1", "11.0.0.1", "192.169.0.1", "exemple.fr", "1.2.3", "10.0.0.256", "")) assertFalse(a, PcAddresses.isLocal(a))
