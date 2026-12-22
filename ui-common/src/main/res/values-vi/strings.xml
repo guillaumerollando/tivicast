@@ -73,13 +73,12 @@
     <string name="search_hint">Phim, loạt phim, video…</string>
     <string name="search_none">Không tìm thấy gì.</string>
     <string name="detail_play">Phát</string>
-    <string name="detail_resume">Tiếp tục ở phút %1$d</string>
+    <string name="detail_resume">Tiếp tục</string>
     <string name="detail_seen">Đã xem</string>
     <string name="detail_mark_seen">Đánh dấu đã xem</string>
     <string name="detail_hm">%1$d giờ %2$02d</string>
     <string name="detail_m">%1$d phút</string>
     <string name="detail_play_ep">Phát M%1$d T%2$d</string>
-    <string name="detail_resume_ep">Tiếp tục M%1$d T%2$d</string>
     <string name="detail_next_ep">Tiếp theo: M%1$d T%2$d</string>
     <string name="detail_avg">≈ %1$d phút</string>
     <string name="detail_ep_list">Các tập</string>

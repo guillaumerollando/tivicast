@@ -128,7 +128,7 @@ fun SearchScreen() {
     }
     Column(Modifier.fillMaxSize().padding(top = TvDims.top)) {
         Row(Modifier.padding(start = TvDims.edge, end = TvDims.edge), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-            Text(stringResource(R.string.tab_search), style = MaterialTheme.typography.displaySmall)
+            PageTitle(stringResource(R.string.tab_search), Modifier)
             // Le champ est un bouton : passer dessus n'ouvre pas le clavier, OK l'ouvre ; « Rechercher » ou Retour le referme.
             var editing by remember { mutableStateOf(false) }
             val field = remember { FocusRequester() }

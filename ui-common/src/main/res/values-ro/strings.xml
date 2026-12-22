@@ -73,13 +73,12 @@
     <string name="search_hint">Film, serial, video…</string>
     <string name="search_none">Nu s-a găsit nimic.</string>
     <string name="detail_play">Redă</string>
-    <string name="detail_resume">Reia de la minutul %1$d</string>
+    <string name="detail_resume">Reia</string>
     <string name="detail_seen">Văzut</string>
     <string name="detail_mark_seen">Marchează ca văzut</string>
     <string name="detail_hm">%1$d h %2$02d</string>
     <string name="detail_m">%1$d min</string>
     <string name="detail_play_ep">Redă S%1$d E%2$d</string>
-    <string name="detail_resume_ep">Reia S%1$d E%2$d</string>
     <string name="detail_next_ep">Următorul: S%1$d E%2$d</string>
     <string name="detail_avg">≈ %1$d min</string>
     <string name="detail_ep_list">Episoade</string>

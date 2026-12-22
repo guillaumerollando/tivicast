@@ -73,13 +73,12 @@
     <string name="search_hint">電影、影集、影片…</string>
     <string name="search_none">找不到任何內容。</string>
     <string name="detail_play">播放</string>
-    <string name="detail_resume">從第 %1$d 分鐘繼續</string>
+    <string name="detail_resume">繼續</string>
     <string name="detail_seen">已看</string>
     <string name="detail_mark_seen">標記為已看</string>
     <string name="detail_hm">%1$d 小時 %2$02d 分</string>
     <string name="detail_m">%1$d 分鐘</string>
     <string name="detail_play_ep">播放 S%1$d E%2$d</string>
-    <string name="detail_resume_ep">繼續 S%1$d E%2$d</string>
     <string name="detail_next_ep">下一集:S%1$d E%2$d</string>
     <string name="detail_avg">約 %1$d 分鐘</string>
     <string name="detail_ep_list">集數</string>

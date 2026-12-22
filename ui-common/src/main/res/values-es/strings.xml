@@ -110,12 +110,11 @@
     <string name="search_sort_source">Por fuente</string>
     <string name="search_src_services">Mis servicios de canales</string>
     <string name="detail_play_ep">Ver T%1$d E%2$d</string>
-    <string name="detail_resume_ep">Seguir T%1$d E%2$d</string>
     <string name="detail_next_ep">Siguiente: T%1$d E%2$d</string>
     <string name="detail_avg">≈ %1$d min</string>
     <string name="detail_ep_list">Episodios</string>
     <string name="detail_play">Reproducir</string>
-    <string name="detail_resume">Seguir en el min %1$d</string>
+    <string name="detail_resume">Seguir</string>
     <string name="profile_title">Perfil</string>
     <string name="profile_main">Principal</string>
     <string name="profile_explain">Cada perfil tiene su «Continuar» y sus vistos. Un perfil infantil solo muestra películas y series de su edad.</string>

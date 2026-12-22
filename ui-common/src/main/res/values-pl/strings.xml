@@ -73,13 +73,12 @@
     <string name="search_hint">Film, serial, wideo…</string>
     <string name="search_none">Nic nie znaleziono.</string>
     <string name="detail_play">Odtwórz</string>
-    <string name="detail_resume">Wznów od %1$d min</string>
+    <string name="detail_resume">Wznów</string>
     <string name="detail_seen">Obejrzane</string>
     <string name="detail_mark_seen">Oznacz jako obejrzane</string>
     <string name="detail_hm">%1$d godz. %2$02d</string>
     <string name="detail_m">%1$d min</string>
     <string name="detail_play_ep">Odtwórz S%1$d E%2$d</string>
-    <string name="detail_resume_ep">Wznów S%1$d E%2$d</string>
     <string name="detail_next_ep">Następny: S%1$d E%2$d</string>
     <string name="detail_avg">≈ %1$d min</string>
     <string name="detail_ep_list">Odcinki</string>

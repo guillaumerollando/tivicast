@@ -73,13 +73,12 @@
     <string name="search_hint">Film, seriál, video…</string>
     <string name="search_none">Nic nenalezeno.</string>
     <string name="detail_play">Přehrát</string>
-    <string name="detail_resume">Pokračovat od %1$d min</string>
+    <string name="detail_resume">Pokračovat</string>
     <string name="detail_seen">Zhlédnuto</string>
     <string name="detail_mark_seen">Označit jako zhlédnuté</string>
     <string name="detail_hm">%1$d h %2$02d</string>
     <string name="detail_m">%1$d min</string>
     <string name="detail_play_ep">Přehrát S%1$d E%2$d</string>
-    <string name="detail_resume_ep">Pokračovat S%1$d E%2$d</string>
     <string name="detail_next_ep">Další: S%1$d E%2$d</string>
     <string name="detail_avg">≈ %1$d min</string>
     <string name="detail_ep_list">Díly</string>

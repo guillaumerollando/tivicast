@@ -67,8 +67,11 @@ object TvColors {
     val buttonBg = Color.White.copy(alpha = 0.16f)
     /** Vignette sans image (chaîne sans logo, épisode sans photo). */
     val emptyCard = Brush.linearGradient(listOf(Color(0xFF22303A), Color(0xFF15181D)))
-    /** Le vert-bleu sombre des fonds (haut du bandeau, écran d'appairage). */
-    val teal = Color(0xFF123B37)
+    /** Le vert-bleu sombre de la lueur en haut à gauche, la même que sur le PC (#1b3a36), sur tous les écrans. */
+    val teal = Color(0xFF1B3A36)
+
+    /** La lueur : du vert-bleu en haut à gauche qui s'éteint vers le fond de l'appli (à poser derrière un écran). */
+    val glow = Brush.radialGradient(0f to teal, 1f to teal.copy(alpha = 0f), center = androidx.compose.ui.geometry.Offset(220f, 120f), radius = 1500f)
     /** Fond du menu de gauche. */
     val menu = Color(0xFF0B0D10)
     /** L'étoile de la note. */
@@ -77,8 +80,8 @@ object TvColors {
 
 /** Le titre d'un écran (Chaînes, Ambiance, un dossier…), à sa place habituelle. */
 @Composable
-fun PageTitle(text: String) {
-    Text(text, style = MaterialTheme.typography.displaySmall, modifier = Modifier.padding(start = TvDims.edge))
+fun PageTitle(text: String, modifier: Modifier = Modifier.padding(start = TvDims.edge)) {
+    Text(text, style = MaterialTheme.typography.displaySmall, modifier = modifier)
 }
 
 /** L'avancement d'une vidéo en bas d'une vignette (à mettre dans la boîte de la vignette, aligné en bas). */

@@ -110,12 +110,11 @@
     <string name="search_sort_source">Par source</string>
     <string name="search_src_services">Mes services de chaînes</string>
     <string name="detail_play_ep">Lire S%1$d E%2$d</string>
-    <string name="detail_resume_ep">Reprendre S%1$d E%2$d</string>
     <string name="detail_next_ep">Suivant : S%1$d E%2$d</string>
     <string name="detail_avg">≈ %1$d min</string>
     <string name="detail_ep_list">Épisodes</string>
     <string name="detail_play">Lire</string>
-    <string name="detail_resume">Reprendre à %1$d min</string>
+    <string name="detail_resume">Reprendre</string>
     <string name="profile_title">Profil</string>
     <string name="profile_main">Principal</string>
     <string name="profile_explain">Chaque profil a son « Reprendre » et ses « vu ». Un profil enfant ne montre que les films et séries de son âge.</string>

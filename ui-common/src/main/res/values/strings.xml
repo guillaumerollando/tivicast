@@ -110,12 +110,11 @@
     <string name="search_sort_source">By source</string>
     <string name="search_src_services">My channel services</string>
     <string name="detail_play_ep">Play S%1$d E%2$d</string>
-    <string name="detail_resume_ep">Resume S%1$d E%2$d</string>
     <string name="detail_next_ep">Next: S%1$d E%2$d</string>
     <string name="detail_avg">≈ %1$d min</string>
     <string name="detail_ep_list">Episodes</string>
     <string name="detail_play">Play</string>
-    <string name="detail_resume">Resume at %1$d min</string>
+    <string name="detail_resume">Resume</string>
     <string name="profile_title">Profile</string>
     <string name="profile_main">Main</string>
     <string name="profile_explain">Each profile has its own “Continue” and watched list. A kids profile only shows films and series for its age.</string>

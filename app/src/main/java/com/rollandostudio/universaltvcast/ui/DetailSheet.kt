@@ -184,11 +184,11 @@ internal fun DetailSheet(d: Detail, onDismiss: () -> Unit) {
                 Button(onClick = { onDismiss(); info?.play?.invoke() ?: d.onPlay() }, modifier = Modifier.weight(1f).height(Buttons.heroHeight)) {
                     val action = Details.playAction(d.series, info?.next, w)
                     val label = when (action.kind) {
-                        Details.Play.RESUME_EPISODE -> stringResource(R.string.detail_resume_ep, action.season, action.episode)
+                        Details.Play.RESUME_EPISODE -> stringResource(R.string.detail_resume)
                         Details.Play.NEXT_EPISODE -> stringResource(R.string.detail_next_ep, action.season, action.episode)
                         Details.Play.PLAY_EPISODE -> stringResource(R.string.detail_play_ep, action.season, action.episode)
                         Details.Play.EPISODES -> stringResource(R.string.detail_episodes)
-                        Details.Play.RESUME -> stringResource(R.string.detail_resume, action.minutes)
+                        Details.Play.RESUME -> stringResource(R.string.detail_resume)
                         Details.Play.PLAY -> stringResource(R.string.detail_play)
                     }
                     if (iconOnly) Column(horizontalAlignment = Alignment.CenterHorizontally) {

@@ -105,10 +105,10 @@ fun DetailScreen(s: Screen.Detail) {
     val watchUrl = remember(i) { Details.watchUrl(i) }
     val w = watchUrl?.let { watched[it] }
     val playLabel = when (action.kind) {
-        Details.Play.RESUME_EPISODE -> stringResource(R.string.detail_resume_ep, action.season, action.episode)
+        Details.Play.RESUME_EPISODE -> stringResource(R.string.detail_resume)
         Details.Play.NEXT_EPISODE -> stringResource(R.string.detail_next_ep, action.season, action.episode)
         Details.Play.PLAY_EPISODE -> stringResource(R.string.detail_play_ep, action.season, action.episode)
-        Details.Play.RESUME -> stringResource(R.string.detail_resume, action.minutes)
+        Details.Play.RESUME -> stringResource(R.string.detail_resume)
         Details.Play.EPISODES, Details.Play.PLAY -> stringResource(R.string.detail_play)
     }
     // Série : ses épisodes, pour la rangée façon Netflix (titres, images et résumés de l'annuaire, saison par saison).

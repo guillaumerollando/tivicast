@@ -73,13 +73,12 @@
     <string name="search_hint">ภาพยนตร์ ซีรีส์ วิดีโอ…</string>
     <string name="search_none">ไม่พบสิ่งใด</string>
     <string name="detail_play">เล่น</string>
-    <string name="detail_resume">เล่นต่อที่นาทีที่ %1$d</string>
+    <string name="detail_resume">เล่นต่อ</string>
     <string name="detail_seen">ดูแล้ว</string>
     <string name="detail_mark_seen">ทำเครื่องหมายว่าดูแล้ว</string>
     <string name="detail_hm">%1$d ชม. %2$02d</string>
     <string name="detail_m">%1$d นาที</string>
     <string name="detail_play_ep">เล่น S%1$d E%2$d</string>
-    <string name="detail_resume_ep">เล่นต่อ S%1$d E%2$d</string>
     <string name="detail_next_ep">ถัดไป: S%1$d E%2$d</string>
     <string name="detail_avg">≈ %1$d นาที</string>
     <string name="detail_ep_list">ตอน</string>

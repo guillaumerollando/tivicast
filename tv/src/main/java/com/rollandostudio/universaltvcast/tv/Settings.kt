@@ -39,7 +39,7 @@ fun SettingsScreen() {
     var qr by remember { mutableStateOf<Qr?>(null) }
     Box(Modifier.fillMaxSize()) {
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(start = TvDims.edge, top = TvDims.top, end = TvDims.textEnd), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-        Text(stringResource(R.string.settings_title), style = MaterialTheme.typography.displaySmall)
+        PageTitle(stringResource(R.string.settings_title), Modifier)
         Text(stringResource(R.string.tv_linked_phones), style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(top = 18.dp))
         if (peers.isEmpty()) Text(stringResource(R.string.tv_no_phone), style = MaterialTheme.typography.bodyLarge, color = c.onSurfaceVariant)
         peers.forEach { p ->

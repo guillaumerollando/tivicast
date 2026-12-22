@@ -124,11 +124,16 @@ fun HomeScreen() {
     val packOn by Supporter.unlocked.collectAsState()
     val away by Presence.away.collectAsState()
     val missing by Presence.missing.collectAsState()
-    val resume = remember(recents, bookmarks, away) {
-        resumeItems(recents, bookmarks).filter { r -> r.recent?.let { !Presence.hides(it.url, away) } == true }.distinctBy { it.key }
-    }
-    // Profil enfant : son « Reprendre » et la vidéothèque de son âge ; ni favoris, ni chaînes, ni services.
+    // Profil enfant : son « Reprendre » (sans pages de sites, comme sur le téléphone) et la vidéothèque de son âge ; ni
+    // favoris, ni chaînes, ni services.
     val kid = kidProfile()
+    val resume = remember(recents, bookmarks, away, kid) {
+        resumeItems(recents, bookmarks).filter { r -> r.recent?.let { !Presence.hides(it.url, away) } == true }
+            .filter { r -> !kid || r.recent?.isWeb != true }.distinctBy { it.key }
+    }
+    // Cartes « Reprendre » sans image : la même règle que le PC et le téléphone (fond TMDB, image du fichier, affiche).
+    val artCtx = LocalContext.current
+    LaunchedEffect(recents) { com.rollandostudio.universaltvcast.data.RecentArt.fill(artCtx, recents.filter { r -> resume.any { it.recent === r } }) }
     val channels = remember(recents, kid) { if (kid) emptyList() else recents.filter { it.live }.distinctBy { it.url } }
     // Pas de navigateur sur la télé : les sites en favori restent sur le téléphone.
     val favs = remember(folders, favChannels, order, presetsAll, packOn, kid) {
@@ -358,7 +363,6 @@ internal fun bannerBackdrop(title: String, year: Int?, series: Boolean): String?
 @Composable
 internal fun Banner(backdrop: String?) {
     val bg = MaterialTheme.colorScheme.background
-    Box(Modifier.fillMaxWidth().height(330.dp).background(Brush.verticalGradient(0f to TvColors.teal, 1f to bg)))
     androidx.compose.animation.Crossfade(backdrop, animationSpec = tween(450), label = "backdrop") { b ->
         if (b != null) Box(Modifier.fillMaxWidth().height(400.dp)) {
             NetImage(b, Modifier.align(Alignment.TopEnd).fillMaxHeight().aspectRatio(16f / 9f), maxSide = 1280)

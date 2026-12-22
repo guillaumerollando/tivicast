@@ -110,12 +110,11 @@
     <string name="search_sort_source">Per fonte</string>
     <string name="search_src_services">I miei servizi di canali</string>
     <string name="detail_play_ep">Guarda S%1$d E%2$d</string>
-    <string name="detail_resume_ep">Riprendi S%1$d E%2$d</string>
     <string name="detail_next_ep">Prossimo: S%1$d E%2$d</string>
     <string name="detail_avg">≈ %1$d min</string>
     <string name="detail_ep_list">Episodi</string>
     <string name="detail_play">Riproduci</string>
-    <string name="detail_resume">Riprendi dal min %1$d</string>
+    <string name="detail_resume">Riprendi</string>
     <string name="profile_title">Profilo</string>
     <string name="profile_main">Principale</string>
     <string name="profile_explain">Ogni profilo ha il suo «Riprendi» e i suoi visti. Un profilo bambino mostra solo film e serie adatti alla sua età.</string>

@@ -73,13 +73,12 @@
     <string name="search_hint">Film, serial, video…</string>
     <string name="search_none">Tidak ditemukan apa pun.</string>
     <string name="detail_play">Putar</string>
-    <string name="detail_resume">Lanjutkan di menit %1$d</string>
+    <string name="detail_resume">Lanjutkan</string>
     <string name="detail_seen">Sudah ditonton</string>
     <string name="detail_mark_seen">Tandai sudah ditonton</string>
     <string name="detail_hm">%1$d j %2$02d</string>
     <string name="detail_m">%1$d mnt</string>
     <string name="detail_play_ep">Putar S%1$d E%2$d</string>
-    <string name="detail_resume_ep">Lanjutkan S%1$d E%2$d</string>
     <string name="detail_next_ep">Berikutnya: S%1$d E%2$d</string>
     <string name="detail_avg">≈ %1$d mnt</string>
     <string name="detail_ep_list">Episode</string>

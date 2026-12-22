@@ -73,13 +73,12 @@
     <string name="search_hint">Film, dizi, video…</string>
     <string name="search_none">Hiçbir şey bulunamadı.</string>
     <string name="detail_play">Oynat</string>
-    <string name="detail_resume">%1$d. dakikadan devam et</string>
+    <string name="detail_resume">Devam et</string>
     <string name="detail_seen">İzlendi</string>
     <string name="detail_mark_seen">İzlendi olarak işaretle</string>
     <string name="detail_hm">%1$d sa %2$02d</string>
     <string name="detail_m">%1$d dk</string>
     <string name="detail_play_ep">Oynat S%1$d B%2$d</string>
-    <string name="detail_resume_ep">Devam et S%1$d B%2$d</string>
     <string name="detail_next_ep">Sonraki: S%1$d B%2$d</string>
     <string name="detail_avg">≈ %1$d dk</string>
     <string name="detail_ep_list">Bölümler</string>
