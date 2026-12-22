@@ -43,13 +43,14 @@ internal object PcShare {
     }
 
     /** Les abonnements, et les vidéos des dossiers du réseau affichés sur l'accueil. Contient des mots de passe : jamais journalisé. */
+    /** [pack] : le pack soutien acheté ici ; le PC ne le vend pas, il ouvre ce que le téléphone lui réserve tant qu'un téléphone relié l'a. */
     /**
      * [lists], [pcIds], [seen] : les listes de chaînes et les dossiers partagés de ce téléphone, pour que le PC les montre
      * et sache ce qui a été retiré ici (voir [PcSources]).
      */
     fun library(accounts: List<Xtream.Account>, items: List<Videotheque.Item>, roots: List<Videotheque.Root>,
                 lists: List<IptvStore.Playlist> = emptyList(), pcIds: Map<String, String> = emptyMap(), seen: Long = 0,
-                folders: List<LanStore.Folder> = emptyList(), home: JSONObject? = null): JSONObject {
+                folders: List<LanStore.Folder> = emptyList(), home: JSONObject? = null, pack: Boolean? = null): JSONObject {
         val by = roots.associateBy { it.key }
         val hosts = JSONArray()
         val rank = HashMap<String, Int>()
@@ -83,7 +84,7 @@ internal object PcShare {
             JSONObject().put("base", it.base).put("user", it.user).put("pass", it.pass)
         })).put("hosts", hosts).put("files", files)
             .put("lists", PcSources.lists(lists, pcIds)).put("roots", shared).put("seen", seen)
-            .apply { home?.let { put("home", it) } }
+            .apply { home?.let { put("home", it) }; pack?.let { put("pack", it) } }
         val hash = MessageDigest.getInstance("SHA-256").digest(("1" + o).toByteArray())
         return o.put("hash", PcCrypto.b64(hash))
     }

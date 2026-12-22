@@ -9,6 +9,7 @@ import com.rollandostudio.universaltvcast.cast.SubSource
 import com.rollandostudio.universaltvcast.data.IptvStore
 import com.rollandostudio.universaltvcast.data.Library
 import com.rollandostudio.universaltvcast.data.Profiles
+import com.rollandostudio.universaltvcast.data.Supporter
 import com.rollandostudio.universaltvcast.data.orderedFavorites
 import com.rollandostudio.universaltvcast.data.siteItems
 import com.rollandostudio.universaltvcast.lan.LanDevice
@@ -456,7 +457,8 @@ object Pc {
         if (!isOwn(id)) return
         // Les favoris de l'accueil partent avec : un changement de l'un d'eux suffit à renvoyer.
         val favs = combine(LanStore.folders, Library.favChannels, Library.bookmarks, Ambiance.presets, Library.favOrder) { a, b, c, d, e -> listOf(a, b, c, d, e) }
-        val applied = combine(sourcesApplied, homeApplied, favs) { a, b, c -> Triple(a, b, c) }
+        // Le pack soutien part avec : acheté (ou remboursé) ici, il s'ouvre (ou se referme) aussi sur le PC.
+        val applied = combine(sourcesApplied, homeApplied, favs, Supporter.unlocked) { a, b, c, d -> listOf(a, b, c, d) }
         combine(IptvStore.lists, Videotheque.items, Videotheque.roots, Profiles.isKid, applied) { lists, items, roots, kid, _ -> if (kid) null else Triple(lists, items, roots) }
             .collectLatest { now ->
                 val (lists, items, roots) = now ?: return@collectLatest
@@ -464,7 +466,8 @@ object Pc {
                 try {
                     val o = PcShare.library(com.rollandostudio.universaltvcast.data.Xtream.accounts(lists, false), Videotheque.visible(items, roots), roots,
                         lists, pcIds(id), sourcesSeen(id), LanStore.folders.value,
-                        homeReport(id).takeIf { Profiles.key("") == "" }) // seulement le profil principal, comme l'historique
+                        homeReport(id).takeIf { Profiles.key("") == "" }, // seulement le profil principal, comme l'historique
+                        pack = Supporter.unlocked.value)
                     if (ask(id, "GET", "/v1/library").optString("hash") == o.getString("hash")) return@collectLatest
                     ask(id, "PUT", "/v1/library", o, wait = 60_000)
                     Log.i(TAG, "sources données au PC : ${o.getJSONArray("files").length()} vidéos")
