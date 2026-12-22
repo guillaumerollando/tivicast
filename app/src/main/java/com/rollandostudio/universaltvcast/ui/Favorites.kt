@@ -161,7 +161,8 @@ fun PosterCard(
                 },
         ) {
             Box(Modifier.fillMaxWidth().aspectRatio(16f / 9f).clip(RoundedCornerShape(Radius.row)).background(c.surfaceContainerHighest)) {
-                if (image != null) RemoteImage(image, Modifier.matchParentSize(), maxSide = 480)
+                if (image?.startsWith("/") == true) FileImage(image, Modifier.matchParentSize())
+                else if (image != null) RemoteImage(image, Modifier.matchParentSize(), maxSide = 480)
                 else Box(Modifier.matchParentSize(), contentAlignment = Alignment.Center) {
                     if (host.isNotEmpty()) SiteIcon(host, 44) else Icon(Icons.Rounded.Movie, null, Modifier.size(40.dp), tint = c.onSurfaceVariant)
                 }

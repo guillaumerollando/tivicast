@@ -415,6 +415,14 @@ object Library {
         _events.tryEmit(BookmarkEvent.Advanced(b.title, ep))
     }
 
+    /** Image trouvée après coup pour une carte « Reprendre » qui n'en avait pas (`RecentArt`). */
+    fun setRecentPoster(key: String, image: String) {
+        fun missing(r: Recent) = r.key == key && (r.poster == null || r.poster.endsWith("null"))
+        if (_recents.value.none(::missing)) return
+        _recents.update { l -> l.map { if (missing(it)) it.copy(poster = image) else it } }
+        saveRecents()
+    }
+
     fun setRecentImage(page: String, image: String) {
         if (_recents.value.none { it.pageUrl == page && it.poster == null }) return
         _recents.update { l -> l.map { if (it.pageUrl == page && it.poster == null) it.copy(poster = image) else it } }

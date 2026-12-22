@@ -156,10 +156,10 @@ object Tmdb {
             .put("genres", JSONArray(d.optJSONArray("genres").objects().mapNotNull { GENRES[it.getInt("id")] }.distinct()))
         val img = d.optJSONObject("images")
         // Affiche : celle de la recherche (ou de la fiche) est déjà celle de la langue ; sinon la meilleure des images.
-        ((searchPoster ?: d.optString("poster_path").ifEmpty { null })?.let { IMG + "w500" + it }
+        ((searchPoster ?: d.optString("poster_path").takeIf { it.startsWith("/") })?.let { IMG + "w500" + it }
             ?: pick(img?.optJSONArray("posters"), "w500"))?.let { o.put("poster", it) }
         (pick(img?.optJSONArray("backdrops"), "w1280", noTextFirst = true)
-            ?: d.optString("backdrop_path").ifEmpty { null }?.let { IMG + "w1280" + it })?.let { o.put("backdrop", it) }
+            ?: d.optString("backdrop_path").takeIf { it.startsWith("/") }?.let { IMG + "w1280" + it })?.let { o.put("backdrop", it) }
         pick(img?.optJSONArray("logos"), "w500")?.let { o.put("logo", it) }
         if (series) {
             o.put("seasons", d.optInt("number_of_seasons")).put("episodes", d.optInt("number_of_episodes"))
