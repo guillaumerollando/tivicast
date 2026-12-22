@@ -368,7 +368,7 @@ fun NetworkScreen(onClose: () -> Unit, start: LanStore.Folder? = null) {
                             Text(stringResource(R.string.net_add))
                         }
                     }
-                    if (devices.none { it.kind == LanDevice.Kind.PC }) item { ComputerAppCard() }
+                    item { ComputerAppCard() }
                     item { ShareHelp(startOpen = devices.isEmpty() && !scanning) }
                 }
             } else {
