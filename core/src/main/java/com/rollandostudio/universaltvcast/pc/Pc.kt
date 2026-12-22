@@ -818,6 +818,8 @@ object Pc {
         val watched = JSONObject()
         val resume = org.json.JSONArray()
         val removed = HashMap<String, Long>()
+        // Image venue du PC pour une carte qui n'en a pas ici (Library.setRecentPoster ne remplace qu'une image absente).
+        val images = HashMap<String, String>()
         for (n in 0 until back.length()) {
             val e = back.getJSONObject(n)
             val url = PcShare.url(e.getString("key"), pc, known(id), smb) ?: continue
@@ -829,6 +831,9 @@ object Pc {
             // la clé est l'adresse de sa page, qu'on rouvre pour reprendre, comme une vidéo du navigateur d'ici.
             val title = inventory[url]?.let { it.seriesTitle ?: it.title } ?: e.optString("title")
             val web = e.optBoolean("web") && url.startsWith("http")
+            e.optString("poster").takeIf { it.startsWith("http") && !it.endsWith("null") }?.let { img ->
+                (recents[url] ?: pages[url].takeIf { web })?.let { images[it.key] = img }
+            }
             if (web && !e.optBoolean("started") && recents[url] == null && pages[url] == null) continue
             if (!web && w.resumeAt <= 0 && recents[url] == null || title.isEmpty()) continue
             val file = Uri.parse(url).lastPathSegment.orEmpty()
@@ -855,6 +860,7 @@ object Pc {
         LanStore.mergeWatched(watched.toString())
         sent = LanStore.watched.value
         if (resume.length() > 0) Library.mergeRecents(resume.toString())
+        images.forEach { (key, img) -> Library.setRecentPoster(key, img) }
         // Le retrait est déjà dans les relevés (venu du PC) : rien à lui renvoyer.
         PcShare.removedKeys(Library.recents.value, removed).forEach { Library.removeRecent(it, tell = false) }
         Log.i(TAG, "relevés repris du PC : ${watched.length()}")
