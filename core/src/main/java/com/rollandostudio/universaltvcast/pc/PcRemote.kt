@@ -43,6 +43,20 @@ internal class PcRemote(val id: String, override var name: String) : AppRemote {
 
     companion object {
         private val ticks = ConcurrentHashMap<String, Channel<Unit>>()
+        /** Télé (adresse, nom) où chaque PC relié passe une vidéo, d'après son dernier « /v1/cast ». */
+        private val hosts = ConcurrentHashMap<String, Pair<String, String>>()
+        /** Dernière lecture vue de chaque PC ([offerId]) ; vide : rien sur la télé. Absente : pas encore relu. */
+        private val seen = ConcurrentHashMap<String, String>()
+
+        /** Un PC relié passe une vidéo sur cette télé : elle tient la lecture d'un autre appareil. */
+        fun castingOn(r: com.rollandostudio.universaltvcast.dlna.Renderer): Boolean = hosts.values.any { (h, n) -> sameTv(r, h, n) }
+
+        /**
+         * La télé [r] du téléphone est-elle celle que le PC nomme ? À son adresse ; sinon (le PC ne la voit pas à la même,
+         * ou ne la donne pas : programme d'avant) à son nom.
+         */
+        fun sameTv(r: com.rollandostudio.universaltvcast.dlna.Renderer, host: String, name: String): Boolean =
+            host.isNotEmpty() && r.host == host || name.isNotEmpty() && r.name.equals(name, ignoreCase = true)
         /** Un seul objet par PC : [TvCast] garde celui qu'il suit, dont [handOff] et [name] se mettent à jour. */
         private val remotes = ConcurrentHashMap<String, PcRemote>()
 
@@ -70,6 +84,7 @@ internal class PcRemote(val id: String, override var name: String) : AppRemote {
                         continue
                     }
                     if (!o.optBoolean("playing") || o.optString("state") == "failed") {
+                        hosts.remove(id); seen[id] = ""
                         remotes[id]?.let { TvCast.dropOffer(it) } // plus rien sur la télé : plus de bandeau
                         continue
                     }
@@ -77,10 +92,18 @@ internal class PcRemote(val id: String, override var name: String) : AppRemote {
                     val url = url(id, o.optString("key"))
                     val r = remotes.getOrPut(id) { PcRemote(id, name) }.also { it.name = name; it.handOff = url != null }
                     val m = media(id, o, url)
-                    TvCast.showRemote(r, m, RemoteOffer(r, m, o.optString("tv"), offerId(id, o)))
+                    val host = o.optString("host")
+                    hosts[id] = host to o.optString("tv")
+                    // Le dernier qui lance gagne : une lecture nouvelle du PC sur la télé de ce téléphone (pas celle qu'il y
+                    // avait déjà à la liaison) veut dire que le PC l'a reprise ; ce téléphone la lâche, sans rien lui envoyer.
+                    val offer = offerId(id, o)
+                    val before = seen.put(id, offer)
+                    if (before != null && before != offer) TvCast.takenBack(host, o.optString("tv"), "le PC y a lancé « ${m.title} »")
+                    TvCast.showRemote(r, m, RemoteOffer(r, m, o.optString("tv"), offer))
                 }
             } finally {
                 ended.cancel()
+                hosts.remove(id); seen.remove(id)
                 ticks.remove(id, tick)
                 remotes[id]?.let { TvCast.dropOffer(it) }
             }

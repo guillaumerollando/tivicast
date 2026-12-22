@@ -369,9 +369,12 @@ object Pc {
                 val ws = PcSocket(c, "/v1/events")
                 if (!hold(id, me, ws)) { ws.close(); return@coroutineScope }
                 var feed: Job? = null
+                var told: Job? = null
                 try {
                     refresh(id)
                     feed = launch { give(id) }
+                    // Ce que ce téléphone passe sur une télé : le PC le montre, et lâche la télé qu'il prend.
+                    told = launch { PcAnnounce.follow(id) }
                     while (isActive) {
                         val e = JSONObject(ws.next())
                         tries = 0
@@ -390,7 +393,7 @@ object Pc {
                             "resync", "catalog_changed", "folder_added", "folder_removed", "folder_unavailable", "folder_available" -> refresh(id)
                         }
                     }
-                } finally { feed?.cancel(); sockets.remove(id, ws); ws.close() }
+                } finally { feed?.cancel(); told?.cancel(); sockets.remove(id, ws); ws.close() }
             } catch (e: kotlinx.coroutines.CancellationException) {
                 throw e
             } catch (e: Exception) {
