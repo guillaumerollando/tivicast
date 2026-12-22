@@ -81,6 +81,24 @@ object Pc {
     fun init(ctx: Context) {
         app = ctx.applicationContext
         authority = app.packageName + ".pc"
+        com.rollandostudio.universaltvcast.net.Images.fallback = ::pcImage
+    }
+
+    /**
+     * L'image d'une vidéo de l'historique, chargée par un PC relié (/v1/poster), quand le téléphone n'arrive pas à la
+     * charger lui-même (site qui refuse son navigateur) : la même que sur le PC. Rien sans PC relié à l'écoute, ou avec un
+     * PC d'avant (« introuvable »).
+     */
+    private suspend fun pcImage(url: String): ByteArray? {
+        if (!url.startsWith("http")) return null
+        for ((id, st) in _status.value) {
+            if (st != Status.ONLINE || !isOwn(id)) continue
+            val b64 = try {
+                ask(id, "POST", "/v1/poster", JSONObject().put("url", url).put("profile", Profiles.current.value), wait = 30_000).optString("image")
+            } catch (e: PcError) { Log.i(TAG, "image non rendue par le PC : ${e.code}"); continue }
+            runCatching { android.util.Base64.decode(b64, android.util.Base64.DEFAULT) }.getOrNull()?.takeIf { it.isNotEmpty() }?.let { return it }
+        }
+        return null
     }
 
     /** Ce qu'il faut dire à l'écran pour cette erreur (texte sans argument, sauf [R.string.pc_err_other] : le code). */
@@ -811,15 +829,21 @@ object Pc {
             val r = recents[url]; val i = inventory[url]
             (i?.let { it.seriesTitle ?: it.title } ?: r?.title) to (i?.poster ?: r?.poster)
         }
-        val back = ask(id, "POST", "/v1/history", JSONObject().put("entries", out).put("profile", profile), wait = 30_000).optJSONArray("entries")
+        val reply = ask(id, "POST", "/v1/history", JSONObject().put("entries", out).put("profile", profile), wait = 30_000)
+        val back = reply.optJSONArray("entries")
         if (Profiles.current.value != profile) return
         sent = mine
-        if (back == null || back.length() == 0) return
+        // Image venue du PC pour une carte qui n'en a pas ici (Library.setRecentPoster ne remplace qu'une image absente).
+        // « posters » : celles des vidéos envoyées sans image dont le PC ne rend pas le relevé (lues en dernier ici).
+        val images = HashMap<String, String>()
+        PcShare.posters(reply).forEach { (key, img) ->
+            val url = PcShare.url(key, pc, known(id), smb) ?: return@forEach
+            (recents[url] ?: pages[url])?.let { images[it.key] = img }
+        }
+        if (back == null || back.length() == 0) { images.forEach { (key, img) -> Library.setRecentPoster(key, img) }; return }
         val watched = JSONObject()
         val resume = org.json.JSONArray()
         val removed = HashMap<String, Long>()
-        // Image venue du PC pour une carte qui n'en a pas ici (Library.setRecentPoster ne remplace qu'une image absente).
-        val images = HashMap<String, String>()
         for (n in 0 until back.length()) {
             val e = back.getJSONObject(n)
             val url = PcShare.url(e.getString("key"), pc, known(id), smb) ?: continue
@@ -856,7 +880,7 @@ object Pc {
                     }
                 })
         }
-        if (watched.length() == 0 || Profiles.current.value != profile) return
+        if (watched.length() == 0 || Profiles.current.value != profile) { images.forEach { (key, img) -> Library.setRecentPoster(key, img) }; return }
         LanStore.mergeWatched(watched.toString())
         sent = LanStore.watched.value
         if (resume.length() > 0) Library.mergeRecents(resume.toString())

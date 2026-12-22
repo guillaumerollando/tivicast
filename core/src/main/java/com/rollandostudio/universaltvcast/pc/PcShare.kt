@@ -99,7 +99,7 @@ internal object PcShare {
     fun entry(key: String, w: LanStore.Watch, title: String?, poster: String?, r: Recent? = null): JSONObject =
         JSONObject().put("key", key).put("pos", w.pos).put("dur", w.dur).put("done", w.finished).put("at", w.at)
             .apply { if (w.removed) put("removed", true) }
-            .apply { title?.ifBlank { null }?.let { put("title", it.take(100)) }; poster?.takeIf { it.startsWith("http") }?.let { put("poster", it) } }
+            .apply { title?.ifBlank { null }?.let { put("title", it.take(100)) }; poster?.takeIf { it.startsWith("http") && !it.endsWith("null") }?.let { put("poster", it) } }
             .apply {
                 if (r == null || shareKey(r) != key) return@apply
                 if (r.isWeb) {
@@ -164,6 +164,15 @@ internal object PcShare {
             out.put(entry(k, LanStore.Watch(r.pos, r.dur, r.done, r.time), r.title, r.poster, r))
         }
         return out
+    }
+
+    /**
+     * « posters » de la réponse de /v1/history : par clé, l'image que le PC connaît d'une vidéo envoyée sans image (même
+     * quand il ne rend pas son relevé). Seulement des adresses http(s) utilisables ; vide avec un PC d'avant ce champ.
+     */
+    fun posters(reply: JSONObject): Map<String, String> {
+        val o = reply.optJSONObject("posters") ?: return emptyMap()
+        return o.keys().asSequence().mapNotNull { k -> o.optString(k).takeIf { it.startsWith("http") && !it.endsWith("null") }?.let { k to it } }.toMap()
     }
 
     /** Un relevé venu du PC. */
