@@ -37,7 +37,9 @@ BRIDGE = r"""
     nextEpisode: function(u){ post('next', [u]); },
     drm: function(){ post('drm', []); },
     played: function(d){ post('played', [d || 0]); },
-    videoPress: function(){ post('press', []); }
+    videoPress: function(){ post('press', []); },
+    inlineHls: function(t, f){ post('inline', [t, f]); },
+    inlineKey: function(h){ post('key', [h]); }
   };
 })();
 """

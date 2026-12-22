@@ -31,7 +31,7 @@ enum RelayRoutes {
             case "l": try await serveLocal(e, range: range, isHead: isHead, out: out)
             case "p": try await serveProvider(e, range: range, isHead: isHead, out: out)
             case "live": try await serveLive(e, file: segs.count > 2 ? segs[2] : "stream.ts", isHead: isHead, out: out)
-            case "b":
+            case "b", "x":
                 let data = e.data ?? Data()
                 try await out.head(.ok, [("Content-Type", e.mime), ("Content-Length", String(data.count))])
                 if !isHead { try await out.body(data) }
