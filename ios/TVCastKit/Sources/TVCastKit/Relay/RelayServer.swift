@@ -7,7 +7,8 @@ import NIOHTTP1
 /// - `/r/<id>/<nom>` : vidéo distante relayée avec les en-têtes du site (Referer, cookies, User-Agent) et les plages ;
 /// - `/ts/<id>/video.ts?start=s` : HLS recollé en un seul flux MPEG-TS (ou MP4 par morceaux), AES-128 déchiffré ;
 /// - `/l/<id>/<nom>` : fichier du téléphone, avec plages d'octets ;
-/// - `/sub/<id>.srt` : sous-titres préparés pour la télé.
+/// - `/sub/<id>.srt` : sous-titres préparés pour la télé ;
+/// - `/x/<id>/<nom>` : liste HLS ou clé fabriquée dans une page (voir `InlineHls`), gardée après [reset].
 public final class RelayServer: @unchecked Sendable {
     public static let shared = RelayServer()
 
@@ -108,10 +109,39 @@ public final class RelayServer: @unchecked Sendable {
         return "/p/\(id)/\(safe)"
     }
 
-    /// Oublie tout ce qui a été inscrit (nouvelle vidéo).
+    /// Listes HLS et clés fabriquées dans une page (`putInline` d'Android) : elles n'ont pas d'adresse sur le réseau, le
+    /// relais les sert. Gardées après [reset] (la vidéo repérée reste proposée, et une liste en cite d'autres), les
+    /// 60 dernières seulement.
+    private var inline: [String: Entry] = [:]
+    private var inlineOrder: [String] = []
+    private var inlineCount = 0
+    static let inlineKept = 60
+
+    /// Inscrit une liste ou une clé fabriquée dans une page ; renvoie son chemin (« /x/x3/index.m3u8 »), à préfixer par
+    /// [baseUrl] pour la télé ou le lecteur du téléphone, ou tel quel dans une autre liste du relais.
+    public func registerInline(_ data: Data, mime: String, name: String) -> String {
+        lock.lock(); defer { lock.unlock() }
+        inlineCount += 1
+        // « x » + compteur : jamais pris par les autres inscriptions (hexadécimal).
+        let id = "x\(inlineCount)"
+        inline[id] = Entry(kind: .bytes, url: "", headers: [:], mime: mime, data: data)
+        inlineOrder.append(id)
+        while inlineOrder.count > Self.inlineKept { inline.removeValue(forKey: inlineOrder.removeFirst()) }
+        return "/x/\(id)/\(name)"
+    }
+
+    /// Adresse d'une liste fabriquée dans une page ([registerInline]) avec l'adresse actuelle du relais : le téléphone a
+    /// pu changer d'adresse (Wi-Fi rejoint) depuis qu'elle a été repérée. Les autres adresses sont rendues telles quelles.
+    public func currentUrl(_ url: String) -> String {
+        guard let r = url.range(of: "/x/x"), url.hasPrefix("http://"),
+              url[..<r.lowerBound].hasSuffix(":\(port)") else { return url }
+        return baseUrl() + url[r.lowerBound...]
+    }
+
+    /// Oublie tout ce qui a été inscrit (nouvelle vidéo), sauf les listes fabriquées dans une page.
     public func reset() { lock.lock(); entries.removeAll(); lock.unlock() }
 
-    func entry(_ id: String) -> Entry? { lock.lock(); defer { lock.unlock() }; return entries[id] }
+    func entry(_ id: String) -> Entry? { lock.lock(); defer { lock.unlock() }; return entries[id] ?? inline[id] }
     private func put(_ id: String, _ e: Entry) { lock.lock(); entries[id] = e; lock.unlock() }
     private func newId() -> String { String(UUID().uuidString.prefix(8)).lowercased() }
 }
