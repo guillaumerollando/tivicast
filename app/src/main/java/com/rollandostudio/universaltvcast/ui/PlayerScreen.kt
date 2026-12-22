@@ -1,5 +1,6 @@
 package com.rollandostudio.universaltvcast.ui
 
+import com.rollandostudio.universaltvcast.data.Profiles
 import android.content.Intent
 import android.net.Uri
 import androidx.compose.foundation.background
@@ -232,7 +233,8 @@ fun PlayerScreen(state: CastState, onChooseTv: () -> Unit) {
         // Direct : pas de sous-titres à régler ; à la place, de quoi zapper. Le mode de lecture des listes HLS
         // (flux continu ou non) se règle seulement dans les Réglages.
         // Langue et sous-titres : deux réglages de même nature, rapprochés.
-        if (channel) ZapSection(media) else Column(verticalArrangement = Arrangement.spacedBy(8.dp)) { AudioCard(state); SubtitlesCard(state) }
+        // Profil enfant : pas d'autres chaînes à proposer.
+        if (channel && !Profiles.isKid.collectAsState().value) ZapSection(media) else Column(verticalArrangement = Arrangement.spacedBy(8.dp)) { AudioCard(state); SubtitlesCard(state) }
         Spacer(Modifier.height(8.dp + LocalBottomInset.current))
     }
     }

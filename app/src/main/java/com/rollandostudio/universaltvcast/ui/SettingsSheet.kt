@@ -1,5 +1,6 @@
 package com.rollandostudio.universaltvcast.ui
 
+import com.rollandostudio.universaltvcast.data.Profiles
 import android.content.Intent
 import android.net.Uri
 import androidx.activity.compose.LocalActivity
@@ -75,6 +76,7 @@ internal fun SettingsSheet(onDismiss: () -> Unit) {
     if (showLink) LinkTvSheet(onDismiss = { showLink = false })
     var showProfiles by remember { mutableStateOf(false) }
     if (showProfiles) ProfilesSheet(onDismiss = { showProfiles = false })
+    val kid by Profiles.isKid.collectAsState()
     AppSheet(onDismiss, title = stringResource(R.string.settings_title), edgeToEdge = true, gap = 0.dp) {
             item {
                 // Personnalisation (pack soutien) : en tête, c'est la seule chose « jolie » des réglages.
@@ -82,8 +84,8 @@ internal fun SettingsSheet(onDismiss: () -> Unit) {
             }
             // Profils de la famille : chacun son « Reprendre » ; un profil enfant ne voit que ce qui est de son âge.
             item { ProfileSettingsRow { showProfiles = true } }
-            item {
-                // Sources : ce que l'appli parcourt et cherche (sources ouvertes, abonnements, réseau).
+            // Sources : ce que l'appli parcourt et cherche (sources ouvertes, abonnements, réseau) ; pas pour un enfant.
+            if (!kid) item {
                 SettingRow(stringResource(R.string.sources_title), sub = stringResource(R.string.sources_settings_sub), icon = Icons.Rounded.VideoLibrary) { onDismiss(); Nav.sources.value = true }
             }
             item {

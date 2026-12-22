@@ -78,7 +78,10 @@ fun HomeScreen(
 
     // Une vidéo d'un NAS ou d'un ordinateur absent ne pourrait pas reprendre : elle revient avec lui.
     val away by Presence.away.collectAsState()
-    val resume = remember(recents, bookmarks, away) { resumeItems(recents, bookmarks).filter { r -> r.recent?.let { Presence.hides(it.url, away) } != true } }
+    // Enfant : sans les pages de sites (KidFilter).
+    val resume = remember(recents, bookmarks, away, kid) {
+        KidFilter.resume(resumeItems(recents, bookmarks), kid).filter { r -> r.recent?.let { Presence.hides(it.url, away) } != true }
+    }
     val sites = remember(bookmarks) { siteItems(bookmarks) }
     val channels = remember(recents) { recents.filter { it.live } }
     // Carte « Reprendre » en cours de réouverture (sa roue) : lu une fois ici, pas dans chaque carte.
@@ -230,7 +233,8 @@ fun HomeScreen(
                 }
             }
             // Sous le contenu : de quoi choisir ses sources (vidéothèque, films libres, services…), toujours à portée.
-            if (hasLib || vodAccounts.isNotEmpty() || openOn.isNotEmpty()) item {
+            // Pas pour un enfant : les sources sont des services.
+            if (!kid && (hasLib || vodAccounts.isNotEmpty() || openOn.isNotEmpty())) item {
                 TextButton(onClick = { Nav.sources.value = true }, modifier = Modifier.padding(start = 8.dp)) {
                     Icon(Icons.Rounded.Tune, null, Modifier.size(Buttons.icon))
                     Spacer(Modifier.width(Buttons.iconGap))
@@ -240,7 +244,7 @@ fun HomeScreen(
             item { Column(Modifier.bringIntoViewRequester(linkSpot)) {
                 SectionTitle(stringResource(R.string.home_cast_more))
                 CastActionsRow(onBrowse = { onBrowse(null) }, onPickPhotos = onPickPhotos, onNetwork = onNetwork,
-                    onPasteLink = { showLink = false; onPasteLink() }, onPickFile = onPickFile, showLists = channels.isEmpty(), highlightLink = showLink)
+                    onPasteLink = { showLink = false; onPasteLink() }, onPickFile = onPickFile, shown = KidFilter.actions(kid, lists = channels.isEmpty()), highlightLink = showLink)
             } }
             // La découverte continue pas à pas : ce qui n'a pas encore été essayé reste proposé (une liste de chaînes,
             // un site), et disparaît une fois fait. Toujours en bas, même avec des sources : du contenu en plus.

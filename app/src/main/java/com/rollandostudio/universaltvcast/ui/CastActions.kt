@@ -70,17 +70,18 @@ internal object ActionColors {
 @Composable
 internal fun CastActionsRow(
     onBrowse: () -> Unit, onPickPhotos: () -> Unit, onNetwork: () -> Unit, onPasteLink: () -> Unit, onPickFile: () -> Unit,
-    showLists: Boolean, highlightLink: Boolean,
+    shown: Set<KidFilter.Action>, highlightLink: Boolean,
 ) {
     // Ambiance : gratuite (les idées toutes faites ; le pack soutien ouvre la personnalisation), toujours en deuxième.
     LazyRow(contentPadding = PaddingValues(horizontal = Tiles.edge), horizontalArrangement = Arrangement.spacedBy(Tiles.gap)) {
         // Pas de « Sites web » ici : l'onglet Navigateur est là pour ça (il reste dans les grandes tuiles du nouveau venu).
+        // [shown] : profil enfant, ni lien à coller ni listes de chaînes (KidFilter).
         item { ActionTile(Icons.Rounded.PhotoLibrary, stringResource(CoreR.string.home_photos), ActionColors.ALBUM, onClick = onPickPhotos) }
         item(key = "amb") { AmbianceTile() }
         // Ambiances favorites, juste après : un toucher et elles partent sur la télé.
         item { ActionTile(Icons.Rounded.Lan, stringResource(R.string.home_network), ActionColors.NETWORK, onClick = onNetwork) }
-        item { ActionTile(Icons.Rounded.Link, stringResource(R.string.home_link_tile), ActionColors.LINK, highlight = highlightLink, onClick = onPasteLink) }
-        if (showLists) item { ActionTile(Icons.Rounded.LiveTv, stringResource(R.string.home_lists_tile), ActionColors.LISTS) { Nav.iptv.value = "" } }
+        if (KidFilter.Action.LINK in shown) item { ActionTile(Icons.Rounded.Link, stringResource(R.string.home_link_tile), ActionColors.LINK, highlight = highlightLink, onClick = onPasteLink) }
+        if (KidFilter.Action.LISTS in shown) item { ActionTile(Icons.Rounded.LiveTv, stringResource(R.string.home_lists_tile), ActionColors.LISTS) { Nav.iptv.value = "" } }
         item { ActionTile(Icons.Rounded.FolderOpen, stringResource(R.string.home_files_tile), ActionColors.FILES, onClick = onPickFile) }
     }
 }

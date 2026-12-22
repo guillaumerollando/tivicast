@@ -1,11 +1,14 @@
 package com.rollandostudio.universaltvcast.ui
 
+import com.rollandostudio.universaltvcast.data.Profiles
+import androidx.compose.runtime.collectAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -59,6 +62,9 @@ internal fun NewcomerHome(
     onPasteLink: () -> Unit,
 ) {
     val c = MaterialTheme.colorScheme
+    // Profil enfant : ni sites web, ni lien à coller, ni listes de chaînes, ni « Pour commencer » (KidFilter).
+    val kid by Profiles.isKid.collectAsState()
+    val shown = KidFilter.actions(kid)
     // « Coller un lien » de la carte des chaînes gratuites : on remonte jusqu'à la tuile et on la met en surbrillance,
     // pour montrer où elle se trouve (on la touchera soi-même la prochaine fois).
     val listState = rememberLazyListState()
@@ -95,21 +101,21 @@ internal fun NewcomerHome(
         // Les quatre façons de caster, en grandes tuiles aux couleurs des actions (les mêmes que « Caster autre chose »).
         item {
             Column(Modifier.padding(horizontal = Tiles.edge), verticalArrangement = Arrangement.spacedBy(Tiles.gap)) {
-                Row(horizontalArrangement = Arrangement.spacedBy(Tiles.gap)) {
-                    BigActionTile(Icons.Rounded.Public, stringResource(R.string.home_browse_tile), stringResource(R.string.home_browse_short), ActionColors.WEB, Modifier.weight(1f)) { onBrowse(null) }
-                    BigActionTile(Icons.Rounded.PhotoLibrary, stringResource(CoreR.string.home_photos), stringResource(R.string.home_photos_short), ActionColors.ALBUM, Modifier.weight(1f), onClick = onPickPhotos)
+                // Deux par rangée ; profil enfant : sans « Sites web » ni « Coller un lien », Album et Réseau côte à côte.
+                val big = buildList<@Composable RowScope.() -> Unit> {
+                    if (KidFilter.Action.WEB in shown) add { BigActionTile(Icons.Rounded.Public, stringResource(R.string.home_browse_tile), stringResource(R.string.home_browse_short), ActionColors.WEB, Modifier.weight(1f)) { onBrowse(null) } }
+                    add { BigActionTile(Icons.Rounded.PhotoLibrary, stringResource(CoreR.string.home_photos), stringResource(R.string.home_photos_short), ActionColors.ALBUM, Modifier.weight(1f), onClick = onPickPhotos) }
+                    add { BigActionTile(Icons.Rounded.Lan, stringResource(R.string.home_network), stringResource(R.string.home_network_short), ActionColors.NETWORK, Modifier.weight(1f), onClick = onNetwork) }
+                    if (KidFilter.Action.LINK in shown) add { BigActionTile(Icons.Rounded.Link, stringResource(R.string.home_link), stringResource(R.string.home_link_short), ActionColors.LINK, Modifier.weight(1f),
+                        highlight = showLinkTile, onClick = { showLinkTile = false; onPasteLink() }) }
                 }
-                Row(horizontalArrangement = Arrangement.spacedBy(Tiles.gap)) {
-                    BigActionTile(Icons.Rounded.Lan, stringResource(R.string.home_network), stringResource(R.string.home_network_short), ActionColors.NETWORK, Modifier.weight(1f), onClick = onNetwork)
-                    BigActionTile(Icons.Rounded.Link, stringResource(R.string.home_link), stringResource(R.string.home_link_short), ActionColors.LINK, Modifier.weight(1f),
-                        highlight = showLinkTile, onClick = { showLinkTile = false; onPasteLink() })
-                }
+                big.chunked(2).forEach { pair -> Row(horizontalArrangement = Arrangement.spacedBy(Tiles.gap)) { pair.forEach { it() } } }
             }
         }
         // Les autres sources (listes de chaînes, fichiers) : en tuiles, comme sur l'accueil d'un habitué.
         item {
             LazyRow(contentPadding = PaddingValues(horizontal = Tiles.edge), horizontalArrangement = Arrangement.spacedBy(Tiles.gap)) {
-                item { ActionTile(Icons.Rounded.LiveTv, stringResource(R.string.home_lists_tile), ActionColors.LISTS) { Nav.iptv.value = "" } }
+                if (KidFilter.Action.LISTS in shown) item { ActionTile(Icons.Rounded.LiveTv, stringResource(R.string.home_lists_tile), ActionColors.LISTS) { Nav.iptv.value = "" } }
                 item { ActionTile(Icons.Rounded.FolderOpen, stringResource(R.string.home_files_tile), ActionColors.FILES, onClick = onPickFile) }
                 item { AmbianceTile() }
             }

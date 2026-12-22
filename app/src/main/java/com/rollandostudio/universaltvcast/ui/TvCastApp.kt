@@ -1,5 +1,6 @@
 package com.rollandostudio.universaltvcast.ui
 
+import com.rollandostudio.universaltvcast.data.Profiles
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.SpanStyle
@@ -205,8 +206,10 @@ fun TvCastApp() {
     val openSources by OpenSources.on.collectAsState()
     val lanFolders by LanStore.folders.collectAsState()
     val hasLan = remember(tab, lanFolders) { OpenSources.hasLan() }
-    val showSearch = vodAccounts.isNotEmpty() || openSources.isNotEmpty() || hasLan
-    LaunchedEffect(showSearch) { if (!showSearch && Nav.tab.value == Tab.SEARCH) Nav.tab.value = Tab.HOME }
+    // Profil enfant : ni « Navigateur » (les sites sont des services), et « Rechercher » seulement pour la vidéothèque.
+    val kid by Profiles.isKid.collectAsState()
+    val tabs = KidFilter.tabs(kid, services = vodAccounts.isNotEmpty() || openSources.isNotEmpty(), lan = hasLan)
+    LaunchedEffect(tabs) { if (Nav.tab.value !in tabs) Nav.tab.value = Tab.HOME }
     // Part visible des barres du navigateur (adresse en haut, onglets en bas), qui suivent le doigt ensemble.
     val browserBars = browser.barShown
     Scaffold(
@@ -223,7 +226,7 @@ fun TvCastApp() {
             Box(Modifier.graphicsLayer {
                 val f = if (tab == Tab.BROWSER) browserBars else 1f - bars.tabBar
                 translationY = size.height * (1f - f); alpha = f
-            }) { PillTabBar(tab, top.active, haze, search = showSearch, solid = tab == Tab.BROWSER) { Nav.iptv.value = null; Nav.tab.value = it } }
+            }) { PillTabBar(tab, top.active, haze, shown = tabs, solid = tab == Tab.BROWSER) { Nav.iptv.value = null; Nav.tab.value = it } }
         },
     ) { padding ->
         // Les écrans défilent sous la barre d'onglets (sauf le navigateur) et finissent au-dessus d'elle.
@@ -385,7 +388,10 @@ private fun AppOverlays(top: AppTop, tab: Tab, iptvOpen: String?) {
     val pipNow by Nav.pip.collectAsState()
     if (pipNow) PipVideo()
     // Page de détail « Chaînes » : plein écran, sans l'en-tête ni la barre d'onglets de l'appli.
-    if (iptvOpen != null) IptvScreen(onClose = { Nav.iptv.value = null })
+    // Pas pour un profil enfant (sans chaînes) : la page se ferme si l'on passe à un profil enfant.
+    val kid by Profiles.isKid.collectAsState()
+    LaunchedEffect(kid) { if (kid) Nav.iptv.value = null }
+    if (iptvOpen != null && !kid) IptvScreen(onClose = { Nav.iptv.value = null })
     val networkOpen by Nav.network.collectAsState()
     val networkFolder by Nav.networkFolder.collectAsState()
     if (networkOpen) NetworkScreen(onClose = { Nav.network.value = false; Nav.networkFolder.value = null }, start = networkFolder)

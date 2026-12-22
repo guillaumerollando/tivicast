@@ -1,5 +1,6 @@
 package com.rollandostudio.universaltvcast.ui
 
+import com.rollandostudio.universaltvcast.data.Profiles
 import android.app.PendingIntent
 import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProvider
@@ -90,7 +91,10 @@ internal object WidgetKit {
         Library.init(ctx)
         val recents = Library.recents.value
         val bookmarks = Library.bookmarks.value
-        return Data(resumeItems(recents, bookmarks), recents.filter { it.live }, siteItems(bookmarks))
+        // Profil enfant : ni chaînes ni sites, comme l'accueil (KidFilter).
+        val kid = Profiles.kid
+        return Data(KidFilter.resume(resumeItems(recents, bookmarks), kid), if (kid) emptyList() else recents.filter { it.live },
+            if (kid) emptyList() else siteItems(bookmarks))
     }
 
     /** Redessine tous les widgets (regroupé : au plus une fois toutes les deux secondes, sauf [now]). */

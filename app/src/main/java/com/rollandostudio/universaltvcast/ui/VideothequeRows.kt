@@ -115,7 +115,9 @@ private const val ROW = 20
  */
 @Composable
 internal fun AwayNote(names: List<String>) {
-    Row(Modifier.fillMaxWidth().clickable { Nav.sources.value = true }.padding(horizontal = Screen.edge, vertical = 6.dp),
+    // Profil enfant : la ligne reste, sans ouvrir les sources (des services).
+    val kid by Profiles.isKid.collectAsState()
+    Row(Modifier.fillMaxWidth().clickable(enabled = !kid) { Nav.sources.value = true }.padding(horizontal = Screen.edge, vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         Icon(Icons.Rounded.CloudOff, null, Modifier.size(18.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
         Text(stringResource(R.string.home_away, names.joinToString(", ")), style = MaterialTheme.typography.bodyMedium,
