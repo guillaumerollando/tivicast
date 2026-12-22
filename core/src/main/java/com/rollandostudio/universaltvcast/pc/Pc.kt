@@ -810,9 +810,12 @@ object Pc {
             val url = PcShare.url(e.getString("key"), pc, known(id), smb) ?: continue
             val w = LanStore.Watch(e.optDouble("pos", 0.0), e.optDouble("dur", 0.0), e.optBoolean("done"), e.optLong("at"))
             watched.put(url, org.json.JSONArray().put(w.pos).put(w.dur).put(w.done).put(w.at))
-            // Commencé sur le PC : dans « Reprendre » ici aussi.
+            // Commencé sur le PC : dans « Reprendre » ici aussi. Vidéo d'un site lancée depuis le navigateur du PC (« web ») :
+            // la clé est l'adresse de sa page, qu'on rouvre pour reprendre, comme une vidéo du navigateur d'ici.
             val title = inventory[url]?.let { it.seriesTitle ?: it.title } ?: e.optString("title")
-            if (w.resumeAt <= 0 && recents[url] == null || title.isEmpty()) continue
+            val web = e.optBoolean("web") && url.startsWith("http")
+            if (web && !e.optBoolean("started") && recents[url] == null) continue
+            if (!web && w.resumeAt <= 0 && recents[url] == null || title.isEmpty()) continue
             val file = Uri.parse(url).lastPathSegment.orEmpty()
             val poster = inventory[url]?.poster ?: e.optString("poster")
             val info = com.rollandostudio.universaltvcast.lan.Catalog.parse(file)
@@ -820,6 +823,10 @@ object Pc {
                 posterUrl = poster.ifEmpty { null }, season = info.season, episode = info.episode), pc.takeIf { owns(url) })
             resume.put(JSONObject().put("title", title).put("url", url).put("poster", poster).put("file", file).put("pos", w.pos).put("dur", w.dur).put("done", w.done).put("time", w.at)
                 .put("season", info.season ?: -1).put("ep", info.episode ?: -1).apply {
+                    if (web) {
+                        put("page", url); remove("file")
+                        put("season", e.optInt("season", 0).takeIf { it > 0 } ?: -1); put("ep", e.optInt("ep", 0).takeIf { it > 0 } ?: -1)
+                    }
                     // Déjà dans l'historique d'ici : on ne perd rien de ce qu'on savait d'elle.
                     recents[url]?.let { r ->
                         put("title", r.title); put("mime", r.mime.orEmpty()); put("page", r.pageUrl.orEmpty()); put("next", r.nextUrl.orEmpty()); put("headers", JSONObject(r.headers))
