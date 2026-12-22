@@ -787,7 +787,8 @@
   "backup_done_downloads": "Záloha uložena do Stažených souborů",
   "browser_youtube_title": "YouTube odsud nelze poslat",
   "browser_youtube_body": "YouTube chrání svůj přehrávač: jeho videa nemůže poslat jiná aplikace. Otevři video v aplikaci YouTube a klepni na její tlačítko odeslání, nebo použij aplikaci YouTube v televizi.",
-  "browser_youtube_open": "Otevřít v YouTube"
+  "browser_youtube_open": "Otevřít v YouTube",
+  "browser_miss_mute": "Pro tento web už nezobrazovat"
  },
  "plurals": {
   "browser_found": {

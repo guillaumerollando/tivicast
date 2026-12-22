@@ -39,6 +39,21 @@ data class WebProblem(val kind: Kind, val url: String, val code: Int = 0) {
 }
 
 class BrowserController(context: Context) {
+    /** Sites où l'utilisateur ne veut plus voir « Vidéo pas encore repérée » (bouton « Ne plus afficher pour ce site »). */
+    private val prefs = context.getSharedPreferences("browser", Context.MODE_PRIVATE)
+    /** Nombre de fois où « Vidéo pas encore repérée » s'est affiché, par page. */
+    private val missShown = HashMap<String, Int>()
+
+    private fun missSite(): String = AdBlock.site(Uri.parse(url).host) ?: Uri.parse(url).host.orEmpty()
+    private fun missesMuted(): Boolean = missSite() in prefs.getStringSet("miss_muted", emptySet()).orEmpty()
+
+    /** « Ne plus afficher pour ce site ». */
+    fun muteMisses() {
+        notFound = false
+        val site = missSite().ifEmpty { return }
+        prefs.edit().putStringSet("miss_muted", prefs.getStringSet("miss_muted", emptySet()).orEmpty() + site).apply()
+    }
+
     val sniffer = VideoSniffer()
 
     /**
@@ -177,10 +192,16 @@ class BrowserController(context: Context) {
                     tapToPlay = false
                     restoreGesture()
                     // Vidéo lancée (ou cherchée) par l'utilisateur et rien de repéré : on le lui dit, avec une issue.
+                    // Une seule fois par page quand la vidéo est lancée (on peut vouloir la regarder sur le téléphone) ;
+                    // toujours après « Chercher encore » ; jamais sur un site où l'utilisateur ne veut plus le voir.
                     if (manualSearch || !autoBackground) {
                         android.util.Log.i("TvCastWeb", "vidéo lancée mais pas repérée${if (sniffer.drm) " (DRM)" else ""}")
+                        val n = missShown[pageKey(url)] ?: 0
+                        if (!missesMuted() && (manualSearch || n == 0)) {
+                            missShown[pageKey(url)] = n + 1
+                            notFound = true
+                        }
                         manualSearch = false
-                        notFound = true
                     }
                     if (autoBackground && !pageShown) { android.util.Log.i("TvCastWeb", "épisode suivant : pas de vidéo repérée, on montre la page"); onAutoGiveUp?.invoke() }
                 }

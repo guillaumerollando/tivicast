@@ -540,6 +540,7 @@
     <string name="browser_youtube_title">YouTube यहाँ से नहीं भेजा जा सकता</string>
     <string name="browser_youtube_body">YouTube अपने प्लेयर को सुरक्षित रखता है: उसके वीडियो कोई दूसरा ऐप नहीं भेज सकता। वीडियो को YouTube ऐप में खोलें और उसका कास्ट बटन दबाएँ, या टीवी के YouTube ऐप का इस्तेमाल करें।</string>
     <string name="browser_youtube_open">YouTube में खोलें</string>
+    <string name="browser_miss_mute">इस साइट के लिए न दिखाएँ</string>
     <plurals name="browser_found">
         <item quantity="one">%d वीडियो</item>
         <item quantity="other">%d वीडियो</item>

@@ -787,7 +787,8 @@
   "backup_done_downloads": "Kopię zapisano w Pobranych",
   "browser_youtube_title": "YouTube nie da się stąd wysłać",
   "browser_youtube_body": "YouTube chroni swój odtwarzacz: jego filmów nie może wysłać inna aplikacja. Otwórz film w aplikacji YouTube i dotknij jej przycisku przesyłania albo użyj aplikacji YouTube na telewizorze.",
-  "browser_youtube_open": "Otwórz w YouTube"
+  "browser_youtube_open": "Otwórz w YouTube",
+  "browser_miss_mute": "Nie pokazuj dla tej strony"
  },
  "plurals": {
   "browser_found": {

@@ -382,22 +382,26 @@ fun BrowserScreen(b: BrowserController, tabBar: androidx.compose.ui.unit.Dp = 0.
             icon = { Icon(Icons.Rounded.Movie, null) },
             title = { Text(stringResource(when { yt -> R.string.browser_youtube_title; drm -> R.string.browser_miss_drm_title; else -> R.string.browser_miss_title })) },
             text = { Text(stringResource(when { yt -> R.string.browser_youtube_body; drm -> R.string.browser_miss_drm; else -> R.string.browser_miss_body })) },
-            // YouTube : rien à chercher, on ouvre la vidéo dans l'appli YouTube (son bouton d'envoi marche avec la télé).
-            // Protégée : seulement fermer. Sinon : chercher encore, ou nous signaler le site.
+            // Boutons les uns sous les autres, alignés à droite : côte à côte, les libellés longs se coupaient en morceaux.
+            // YouTube : ouvrir dans l'appli YouTube. Protégée : seulement fermer. Sinon : chercher encore, signaler le
+            // site, ou ne plus afficher ce message sur ce site.
             confirmButton = {
-                when {
-                    yt -> TextButton(onClick = { b.notFound = false; openInYouTube(ctx, b.url) }) { Text(stringResource(R.string.browser_youtube_open)) }
-                    drm -> TextButton(onClick = { b.notFound = false }) { Text(stringResource(android.R.string.ok)) }
-                    else -> TextButton(onClick = { b.notFound = false; b.findVideoNow() }) { Text(stringResource(R.string.browser_miss_retry)) }
-                }
-            },
-            dismissButton = {
-                when {
-                    yt -> TextButton(onClick = { b.notFound = false }) { Text(stringResource(android.R.string.cancel)) }
-                    !drm -> TextButton(onClick = {
-                        b.notFound = false
-                        Report.site(ctx, b.url, b.reportDetails())
-                    }) { Text(stringResource(R.string.browser_miss_report)) }
+                Column(horizontalAlignment = Alignment.End, modifier = Modifier.fillMaxWidth()) {
+                    when {
+                        yt -> {
+                            TextButton(onClick = { b.notFound = false; openInYouTube(ctx, b.url) }) { Text(stringResource(R.string.browser_youtube_open)) }
+                            TextButton(onClick = { b.notFound = false }) { Text(stringResource(android.R.string.cancel)) }
+                        }
+                        drm -> {
+                            TextButton(onClick = { b.notFound = false }) { Text(stringResource(android.R.string.ok)) }
+                            TextButton(onClick = { b.muteMisses() }) { Text(stringResource(R.string.browser_miss_mute)) }
+                        }
+                        else -> {
+                            TextButton(onClick = { b.notFound = false; b.findVideoNow() }) { Text(stringResource(R.string.browser_miss_retry)) }
+                            TextButton(onClick = { b.notFound = false; Report.site(ctx, b.url, b.reportDetails()) }) { Text(stringResource(R.string.browser_miss_report)) }
+                            TextButton(onClick = { b.muteMisses() }) { Text(stringResource(R.string.browser_miss_mute)) }
+                        }
+                    }
                 }
             },
         )

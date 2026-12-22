@@ -540,6 +540,7 @@
     <string name="browser_youtube_title">YouTube не можна надіслати звідси</string>
     <string name="browser_youtube_body">YouTube захищає свій плеєр: його відео не може надіслати інший застосунок. Відкрийте відео в застосунку YouTube і натисніть кнопку трансляції або скористайтеся застосунком YouTube на телевізорі.</string>
     <string name="browser_youtube_open">Відкрити в YouTube</string>
+    <string name="browser_miss_mute">Не показувати для цього сайту</string>
     <plurals name="browser_found">
         <item quantity="one">%d відео</item>
         <item quantity="few">%d відео</item>

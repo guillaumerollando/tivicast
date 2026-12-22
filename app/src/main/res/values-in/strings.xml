@@ -540,6 +540,7 @@
     <string name="browser_youtube_title">YouTube tidak bisa dikirim dari sini</string>
     <string name="browser_youtube_body">YouTube melindungi pemutarnya: videonya tidak bisa dikirim oleh aplikasi lain. Buka video di aplikasi YouTube lalu ketuk tombol Cast-nya, atau gunakan aplikasi YouTube di TV.</string>
     <string name="browser_youtube_open">Buka di YouTube</string>
+    <string name="browser_miss_mute">Jangan tampilkan untuk situs ini</string>
     <plurals name="browser_found">
         <item quantity="other">%d video</item>
     </plurals>

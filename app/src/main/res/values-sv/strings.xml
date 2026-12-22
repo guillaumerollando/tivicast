@@ -540,6 +540,7 @@
     <string name="browser_youtube_title">YouTube kan inte skickas härifrån</string>
     <string name="browser_youtube_body">YouTube skyddar sin spelare: videorna kan inte skickas av en annan app. Öppna videon i YouTube-appen och tryck på dess cast-knapp, eller använd YouTube-appen på tv:n.</string>
     <string name="browser_youtube_open">Öppna i YouTube</string>
+    <string name="browser_miss_mute">Visa inte för den här webbplatsen</string>
     <plurals name="browser_found">
         <item quantity="one">%d video</item>
         <item quantity="other">%d videor</item>

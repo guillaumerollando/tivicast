@@ -540,6 +540,7 @@
     <string name="browser_youtube_title">لا يمكن إرسال YouTube من هنا</string>
     <string name="browser_youtube_body">يحمي YouTube مشغّله: لا يمكن لتطبيق آخر إرسال فيديوهاته. افتح الفيديو في تطبيق YouTube واضغط على زر البث فيه، أو استخدم تطبيق YouTube على التلفزيون.</string>
     <string name="browser_youtube_open">فتح في YouTube</string>
+    <string name="browser_miss_mute">عدم الإظهار لهذا الموقع</string>
     <plurals name="browser_found">
         <item quantity="zero">%d فيديو</item>
         <item quantity="one">%d فيديو</item>

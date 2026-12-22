@@ -496,6 +496,7 @@
     <string name="browser_miss_body">O app pode procurar de novo iniciando ele mesmo o player do site. Se não funcionar, avise-nos sobre este site: vamos torná-lo compatível.</string>
     <string name="browser_miss_retry">Procurar de novo</string>
     <string name="browser_miss_report">Avisar sobre o site</string>
+    <string name="browser_miss_mute">Não mostrar neste site</string>
     <string name="browser_miss_drm_title">Vídeo protegido</string>
     <string name="browser_miss_drm">Este site bloqueia seus vídeos (DRM): eles só passam no próprio player ou app. Use o app do site ou o da TV.</string>
     <string name="browser_youtube_title">O YouTube não pode ser enviado daqui</string>

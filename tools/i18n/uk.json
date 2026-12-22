@@ -787,7 +787,8 @@
   "backup_done_downloads": "Резервну копію збережено в «Завантаження»",
   "browser_youtube_title": "YouTube не можна надіслати звідси",
   "browser_youtube_body": "YouTube захищає свій плеєр: його відео не може надіслати інший застосунок. Відкрийте відео в застосунку YouTube і натисніть кнопку трансляції або скористайтеся застосунком YouTube на телевізорі.",
-  "browser_youtube_open": "Відкрити в YouTube"
+  "browser_youtube_open": "Відкрити в YouTube",
+  "browser_miss_mute": "Не показувати для цього сайту"
  },
  "plurals": {
   "browser_found": {

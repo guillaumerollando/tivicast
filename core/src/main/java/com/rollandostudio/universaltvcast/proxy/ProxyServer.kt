@@ -137,6 +137,26 @@ class ProxyServer(private val ctx: Context) {
     /** Taille de la vidéo si connue (pour la recherche de sous-titres). */
     fun totalOf(id: String): Long? = metas[id]?.total?.takeIf { it > 0 }
 
+    /**
+     * Listes HLS et clés fabriquées dans une page (lecteur qui monte sa liste en mémoire et chiffre lui-même ses
+     * morceaux) : elles n'ont pas d'adresse sur le réseau, le relais les sert. Gardées après [reset] (la vidéo repérée
+     * reste proposée), les 60 dernières seulement.
+     */
+    private val inline = ConcurrentHashMap<String, Pair<ByteArray, String>>()
+
+    fun putInline(bytes: ByteArray, type: String, name: String): String {
+        val id = "x" + counter.incrementAndGet()
+        inline[id] = bytes to type
+        val old = inline.keys.sortedBy { it.drop(1).toLongOrNull() ?: 0 }
+        if (old.size > 60) old.take(old.size - 60).forEach { inline.remove(it) }
+        return "${baseUrl()}/x/$id/$name"
+    }
+
+    private fun serveInline(req: Req, out: OutputStream) {
+        val (bytes, type) = inline[req.seg.getOrNull(1)] ?: return empty(out, 404, "Not Found")
+        sendBytes(req, out, bytes, type, emptyList())
+    }
+
     fun registerLocal(uri: Uri): String {
         val id = "l" + counter.incrementAndGet()
         locals[id] = uri
@@ -197,6 +217,7 @@ class ProxyServer(private val ctx: Context) {
                     "v" -> serveEmbedded(req, out)
                     "sub" -> serveSubtitle(req, out)
                     "s" -> serveSlides(req, out)
+                    "x" -> serveInline(req, out)
                     else -> empty(out, 404, "Not Found")
                 } } finally { if (media) { readers.decrementAndGet(); lastRead = System.currentTimeMillis() } }
                 out.flush()

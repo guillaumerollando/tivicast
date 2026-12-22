@@ -1283,6 +1283,10 @@
    "en": "Open in YouTube",
    "fr": "Ouvrir dans YouTube"
   },
+  "browser_miss_mute": {
+   "en": "Don’t show for this site",
+   "fr": "Ne plus afficher pour ce site"
+  },
   "report_site_intro": {
    "en": "The video on this page wasn’t found. (Add anything useful: what you clicked, what happened.)",
    "fr": "La vidéo de cette page n’a pas été repérée. (Ajoute ce qui peut aider : ce que tu as touché, ce qui s’est passé.)"

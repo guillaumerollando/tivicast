@@ -496,6 +496,7 @@
     <string name="browser_miss_body">L’appli peut chercher encore en démarrant elle-même le lecteur du site. Si ça ne marche pas, signale-nous ce site : on le rendra compatible.</string>
     <string name="browser_miss_retry">Chercher encore</string>
     <string name="browser_miss_report">Signaler ce site</string>
+    <string name="browser_miss_mute">Ne plus afficher pour ce site</string>
     <string name="browser_miss_drm_title">Vidéo protégée</string>
     <string name="browser_miss_drm">Ce site verrouille ses vidéos (DRM) : elles ne se regardent que dans son propre lecteur ou son appli, jamais ailleurs. Passe par son appli ou celle de la télé.</string>
     <string name="browser_youtube_title">YouTube ne peut pas être envoyé d’ici</string>

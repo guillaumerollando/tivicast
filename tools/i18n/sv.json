@@ -787,7 +787,8 @@
   "backup_done_downloads": "Säkerhetskopian sparades i Hämtade filer",
   "browser_youtube_title": "YouTube kan inte skickas härifrån",
   "browser_youtube_body": "YouTube skyddar sin spelare: videorna kan inte skickas av en annan app. Öppna videon i YouTube-appen och tryck på dess cast-knapp, eller använd YouTube-appen på tv:n.",
-  "browser_youtube_open": "Öppna i YouTube"
+  "browser_youtube_open": "Öppna i YouTube",
+  "browser_miss_mute": "Visa inte för den här webbplatsen"
  },
  "plurals": {
   "browser_found": {

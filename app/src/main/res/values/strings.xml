@@ -496,6 +496,7 @@
     <string name="browser_miss_body">The app can search again by starting the site’s player itself. If that doesn’t work, tell us about this site: we’ll make it work.</string>
     <string name="browser_miss_retry">Search again</string>
     <string name="browser_miss_report">Report this site</string>
+    <string name="browser_miss_mute">Don’t show for this site</string>
     <string name="browser_miss_drm_title">Protected video</string>
     <string name="browser_miss_drm">This site locks its videos (DRM): they can only be watched in its own player or app, never sent elsewhere. Use its app or the TV’s own app.</string>
     <string name="browser_youtube_title">YouTube can’t be sent from here</string>

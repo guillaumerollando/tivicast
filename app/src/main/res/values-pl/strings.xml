@@ -540,6 +540,7 @@
     <string name="browser_youtube_title">YouTube nie da się stąd wysłać</string>
     <string name="browser_youtube_body">YouTube chroni swój odtwarzacz: jego filmów nie może wysłać inna aplikacja. Otwórz film w aplikacji YouTube i dotknij jej przycisku przesyłania albo użyj aplikacji YouTube na telewizorze.</string>
     <string name="browser_youtube_open">Otwórz w YouTube</string>
+    <string name="browser_miss_mute">Nie pokazuj dla tej strony</string>
     <plurals name="browser_found">
         <item quantity="one">%d wideo</item>
         <item quantity="few">%d wideo</item>

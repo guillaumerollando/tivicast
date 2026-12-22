@@ -787,7 +787,8 @@
   "backup_done_downloads": "Copia de rezervă a fost salvată în Descărcări",
   "browser_youtube_title": "YouTube nu poate fi trimis de aici",
   "browser_youtube_body": "YouTube își protejează playerul: videoclipurile sale nu pot fi trimise de altă aplicație. Deschide videoclipul în aplicația YouTube și atinge butonul ei de difuzare sau folosește aplicația YouTube a televizorului.",
-  "browser_youtube_open": "Deschide în YouTube"
+  "browser_youtube_open": "Deschide în YouTube",
+  "browser_miss_mute": "Nu mai afișa pentru acest site"
  },
  "plurals": {
   "browser_found": {
