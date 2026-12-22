@@ -356,7 +356,7 @@
   "net_login_error": "Komputer odpowiedział, ale połączenie się nie powiodło: %1$s",
   "amb_customize": "Dostosuj",
   "net_pc_title": "Najprościej: Tivicast na komputerze",
-  "net_pc_body": "Zainstaluj, wybierz foldery, a Twoje filmy pojawią się tutaj. Bez hasła i bez ustawiania udostępniania. Za darmo, na Windows i Linux.",
+  "net_pc_body": "Zainstaluj, wybierz foldery, a Twoje filmy pojawią się tutaj. Bez hasła i bez ustawiania udostępniania. Za darmo, na Windows, macOS i Linux.",
   "net_pc_open": "Na komputerze otwórz:",
   "net_pc_send": "Wyślij mi link",
   "net_login_denied": "Zalogowano, ale to konto nie ma uprawnień do otwarcia tego folderu.",

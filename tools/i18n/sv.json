@@ -356,7 +356,7 @@
   "net_login_error": "Datorn svarade, men anslutningen misslyckades: %1$s",
   "amb_customize": "Anpassa",
   "net_pc_title": "Enklast: Tivicast på datorn",
-  "net_pc_body": "Installera, välj dina mappar så dyker dina videor upp här. Inget lösenord, ingen delning att ställa in. Gratis, för Windows och Linux.",
+  "net_pc_body": "Installera, välj dina mappar så dyker dina videor upp här. Inget lösenord, ingen delning att ställa in. Gratis, för Windows, macOS och Linux.",
   "net_pc_open": "Öppna på datorn:",
   "net_pc_send": "Skicka länken till mig",
   "net_login_denied": "Inloggad, men kontot har inte behörighet att öppna den här mappen.",

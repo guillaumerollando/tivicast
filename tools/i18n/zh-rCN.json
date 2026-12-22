@@ -356,7 +356,7 @@
   "net_login_error": "电脑有响应，但连接失败：%1$s",
   "amb_customize": "个性化",
   "net_pc_title": "最简单：电脑版 Tivicast",
-  "net_pc_body": "安装后选择文件夹，你的视频就会出现在这里。无需密码，无需设置共享。免费，支持 Windows 和 Linux。",
+  "net_pc_body": "安装后选择文件夹，你的视频就会出现在这里。无需密码，无需设置共享。免费，支持 Windows、macOS 和 Linux。",
   "net_pc_open": "在电脑上打开：",
   "net_pc_send": "把链接发给我",
   "net_login_denied": "已登录，但此帐户无权打开该文件夹。",

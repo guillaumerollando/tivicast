@@ -356,7 +356,7 @@
   "net_login_error": "Computerul a răspuns, dar conexiunea a eșuat: %1$s",
   "amb_customize": "Personalizează",
   "net_pc_title": "Cel mai simplu: Tivicast pe calculatorul tău",
-  "net_pc_body": "Instalează-l, alege dosarele și videoclipurile tale apar aici. Fără parolă, fără partajare de configurat. Gratuit, pentru Windows și Linux.",
+  "net_pc_body": "Instalează-l, alege dosarele și videoclipurile tale apar aici. Fără parolă, fără partajare de configurat. Gratuit, pentru Windows, macOS și Linux.",
   "net_pc_open": "Pe calculator, deschide:",
   "net_pc_send": "Trimite-mi linkul",
   "net_login_denied": "Cont acceptat, dar nu are permisiunea de a deschide acest dosar.",

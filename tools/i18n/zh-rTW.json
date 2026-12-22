@@ -356,7 +356,7 @@
   "net_login_error": "電腦有回應，但連線失敗：%1$s",
   "amb_customize": "個人化",
   "net_pc_title": "最簡單：電腦版 Tivicast",
-  "net_pc_body": "安裝後選擇資料夾，你的影片就會出現在這裡。無需密碼，無需設定分享。免費，支援 Windows 與 Linux。",
+  "net_pc_body": "安裝後選擇資料夾，你的影片就會出現在這裡。無需密碼，無需設定分享。免費，支援 Windows、macOS 與 Linux。",
   "net_pc_open": "在電腦上開啟：",
   "net_pc_send": "把連結傳給我",
   "net_login_denied": "已登入，但此帳戶無權開啟這個資料夾。",

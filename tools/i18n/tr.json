@@ -356,7 +356,7 @@
   "net_login_error": "Bilgisayar yanıt verdi, ancak bağlantı kurulamadı: %1$s",
   "amb_customize": "Kişiselleştir",
   "net_pc_title": "En kolayı: Bilgisayarında Tivicast",
-  "net_pc_body": "Kur, klasörlerini seç, videoların burada görünsün. Parola yok, ayarlanacak paylaşım yok. Ücretsiz, Windows ve Linux için.",
+  "net_pc_body": "Kur, klasörlerini seç, videoların burada görünsün. Parola yok, ayarlanacak paylaşım yok. Ücretsiz, Windows, macOS ve Linux için.",
   "net_pc_open": "Bilgisayarında aç:",
   "net_pc_send": "Bağlantıyı bana gönder",
   "net_login_denied": "Oturum açıldı, ancak bu hesabın bu klasörü açma izni yok.",
