@@ -130,12 +130,13 @@ struct SourcesSheet: View {
                 Text(tr("sources_services")).font(AppFont.titleSmall).foregroundStyle(Palette.amber).padding(.top, 12)
                 Text(tr("sources_services_sub")).font(AppFont.bodySmall).foregroundStyle(Palette.muted)
                 ForEach(services) { s in
-                    sourceRow("theatermasks", s.name, tr(s.ads ? "sources_service_ads" : "sources_service_free"),
+                    // Pubs laissées sur tous ces services (Arte compris) ; Plex refuse même de lire sans elles.
+                    sourceRow("theatermasks", s.name, tr(s.ads ? "sources_service_ads" : "sources_service_ads_kept"),
                               Binding(get: { library.services.contains(s) },
                                       set: { if $0 { library.services.insert(s) } else { library.services.remove(s) } }))
                 }
-                // Mention demandée par TMDB pour ces données.
-                Text(tr("sources_justwatch")).font(AppFont.bodySmall).foregroundStyle(Palette.muted)
+                // Mention demandée par TMDB pour ces données, et ce que Tivicast garantit (rien : TMDB fait foi).
+                Text(tr("sources_services_tmdb")).font(AppFont.bodySmall).foregroundStyle(Palette.muted)
             }
             VideothequeSources(onAdd: { dismiss(); DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { nav.showNetwork = true } })
             Text(tr("sources_yours")).font(AppFont.titleSmall).foregroundStyle(Palette.amber).padding(.top, 12)

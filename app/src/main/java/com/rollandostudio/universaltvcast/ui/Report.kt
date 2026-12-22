@@ -49,11 +49,12 @@ object Report {
     }
 
     /** « Signaler ce site » : la vidéo d'une page n'a pas été repérée ; l'adresse nous permet de la rendre compatible. */
-    fun site(ctx: Context, pageUrl: String) {
+    fun site(ctx: Context, pageUrl: String, details: String = "") {
         val host = runCatching { Uri.parse(pageUrl).host?.removePrefix("www.") }.getOrNull().orEmpty()
         val body = buildString {
             append(ctx.getString(R.string.report_site_intro)).append("\n\n\n\n—\n")
             append("Page : ").append(pageUrl).append("\n")
+            append(details)
             append("Tivicast ").append(BuildConfig.VERSION_NAME).append("\n")
             append("Android ").append(Build.VERSION.RELEASE).append(" · ").append(Build.MANUFACTURER).append(' ').append(Build.MODEL).append("\n")
         }

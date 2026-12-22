@@ -11,6 +11,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.json.JSONObject
@@ -35,7 +36,21 @@ object FreeServices {
     class Title internal constructor(val name: String, val year: Int?, val series: Boolean, internal val english: suspend () -> String?)
 
     private var app: Context? = null
-    fun init(ctx: Context) { app = ctx.applicationContext }
+    fun init(ctx: Context) {
+        app = ctx.applicationContext
+        _blockAds.value = ctx.getSharedPreferences("sources", Context.MODE_PRIVATE).getBoolean("block_service_ads", false)
+    }
+
+    /**
+     * Bloquer aussi les pubs des services payés par la pub (Arte, Plex) : non par défaut, par respect pour eux ;
+     * l'utilisateur peut le choisir (Plex refuse alors de lire).
+     */
+    private val _blockAds = kotlinx.coroutines.flow.MutableStateFlow(false)
+    val blockAds: kotlinx.coroutines.flow.StateFlow<Boolean> = _blockAds
+    fun setBlockAds(on: Boolean) {
+        _blockAds.value = on
+        app?.getSharedPreferences("sources", Context.MODE_PRIVATE)?.edit()?.putBoolean("block_service_ads", on)?.apply()
+    }
 
     /**
      * Pays du téléphone, sans autorisation ni réseau : le réseau mobile où l'on se trouve d'abord (ces services
@@ -57,8 +72,8 @@ object FreeServices {
         return OpenSources.Source.entries.filter { s -> s.service?.countries?.any { it in here } == true }
     }
 
-    /** Vrai si [site] est un service payé par la pub, que l'utilisateur a ajouté : la bloquer l'empêche de lire. */
-    fun needsAds(site: String?): Boolean =
+    /** Vrai si [site] est un service payé par la pub, que l'utilisateur a ajouté : ses pubs sont laissées, sauf s'il a choisi de les bloquer. */
+    fun needsAds(site: String?): Boolean = !_blockAds.value &&
         site != null && OpenSources.on.value.any { it.service?.ads == true && it.service.site == site }
 
     private fun region(s: Service): String? = app?.let { countries(it).firstOrNull { c -> c in s.countries } }
@@ -89,14 +104,17 @@ object FreeServices {
     private suspend fun hits(found: List<JSONObject>, on: List<OpenSources.Source>): List<OpenSources.Hit> = coroutineScope {
         val regions = on.associateWith { region(it.service!!) }
         found.map { t ->
-            async {
+            async { gate.withPermit {
                 val series = t.optString("media_type") == "tv"
                 val id = t.getInt("id")
                 val at = on.filter { s -> regions[s]?.let { r -> runCatching { s.service!!.id in freeOn(id, series, r) }.getOrDefault(false) } == true }
                 if (at.isEmpty()) null else hit(t, id, series, at)
-            }
+            } }
         }.awaitAll().filterNotNull()
     }
+
+    /** Pas plus de 8 demandes à la fois : TMDB refuse les rafales (le catalogue d'un service en fait des centaines). */
+    private val gate = kotlinx.coroutines.sync.Semaphore(8)
 
     private fun hit(t: JSONObject, id: Int, series: Boolean, at: List<OpenSources.Source>): OpenSources.Hit? {
         val name = t.optString(if (series) "name" else "title").ifEmpty { return null }
@@ -106,8 +124,10 @@ object FreeServices {
         val title = Title(name, year, series) {
             Tmdb.raw("${if (series) "tv" else "movie"}/$id?language=en-US").optString(if (series) "name" else "title").ifEmpty { null }
         }
+        val genres = t.optJSONArray("genre_ids")?.let { a -> (0 until a.length()).mapNotNull { Tmdb.genreCode(a.optInt(it)) } }.orEmpty().distinct()
         return OpenSources.Hit("fs:${if (series) "s" else "m"}$id", name, poster, at.joinToString(" · ") { it.service!!.name }, wide = false,
-            caption = poster == null, places = at.map { s -> OpenSources.Place(s) {
+            caption = poster == null, genres = genres, year = year, rating = t.optDouble("vote_average").takeIf { it > 0 && t.optInt("vote_count") >= 20 },
+            series = series, plot = t.optString("overview").ifEmpty { null }, source = at.first(), tmdb = id, places = at.map { s -> OpenSources.Place(s) {
                 withContext(Dispatchers.IO) { s.service!!.page(title) ?: null.also { gone(id, series, s) } }
             } }) { null }
     }
@@ -119,28 +139,29 @@ object FreeServices {
         hits(res.filter { it.optString("media_type") in setOf("movie", "tv") }, on)
     }
 
-    /** La rangée de l'accueil d'un service : ses films gratuits les plus connus, une série tous les trois titres. */
-    suspend fun row(s: OpenSources.Source, on: List<OpenSources.Source>): List<OpenSources.Hit> = withContext(Dispatchers.IO) {
+    /**
+     * Le catalogue d'un service pour l'accueil et Rechercher : ses films et séries gratuits les plus connus (TMDB), avec
+     * leurs genres, pour qu'ils se mêlent aux autres sources dans les rangées « Comédie », « Séries »…
+     */
+    suspend fun catalog(s: OpenSources.Source, on: List<OpenSources.Source>): List<OpenSources.Hit> = withContext(Dispatchers.IO) {
         val service = s.service ?: return@withContext emptyList()
         val region = region(service) ?: return@withContext emptyList()
-        suspend fun list(kind: String, want: Int): List<OpenSources.Hit> {
+        suspend fun list(kind: String, pages: Int): List<OpenSources.Hit> {
             val out = ArrayList<OpenSources.Hit>()
-            for (page in 1..4) {
+            for (page in 1..pages) {
                 val r = Tmdb.raw("discover/$kind?language=${Tmdb.locale}&watch_region=$region&with_watch_providers=${service.id}" +
                     "&with_watch_monetization_types=free%7Cads&sort_by=popularity.desc&include_adult=false&page=$page")
                 val l = r.optJSONArray("results").objects().filter { it.optString("poster_path").startsWith("/") }.map { it.put("media_type", kind) }
                 out += hits(l, on).filter { h -> h.places.any { it.source == s } }
-                if (out.size >= want || page >= r.optInt("total_pages")) break
+                if (page >= r.optInt("total_pages")) break
             }
-            return out.take(want)
+            return out
         }
-        val (films, series) = coroutineScope {
-            val f = async { list("movie", 18) }
-            val t = async { runCatching { list("tv", 8) }.getOrDefault(emptyList()) }
-            f.await() to t.await()
+        coroutineScope {
+            val f = async { list("movie", 6) }
+            val t = async { runCatching { list("tv", 3) }.getOrDefault(emptyList()) }
+            f.await() + t.await()
         }
-        val rest = series.toMutableList()
-        films.chunked(2).flatMap { it + listOfNotNull(rest.removeFirstOrNull()) } + rest
     }
 
     // ---- Adresses ----

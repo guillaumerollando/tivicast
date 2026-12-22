@@ -25,6 +25,8 @@ final class Nav: ObservableObject {
     @Published var pickFile = false
     /// Page à ouvrir dans le navigateur.
     @Published var openUrl: String?
+    /// Filtre à cocher dans Rechercher (« Tout voir » d'une rangée de l'accueil), lu puis remis à nil par Rechercher.
+    @Published var searchFilter: CatalogFilter?
 
     init() {
         // Captures d'écran automatiques (build « verifier ») : « -tab 3 » ouvre directement l'onglet Lecture.

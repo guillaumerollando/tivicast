@@ -833,7 +833,19 @@
   "chan_group_sports": "Sport",
   "chan_group_travel": "Resor",
   "chan_group_weather": "Väder",
-  "chan_group_other": "Övrigt"
+  "chan_group_other": "Övrigt",
+  "browser_youtube_title": "YouTube kan inte skickas härifrån",
+  "browser_youtube_body": "YouTube skyddar sin spelare: videorna kan inte skickas av en annan app. Öppna videon i YouTube-appen och tryck på dess cast-knapp, eller använd YouTube-appen på tv:n.",
+  "browser_youtube_open": "Öppna i YouTube",
+  "browser_miss_mute": "Visa inte för den här webbplatsen",
+  "home_mine": "Mina videor",
+  "badge_free": "Fri",
+  "search_src_open": "Andra källor",
+  "sources_third_party": "Katalog från TMDB (data från JustWatch). Tivicast driver inte dessa tjänster: en titel kan saknas eller vara fel.",
+  "sources_block_ads": "Blockera reklam i dessa tjänster",
+  "sources_block_ads_sub": "Av som standard: reklamen betalar för dessa gratistjänster. Plex spelar inget när den blockeras.",
+  "amb_fav_add": "Lägg till i favoriter",
+  "amb_fav_remove": "Ta bort från favoriter"
  },
  "plurals": {
   "browser_found": {

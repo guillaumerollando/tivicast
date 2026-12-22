@@ -433,12 +433,128 @@ final class CastController: ObservableObject {
         phase = .idle
         position = m.startAt
         duration = 0
-        if (selected != nil || linkedChosen), toTv || tvChosen {
-            cast()
-        } else if selected == nil && !linkedChosen {
-            if searching { pendingAuto = true } else { toPhone() }
+        if m.url != audioFor { audioTracks = []; audioIndex = -1; audioFor = nil }
+        skips = []
+        identifyJob?.cancel()
+        let go = { [weak self] in
+            guard let self else { return }
+            if (self.selected != nil || self.linkedChosen), toTv || self.tvChosen {
+                self.cast()
+            } else if self.selected == nil && !self.linkedChosen {
+                if self.searching { self.pendingAuto = true } else { self.toPhone() }
+            }
         }
+        // Sous-titres et images cherchés d'après le nom du fichier, avant le premier envoi (5 s au plus), comme Android.
+        if let name = identifiableName(m) {
+            phase = .loading
+            identifyJob = Task { [weak self] in
+                await self?.identify(m, name: name)
+                guard let self, !Task.isCancelled, self.media?.url == m.url, self.phase == .loading else { return }
+                self.phase = .idle
+                go()
+            }
+        } else {
+            go()
+        }
+        findSkips(m)
         if !m.isFile { History.shared.started(url: m.url, title: m.title, headers: m.headers, image: m.image) }
+    }
+
+    // MARK: - Sous-titres trouvés en ligne, passages à sauter, langue (comme `TvCast.kt`)
+
+    /// Voix d'une liste HLS (Arte : VF, VO, audiodescription…), au choix sur une télé Google Cast.
+    @Published private(set) var audioTracks: [Hls.Track] = []
+    @Published private(set) var audioIndex = -1
+    /// Générique de début, récapitulatif, générique de fin de l'épisode (bouton « Passer »).
+    @Published private(set) var skips: [Skips.Segment] = []
+    private var audioFor: String?
+    private var identifyJob: Task<Void, Never>?
+    private var skipJob: Task<Void, Never>?
+
+    /// Le nom de fichier d'une vidéo qu'on peut reconnaître (NAS, ordinateur, fichier, lien direct vers un fichier vidéo) ;
+    /// nil pour une chaîne, une liste HLS (« index.m3u8 ») ou une page.
+    private func identifiableName(_ m: MediaItem) -> String? {
+        guard !Demo.on, m.subs.isEmpty, !IptvStore.shared.isChannel(m) else { return nil }
+        let name = LanStore.shared.mediaFor(m.url)?.fileName
+            ?? m.filePath.map { ($0 as NSString).lastPathComponent }
+            ?? URL(string: m.url)?.lastPathComponent.removingPercentEncoding
+        guard let name, Lan.videoExt.contains(Lan.ext(name)) else { return nil }
+        return FileName.parse(name).title.count >= 2 ? name : nil
+    }
+
+    private func identify(_ m: MediaItem, name: String) async {
+        let p = FileName.parse(name)
+        let parsed = ParsedName(title: p.title, year: p.year, season: p.season, episode: p.episode)
+        let lang = Locale.current.language.languageCode?.identifier ?? "en"
+        let preferred = lang == "en" ? ["en"] : [lang, "en"]
+        let size: Int64? = m.filePath.flatMap { (try? FileManager.default.attributesOfItem(atPath: $0)[.size] as? NSNumber)?.int64Value }
+        let result: SubtitleFinder.Result? = await withTaskGroup(of: SubtitleFinder.Result?.self) { g in
+            g.addTask { await SubtitleFinder.find(parsed, fileName: name, videoSize: size, preferred: preferred) }
+            g.addTask { try? await Task.sleep(for: .seconds(5)); return nil }
+            let first = await g.next() ?? nil
+            g.cancelAll()
+            return first
+        }
+        guard let result, var cur = media, cur.url == m.url else { return }
+        var counts: [String: Int] = [:]
+        cur.subs = result.subs.map { f -> SubTrack in
+            let label = SubtitleFinder.label(f.lang)
+            counts[label, default: 0] += 1
+            let n = counts[label]!
+            return SubTrack(uri: f.url, name: n == 1 ? label : "\(label) \(n)")
+        }
+        // Choisis d'office : la langue du téléphone, sinon l'anglais.
+        cur.subIndex = preferred.lazy.compactMap { l in result.subs.firstIndex { SubtitleFinder.norm($0.lang) == l } }.first ?? -1
+        // Titre qui n'est que le nom du fichier : le vrai titre (« Dune », « The Office S02E05 »).
+        if cur.title == name || (cur.title.contains(".") && !cur.title.contains(" ")) || cur.title == (name as NSString).deletingPathExtension {
+            cur.title = result.name
+        }
+        if cur.image == nil { cur.image = result.art?.backdrop ?? result.art?.poster }
+        if cur.logo == nil { cur.logo = result.art?.logo }
+        if parsed.isSeries { cur.season = parsed.season; cur.episode = parsed.episode }
+        media = cur
+    }
+
+    /// Cherche les passages à sauter d'un épisode, une fois la durée connue (AniSkip la compare). Pas pour un direct.
+    private func findSkips(_ m: MediaItem) {
+        skipJob?.cancel()
+        let lan = LanStore.shared.mediaFor(m.url)
+        let name = lan?.fileName ?? m.filePath.map { ($0 as NSString).lastPathComponent }
+        var ep: (String, Int, Int)?
+        if let name { let p = FileName.parse(name); if let s = p.season, let e = p.episode { ep = (p.title, s, e) } }
+        if ep == nil, let s = m.season ?? lan?.season, let e = m.episode ?? lan?.episode {
+            ep = (name.map { FileName.parse($0).title } ?? m.title, s, e)
+        }
+        guard let ep, ep.0.count >= 2, !Demo.on else { return }
+        let (title, season, episode) = ep
+        skipJob = Task { [weak self] in
+            var waited = 0
+            while let self, self.duration <= 0, waited < 40, !Task.isCancelled {
+                try? await Task.sleep(for: .seconds(1)); waited += 1
+            }
+            guard let self, !Task.isCancelled, !self.isLive, self.media?.url == m.url else { return }
+            let found = await Skips.find(series: title, season: season, episode: episode, duration: self.duration)
+            if !found.isEmpty, self.media?.url == m.url { self.skips = found }
+        }
+    }
+
+    /// Passe le passage en cours, ou lance l'épisode suivant pendant le générique de fin.
+    func skipSegment(_ seg: Skips.Segment) {
+        if seg.kind == .credits, let next = LanStore.shared.nextMedia(after: media?.url ?? "") { playNow(next.item); return }
+        seek(to: seg.end ?? duration)
+    }
+
+    /// Choisit la voix sur la télé : la vidéo reprend au même endroit avec elle.
+    func selectAudio(_ i: Int) {
+        guard audioTracks.indices.contains(i), i != audioIndex else { return }
+        audioIndex = i
+        guard active, !onPhone, var m = media else { return }
+        let at = position
+        m.startAt = at
+        media = m
+        cast()
+        media?.startAt = 0
+        position = at
     }
 
     /// Envoie la vidéo ouverte à la télé choisie.
@@ -505,6 +621,7 @@ final class CastController: ObservableObject {
 
     /// « Annuler » pendant la préparation ou l'envoi.
     func cancel() {
+        identifyJob?.cancel()
         poll?.cancel()
         if active || phase == .sending || phase == .loading { stopTv() }
         phase = .idle
@@ -592,7 +709,21 @@ final class CastController: ObservableObject {
                 if tv.kind == .cast {
                     guard let d = gcast.device(id: tv.id) else { fail(tr("err_tv_busy")); return }
                     // Le lecteur Cast lit le HLS lui-même ; les autres vidéos passent par le relais (en-têtes du site).
-                    let u = isHls || smb || direct ? url : relay.baseUrl() + relay.register(url: url, headers: headers, mime: mime, hls: false)
+                    var u = isHls || smb || direct ? url : relay.baseUrl() + relay.register(url: url, headers: headers, mime: mime, hls: false)
+                    // Plusieurs voix (VF, VO…) : au choix ; la voix choisie, si ce n'est pas celle d'office, part seule.
+                    if isHls, plan?.endList != false, let f = try? await Http.fetch(url, headers: headers, timeout: 8) {
+                        let tracks = Hls.audioTracks(master: f.text, base: f.finalUrl)
+                        if tracks.count >= 2, audioFor != m.url {
+                            audioTracks = tracks
+                            audioIndex = tracks.firstIndex { $0.isDefault } ?? 0
+                            audioFor = m.url
+                        }
+                        let def = tracks.firstIndex { $0.isDefault } ?? 0
+                        if tracks.count >= 2, audioIndex != def, audioTracks.indices.contains(audioIndex) {
+                            let text = Hls.keepAudio(master: f.text, base: f.finalUrl, uri: audioTracks[audioIndex].uri)
+                            u = relay.baseUrl() + relay.registerBytes(Data(text.utf8), mime: "application/x-mpegURL", ext: "m3u8")
+                        }
+                    }
                     if let plan, !plan.endList { IptvStore.shared.noteWatched(url: m.url, name: m.title, logo: m.image, headers: m.headers, page: m.pageUrl); isLive = true; liveClock.start(behind: 0) }
                     let sub = await subtitleUrl(m, vtt: true)
                     guard active else { return }

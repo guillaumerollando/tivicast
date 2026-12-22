@@ -74,10 +74,8 @@
     <string name="free_cat_drama">دراما</string>
     <string name="free_cat_animation">رسوم متحركة</string>
     <string name="open_ia_feature">أفلام من الملك العام</string>
-    <string name="open_ia_cartoons">رسوم متحركة كلاسيكية</string>
     <string name="open_ia_silent">أفلام صامتة</string>
     <string name="open_ia_prelinger">أرشيف Prelinger</string>
-    <string name="open_peertube">PeerTube</string>
     <string name="amb_mood_hiphop">هيب هوب</string>
     <string name="amb_mood_electro">إلكترو</string>
     <string name="amb_mood_myradio">راديوي</string>

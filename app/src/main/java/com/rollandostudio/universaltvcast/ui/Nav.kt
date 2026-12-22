@@ -50,6 +50,10 @@ object Nav {
     val openTitle = MutableStateFlow<HomeFeed.Item?>(null)
     /** Texte à chercher en arrivant sur l'onglet Rechercher (titre demandé qui n'est plus disponible). */
     val searchQuery = MutableStateFlow<String?>(null)
+    /** Filtre à poser en arrivant sur l'onglet Rechercher (« Tout voir » d'une rangée de l'accueil). */
+    val searchFilter = MutableStateFlow<SearchFilter?>(null)
+    /** Titre d'une source ouverte vu chez plusieurs services : la fenêtre « Où le regarder » est ouverte. */
+    val chooseHit = MutableStateFlow<com.rollandostudio.universaltvcast.data.OpenSources.Hit?>(null)
     /** Le navigateur affiche son bouton « N vidéos » (en bas à droite). */
     val browserVideoButton = MutableStateFlow(false)
 }

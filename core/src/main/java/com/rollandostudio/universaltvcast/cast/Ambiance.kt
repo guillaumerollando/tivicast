@@ -196,7 +196,9 @@ object Ambiance {
                       /** Identifiant stable (ordre des favoris), icône et couleur choisies (null : celles de l'Ambiance). */
                       val id: String = java.lang.Long.toHexString(System.nanoTime()), val icon: String? = null, val color: Long? = null,
                       /** Les visualiseurs choisis (thème Visualiseur), null : ceux du moment. */
-                      val viz: List<Visualizer.Style>? = null)
+                      val viz: List<Visualizer.Style>? = null,
+                      /** Une ambiance toute faite mise en favori : gratuite, sans le pack soutien. */
+                      val free: Boolean = false)
     private val _presets = MutableStateFlow<List<Preset>>(emptyList())
     val presets: StateFlow<List<Preset>> = _presets
 
@@ -214,6 +216,18 @@ object Ambiance {
         val p = Preset(name.trim().ifEmpty { suggestedName() }.take(40), theme.value, mood.value, myRadio.value.takeIf { mood.value == Mood.MY_RADIO },
             clock.value, seconds.value, viz = vizSet.value.takeIf { theme.value == Theme.VISUALIZER }, color = color)
         _presets.update { l -> (l.filter { it.name != p.name } + p).take(12) }
+        writePresets()
+    }
+
+    /** L'idée toute faite n° [index] est-elle en favori ? */
+    fun isIdeaFavorite(index: Int): Boolean = _presets.value.any { it.id == "idea$index" }
+
+    /** Met en favori (ou en retire) l'idée toute faite n° [index], sous [name] : gratuit, comme tout favori. */
+    fun toggleIdeaFavorite(idea: AmbianceIdea, index: Int, name: String) {
+        val id = "idea$index"
+        if (_presets.value.any { it.id == id }) _presets.update { l -> l.filter { it.id != id } }
+        else _presets.update { l -> l + Preset(name.take(40), idea.theme, idea.mood, null, clock = true, seconds = idea.seconds, id = id,
+            color = idea.color, viz = idea.viz, free = true) }
         writePresets()
     }
 
@@ -238,7 +252,7 @@ object Ambiance {
         _presets.value.forEach { p ->
             a.put(org.json.JSONObject().put("n", p.name).put("t", p.theme.name).put("m", p.mood.name).put("c", p.clock).put("s", p.seconds)
                 .put("rn", p.radio?.name ?: "").put("ru", p.radio?.url ?: "").put("id", p.id).put("i", p.icon ?: "").put("col", p.color ?: 0L)
-                .put("v", p.viz?.joinToString(",") { it.name } ?: ""))
+                .put("v", p.viz?.joinToString(",") { it.name } ?: "").put("f", p.free))
         }
         prefs.edit().putString("presets", a.toString()).apply()
     }
@@ -292,7 +306,8 @@ object Ambiance {
                     Preset(o.getString("n"), Theme.valueOf(o.getString("t")), Mood.valueOf(o.getString("m")),
                         o.optString("ru").takeIf { it.isNotEmpty() }?.let { Radio.Station(o.optString("rn"), it) }, o.optBoolean("c", true), o.optInt("s", 60),
                         id = o.optString("id").ifEmpty { "p$i" }, icon = o.optString("i").ifEmpty { null }, color = o.optLong("col").takeIf { it != 0L },
-                        viz = o.optString("v").split(",").mapNotNull { n -> Visualizer.Style.entries.firstOrNull { it.name == n } }.ifEmpty { null })
+                        viz = o.optString("v").split(",").mapNotNull { n -> Visualizer.Style.entries.firstOrNull { it.name == n } }.ifEmpty { null },
+                        free = o.optBoolean("f", false))
                 }.getOrNull()
             }
         }

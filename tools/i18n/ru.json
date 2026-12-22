@@ -833,7 +833,19 @@
   "chan_group_sports": "Спорт",
   "chan_group_travel": "Путешествия",
   "chan_group_weather": "Погода",
-  "chan_group_other": "Другие"
+  "chan_group_other": "Другие",
+  "browser_youtube_title": "YouTube нельзя отправить отсюда",
+  "browser_youtube_body": "YouTube защищает свой плеер: его видео нельзя отправить из другого приложения. Откройте видео в приложении YouTube и нажмите кнопку трансляции или воспользуйтесь приложением YouTube на телевизоре.",
+  "browser_youtube_open": "Открыть в YouTube",
+  "browser_miss_mute": "Не показывать для этого сайта",
+  "home_mine": "Мои видео",
+  "badge_free": "Свободное",
+  "search_src_open": "Другие источники",
+  "sources_third_party": "Каталог предоставлен TMDB (данные JustWatch). Tivicast не управляет этими сервисами: фильм может отсутствовать или быть указан неверно.",
+  "sources_block_ads": "Блокировать рекламу этих сервисов",
+  "sources_block_ads_sub": "По умолчанию выключено: реклама оплачивает эти бесплатные сервисы. Plex ничего не воспроизводит, если она заблокирована.",
+  "amb_fav_add": "Добавить в избранное",
+  "amb_fav_remove": "Убрать из избранного"
  },
  "plurals": {
   "browser_found": {

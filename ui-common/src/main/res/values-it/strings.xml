@@ -47,6 +47,8 @@
     <string name="tab_search">Cerca</string>
     <string name="search_hint">Film, serie, video…</string>
     <string name="search_none">Nessun risultato.</string>
+    <string name="home_mine">I miei video</string>
+    <string name="search_src_open">Altre fonti</string>
     <string name="help_report">Segnala un problema</string>
     <string name="report_intro">Descrivi il problema qui:</string>
     <string name="lan_sort">Ordina</string>

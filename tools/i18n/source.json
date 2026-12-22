@@ -1271,6 +1271,22 @@
    "en": "This site locks its videos (DRM): they can only be watched in its own player or app, never sent elsewhere. Use its app or the TV’s own app.",
    "fr": "Ce site verrouille ses vidéos (DRM) : elles ne se regardent que dans son propre lecteur ou son appli, jamais ailleurs. Passe par son appli ou celle de la télé."
   },
+  "browser_youtube_title": {
+   "en": "YouTube can’t be sent from here",
+   "fr": "YouTube ne peut pas être envoyé d’ici"
+  },
+  "browser_youtube_body": {
+   "en": "YouTube protects its player: its videos can’t be sent by another app. Open the video in the YouTube app and tap its Cast button, or use the YouTube app on your TV.",
+   "fr": "YouTube protège son lecteur : ses vidéos ne peuvent pas être envoyées par une autre appli. Ouvre la vidéo dans l’appli YouTube et touche son bouton d’envoi, ou passe par l’appli YouTube de la télé."
+  },
+  "browser_youtube_open": {
+   "en": "Open in YouTube",
+   "fr": "Ouvrir dans YouTube"
+  },
+  "browser_miss_mute": {
+   "en": "Don’t show for this site",
+   "fr": "Ne plus afficher pour ce site"
+  },
   "report_site_intro": {
    "en": "The video on this page wasn’t found. (Add anything useful: what you clicked, what happened.)",
    "fr": "La vidéo de cette page n’a pas été repérée. (Ajoute ce qui peut aider : ce que tu as touché, ce qui s’est passé.)"
@@ -2347,6 +2363,38 @@
   "chan_group_other": {
    "en": "Other",
    "fr": "Autres"
+  },
+  "home_mine": {
+   "en": "My videos",
+   "fr": "Mes vidéos"
+  },
+  "badge_free": {
+   "en": "Free",
+   "fr": "Libre"
+  },
+  "search_src_open": {
+   "en": "Other sources",
+   "fr": "Autres sources"
+  },
+  "sources_third_party": {
+   "en": "Catalogue provided by TMDB (JustWatch data). Tivicast doesn’t run these services: a title may be missing or wrong.",
+   "fr": "Catalogue fourni par TMDB (données JustWatch). Tivicast ne gère pas ces services : un titre peut manquer ou être faux."
+  },
+  "sources_block_ads": {
+   "en": "Block these services’ ads",
+   "fr": "Bloquer les pubs de ces services"
+  },
+  "sources_block_ads_sub": {
+   "en": "Off by default: ads pay for these free services. Plex won’t play while they’re blocked.",
+   "fr": "Non par défaut : la pub paie ces services gratuits. Plex ne lit plus rien quand elle est bloquée."
+  },
+  "amb_fav_add": {
+   "en": "Add to favourites",
+   "fr": "Mettre en favori"
+  },
+  "amb_fav_remove": {
+   "en": "Remove from favourites",
+   "fr": "Retirer des favoris"
   }
  },
  "plurals": {

@@ -31,10 +31,8 @@ struct AmbianceSheet: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(tileGradient(ActionColors.ambiance), in: RoundedRectangle(cornerRadius: Radius.panel))
 
-            AmbCard(icon: "heart.fill", title: tr(unlocked ? "amb_presets" : "amb_ideas")) {
-                if !unlocked { AmbNote(text: tr("amb_free_hint")) }
-                else if amb.presets.isEmpty { AmbNote(text: tr("amb_presets_hint")) }
-                else {
+            AmbCard(icon: "heart.fill", title: tr(unlocked || !amb.presets.isEmpty ? "amb_presets" : "amb_ideas")) {
+                if !amb.presets.isEmpty {
                     ScrollView(.horizontal, showsIndicators: false) {
                         HStack(spacing: 10) {
                             ForEach(amb.presets) { p in
@@ -47,17 +45,31 @@ struct AmbianceSheet: View {
                         }
                     }
                     Text(tr("amb_ideas")).font(AppFont.labelLarge).foregroundStyle(Palette.muted)
+                } else if unlocked {
+                    AmbNote(text: tr("amb_presets_hint"))
                 }
+                if !unlocked { AmbNote(text: tr("amb_free_hint")) }
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(spacing: 10) {
                         ForEach(AmbIdea.all) { idea in
+                            let fav = amb.isFavorite(idea)
                             Button { amb.apply(idea) } label: {
                                 IdeaTile(title: idea.theme.label, sub: idea.mood.label, icon: idea.theme.icon, color: idea.color, selected: amb.matches(idea))
                             }
                             .buttonStyle(PressStyle())
+                            // Étoile gratuite : l'idée va dans les favoris de l'accueil, comme une chaîne ou un site.
+                            .overlay(alignment: .topTrailing) {
+                                Button { amb.toggleFavorite(idea) } label: {
+                                    Image(systemName: fav ? "star.fill" : "star").font(.system(size: 16, weight: .semibold))
+                                        .foregroundStyle(fav ? Palette.amber : .white)
+                                        .frame(width: 40, height: 40)
+                                }
+                                .accessibilityLabel(tr(fav ? "cd_bookmark_remove" : "cd_bookmark_add"))
+                            }
                         }
                     }
                 }
+                Text(tr("amb_idea_star_hint")).font(AppFont.bodySmall).foregroundStyle(Palette.muted)
             }
 
             AmbCard(icon: "photo.on.rectangle", title: tr("amb_photos"), locked: !unlocked) {

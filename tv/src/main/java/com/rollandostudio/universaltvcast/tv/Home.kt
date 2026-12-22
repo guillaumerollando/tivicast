@@ -553,6 +553,7 @@ private fun feedRows(kid: Boolean): List<HomeFeed.Row> {
 
 @Composable
 private fun rowTitle(r: HomeFeed.Row): String = when (r.kind) {
+    HomeFeed.Kind.MINE -> stringResource(R.string.home_mine)
     HomeFeed.Kind.RECENT -> stringResource(R.string.home_lib_recent)
     HomeFeed.Kind.MOVIES -> stringResource(R.string.fav_icon_movie)
     HomeFeed.Kind.SERIES -> stringResource(R.string.fav_icon_series)
@@ -585,6 +586,8 @@ internal fun HomeFeed.Item.hero(): Hero = when (this) {
         Hero(p.title.ifBlank { title }, backdrop = movie?.backdrop, rating = rating, year = y, durSec = movie?.durSec?.toDouble(),
             lookup = Details.lookup(this)?.let { (t, ly) -> Triple(t, ly ?: y, series != null) })
     }
+    // La télé n'a pas de navigateur : les sources ouvertes n'y sont pas montrées (voir le téléphone).
+    is HomeFeed.Web -> Hero(title, backdrop = poster, rating = rating, year = hit.year)
 }
 
 // ------------------------------------------------------------------ ouvrir

@@ -116,6 +116,69 @@
       "it": "I sottotitoli arrivano prima della voce? Tocca +. Dopo la voce? Tocca −.",
       "nl": "Komen de ondertitels vóór de stem? Tik op +. Na de stem? Tik op −.",
       "pt-rBR": "As legendas aparecem antes da voz? Toque em +. Depois da voz? Toque em −."
+    },
+    "source_mark_free": {
+      "en": "Free",
+      "fr": "Libre",
+      "es": "Libre",
+      "de": "Frei",
+      "it": "Libero",
+      "nl": "Vrij",
+      "pt-rBR": "Livre"
+    },
+    "home_public_domain": {
+      "en": "Public domain",
+      "fr": "Domaine public",
+      "es": "Dominio público",
+      "de": "Gemeinfrei",
+      "it": "Pubblico dominio",
+      "nl": "Publiek domein",
+      "pt-rBR": "Domínio público"
+    },
+    "browser_block_ads_site": {
+      "en": "Block ads on this site",
+      "fr": "Bloquer les pubs sur ce site",
+      "es": "Bloquear anuncios en este sitio",
+      "de": "Werbung auf dieser Seite blockieren",
+      "it": "Blocca la pubblicità su questo sito",
+      "nl": "Reclame op deze site blokkeren",
+      "pt-rBR": "Bloquear anúncios neste site"
+    },
+    "browser_block_ads_site_hint": {
+      "en": "Kept for this site. On free services (Arte, Plex…), ads are left by default: they pay for the films.",
+      "fr": "Retenu pour ce site. Sur les services gratuits (Arte, Plex…), les pubs sont laissées par défaut : ce sont elles qui paient les films.",
+      "es": "Se guarda para este sitio. En los servicios gratuitos (Arte, Plex…), los anuncios se dejan por defecto: son los que pagan las películas.",
+      "de": "Wird für diese Seite gespeichert. Bei kostenlosen Diensten (Arte, Plex…) bleibt die Werbung standardmäßig: Sie bezahlt die Filme.",
+      "it": "Ricordato per questo sito. Sui servizi gratuiti (Arte, Plex…) la pubblicità resta per impostazione predefinita: è lei a pagare i film.",
+      "nl": "Onthouden voor deze site. Bij gratis diensten (Arte, Plex…) blijft reclame standaard staan: die betaalt de films.",
+      "pt-rBR": "Fica salvo para este site. Nos serviços gratuitos (Arte, Plex…), os anúncios ficam por padrão: são eles que pagam os filmes."
+    },
+    "sources_service_ads_kept": {
+      "en": "Free films and series, no account. Its ads are left on; to block them, long-press Reload in the browser.",
+      "fr": "Films et séries gratuits, sans compte. Ses pubs sont laissées ; pour les bloquer, appui long sur Recharger dans le navigateur.",
+      "es": "Películas y series gratis, sin cuenta. Sus anuncios se mantienen; para bloquearlos, mantén pulsado Recargar en el navegador.",
+      "de": "Kostenlose Filme und Serien, ohne Konto. Die Werbung bleibt; zum Blockieren im Browser lange auf Neu laden drücken.",
+      "it": "Film e serie gratis, senza account. La pubblicità resta; per bloccarla, tieni premuto Ricarica nel browser.",
+      "nl": "Gratis films en series, zonder account. De reclame blijft staan; om die te blokkeren, houd Herladen ingedrukt in de browser.",
+      "pt-rBR": "Filmes e séries grátis, sem conta. Os anúncios ficam; para bloqueá-los, toque e segure Recarregar no navegador."
+    },
+    "sources_services_tmdb": {
+      "en": "Catalog provided by TMDB (JustWatch data). Tivicast doesn’t run these services: a title may be missing or wrong.",
+      "fr": "Catalogue fourni par TMDB (données JustWatch). Tivicast ne gère pas ces services : un titre peut manquer ou être faux.",
+      "es": "Catálogo proporcionado por TMDB (datos de JustWatch). Tivicast no gestiona estos servicios: puede faltar un título o ser incorrecto.",
+      "de": "Katalog von TMDB (Daten von JustWatch). Tivicast betreibt diese Dienste nicht: Ein Titel kann fehlen oder falsch sein.",
+      "it": "Catalogo fornito da TMDB (dati JustWatch). Tivicast non gestisce questi servizi: un titolo può mancare o essere sbagliato.",
+      "nl": "Catalogus geleverd door TMDB (gegevens van JustWatch). Tivicast beheert deze diensten niet: een titel kan ontbreken of fout zijn.",
+      "pt-rBR": "Catálogo fornecido pelo TMDB (dados do JustWatch). O Tivicast não gerencia esses serviços: um título pode faltar ou estar errado."
+    },
+    "amb_idea_star_hint": {
+      "en": "Tap the star to keep an idea in your home screen favorites.",
+      "fr": "Touche l’étoile pour garder une idée dans les favoris de l’accueil.",
+      "es": "Toca la estrella para guardar una idea en los favoritos del inicio.",
+      "de": "Tippe auf den Stern, um eine Idee in den Favoriten des Startbildschirms zu behalten.",
+      "it": "Tocca la stella per tenere un’idea nei preferiti della home.",
+      "nl": "Tik op de ster om een idee in je favorieten op het startscherm te bewaren.",
+      "pt-rBR": "Toque na estrela para guardar uma ideia nos favoritos do início."
     }
   },
   "infoplist": {

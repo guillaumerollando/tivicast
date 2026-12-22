@@ -14,6 +14,7 @@ import com.rollandostudio.universaltvcast.net.Http
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.async
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.json.JSONObject
@@ -32,18 +33,20 @@ import org.json.JSONObject
 object OpenSources {
     enum class Source(val service: FreeServices.Service? = null) {
         PEERTUBE, ARCHIVE,
-        ARTE(FreeServices.Service("Arte", 234, "arte.tv", ads = false, setOf("FR", "DE", "AT", "CH", "BE", "LU", "MC", "ES", "IT", "PL", "GB")) { FreeServices.artePage(it) }),
+        ARTE(FreeServices.Service("Arte", 234, "arte.tv", ads = true, setOf("FR", "DE", "AT", "CH", "BE", "LU", "MC", "ES", "IT", "PL", "GB")) { FreeServices.artePage(it) }),
         PLEX(FreeServices.Service("Plex", 538, "plex.tv", ads = true, FreeServices.PLEX_COUNTRIES) { FreeServices.plexPage(it) }),
         ARD(FreeServices.Service("ARD Mediathek", 219, "ardmediathek.de", ads = false, setOf("DE")) { "https://www.ardmediathek.de/suche/" + Http.enc(it.name, pathSafe = true) }),
         ZDF(FreeServices.Service("ZDF", 537, "zdf.de", ads = false, setOf("DE", "AT", "CH")) { "https://www.zdf.de/suche?q=" + Http.enc(it.name) }),
     }
 
     private var prefs: android.content.SharedPreferences? = null
+    private var app: Context? = null
     private val _on = MutableStateFlow<Set<Source>>(emptySet())
     val on: StateFlow<Set<Source>> = _on
 
     fun init(ctx: Context) {
         FreeServices.init(ctx)
+        app = ctx.applicationContext
         prefs = ctx.getSharedPreferences("sources", Context.MODE_PRIVATE)
         _on.value = prefs!!.getStringSet("on", emptySet())!!.mapNotNull { runCatching { Source.valueOf(it) }.getOrNull() }.toSet()
     }
@@ -71,8 +74,17 @@ object OpenSources {
     /** Un résultat de recherche, d'où qu'il vienne : de quoi l'afficher, et de quoi le lancer (adresse trouvée au toucher). */
     /** [caption] : l'image n'est pas une affiche (vignette, image du film) : la carte y écrit le titre. */
     /** [places] : les services gratuits où le voir (leur site s'ouvre) ; vide : la vidéo se lance directement par [open]. */
+    /**
+     * Pour l'accueil et le parcours de Rechercher, où ces vidéos se mêlent aux autres sources : [genres] (codes de
+     * l'annuaire, « Comedy »), [year], [rating] (sur 10), [series], [plot], [source] (le repère sur l'affiche) et
+     * [category] (rangée à elle quand le genre n'est pas connu : « Films muets »).
+     */
     data class Hit(val key: String, val title: String, val image: String?, val sub: String?, val wide: Boolean,
-                   val caption: Boolean = true, val places: List<Place> = emptyList(), val open: suspend () -> Media?)
+                   val caption: Boolean = true, val places: List<Place> = emptyList(),
+                   val genres: List<String> = emptyList(), val year: Int? = null, val rating: Double? = null,
+                   val series: Boolean = false, val plot: String? = null, val source: Source? = null,
+                   val category: String? = null, val tmdb: Int? = null,
+                   val open: suspend () -> Media?)
 
     /** Un service où voir le film, et l'adresse à ouvrir (cherchée au toucher ; null : plus gratuit). */
     class Place(val source: Source, val url: suspend () -> String?)
@@ -127,7 +139,8 @@ object OpenSources {
             val uuid = v.optString("uuid").ifEmpty { return@mapNotNull null }
             val name = v.optString("name").trim()
             val thumb = v.optString("thumbnailPath").takeIf { it.startsWith("/") }?.let { "https://$host$it" }
-            Hit("pt:$uuid", name, thumb, null, wide = true) { peertubeMedia(host, uuid, name, thumb, "https://$host/w/$uuid") }
+            Hit("pt:$uuid", name, thumb, null, wide = true, genres = listOf("Animation"), source = Source.PEERTUBE,
+                year = v.optString("publishedAt").take(4).toIntOrNull()) { peertubeMedia(host, uuid, name, thumb, "https://$host/w/$uuid") }
         }
     }
 
@@ -153,7 +166,7 @@ object OpenSources {
     }
 
     /** Les plus regardés d'une collection tenue par Internet Archive (domaine public ou Creative Commons). */
-    private suspend fun archiveCollection(collection: String): List<Hit> = withContext(Dispatchers.IO) {
+    private suspend fun archiveCollection(collection: String, genres: List<String>, category: String?): List<Hit> = withContext(Dispatchers.IO) {
         val q = "collection:$collection AND mediatype:movies AND (licenseurl:*publicdomain* OR licenseurl:*creativecommons*)"
         val url = "https://archive.org/advancedsearch.php?q=${Http.enc(q)}&fl[]=identifier&fl[]=title&fl[]=year&sort[]=downloads+desc&rows=24&output=json"
         val docs = json(url).optJSONObject("response")?.optJSONArray("docs") ?: JSONArray()
@@ -163,43 +176,54 @@ object OpenSources {
             val title = d.opt("title").let { if (it is JSONArray) it.optString(0) else it?.toString() }?.trim().orEmpty()
             if (title.isEmpty() || UNSAFE.containsMatchIn(title)) return@mapNotNull null
             val year = d.opt("year")?.toString()?.take(4)?.takeIf { it.all(Char::isDigit) }
-            Hit("ia:$id", title, "https://archive.org/services/img/$id", year, wide = false) { archiveMedia(id, title + (year?.let { " ($it)" } ?: "")) }
+            Hit("ia:$id", title, "https://archive.org/services/img/$id", year, wide = false, genres = genres, source = Source.ARCHIVE,
+                category = category, year = year?.toIntOrNull()) { archiveMedia(id, title + (year?.let { " ($it)" } ?: "")) }
         }
     }
 
-    /** Une rangée de l'accueil venue d'une source ouverte : son titre (ressource, ou nom du service), ses vidéos. */
-    data class Row(val title: Int, val hits: List<Hit>, val name: String? = null)
     private val rowsCache = HashMap<String, Pair<Long, List<Hit>>>()
 
     internal fun forgetRows() = synchronized(rowsCache) { rowsCache.keys.removeAll { it.startsWith("fs-") }; Unit }
 
-    /** Rangées de l'accueil pour les sources ouvertes ajoutées (gardées 6 h ; une rangée injoignable est sautée). */
-    suspend fun homeRows(): List<Row> {
+    /**
+     * Le catalogue des sources ouvertes ajoutées, pour l'accueil et le parcours de Rechercher : les titres des
+     * services gratuits (avec leurs genres), les courts métrages de Blender, les collections d'Internet Archive. Ils se
+     * mêlent ensuite aux autres sources dans les mêmes rangées ([HomeFeed]). Gardé 6 h ; une source injoignable est sautée.
+     */
+    suspend fun catalog(): List<Hit> {
         val on = _on.value
+        if (on.isEmpty()) return emptyList()
+        val str = { id: Int -> app?.getString(id) }
         val wanted = buildList {
-            if (Source.PEERTUBE in on) add(Triple("pt-blender", com.rollandostudio.universaltvcast.core.R.string.open_peertube,
-                suspend { peertubeChannel("video.blender.org", "/api/v1/videos?sort=-publishedAt&count=24&isLocal=true") }))
+            if (Source.PEERTUBE in on) add("pt-blender" to suspend { peertubeChannel("video.blender.org", "/api/v1/videos?sort=-publishedAt&count=24&isLocal=true") })
             if (Source.ARCHIVE in on) {
-                add(Triple("ia-feature", com.rollandostudio.universaltvcast.core.R.string.open_ia_feature, suspend { archiveCollection("feature_films") }))
-                add(Triple("ia-cartoons", com.rollandostudio.universaltvcast.core.R.string.open_ia_cartoons, suspend { archiveCollection("classic_cartoons") }))
-                add(Triple("ia-silent", com.rollandostudio.universaltvcast.core.R.string.open_ia_silent, suspend { archiveCollection("silent_films") }))
-                add(Triple("ia-prelinger", com.rollandostudio.universaltvcast.core.R.string.open_ia_prelinger, suspend { archiveCollection("prelinger") }))
+                add("ia-feature" to suspend { archiveCollection("feature_films", emptyList(), str(com.rollandostudio.universaltvcast.core.R.string.open_ia_feature)) })
+                add("ia-cartoons" to suspend { archiveCollection("classic_cartoons", listOf("Animation"), null) })
+                add("ia-silent" to suspend { archiveCollection("silent_films", emptyList(), str(com.rollandostudio.universaltvcast.core.R.string.open_ia_silent)) })
+                add("ia-prelinger" to suspend { archiveCollection("prelinger", emptyList(), str(com.rollandostudio.universaltvcast.core.R.string.open_ia_prelinger)) })
             }
         }
-        suspend fun load(key: String, load: suspend () -> List<Hit>): List<Hit>? {
+        suspend fun load(key: String, load: suspend () -> List<Hit>): List<Hit> {
             val cached = synchronized(rowsCache) { rowsCache[key] }?.takeIf { System.currentTimeMillis() - it.first < 6 * 3600_000L }?.second
             return cached ?: runCatching { load() }.getOrNull()?.takeIf { it.isNotEmpty() }
-                ?.also { synchronized(rowsCache) { rowsCache[key] = System.currentTimeMillis() to it } }
+                ?.also { synchronized(rowsCache) { rowsCache[key] = System.currentTimeMillis() to it } }.orEmpty()
         }
-        // Services gratuits d'abord. Un film présent chez deux d'entre eux n'est montré qu'une fois (les deux endroits
-        // sont proposés au toucher) : la rangée dépend donc de tous les services ajoutés.
+        // Un film présent chez deux services n'est montré qu'une fois (les deux endroits sont proposés au toucher).
         val services = on.filter { it.service != null }.sorted()
         val seen = HashSet<String>()
-        val free = services.mapNotNull { s ->
-            load("fs-${s.name}-${services.joinToString("+")}") { FreeServices.row(s, services) }
-                ?.filter { seen.add(it.key) }?.takeIf { it.isNotEmpty() }?.let { Row(0, it, s.service!!.name) }
+        val out = ArrayList<Hit>()
+        kotlinx.coroutines.coroutineScope {
+            val free = services.map { s -> async { load("fs-${s.name}-${services.joinToString("+")}") { FreeServices.catalog(s, services) } } }
+            val rest = wanted.map { (key, get) -> async { load(key, get) } }
+            (free + rest).forEach { d -> d.await().forEach { if (seen.add(it.key)) out += it } }
         }
-        return free + wanted.mapNotNull { (key, title, get) -> load(key, get)?.let { Row(title, it) } }
+        return out
+    }
+
+    /** Clé du filtre de Rechercher pour la source d'un titre (« ARTE », « pt », « ia »). */
+    fun filterKeys(h: Hit): Set<String> = buildSet {
+        h.places.forEach { add(it.source.name) }
+        when (h.source) { Source.PEERTUBE -> add("pt"); Source.ARCHIVE -> add("ia"); null -> {}; else -> add(h.source.name) }
     }
 
     /** La vidéo MP4 la plus légère qui reste correcte (h.264, sinon 512 kb/s). */

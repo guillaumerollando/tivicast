@@ -173,10 +173,11 @@ fun TvCastApp() {
         Nav.tab.value = Tab.PLAYER
     }
 
-    // Proposer de noter l'appli (version Play) : en revenant sur l'accueil, rien en lecture, après de bons moments.
+    // Proposer de noter l'appli (version Play), après de bons moments : sur l'accueil, ou sur le lecteur quand la lecture
+    // vient de s'arrêter (on reste souvent sur le lecteur après une vidéo), jamais pendant une lecture.
     val reviewActivity = LocalActivity.current
     LaunchedEffect(tab, top.active) {
-        if (tab != Tab.HOME || top.active || !StoreReview.AVAILABLE) return@LaunchedEffect
+        if ((tab != Tab.HOME && tab != Tab.PLAYER) || top.active || !StoreReview.AVAILABLE) return@LaunchedEffect
         kotlinx.coroutines.delay(1500) // le temps d'arriver : pas de fenêtre en plein mouvement
         if (ReviewPrompt.due()) {
             ReviewPrompt.asked()

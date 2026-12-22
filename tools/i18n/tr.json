@@ -833,7 +833,19 @@
   "chan_group_sports": "Spor",
   "chan_group_travel": "Seyahat",
   "chan_group_weather": "Hava durumu",
-  "chan_group_other": "Diğer"
+  "chan_group_other": "Diğer",
+  "browser_youtube_title": "YouTube buradan gönderilemez",
+  "browser_youtube_body": "YouTube oynatıcısını korur: videoları başka bir uygulama tarafından gönderilemez. Videoyu YouTube uygulamasında açıp yayınlama düğmesine dokunun veya televizyondaki YouTube uygulamasını kullanın.",
+  "browser_youtube_open": "YouTube’da aç",
+  "browser_miss_mute": "Bu site için gösterme",
+  "home_mine": "Videolarım",
+  "badge_free": "Özgür",
+  "search_src_open": "Diğer kaynaklar",
+  "sources_third_party": "Katalog TMDB'den (JustWatch verileri). Tivicast bu hizmetleri yönetmez: bir yapım eksik ya da hatalı olabilir.",
+  "sources_block_ads": "Bu hizmetlerin reklamlarını engelle",
+  "sources_block_ads_sub": "Varsayılan olarak kapalı: reklamlar bu ücretsiz hizmetleri finanse eder. Engellendiğinde Plex oynatmaz.",
+  "amb_fav_add": "Favorilere ekle",
+  "amb_fav_remove": "Favorilerden kaldır"
  },
  "plurals": {
   "browser_found": {

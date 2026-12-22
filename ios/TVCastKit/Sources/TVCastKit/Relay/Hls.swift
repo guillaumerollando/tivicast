@@ -59,6 +59,76 @@ public enum Hls {
         return out
     }
 
+    /// Une piste son d'une liste maîtresse (#EXT-X-MEDIA TYPE=AUDIO) : « VF », « VO », « Audiodescription »…
+    public struct Track: Hashable, Sendable {
+        public let name: String
+        public let lang: String?
+        public let uri: String
+        public let isDefault: Bool
+    }
+
+    /// Les pistes son d'une liste maîtresse (`Hls.tracks` d'Android) ; un nom répété est numéroté (« VO 2 »).
+    public static func audioTracks(master text: String, base: String) -> [Track] {
+        guard text.contains("#EXT-X-STREAM-INF") else { return [] }
+        var out: [Track] = []
+        var seen: [String: Int] = [:]
+        for line in text.split(whereSeparator: \.isNewline) {
+            let l = line.trimmingCharacters(in: .whitespaces)
+            guard l.hasPrefix("#EXT-X-MEDIA:") else { continue }
+            let a = attrs(String(l.dropFirst("#EXT-X-MEDIA:".count)))
+            guard a["TYPE"] == "AUDIO", let u = a["URI"], !u.trimmingCharacters(in: .whitespaces).isEmpty else { continue }
+            let uri = Http.resolve(base, u)
+            guard !out.contains(where: { $0.uri == uri }) else { continue }
+            let n = a["NAME"] ?? a["LANGUAGE"] ?? "?"
+            let k = (seen[n] ?? 0) + 1
+            seen[n] = k
+            out.append(Track(name: k > 1 ? "\(n) \(k)" : n, lang: a["LANGUAGE"], uri: uri, isDefault: a["DEFAULT"] == "YES"))
+        }
+        return out
+    }
+
+    /// La liste maîtresse avec une seule piste son, [uri] (la voix choisie), et des adresses absolues : servie par le
+    /// relais au lecteur Google Cast, qui lit alors cette voix (`audioChoice` du relais d'Android). Les qualités qui
+    /// n'utilisent pas le groupe de cette voix sont retirées (sauf s'il n'en restait aucune).
+    public static func keepAudio(master text: String, base: String, uri: String) -> String {
+        let lines = text.split(omittingEmptySubsequences: false, whereSeparator: \.isNewline).map(String.init)
+        var group: String?
+        for l in lines where l.hasPrefix("#EXT-X-MEDIA:") {
+            let a = attrs(String(l.dropFirst("#EXT-X-MEDIA:".count)))
+            if a["TYPE"] == "AUDIO", let u = a["URI"], Http.resolve(base, u) == uri { group = a["GROUP-ID"] }
+        }
+        let keepAllVariants = group == nil || !lines.contains { l in
+            l.hasPrefix("#EXT-X-STREAM-INF:") && attrs(String(l.dropFirst("#EXT-X-STREAM-INF:".count)))["AUDIO"] == group
+        }
+        func absUris(_ l: String) -> String {
+            guard let r = l.range(of: "URI=\"") , let end = l[r.upperBound...].firstIndex(of: "\"") else { return l }
+            return l.replacingCharacters(in: r.upperBound..<end, with: Http.resolve(base, String(l[r.upperBound..<end])))
+        }
+        var out: [String] = []
+        var skipNext = false
+        for raw in lines {
+            let l = raw.trimmingCharacters(in: .whitespaces)
+            if skipNext && !l.isEmpty && !l.hasPrefix("#") { skipNext = false; continue }
+            if l.hasPrefix("#EXT-X-MEDIA:") {
+                let a = attrs(String(l.dropFirst("#EXT-X-MEDIA:".count)))
+                if a["TYPE"] == "AUDIO", let u = a["URI"], !u.isEmpty {
+                    guard Http.resolve(base, u) == uri else { continue }
+                    var t = absUris(l).replacingOccurrences(of: "DEFAULT=NO", with: "DEFAULT=YES")
+                    if !t.contains("DEFAULT=") { t += ",DEFAULT=YES" }
+                    out.append(t.replacingOccurrences(of: "AUTOSELECT=NO", with: "AUTOSELECT=YES"))
+                    continue
+                }
+                out.append(absUris(l)); continue
+            }
+            if l.hasPrefix("#EXT-X-STREAM-INF:") && !keepAllVariants {
+                let a = attrs(String(l.dropFirst("#EXT-X-STREAM-INF:".count)))
+                if a["AUDIO"] != group { skipNext = true; continue }
+            }
+            if l.hasPrefix("#") { out.append(absUris(l)) } else if l.isEmpty { out.append(raw) } else { out.append(Http.resolve(base, l)) }
+        }
+        return out.joined(separator: "\n")
+    }
+
     public static func isPlaylist(_ data: Data) -> Bool {
         String(decoding: data.prefix(64), as: UTF8.self)
             .trimmingCharacters(in: CharacterSet(charactersIn: "\u{FEFF} \n\r\t")).hasPrefix("#EXTM3U")

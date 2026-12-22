@@ -128,6 +128,8 @@
     <string name="pc_computers">Computere</string>
     <string name="pc_none_tv">Niciun computer găsit. Instalează Tivicast pe computer sau asociază-l de pe telefon: și televizorul va avea acces.</string>
     <string name="pc_link_how_tv">Pe computer, deschide Tivicast, alege asocierea unui telefon, apoi scrie aici codul afișat lângă codul QR.</string>
+    <string name="home_mine">Videoclipurile mele</string>
+    <string name="search_src_open">Alte surse</string>
     <plurals name="lan_episodes">
         <item quantity="one">%d episod</item>
         <item quantity="few">%d episoade</item>

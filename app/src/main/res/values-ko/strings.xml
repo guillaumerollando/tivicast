@@ -434,10 +434,12 @@
     <string name="sources_card">자유 동영상</string>
     <string name="sources_card_sub">퍼블릭 도메인 영화, PeerTube, Internet Archive: 무료이며 합법적.</string>
     <string name="search_tv">TV에서</string>
+    <string name="open_ia_cartoons">고전 만화</string>
     <string name="iptv_my_sources">내 소스</string>
     <string name="sources_free_manage">무료 소스</string>
     <string name="sources_change">소스 변경</string>
     <string name="sources_where">이 화면은 홈 화면 콘텐츠 아래(‘소스 변경’)와 설정에 있습니다.</string>
+    <string name="open_peertube">PeerTube</string>
     <string name="pack_locked">후원자 팩</string>
     <string name="clock_bg_glow">글로우</string>
     <string name="clock_bg_gradient">그라데이션</string>
@@ -570,6 +572,16 @@
     <string name="chan_group_travel">여행</string>
     <string name="chan_group_weather">날씨</string>
     <string name="chan_group_other">기타</string>
+    <string name="browser_youtube_title">YouTube는 여기서 보낼 수 없어요</string>
+    <string name="browser_youtube_body">YouTube는 플레이어를 보호하고 있어 다른 앱에서 동영상을 보낼 수 없어요. YouTube 앱에서 동영상을 열고 전송 버튼을 누르거나, TV의 YouTube 앱을 이용하세요.</string>
+    <string name="browser_youtube_open">YouTube에서 열기</string>
+    <string name="browser_miss_mute">이 사이트에서는 표시 안 함</string>
+    <string name="badge_free">무료</string>
+    <string name="sources_third_party">카탈로그 제공: TMDB(JustWatch 데이터). Tivicast는 이 서비스들을 운영하지 않습니다: 작품이 빠지거나 틀릴 수 있습니다.</string>
+    <string name="sources_block_ads">이 서비스들의 광고 차단</string>
+    <string name="sources_block_ads_sub">기본값은 꺼짐: 광고가 이 무료 서비스들을 운영합니다. 차단하면 Plex가 재생되지 않습니다.</string>
+    <string name="amb_fav_add">즐겨찾기에 추가</string>
+    <string name="amb_fav_remove">즐겨찾기에서 삭제</string>
     <plurals name="browser_found">
         <item quantity="other">동영상 %d개</item>
     </plurals>

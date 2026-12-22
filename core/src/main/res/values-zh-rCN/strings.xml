@@ -74,10 +74,8 @@
     <string name="free_cat_drama">剧情</string>
     <string name="free_cat_animation">动画</string>
     <string name="open_ia_feature">公有领域电影</string>
-    <string name="open_ia_cartoons">经典动画</string>
     <string name="open_ia_silent">默片</string>
     <string name="open_ia_prelinger">Prelinger 档案</string>
-    <string name="open_peertube">PeerTube</string>
     <string name="amb_mood_hiphop">嘻哈</string>
     <string name="amb_mood_electro">电子</string>
     <string name="amb_mood_myradio">我的电台</string>

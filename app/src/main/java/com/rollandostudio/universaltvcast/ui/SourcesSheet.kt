@@ -88,9 +88,15 @@ internal fun SourcesSheet(onDismiss: () -> Unit) {
                 SourceRow(Icons.Rounded.Theaters, s.service!!.name,
                     stringResource(if (s.service!!.ads) R.string.sources_service_ads else R.string.sources_service_free), s in open) { OpenSources.set(s, it); added(it) }
             }
-            // Mention demandée par TMDB pour ces données.
+            // Pubs de ces services : laissées par défaut (elles les paient) ; bloquées seulement si on le choisit.
+            if (services.any { it.service!!.ads }) item {
+                val block by FreeServices.blockAds.collectAsState()
+                SwitchSetting(stringResource(R.string.sources_block_ads), stringResource(R.string.sources_block_ads_sub), block, onChange = { FreeServices.setBlockAds(it) })
+            }
+            // Mention demandée par TMDB pour ces données, et ce qui n'est pas de notre fait : le catalogue vient d'un tiers.
             if (services.isNotEmpty()) item {
-                Text(stringResource(R.string.sources_justwatch), style = MaterialTheme.typography.bodySmall, color = c.onSurfaceVariant)
+                Text(stringResource(R.string.sources_justwatch) + "\n" + stringResource(R.string.sources_third_party),
+                    style = MaterialTheme.typography.bodySmall, color = c.onSurfaceVariant)
             }
             // Mes vidéos : les dossiers du réseau qui remplissent l'accueil (vidéothèque), allumés ou éteints ici.
             item {

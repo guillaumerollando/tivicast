@@ -74,10 +74,8 @@
     <string name="free_cat_drama">Dramă</string>
     <string name="free_cat_animation">Animație</string>
     <string name="open_ia_feature">Filme din domeniul public</string>
-    <string name="open_ia_cartoons">Desene animate clasice</string>
     <string name="open_ia_silent">Filme mute</string>
     <string name="open_ia_prelinger">Arhivele Prelinger</string>
-    <string name="open_peertube">PeerTube</string>
     <string name="amb_mood_hiphop">Hip-hop</string>
     <string name="amb_mood_electro">Electro</string>
     <string name="amb_mood_myradio">Radioul meu</string>

@@ -47,6 +47,8 @@
     <string name="tab_search">Zoeken</string>
     <string name="search_hint">Film, serie, video…</string>
     <string name="search_none">Niets gevonden.</string>
+    <string name="home_mine">Mijn video’s</string>
+    <string name="search_src_open">Andere bronnen</string>
     <string name="help_report">Probleem melden</string>
     <string name="report_intro">Beschrijf het probleem hier:</string>
     <string name="lan_sort">Sorteren</string>

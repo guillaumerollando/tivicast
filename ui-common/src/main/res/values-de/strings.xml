@@ -47,6 +47,8 @@
     <string name="tab_search">Suchen</string>
     <string name="search_hint">Film, Serie, Video…</string>
     <string name="search_none">Nichts gefunden.</string>
+    <string name="home_mine">Meine Videos</string>
+    <string name="search_src_open">Weitere Quellen</string>
     <string name="help_report">Problem melden</string>
     <string name="report_intro">Beschreibe das Problem hier:</string>
     <string name="lan_sort">Sortieren</string>

@@ -76,6 +76,9 @@ object Tmdb {
         10749 to "Romance", 878 to "Sci-Fi", 53 to "Thriller", 10752 to "War", 37 to "Western",
         10759 to "Action", 10762 to "Family", 10765 to "Sci-Fi", 10768 to "War")
 
+    /** Code de genre de l'annuaire (« Comedy ») d'après le numéro de TMDB, ou null. */
+    fun genreCode(id: Int): String? = GENRES[id]
+
     /** L'image dans la langue du téléphone, sinon sans texte (affiche) ou en anglais, sinon la première. */
     private fun pick(a: JSONArray?, size: String, noTextFirst: Boolean = false): String? {
         if (a == null || a.length() == 0) return null

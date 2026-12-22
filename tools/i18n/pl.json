@@ -833,7 +833,19 @@
   "chan_group_sports": "Sport",
   "chan_group_travel": "Podróże",
   "chan_group_weather": "Pogoda",
-  "chan_group_other": "Inne"
+  "chan_group_other": "Inne",
+  "browser_youtube_title": "YouTube nie da się stąd wysłać",
+  "browser_youtube_body": "YouTube chroni swój odtwarzacz: jego filmów nie może wysłać inna aplikacja. Otwórz film w aplikacji YouTube i dotknij jej przycisku przesyłania albo użyj aplikacji YouTube na telewizorze.",
+  "browser_youtube_open": "Otwórz w YouTube",
+  "browser_miss_mute": "Nie pokazuj dla tej strony",
+  "home_mine": "Moje filmy",
+  "badge_free": "Wolne",
+  "search_src_open": "Inne źródła",
+  "sources_third_party": "Katalog dostarcza TMDB (dane JustWatch). Tivicast nie prowadzi tych serwisów: tytułu może brakować lub może być błędny.",
+  "sources_block_ads": "Blokuj reklamy tych serwisów",
+  "sources_block_ads_sub": "Domyślnie wyłączone: reklamy finansują te darmowe serwisy. Plex nic nie odtworzy, gdy są blokowane.",
+  "amb_fav_add": "Dodaj do ulubionych",
+  "amb_fav_remove": "Usuń z ulubionych"
  },
  "plurals": {
   "browser_found": {

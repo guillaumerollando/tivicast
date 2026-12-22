@@ -128,6 +128,8 @@
     <string name="pc_computers">Datorer</string>
     <string name="pc_none_tv">Ingen dator hittades. Installera Tivicast på datorn eller länka den från telefonen: tv:n får också åtkomst.</string>
     <string name="pc_link_how_tv">Öppna Tivicast på datorn, välj att länka en telefon och skriv här koden som visas bredvid QR-koden.</string>
+    <string name="home_mine">Mina videor</string>
+    <string name="search_src_open">Andra källor</string>
     <plurals name="lan_episodes">
         <item quantity="one">%d avsnitt</item>
         <item quantity="other">%d avsnitt</item>

@@ -33,7 +33,7 @@ enum LanDlna {
         case .photo: kind = .photo
         }
         return LanFile(name: e.name, folder: e.kind == .folder, ref: e.ref, kind: kind, mime: e.mime, size: nil,
-                       duration: e.duration, thumb: e.thumb, device: d, date: nil)
+                       duration: e.duration, thumb: e.thumb, device: d, date: e.date)
     }
 
     /// Les vidéos dont le titre contient [query], cherchées par le serveur lui-même ; nil s'il ne sait pas chercher.

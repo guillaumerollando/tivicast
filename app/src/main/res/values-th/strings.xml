@@ -434,10 +434,12 @@
     <string name="sources_card">วิดีโอเสรี</string>
     <string name="sources_card_sub">ภาพยนตร์สาธารณสมบัติ, PeerTube, Internet Archive: ฟรีและถูกกฎหมาย</string>
     <string name="search_tv">ทางทีวี</string>
+    <string name="open_ia_cartoons">การ์ตูนคลาสสิก</string>
     <string name="iptv_my_sources">แหล่งของฉัน</string>
     <string name="sources_free_manage">แหล่งเสรี</string>
     <string name="sources_change">เปลี่ยนแหล่งของฉัน</string>
     <string name="sources_where">หน้าจอนี้อยู่ใต้เนื้อหาของหน้าหลัก («เปลี่ยนแหล่งของฉัน») และในการตั้งค่า</string>
+    <string name="open_peertube">PeerTube</string>
     <string name="pack_locked">แพ็กผู้สนับสนุน</string>
     <string name="clock_bg_glow">เรืองแสง</string>
     <string name="clock_bg_gradient">ไล่สี</string>
@@ -570,6 +572,16 @@
     <string name="chan_group_travel">ท่องเที่ยว</string>
     <string name="chan_group_weather">สภาพอากาศ</string>
     <string name="chan_group_other">อื่น ๆ</string>
+    <string name="browser_youtube_title">ส่ง YouTube จากที่นี่ไม่ได้</string>
+    <string name="browser_youtube_body">YouTube ป้องกันเครื่องเล่นของตัวเอง แอปอื่นจึงส่งวิดีโอของ YouTube ไม่ได้ เปิดวิดีโอในแอป YouTube แล้วแตะปุ่มแคสต์ หรือใช้แอป YouTube บนทีวี</string>
+    <string name="browser_youtube_open">เปิดใน YouTube</string>
+    <string name="browser_miss_mute">ไม่ต้องแสดงสำหรับเว็บนี้</string>
+    <string name="badge_free">ฟรี</string>
+    <string name="sources_third_party">แคตตาล็อกจาก TMDB (ข้อมูล JustWatch) Tivicast ไม่ได้ดูแลบริการเหล่านี้: บางเรื่องอาจขาดหายหรือผิดพลาด</string>
+    <string name="sources_block_ads">บล็อกโฆษณาของบริการเหล่านี้</string>
+    <string name="sources_block_ads_sub">ปิดไว้ตามค่าเริ่มต้น: โฆษณาช่วยให้บริการฟรีเหล่านี้อยู่ได้ Plex จะไม่เล่นเมื่อถูกบล็อก</string>
+    <string name="amb_fav_add">เพิ่มในรายการโปรด</string>
+    <string name="amb_fav_remove">นำออกจากรายการโปรด</string>
     <plurals name="browser_found">
         <item quantity="other">%d วิดีโอ</item>
     </plurals>

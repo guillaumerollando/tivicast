@@ -99,6 +99,7 @@ class VideoSniffer {
 
     fun reset() {
         drm = false
+        inlineKey = null; inlineText = null; inlineDone.clear()
         _found.value = emptyList(); hidden.clear(); probed.clear(); misses.clear(); audioList = null; pageImage = null; nextEpisode = null; lastLogged = -1
         siteName = null
         _tracks.clear()
@@ -414,6 +415,106 @@ class VideoSniffer {
         }
     }
 
+    // ------------------------------------------------------------------ listes fabriquées dans la page
+
+    /**
+     * Clé AES-128 donnée au navigateur par la page (crypto.subtle.importKey) : certains lecteurs (xtremestream…)
+     * chiffrent eux-mêmes leurs morceaux HLS, sans « #EXT-X-KEY » dans la liste, et les déchiffrent dans la page.
+     */
+    @Volatile private var inlineKey: ByteArray? = null
+    /** Dernière liste HLS montée en mémoire par la page (blob:), et l'adresse du cadre qui l'a faite. */
+    @Volatile private var inlineText: Pair<String, String>? = null
+    private val inlineDone = java.util.Collections.synchronizedSet(HashSet<Int>())
+
+    /**
+     * Liste HLS fabriquée dans la page (blob:, variantes en data:) : rien ne passe sur le réseau, l'appli ne la voyait
+     * pas (retour du 22/12, pervtube.net). Elle est servie par le relais ; si ses morceaux sont chiffrés par la page,
+     * la clé y est ajoutée (« #EXT-X-KEY ») après vérification sur le premier morceau : une liste HLS ordinaire, que
+     * la télé et le lecteur du téléphone savent lire.
+     */
+    private fun buildInline(text: String, frame: String) {
+        val key = inlineKey
+        if (!inlineDone.add(text.hashCode() * 31 + (key?.contentHashCode() ?: 0))) return
+        Parallel.background {
+            runCatching {
+                val referer = frame.takeIf { it.startsWith("http") } ?: pageUrl
+                val headers = buildMap {
+                    put("Referer", referer)
+                    runCatching { Uri.parse(referer) }.getOrNull()?.let { u -> if (u.host != null) put("Origin", "${u.scheme}://${u.host}") }
+                    if (userAgent.isNotEmpty()) put("User-Agent", userAgent)
+                }
+                val proxy = TvCast.proxy
+                var keyUrl: String? = null
+                fun media(t: String): String? {
+                    if (!t.contains("#EXTINF")) return null
+                    val lines = t.lines().map { l ->
+                        if (l.isNotBlank() && !l.startsWith("#")) runCatching { Http.resolve(referer, l.trim()) }.getOrDefault(l) else l
+                    }
+                    if (t.contains("#EXT-X-KEY")) return lines.joinToString("\n")
+                    val seq = lines.firstOrNull { it.startsWith("#EXT-X-MEDIA-SEQUENCE:") }?.substringAfter(':')?.trim()?.toLongOrNull() ?: 0L
+                    val first = lines.firstOrNull { it.startsWith("http") } ?: return null
+                    val head = runCatching { Http.fetch(first, headers, connectTimeout = 8000, range = "bytes=0-4095").bytes }
+                        .onFailure { android.util.Log.i("TvCastWeb", "liste fabriquée : premier morceau illisible (${it.message})") }.getOrNull() ?: return null
+                    if (looksLikeMedia(head)) return lines.joinToString("\n")
+                    // Morceaux illisibles tels quels : chiffrés par la page. Sans sa clé (pas encore là), on attend.
+                    if (key == null || !decryptsTo(head, key, seq)) {
+                        android.util.Log.i("TvCastWeb", "liste fabriquée : morceaux chiffrés, ${if (key == null) "clé pas encore là" else "la clé ne les déchiffre pas"}")
+                        return null
+                    }
+                    val k = keyUrl ?: proxy.putInline(key, "application/octet-stream", "key.bin").also { keyUrl = it }
+                    val at = lines.indexOfFirst { it.startsWith("#EXTINF") }
+                    return (lines.take(at) + "#EXT-X-KEY:METHOD=AES-128,URI=\"$k\"" + lines.drop(at)).joinToString("\n")
+                }
+                val url = if (text.contains("#EXT-X-STREAM-INF")) {
+                    var n = 0
+                    val out = text.lines().map { l ->
+                        if (!l.startsWith("data:")) return@map l
+                        val variant = decodeDataUrl(l) ?: return@map l
+                        val m = media(variant) ?: return@map l
+                        n++
+                        proxy.putInline(m.toByteArray(), "application/vnd.apple.mpegurl", "index.m3u8")
+                    }
+                    if (n == 0) return@runCatching
+                    proxy.putInline(out.joinToString("\n").toByteArray(), "application/vnd.apple.mpegurl", "master.m3u8")
+                } else {
+                    val m = media(text) ?: return@runCatching
+                    proxy.putInline(m.toByteArray(), "application/vnd.apple.mpegurl", "master.m3u8")
+                }
+                android.util.Log.i("TvCastWeb", "liste HLS fabriquée dans la page${if (keyUrl != null) " (morceaux chiffrés par la page, clé ajoutée)" else ""}")
+                add(url, true, headers)
+            }.onFailure { android.util.Log.w("TvCastWeb", "liste fabriquée dans la page illisible", it) }
+        }
+    }
+
+    private fun decodeDataUrl(u: String): String? = runCatching {
+        val meta = u.substringBefore(',')
+        val data = u.substringAfter(',')
+        if (meta.endsWith(";base64")) String(android.util.Base64.decode(data, android.util.Base64.DEFAULT)) else Uri.decode(data)
+    }.getOrNull()
+
+    /**
+     * Le début du premier morceau [b], illisible tel quel, est-il chiffré avec cette clé (AES-128-CBC, vecteur = numéro
+     * du morceau, comme en HLS) ? Oui s'il devient une vidéo une fois déchiffré (MPEG-TS, ou MP4 fragmenté).
+     */
+    private fun decryptsTo(b: ByteArray, key: ByteArray, seq: Long): Boolean {
+        if (b.size < 32) return false
+        val iv = ByteArray(16).also { for (i in 0 until 8) it[15 - i] = (seq ushr (8 * i)).toByte() }
+        val c = javax.crypto.Cipher.getInstance("AES/CBC/NoPadding")
+        c.init(javax.crypto.Cipher.DECRYPT_MODE, javax.crypto.spec.SecretKeySpec(key, "AES"), javax.crypto.spec.IvParameterSpec(iv))
+        return looksLikeMedia(c.doFinal(b, 0, b.size / 16 * 16))
+    }
+
+    private fun looksLikeMedia(b: ByteArray): Boolean {
+        if (b.isEmpty()) return false
+        if (b[0] == 0x47.toByte() && (b.size < 189 || b[188] == 0x47.toByte())) return true
+        if (b.size >= 8) {
+            val box = String(b, 4, 4, Charsets.ISO_8859_1)
+            if (box in setOf("ftyp", "styp", "moof", "sidx", "moov")) return true
+        }
+        // AAC (ADTS) ou ID3 en tête d'un morceau de son.
+        return (b[0] == 0xFF.toByte() && (b[1].toInt() and 0xF0) == 0xF0) || (b[0] == 'I'.code.toByte() && b[1] == 'D'.code.toByte() && b[2] == '3'.code.toByte())
+    }
+
     /** Somme des segments d'une liste HLS ; 0 pour un direct (pas de fin). */
     private fun hlsDuration(text: String): Double? {
         if (!text.contains("#EXTINF")) return null
@@ -496,6 +597,28 @@ class VideoSniffer {
             add(url, true)
         }
 
+        /** Liste HLS montée en mémoire par le lecteur de la page (blob:) : son texte, et l'adresse du cadre. */
+        @JavascriptInterface
+        fun inlineHls(text: String?, frame: String?) {
+            if (text.isNullOrBlank() || !text.startsWith("#EXTM3U") || text.length > 4_000_000) return
+            val f = frame.orEmpty()
+            android.util.Log.i("TvCastWeb", "liste HLS en mémoire dans la page (${text.length} car.) : ${Uri.parse(f).host}")
+            inlineText = text to f
+            buildInline(text, f)
+        }
+
+        /** Clé AES-128 (16 octets, en hexadécimal) que la page vient de donner au navigateur. */
+        @JavascriptInterface
+        fun inlineKey(hex: String?) {
+            if (hex == null || !hex.matches(Regex("[0-9a-f]{32}"))) return
+            val k = ByteArray(16) { hex.substring(it * 2, it * 2 + 2).toInt(16).toByte() }
+            if (inlineKey?.contentEquals(k) == true) return
+            android.util.Log.i("TvCastWeb", "clé AES donnée au navigateur par la page")
+            inlineKey = k
+            // Clé arrivée après la liste : on la reprend avec la clé.
+            inlineText?.let { (t, f) -> buildInline(t, f) }
+        }
+
         /** Le script tourne aussi dans les cadres des lecteurs intégrés (autre site que la page). */
         @JavascriptInterface
         fun found(url: String?, duration: Double) {
@@ -562,6 +685,24 @@ d.querySelectorAll('iframe').forEach(function(f){try{go(f.contentDocument)}catch
   // Vidéo protégée (DRM) : le lecteur demande une clé au navigateur. On le note pour le dire à l'utilisateur.
   try { if (navigator.requestMediaKeySystemAccess) { var rk = navigator.requestMediaKeySystemAccess.bind(navigator);
     navigator.requestMediaKeySystemAccess = function(){ try { TvCastBridge.drm && TvCastBridge.drm(); } catch(e){} return rk.apply(null, arguments); }; } } catch(e){}
+  // Liste HLS montée en mémoire par le lecteur (blob:, variantes en data:) et morceaux chiffrés par la page elle-même
+  // (clé AES donnée au navigateur) : rien ne passe sur le réseau ; la liste et la clé sont transmises à l'appli.
+  // Enveloppes (Proxy) et non remplacements : certains lecteurs vérifient que ces fonctions sont restées d'origine et
+  // quittent la vidéo sinon (xtremestream renvoie vers son accueil).
+  try { if (TvCastBridge.inlineHls && window.Proxy && window.Reflect) {
+    URL.createObjectURL = new Proxy(URL.createObjectURL, { apply: function(t, self, args){ var b = args[0];
+      try { if (b && b.size > 20 && b.size < 4000000 && b.text && !/^(video|audio|image)\//i.test(b.type || '') && !/javascript|css|html/i.test(b.type || ''))
+        b.text().then(function(x){ if (x.lastIndexOf('#EXTM3U', 0) === 0) TvCastBridge.inlineHls(x, location.href); }).catch(function(){}); } catch(e){}
+      return Reflect.apply(t, self, args); } });
+    var sub = window.crypto && window.crypto.subtle;
+    if (sub && sub.importKey) sub.importKey = new Proxy(sub.importKey, { apply: function(t, self, args){
+      try { var f = args[0], k = args[1], a = args[2], n = a && (a.name || a);
+        if (f === 'raw' && /^AES-CBC$/i.test(String(n)) && k && k.byteLength === 16) {
+          var by = k instanceof ArrayBuffer ? new Uint8Array(k) : new Uint8Array(k.buffer, k.byteOffset || 0, 16), h = '';
+          for (var i = 0; i < 16; i++) h += ('0' + by[i].toString(16)).slice(-2);
+          TvCastBridge.inlineKey(h); } } catch(e){}
+      return Reflect.apply(t, self, args); } });
+  } } catch(e){}
   // Listes HLS chargées en coulisse par le lecteur du site, sans « .m3u8 » dans l'adresse : reconnues à leur
   // contenu (« #EXTM3U ») ou à leur type. Les adresses en .m3u8 sont déjà vues par l'appli.
   function hlsSeen(u){ try { if (u && TvCastBridge.hls && !/\.(m3u8|mpd)(\?|$)/i.test(u.split('#')[0])) TvCastBridge.hls(new URL(u, location.href).href); } catch(e){} }

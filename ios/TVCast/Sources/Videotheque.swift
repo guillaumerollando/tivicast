@@ -250,7 +250,7 @@ final class Videotheque: ObservableObject {
                 out.append(Item(url: url, ref: e.ref, name: e.name, root: root.key, mime: e.mime, date: e.date?.timeIntervalSince1970,
                                 series: p.isEpisode ? p.title.lowercased() : nil, seriesRef: seriesDir?.1,
                                 seriesTitle: seriesDir?.0 ?? (p.isEpisode ? p.title : nil),
-                                title: p.title, year: p.year, dur: e.duration, nfo: nfo, lp: art("poster", "folder", "cover"),
+                                title: p.title, year: p.year, dur: e.duration, nfo: nfo, lp: art("poster", "folder", "cover") ?? Demo.poster(e.name),
                                 lb: art("fanart", "backdrop", "landscape"), ll: art("clearlogo", "logo")))
             }
         }
@@ -418,24 +418,6 @@ final class Videotheque: ObservableObject {
         var first: Item? { movie ?? episodes?.first }
     }
 
-    enum RowKind: String { case recent, movies, series, genre, random, other }
-    struct Row: Identifiable {
-        var kind: RowKind
-        var tiles: [Tile]
-        var genre: String?
-        var id: String { kind.rawValue + (genre ?? "") }
-        var title: String {
-            switch kind {
-            case .recent: return tr("home_lib_recent")
-            case .movies: return tr("fav_icon_movie")
-            case .series: return tr("fav_icon_series")
-            case .genre: return LanText.genre(genre ?? "")
-            case .random: return tr("lan_random")
-            case .other: return tr("home_lib_other")
-            }
-        }
-    }
-
     /// Les films (une tuile chacun) et les séries (une tuile pour tous leurs épisodes).
     private func tiles(_ items: [Item]) -> (movies: [Tile], shows: [Tile]) {
         // Un même film en plusieurs fichiers : une seule tuile, le fichier le plus récent.
@@ -481,34 +463,10 @@ final class Videotheque: ObservableObject {
         return (t.episodes ?? []).allSatisfy { watched[$0.url]?.finished == true }
     }
 
-    /// Les rangées, comme Netflix : ajoutés récemment (sans le déjà vu), films, séries, les trois genres les plus fournis
-    /// (6 titres au moins), au hasard (change chaque jour), puis les vidéos non reconnues.
-    func homeRows(_ watched: [String: LanStore.Watch]) -> [Row] {
-        let items = visible()
-        guard !items.isEmpty else { return [] }
-        let (movies, shows) = tiles(items)
-        func known(_ t: Tile) -> Bool { t.first?.known == true }
-        let k = (movies + shows).filter(known)
-        var out: [Row] = []
-        let recent = Array(k.filter { !seen($0, watched) }.sorted { $0.date > $1.date }.prefix(30))
-        if !recent.isEmpty { out.append(Row(kind: .recent, tiles: recent)) }
-        let km = movies.filter(known).sorted(by: Self.byTitle)
-        if !km.isEmpty { out.append(Row(kind: .movies, tiles: km)) }
-        let ks = shows.filter(known).sorted(by: Self.byTitle)
-        if !ks.isEmpty { out.append(Row(kind: .series, tiles: ks)) }
-        var counts: [String: Int] = [:]
-        for t in km { for g in t.movie?.genres ?? [] { counts[g, default: 0] += 1 } }
-        let genres = counts.filter { $0.value >= 6 }.sorted { $0.value > $1.value }.prefix(3).map { $0.key }
-        for g in genres {
-            out.append(Row(kind: .genre, tiles: km.filter { $0.movie?.genres.contains(g) == true }.sorted { $0.date > $1.date }, genre: g))
-        }
-        if k.count >= 8 {
-            var rng = SeededRandom(seed: UInt64(Date().timeIntervalSince1970 / 86_400))
-            out.append(Row(kind: .random, tiles: Array(k.shuffled(using: &rng).prefix(30))))
-        }
-        let other = (movies + shows).filter { !known($0) }.sorted { $0.date > $1.date }
-        if !other.isEmpty { out.append(Row(kind: .other, tiles: other)) }
-        return out
+    /// Toutes les tuiles visibles (films et séries), pour le catalogue de l'accueil (`HomeCatalog`).
+    func homeTiles() -> [Tile] {
+        let t = tiles(visible())
+        return t.movies + t.shows
     }
 
     /// De quoi lire un film de la vidéothèque (reprise où on en était), et l'appareil qui le sert.

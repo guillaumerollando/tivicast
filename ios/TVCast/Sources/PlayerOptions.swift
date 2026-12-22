@@ -1,6 +1,7 @@
 import SwiftUI
 import AVFoundation
 import UniformTypeIdentifiers
+import TVCastKit
 
 // Les options de l'écran de lecture, comme sur Android (`PlayerOptions.kt`) : langue et sous-titres, avec leur décalage.
 
@@ -93,7 +94,21 @@ struct AudioCard: View {
 
     var body: some View {
         Group {
-            if cast.onPhone, let group, group.options.count > 1 {
+            if !cast.onPhone, cast.active, cast.audioTracks.count > 1 {
+                // Sur la télé (Google Cast) : les voix de la liste HLS ; la vidéo reprend au même endroit.
+                Menu {
+                    ForEach(Array(cast.audioTracks.enumerated()), id: \.offset) { i, t in
+                        Button { cast.selectAudio(i) } label: {
+                            if i == cast.audioIndex { Label(Self.nice(t.name), systemImage: "checkmark") } else { Text(Self.nice(t.name)) }
+                        }
+                    }
+                } label: {
+                    OptionRow(icon: "character.bubble", title: tr("audio_language"),
+                              value: cast.audioTracks.indices.contains(cast.audioIndex) ? Self.nice(cast.audioTracks[cast.audioIndex].name) : "",
+                              active: true)
+                }
+                .background(Palette.surfaceLow, in: RoundedRectangle(cornerRadius: Radius.panel))
+            } else if cast.onPhone, let group, group.options.count > 1 {
                 Menu {
                     ForEach(group.options, id: \.self) { o in
                         Button {
@@ -112,6 +127,49 @@ struct AudioCard: View {
         .task(id: "\(cast.onPhone) \(cast.media?.url ?? "") \(cast.duration > 0)") {
             group = cast.onPhone ? await phoneTracks(cast.phone.currentItem, .audible) : nil
             if let group { chosen = cast.phone.currentItem?.currentMediaSelection.selectedMediaOption(in: group) }
+        }
+    }
+}
+
+extension AudioCard {
+    /// « vf » → « Vf » : la première lettre en capitale, comme Android.
+    static func nice(_ s: String) -> String { s.prefix(1).uppercased() + s.dropFirst() }
+}
+
+/// « Passer l'intro », « Passer le récap », « Passer le générique » (ou « Épisode suivant » pendant le générique de fin,
+/// quand on le connaît) : visible seulement pendant le passage, sur le téléphone comme pour la télé (`SkipSegment.kt`).
+struct SkipSegmentButton: View {
+    @EnvironmentObject var cast: CastController
+
+    var body: some View {
+        let url = cast.media?.url ?? ""
+        let hasNext = LanStore.shared.nextMedia(after: url) != nil
+        let seg = (cast.active || cast.onPhone)
+            ? Skips.current(cast.skips, position: cast.position, duration: cast.duration, live: cast.isLive, hasNext: hasNext) : nil
+        HStack {
+            Spacer()
+            if let seg {
+                let toNext: Bool = seg.kind == .credits && hasNext
+                let key: String = toNext ? "next_episode" : Self.key(seg.kind)
+                let icon: String = toNext ? "forward.end.fill" : "forward.fill"
+                Button { cast.skipSegment(seg) } label: {
+                    Label(tr(key), systemImage: icon)
+                        .font(AppFont.labelLarge).foregroundStyle(Palette.onPrimary)
+                        .padding(.horizontal, 20).frame(minHeight: 44)
+                        .background(Palette.amber, in: RoundedRectangle(cornerRadius: Radius.row))
+                }
+                .buttonStyle(PressStyle())
+                .transition(.opacity.combined(with: .move(edge: .trailing)))
+            }
+        }
+        .animation(.easeOut(duration: 0.2), value: seg)
+    }
+
+    static func key(_ k: Skips.Kind) -> String {
+        switch k {
+        case .intro: return "skip_intro"
+        case .recap: return "skip_recap"
+        case .credits: return "skip_credits"
         }
     }
 }

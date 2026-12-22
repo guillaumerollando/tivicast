@@ -11,7 +11,7 @@ Faux NAS (serveur multimédia DLNA) pour tester la vidéothèque de Tivicast san
 - Toutes les vidéos renvoient le même clip [clip.mp4] (lecture par morceaux acceptée) ; tailles et durées annoncées
   sont celles de vrais films (pour passer les filtres « vraie vidéo »).
 """
-import html, os, random, socket, struct, sys, threading, time
+import html, os, random, re, socket, struct, sys, threading, time, urllib.parse
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 CLIP = sys.argv[1]
@@ -63,6 +63,19 @@ if os.environ.get("FAKE_STORE"):
                  "Agent 327 Operation Barbershop (2017)": "0:03:51"}
     FILMS = list(STORE_DUR)
     SERIES = {}
+# FAKE_STORE=affiches (captures de l'App Store) : plus de films libres, dont des classiques du domaine public, du plus récemment
+# ajouté au plus ancien. L'ordre est choisi (genres TMDB) pour que les premières affiches de chaque rangée (ajoutés
+# récemment, films, animation, drame, comédie) soient toutes différentes, dans les 7 langues.
+# Leurs affiches, libres aussi, sont servies d'ici (affiches/).
+if os.environ.get("FAKE_STORE") == "affiches":
+    FILMS = ["The Stranger (1946)", "The Most Dangerous Game (1932)", "Please Murder Me! (1956)",
+             "White Zombie (1932)", "Cosmos Laundromat (2015)", "Elephants Dream (2006)", "His Girl Friday (1940)",
+             "Coffee Run (2020)", "Sintel (2010)", "The Hitch-Hiker (1953)", "Sita Sings the Blues (2008)",
+             "Wing It! (2023)", "Sprite Fright (2021)", "The Lost World (1925)", "Carnival of Souls (1962)",
+             "Cyrano de Bergerac (1950)", "The General (1926)", "Night of the Living Dead (1968)",
+             "Meet John Doe (1941)", "Big Buck Bunny (2008)", "Caminandes Llamigos (2016)",
+             "Agent 327 Operation Barbershop (2017)", "Tears of Steel (2012)", "A Star Is Born (1937)",
+             "The Phantom of the Opera (1925)", "Abraham Lincoln (1930)", "Glass Half (2015)"]
 PERSO = ["Vacances Bretagne 2023", "Anniversaire de Léa", "Mariage Julie et Tom", "Spectacle de fin d'année", "Rando dans les Alpes"]
 if os.environ.get("FAKE_STORE"):
     PERSO = []
@@ -90,7 +103,7 @@ for i, f in enumerate(FILMS):
     n += 1
     add(f"v{n}", f, "films", "v", size=random.randint(1_400, 9_000) * 1024 * 1024,
         dur=None if os.environ.get("FAKE_STORE") else "1:5%d:00" % random.randint(0, 9),
-        date=date(2 if i < 4 else random.randint(10, 700)))
+        date=date(2 + i if os.environ.get("FAKE_STORE") == "affiches" else 2 if i < 4 else random.randint(10, 700)))
 n += 1; add(f"v{n}", "Inception.2010.sample", "films", "v", size=30 * 1024 * 1024, dur="0:01:00", date=date(1))
 n += 1; add(f"v{n}", "Dune Part Two - Trailer", "films", "v", size=200 * 1024 * 1024, dur="0:02:30", date=date(1))
 for s, seasons in SERIES.items():
@@ -154,6 +167,10 @@ class H(BaseHTTPRequestHandler):
             return self.send(200, DESC)
         if self.path == "/cd.xml":
             return self.send(200, '<?xml version="1.0"?><scpd xmlns="urn:schemas-upnp-org:service-1-0"></scpd>')
+        if self.path.startswith("/affiche/"):
+            name = re.sub(r"\W+", "_", urllib.parse.unquote(self.path[len("/affiche/"):])).strip("_")
+            f = os.path.join(os.path.dirname(os.path.abspath(__file__)), "affiches", name + ".jpg")
+            return self.send(200, open(f, "rb").read(), "image/jpeg") if os.path.exists(f) else self.send(404, "")
         if self.path.startswith("/media/"):
             return self.media()
         self.send(404, "")
@@ -191,7 +208,6 @@ class H(BaseHTTPRequestHandler):
 
     def do_POST(self):
         body = self.rfile.read(int(self.headers.get("Content-Length", 0))).decode("utf-8", "replace")
-        import re
         oid = (re.search(r"<ObjectID>(.*?)</ObjectID>", body) or re.search(r"<ContainerID>(.*?)</ContainerID>", body))
         oid = html.unescape(oid.group(1)) if oid else "0"
         start = int((re.search(r"<StartingIndex>(\d+)</StartingIndex>", body) or [0, 0])[1])

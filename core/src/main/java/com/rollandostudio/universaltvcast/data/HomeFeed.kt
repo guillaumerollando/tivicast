@@ -20,6 +20,7 @@ object HomeFeed {
         val isSeries: Boolean get() = when (this) {
             is Lib -> tile.episodes != null
             is Vod -> series != null
+            is Web -> hit.series
         }
         /** Note sur 10 ([Ratings]) ; null si absente. */
         val rating10: Double? get() = Ratings.normalize(rating)
@@ -40,9 +41,22 @@ object HomeFeed {
         override val date get() = (movie?.added ?: 0L).let { if (it in 1 until 100_000_000_000L) it * 1000 else it }
     }
 
-    enum class Kind { RECENT, MOVIES, SERIES, GENRE, CATEGORY, RANDOM, OTHER }
-    /** Une rangée : [genre] code de l'annuaire (« Comedy ») ; [label] nom d'une catégorie d'un service. */
-    data class Row(val kind: Kind, val items: List<Item>, val genre: String? = null, val label: String? = null) {
+    /** Un titre d'une source ouverte (Arte, Plex, Blender, Internet Archive…) : s'ouvre chez elle. */
+    data class Web(val hit: OpenSources.Hit) : Item {
+        override val key get() = "w" + hit.key
+        override val title get() = hit.title
+        override val poster get() = hit.image
+        override val rating get() = hit.rating
+        override val date get() = 0L
+    }
+
+    enum class Kind { MINE, RECENT, MOVIES, SERIES, GENRE, CATEGORY, RANDOM, OTHER }
+    /**
+     * Une rangée : [genre] code de l'annuaire (« Comedy ») ; [label] nom d'une catégorie d'un service ; [sources] les
+     * clés du filtre de Rechercher qui la montrent en entier (« Tout voir »), quand elle vient d'une seule source.
+     */
+    data class Row(val kind: Kind, val items: List<Item>, val genre: String? = null, val label: String? = null,
+                   val sources: Set<String>? = null) {
         val key: String get() = kind.name + (genre ?: label ?: "")
     }
 
@@ -64,35 +78,77 @@ object HomeFeed {
 
     private fun fold(s: String) = Text.fold(s).trim()
 
+    /** Les films libres : leur genre → le code de l'annuaire, pour les mêler aux genres des autres sources. */
+    private val FREE_CODES = mapOf("comedy" to "Comedy", "horror" to "Horror", "scifi" to "Sci-Fi", "western" to "Western",
+        "adventure" to "Adventure", "drama" to "Drama", "animation" to "Animation", "blender" to "Animation", "noir" to "Crime")
+
+    /** Genres d'une tuile en codes de l'annuaire (« Comedy ») ; vide pour un service de chaînes (il a ses catégories). */
+    fun codes(i: Item): List<String> = when (i) {
+        is Lib -> (i.tile.movie?.genres ?: i.tile.episodes?.firstOrNull()?.genres).orEmpty()
+        is Vod -> if (i.account == Xtream.FREE) listOfNotNull(FREE_CODES[i.movie?.category]) else emptyList()
+        is Web -> i.hit.genres
+    }
+
+    /** Clé du filtre de Rechercher d'une tuile (« videos », « free », « services », « ARTE », « pt », « ia »). */
+    fun filterKeys(i: Item): Set<String> = when (i) {
+        is Lib -> setOf("videos")
+        is Vod -> setOf(if (i.account == Xtream.FREE) "free" else "services")
+        is Web -> OpenSources.filterKeys(i.hit)
+    }
+
+    /** Ajoutés il y a moins de 30 jours : « Ajouté récemment » ne montre que du vraiment nouveau. */
+    private const val RECENT_MS = 30L * 86_400_000L
+
     /**
-     * Les rangées, dans l'ordre : ajoutés récemment, films, séries (toutes sources), genres (ceux de la vidéothèque,
-     * mêlés à la catégorie du même nom d'un service), les autres catégories des services (4 titres au moins), au hasard,
-     * puis les vidéos non reconnues. [genreName] : nom d'un genre dans la langue de l'écran (« Comedy » → « Comédie »).
+     * Les rangées, dans l'ordre : mes vidéos (NAS, ordinateur : la source choisie par l'utilisateur, en tête),
+     * ajoutés récemment (seulement des dates vraies et récentes), films, séries, puis les genres — toutes sources
+     * mêlées, mes vidéos remontées —, les autres catégories, au hasard, puis les vidéos non reconnues.
+     * [web] : les titres des sources ouvertes (Arte, Plex…) ; [genreName] : nom d'un genre dans la langue de l'écran.
      */
-    fun rows(lib: List<Videotheque.Row>, vod: VodData, genreName: (String) -> String): List<Row> {
+    fun rows(lib: List<Videotheque.Row>, vod: VodData, genreName: (String) -> String, web: List<OpenSources.Hit> = emptyList(),
+             now: Long = System.currentTimeMillis()): List<Row> {
         fun libOf(k: Videotheque.RowKind) = lib.filter { it.kind == k }.flatMap { r -> r.tiles.map { Lib(it) } }
         val byDate = compareByDescending<Item> { it.date }
         val out = ArrayList<Row>()
-        // Récents : la vidéothèque (sans le déjà vu) et les nouveautés datées des services, mêlées par date.
-        (libOf(Videotheque.RowKind.RECENT) + vod.movies.filter { it.date > 0 }.sortedWith(byDate).take(20))
-            .sortedWith(byDate).take(30).takeIf { it.isNotEmpty() }?.let { out += Row(Kind.RECENT, it) }
-        (libOf(Videotheque.RowKind.MOVIES) + vod.movies).let { mix(it) }.takeIf { it.isNotEmpty() }?.let { out += Row(Kind.MOVIES, it) }
-        (libOf(Videotheque.RowKind.SERIES) + vod.series).let { mix(it) }.takeIf { it.isNotEmpty() }?.let { out += Row(Kind.SERIES, it) }
-        // Genres : « Comédie » de la vidéothèque et la catégorie « Comédie » d'un service ne font qu'une rangée.
-        val cats = (vod.movies + vod.series).filter { it.categoryName != null }.groupBy { fold(it.categoryName!!) }.toMutableMap()
-        for (r in lib.filter { it.kind == Videotheque.RowKind.GENRE }) {
-            val g = r.genre ?: continue
-            val same = cats.remove(fold(genreName(g))).orEmpty() + cats.remove(fold(g)).orEmpty()
-            out += Row(Kind.GENRE, mix(r.tiles.map { Lib(it) } + same), genre = g)
+        val libMovies = libOf(Videotheque.RowKind.MOVIES); val libSeries = libOf(Videotheque.RowKind.SERIES)
+        val webs = web.map { Web(it) }
+        val webMovies = webs.filter { !it.isSeries }; val webSeries = webs.filter { it.isSeries }
+        // Récents : la vidéothèque (sans le déjà vu) et les nouveautés des abonnements, ajoutées il y a moins d'un mois.
+        // Pas les films libres (leur « date » n'est que leur rang dans le catalogue), ni les services (date inconnue).
+        val recent = (libOf(Videotheque.RowKind.RECENT) + vod.movies.filter { it.account != Xtream.FREE })
+            .filter { it.date > 0 && now - it.date < RECENT_MS }.sortedWith(byDate).take(30)
+        // Mes vidéos en tête : ce que l'utilisateur a choisi de garder (les plus récentes d'abord, les mieux notées
+        // quand « Ajouté récemment » les montre déjà).
+        (libMovies + libSeries).sortedWith(if (recent.isEmpty()) byDate else BEST).take(40).takeIf { it.isNotEmpty() }
+            ?.let { out += Row(Kind.MINE, it, sources = setOf("videos")) }
+        if (recent.isNotEmpty()) out += Row(Kind.RECENT, recent)
+        mix(libMovies + vod.movies + webMovies).takeIf { it.isNotEmpty() }?.let { out += Row(Kind.MOVIES, it) }
+        mix(libSeries + vod.series + webSeries).takeIf { it.isNotEmpty() }?.let { out += Row(Kind.SERIES, it) }
+        // Genres de toutes les sources : « Comédie » du NAS, des films libres, d'Arte et la catégorie « Comédie » d'un
+        // service ne font qu'une rangée. Les plus fournis d'abord, 6 titres au moins.
+        val pool: List<Item> = libMovies + libSeries + vod.movies + webs
+        val cats = (vod.movies + vod.series).filter { it.account != Xtream.FREE && it.categoryName != null }
+            .groupBy { fold(it.categoryName!!) }.toMutableMap()
+        val byCode = LinkedHashMap<String, MutableList<Item>>()
+        pool.forEach { i -> codes(i).distinct().forEach { c -> byCode.getOrPut(c) { ArrayList() } += i } }
+        val withCats = byCode.mapValues { (g, l) -> l + cats[fold(genreName(g))].orEmpty() + cats[fold(g)].orEmpty() }
+        for ((g, l) in withCats.filter { it.value.size >= 6 }.entries.sortedByDescending { it.value.size }.take(10)) {
+            cats.remove(fold(genreName(g))); cats.remove(fold(g))
+            out += Row(Kind.GENRE, mix(l.distinctBy { it.key }), genre = g)
         }
-        // Les autres catégories des services (les plus fournies d'abord, 4 titres au moins).
+        // Les autres catégories : des services de chaînes (4 titres au moins), des films libres sans genre de l'annuaire
+        // (« Classiques »), des sources ouvertes sans genre connu (« Films muets »).
         cats.values.filter { it.size >= 4 }.sortedByDescending { it.size }.forEach { l ->
             out += Row(Kind.CATEGORY, l.sortedWith(byDate), label = l.first().categoryName)
         }
+        vod.movies.filter { it.account == Xtream.FREE && codes(it).isEmpty() && it.categoryName != null }.groupBy { it.categoryName!! }
+            .filter { it.value.size >= 4 }.forEach { (name, l) -> out += Row(Kind.CATEGORY, l, label = name, sources = setOf("free")) }
+        webs.filter { codes(it).isEmpty() && it.hit.category != null }.groupBy { it.hit.category!! }
+            .filter { it.value.size >= 4 }.forEach { (name, l) -> out += Row(Kind.CATEGORY, l, label = name, sources = filterKeys(l.first())) }
         val random = libOf(Videotheque.RowKind.RANDOM)
         if (random.isNotEmpty()) {
-            val day = System.currentTimeMillis() / 86_400_000L
-            out += Row(Kind.RANDOM, (random + (vod.movies + vod.series).shuffled(java.util.Random(day)).take(10)).shuffled(java.util.Random(day)))
+            val day = now / 86_400_000L
+            out += Row(Kind.RANDOM, (random + (vod.movies + vod.series + webs).shuffled(java.util.Random(day)).take(10)).shuffled(java.util.Random(day)))
         }
         libOf(Videotheque.RowKind.OTHER).takeIf { it.isNotEmpty() }?.let { out += Row(Kind.OTHER, it) }
         return out
@@ -105,12 +161,20 @@ object HomeFeed {
      * Une rangée de plusieurs sources : les mieux notés d'abord, mais les sources se relaient (une tuile de chacune
      * à tour de rôle) pour qu'aucune ne cache les autres au début de la rangée.
      */
-    private fun mix(items: List<Item>, order: Comparator<Item> = BEST): List<Item> {
-        val groups = items.groupBy { if (it is Lib) "lib" else (it as Vod).account.key }.values
-            .map { g -> ArrayDeque(g.sortedWith(order)) }
-        if (groups.size <= 1) return groups.firstOrNull()?.toList().orEmpty()
+    internal fun mix(items: List<Item>, order: Comparator<Item> = BEST): List<Item> {
+        val mine = ArrayDeque(items.filterIsInstance<Lib>().sortedWith(order))
+        val groups = items.filter { it !is Lib }.groupBy { i ->
+            when (i) { is Vod -> i.account.key; is Web -> i.hit.source?.name ?: "web"; else -> "" }
+        }.values.map { g -> ArrayDeque(g.sortedWith(order)) }
         val out = ArrayList<Item>(items.size)
-        while (groups.any { it.isNotEmpty() }) for (g in groups) g.removeFirstOrNull()?.let { out += it }
+        // Mes vidéos remontées : une tuile sur deux tant qu'il en reste ; les autres sources se relaient entre elles
+        // pour qu'aucune ne cache les autres au début de la rangée.
+        var turn = 0
+        while (mine.isNotEmpty() || groups.any { it.isNotEmpty() }) {
+            mine.removeFirstOrNull()?.let { out += it }
+            val live = groups.filter { it.isNotEmpty() }
+            if (live.isNotEmpty()) out += live[turn++ % live.size].removeFirst()
+        }
         return out
     }
 
@@ -123,12 +187,14 @@ object HomeFeed {
     fun year(i: Item): Int? = when (i) {
         is Lib -> i.tile.movie?.year ?: i.tile.episodes?.firstNotNullOfOrNull { it.year }
         is Vod -> i.movie?.year ?: Catalog.parse(i.title).year ?: i.series?.year?.take(4)?.toIntOrNull()
+        is Web -> i.hit.year
     }
 
     /** Genres d'une tuile, dans la langue de l'écran : ceux de l'annuaire (vidéothèque), la catégorie (services, films libres). */
     fun genres(i: Item, genreName: (String) -> String): List<String> = when (i) {
         is Lib -> (i.tile.movie?.genres ?: i.tile.episodes?.firstOrNull()?.genres).orEmpty().map(genreName)
-        is Vod -> listOfNotNull(i.categoryName?.trim()?.takeIf { it.isNotEmpty() })
+        is Vod -> codes(i).map(genreName).ifEmpty { listOfNotNull(i.categoryName?.trim()?.takeIf { it.isNotEmpty() }) }
+        is Web -> i.hit.genres.map(genreName).ifEmpty { listOfNotNull(i.hit.category) }
     }
 
     /** Les genres présents (deux titres au moins), les plus fournis d'abord ; « Comédie » de deux sources n'en fait qu'un. */

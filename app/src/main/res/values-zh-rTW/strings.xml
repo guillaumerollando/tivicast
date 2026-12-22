@@ -434,10 +434,12 @@
     <string name="sources_card">自由影片</string>
     <string name="sources_card_sub">公有領域電影、PeerTube、Internet Archive：免費且合法。</string>
     <string name="search_tv">電視上</string>
+    <string name="open_ia_cartoons">經典動畫</string>
     <string name="iptv_my_sources">我的來源</string>
     <string name="sources_free_manage">免費來源</string>
     <string name="sources_change">變更我的來源</string>
     <string name="sources_where">此頁面位於主畫面內容下方(「變更我的來源」)以及設定中。</string>
+    <string name="open_peertube">PeerTube</string>
     <string name="pack_locked">支持者禮包</string>
     <string name="clock_bg_glow">光暈</string>
     <string name="clock_bg_gradient">漸層</string>
@@ -570,6 +572,16 @@
     <string name="chan_group_travel">旅遊</string>
     <string name="chan_group_weather">天氣</string>
     <string name="chan_group_other">其他</string>
+    <string name="browser_youtube_title">無法從這裡傳送 YouTube</string>
+    <string name="browser_youtube_body">YouTube 保護了它的播放器：其他應用程式無法傳送它的影片。請在 YouTube 應用程式中開啟影片並輕觸投放按鈕，或使用電視上的 YouTube 應用程式。</string>
+    <string name="browser_youtube_open">在 YouTube 中開啟</string>
+    <string name="browser_miss_mute">不再為此網站顯示</string>
+    <string name="badge_free">自由</string>
+    <string name="sources_third_party">目錄由 TMDB 提供（JustWatch 資料）。Tivicast 不經營這些服務：作品可能缺漏或有誤。</string>
+    <string name="sources_block_ads">封鎖這些服務的廣告</string>
+    <string name="sources_block_ads_sub">預設關閉：廣告支撐這些免費服務。封鎖後 Plex 無法播放。</string>
+    <string name="amb_fav_add">加入收藏</string>
+    <string name="amb_fav_remove">從收藏中移除</string>
     <plurals name="browser_found">
         <item quantity="other">%d 部影片</item>
     </plurals>

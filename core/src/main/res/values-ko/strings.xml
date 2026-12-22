@@ -74,10 +74,8 @@
     <string name="free_cat_drama">드라마</string>
     <string name="free_cat_animation">애니메이션</string>
     <string name="open_ia_feature">퍼블릭 도메인 영화</string>
-    <string name="open_ia_cartoons">고전 만화</string>
     <string name="open_ia_silent">무성 영화</string>
     <string name="open_ia_prelinger">Prelinger 아카이브</string>
-    <string name="open_peertube">PeerTube</string>
     <string name="amb_mood_hiphop">힙합</string>
     <string name="amb_mood_electro">일렉트로</string>
     <string name="amb_mood_myradio">내 라디오</string>

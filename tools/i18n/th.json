@@ -833,7 +833,19 @@
   "chan_group_sports": "กีฬา",
   "chan_group_travel": "ท่องเที่ยว",
   "chan_group_weather": "สภาพอากาศ",
-  "chan_group_other": "อื่น ๆ"
+  "chan_group_other": "อื่น ๆ",
+  "browser_youtube_title": "ส่ง YouTube จากที่นี่ไม่ได้",
+  "browser_youtube_body": "YouTube ป้องกันเครื่องเล่นของตัวเอง แอปอื่นจึงส่งวิดีโอของ YouTube ไม่ได้ เปิดวิดีโอในแอป YouTube แล้วแตะปุ่มแคสต์ หรือใช้แอป YouTube บนทีวี",
+  "browser_youtube_open": "เปิดใน YouTube",
+  "browser_miss_mute": "ไม่ต้องแสดงสำหรับเว็บนี้",
+  "home_mine": "วิดีโอของฉัน",
+  "badge_free": "ฟรี",
+  "search_src_open": "แหล่งอื่น",
+  "sources_third_party": "แคตตาล็อกจาก TMDB (ข้อมูล JustWatch) Tivicast ไม่ได้ดูแลบริการเหล่านี้: บางเรื่องอาจขาดหายหรือผิดพลาด",
+  "sources_block_ads": "บล็อกโฆษณาของบริการเหล่านี้",
+  "sources_block_ads_sub": "ปิดไว้ตามค่าเริ่มต้น: โฆษณาช่วยให้บริการฟรีเหล่านี้อยู่ได้ Plex จะไม่เล่นเมื่อถูกบล็อก",
+  "amb_fav_add": "เพิ่มในรายการโปรด",
+  "amb_fav_remove": "นำออกจากรายการโปรด"
  },
  "plurals": {
   "browser_found": {

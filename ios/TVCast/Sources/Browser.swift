@@ -29,6 +29,130 @@ final class BrowserModel: NSObject, ObservableObject, WKScriptMessageHandler, WK
     @Published var nextUrl: String?
     /// Vidéo lancée dans la page mais pas repérée : l'écran le dit (« Chercher encore », « Signaler ce site »).
     @Published var notFound = false
+    /// Fenêtres de pub refusées sur la page affichée (pour « Signaler ce site »).
+    private var popupsBlocked = 0
+
+    /// Page YouTube : son lecteur ne se laisse pas envoyer ailleurs (morceaux sans liste) ; on le dit tout de suite.
+    var isYouTube: Bool { Self.isYouTube(webView.url?.host ?? URL(string: address)?.host) }
+    static func isYouTube(_ host: String?) -> Bool {
+        guard let h = host?.lowercased() else { return false }
+        return ["youtube.com", "youtu.be", "youtube-nocookie.com"].contains { h == $0 || h.hasSuffix("." + $0) }
+    }
+    private var youTubeWarned = Set<String>()
+
+    // MARK: « Vidéo pas encore repérée »
+
+    /// Une seule fois par page quand l'utilisateur lance la vidéo (il peut vouloir la regarder sur le téléphone) ;
+    /// toujours après « Chercher encore » ; jamais sur un site où il a choisi « Ne plus afficher pour ce site ».
+    private var missShown: [String: Int] = [:]
+    private var manualSearch = false
+    private static let mutedKey = "browser_miss_muted"
+    private var pageKey: String { lastPage.isEmpty ? address : lastPage }
+    /// Le site de la page (« exemple.fr » pour « www.exemple.fr »).
+    private var missSite: String {
+        let h = (webView.url?.host ?? URL(string: address)?.host ?? "").lowercased()
+        return h.split(separator: ".").suffix(2).joined(separator: ".")
+    }
+    private var missesMuted: Bool {
+        (UserDefaults.standard.stringArray(forKey: Self.mutedKey) ?? []).contains(missSite)
+    }
+
+    /// « Ne plus afficher pour ce site ».
+    func muteMisses() {
+        notFound = false
+        let site = missSite
+        guard !site.isEmpty else { return }
+        var muted = UserDefaults.standard.stringArray(forKey: Self.mutedKey) ?? []
+        if !muted.contains(site) { muted.append(site) }
+        UserDefaults.standard.set(muted, forKey: Self.mutedKey)
+    }
+
+    /// Fin de l'attente sans vidéo repérée : le message, s'il y a lieu.
+    private func missed() {
+        let manual = manualSearch
+        manualSearch = false
+        let n = missShown[pageKey] ?? 0
+        guard !missesMuted, manual || n == 0 else { return }
+        missShown[pageKey] = n + 1
+        notFound = true
+    }
+
+    // MARK: Listes HLS fabriquées dans la page
+
+    /// Clé AES-128 donnée au navigateur par la page (crypto.subtle.importKey) : certains lecteurs (xtremestream…)
+    /// chiffrent eux-mêmes leurs morceaux HLS, sans « #EXT-X-KEY » dans la liste. Voir `InlineHls`.
+    private var inlineKey: Data?
+    /// Dernière liste HLS montée en mémoire par la page (blob:), et l'adresse du cadre qui l'a faite.
+    private var inlineText: (text: String, frame: String)?
+    private var inlineDone = Set<Int>()
+    /// Page en cours : une liste finie après un changement de page n'est pas ajoutée à la nouvelle.
+    private var pageGen = 0
+    /// En-têtes des vidéos fabriquées dans un cadre (Referer et Origin du cadre, pas de la page).
+    private var videoHeaders: [String: [String: String]] = [:]
+
+    private func resetInline() {
+        inlineKey = nil
+        inlineText = nil
+        inlineDone.removeAll()
+        videoHeaders.removeAll()
+        manualSearch = false
+        pageGen += 1
+    }
+
+    private func buildInline(_ text: String, frame: String) {
+        let key = inlineKey
+        var hasher = Hasher()
+        hasher.combine(text)
+        hasher.combine(key)
+        guard inlineDone.insert(hasher.finalize()).inserted else { return }
+        let gen = pageGen
+        let referer = frame.hasPrefix("http") ? frame : address
+        Task { [weak self] in
+            guard let self else { return }
+            var headers: [String: String] = ["Referer": referer]
+            if let u = URL(string: referer), let scheme = u.scheme, let host = u.host { headers["Origin"] = "\(scheme)://\(host)" }
+            if let ua = try? await self.webView.evaluateJavaScript("navigator.userAgent") as? String { headers["User-Agent"] = ua }
+            let fixed = headers
+            let relay = RelayServer.shared
+            try? relay.start()
+            let result: InlineHls.Result? = await Task.detached {
+                await InlineHls.build(text: text, referer: referer, key: key,
+                                      fetchHead: { u in
+                                          var h = fixed
+                                          h["Range"] = "bytes=0-4095"
+                                          let r = try? await Http.fetch(u, headers: h, timeout: 8)
+                                          return r.map { Data($0.body.prefix(4096)) }
+                                      },
+                                      put: { relay.registerInline($0, mime: $1, name: $2) })
+            }.value
+            guard let result, gen == self.pageGen else { return }
+            let url = relay.baseUrl() + result.path
+            self.videoHeaders[url] = fixed
+            self.add(url, duration: result.duration, hls: true)
+        }
+    }
+
+    private func add(_ u: String, duration d: Double, hls isHls: Bool) {
+        // Le même film en plusieurs qualités ne compte qu'une fois.
+        let list = PageVideos.adding(.init(url: u, duration: d, hls: isHls),
+                                     to: videos.map { .init(url: $0.url, duration: $0.duration, hls: $0.hls) }, page: address)
+            .map { FoundVideo(url: $0.url, duration: $0.duration, hls: $0.hls) }
+        if list != videos { videos = list }
+    }
+
+    /// Ce que l'appli a vu sur la page, joint à « Signaler ce site » (retour du 22/12 : sans ça, impossible de savoir
+    /// si le bloqueur de pubs a arrêté le lecteur ou si la vidéo est protégée). WebKit ne dit pas quelles requêtes son
+    /// bloqueur a arrêtées : seulement s'il était actif.
+    var reportDetails: String {
+        let wanted = UserDefaults.standard.object(forKey: "adblock") as? Bool ?? true
+        let state: String = !wanted ? "coupé" : (adSwitch.on ? "actif" : "suspendu sur ce site")
+        var lines: [String] = ["Bloqueur de pubs : \(state)"]
+        if popupsBlocked > 0 { lines.append("Fenêtres de pub refusées : \(popupsBlocked)") }
+        lines.append("Vidéo protégée (DRM) : \(drm ? "oui" : "non")")
+        let short = videos.filter { $0.duration > 0 && $0.duration < 60 }.count
+        lines.append("Vidéos repérées : \(videos.count)" + (videos.isEmpty ? "" : " (\(short) courtes)"))
+        return lines.joined(separator: "\n")
+    }
     /// Une vidéo vient d'être lancée par l'utilisateur dans la page : elle part toute seule vers l'appli.
     var onAutoCast: ((FoundVideo) -> Void)?
     private var waitTask: Task<Void, Never>?
@@ -72,7 +196,7 @@ final class BrowserModel: NSObject, ObservableObject, WKScriptMessageHandler, WK
         guard page != lastPage else { return }
         lastPage = page
         // Un vrai chargement a déjà tout remis à zéro (didStartProvisionalNavigation).
-        if !webView.isLoading { videos = []; tracks = []; drm = false; nextUrl = nil; pageImage = nil; notFound = false }
+        if !webView.isLoading { videos = []; tracks = []; drm = false; popupsBlocked = 0; nextUrl = nil; pageImage = nil; notFound = false; resetInline() }
         syncState()
         checkBottom()
     }
@@ -80,10 +204,11 @@ final class BrowserModel: NSObject, ObservableObject, WKScriptMessageHandler, WK
     // MARK: Pubs
 
     private let adSwitch = AdSwitch()
-    /// Pubs bloquées, sauf chez un service gratuit payé par la pub que l'utilisateur a ajouté à ses sources (Plex refuse
-    /// de lire un film tant qu'elle est bloquée). Les fenêtres surgissantes, elles, restent refusées.
+    /// Pubs bloquées, sauf chez un service gratuit que l'utilisateur a ajouté à ses sources (Arte, Plex… : leurs pubs
+    /// sont laissées, Plex refuse même de lire sans elles), et sauf choix contraire pour ce site (« Bloquer les pubs sur
+    /// ce site », menu du bouton Recharger). Les fenêtres surgissantes, elles, restent refusées.
     private func updateBlocking() {
-        let on = (UserDefaults.standard.object(forKey: "adblock") as? Bool ?? true) && !FreeServices.needsAds(webView.url?.host)
+        let on = Library.shared.blocksAds(webView.url?.host)
         guard on != adSwitch.on else { return }
         adSwitch.on = on
         let ucc = webView.configuration.userContentController
@@ -138,6 +263,16 @@ final class BrowserModel: NSObject, ObservableObject, WKScriptMessageHandler, WK
         if started { webView.reload() }
     }
 
+    /// Le site affiché, et si ses pubs y sont bloquées (case du menu).
+    var host: String? { webView.url?.host }
+    var blocksAdsHere: Bool { Library.shared.blocksAds(host) }
+    /// « Bloquer les pubs sur ce site » : retenu pour ce site, et la page est rechargée.
+    func setBlocksAdsHere(_ on: Bool) {
+        guard let host else { return }
+        Library.shared.setBlocksAds(host, on)
+        setAdblock(on)
+    }
+
     /// Adresse tapée : un site (« exemple.fr ») ou une recherche (DuckDuckGo, comme sur Android).
     func open(_ typed: String) {
         let t = typed.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -158,6 +293,7 @@ final class BrowserModel: NSObject, ObservableObject, WKScriptMessageHandler, WK
         needsBottom = false
         lastPage = ""
         videos = []
+        resetInline()
         address = ""
         title = ""
     }
@@ -170,6 +306,8 @@ final class BrowserModel: NSObject, ObservableObject, WKScriptMessageHandler, WK
 
     /// En-têtes que le site exige pour la vidéo : page d'origine, navigateur, cookies du site de la vidéo.
     func headers(for video: String) async -> [String: String] {
+        // Liste fabriquée dans un cadre : les en-têtes du cadre, pour ses morceaux (les listes viennent du relais).
+        if let h = videoHeaders[video] { return h }
         var h = ["Referer": webView.url?.absoluteString ?? ""]
         if let ua = try? await webView.evaluateJavaScript("navigator.userAgent") as? String { h["User-Agent"] = ua }
         let host = URL(string: video)?.host ?? ""
@@ -187,25 +325,33 @@ final class BrowserModel: NSObject, ObservableObject, WKScriptMessageHandler, WK
     private func userPlayed() {
         waitTask?.cancel()
         notFound = false
+        // YouTube : rien ne sera repéré ; on le dit une fois par vidéo, sans attendre pour rien.
+        if isYouTube {
+            if youTubeWarned.insert(lastPage.isEmpty ? address : lastPage).inserted { notFound = true }
+            return
+        }
         waitTask = Task { [weak self] in
             try? await Task.sleep(nanoseconds: 1_000_000_000)
             for _ in 0..<14 {
                 guard let self, !Task.isCancelled else { return }
                 if let best = self.sortedVideos.first {
+                    self.manualSearch = false
                     await self.webView.pauseAllMediaPlayback()
                     self.onAutoCast?(best)
                     return
                 }
-                if self.drm { return }
+                if self.drm { self.manualSearch = false; return }
                 try? await Task.sleep(nanoseconds: 500_000_000)
             }
-            self?.notFound = true
+            self?.missed()
         }
     }
 
     /// « Chercher encore » : on relance le lecteur du site (son coupé) et on attend la vidéo.
     func searchAgain() {
+        if isYouTube { notFound = true; return }
         notFound = false
+        manualSearch = true
         nudge()
         userPlayed()
     }
@@ -233,12 +379,19 @@ final class BrowserModel: NSObject, ObservableObject, WKScriptMessageHandler, WK
         case "found", "hls":
             guard let u = a.first as? String, u.hasPrefix("http"), !FreeTitles.notAVideo(u) else { return }
             let d = (a.count > 1 ? a[1] as? Double : nil) ?? 0
-            let isHls = t == "hls" || Media.isHls(u)
-            if let i = videos.firstIndex(where: { $0.url == u }) {
-                if d > videos[i].duration { videos[i].duration = d }
-            } else {
-                videos.append(FoundVideo(url: u, duration: d, hls: isHls))
-            }
+            add(u, duration: d, hls: t == "hls" || Media.isHls(u))
+        case "inline":
+            // Liste HLS montée en mémoire par le lecteur de la page (blob:) : son texte, et l'adresse du cadre.
+            guard let text = a.first as? String, text.hasPrefix("#EXTM3U"), text.utf8.count <= 4_000_000 else { return }
+            let frame = a.count > 1 ? a[1] as? String ?? "" : ""
+            inlineText = (text, frame)
+            buildInline(text, frame: frame)
+        case "key":
+            // Clé AES-128 (16 octets, en hexadécimal) que la page vient de donner au navigateur.
+            guard let hex = a.first as? String, let k = InlineHls.key(hex: hex), k != inlineKey else { return }
+            inlineKey = k
+            // Clé arrivée après la liste : on la reprend avec la clé.
+            if let last = inlineText { buildInline(last.text, frame: last.frame) }
         case "image": pageImage = a.first as? String
         case "track":
             guard let u = a.first as? String, !tracks.contains(where: { $0.url == u }) else { return }
@@ -259,8 +412,10 @@ final class BrowserModel: NSObject, ObservableObject, WKScriptMessageHandler, WK
         loading = true
         videos = []
         drm = false
+        popupsBlocked = 0
         pageImage = nil
         tracks = []
+        resetInline()
         updateBlocking()
         syncState()
     }
@@ -296,6 +451,7 @@ final class BrowserModel: NSObject, ObservableObject, WKScriptMessageHandler, WK
         } else {
             blockedPopup = navigationAction.request.url
             popupBlocked = true
+            popupsBlocked += 1
         }
         return nil
     }
@@ -375,7 +531,17 @@ struct BrowserView: View {
                     }
                 }
                 barButton("chevron.right", tr("cd_forward"), enabled: model.canGoForward) { model.webView.goForward() }
-                barButton("arrow.clockwise", tr("cd_reload"), enabled: model.started) { model.webView.reload() }
+                // Un toucher recharge ; appui long : « Bloquer les pubs sur ce site ».
+                Menu {
+                    Button { model.webView.reload() } label: { Label(tr("cd_reload"), systemImage: "arrow.clockwise") }
+                    if library.adblock && model.host != nil { siteAdsToggle }
+                } label: {
+                    Image(systemName: "arrow.clockwise").font(.system(size: 18, weight: .medium)).frame(width: 38, height: 40)
+                        .foregroundStyle(Palette.onSurface)
+                } primaryAction: { model.webView.reload() }
+                .disabled(!model.started)
+                .opacity(model.started ? 1 : 0.38)
+                .accessibilityLabel(tr("cd_reload"))
             }
             .padding(.horizontal, 6).padding(.vertical, 6)
             .background(Palette.tabGlass.opacity(0.96))
@@ -400,7 +566,7 @@ struct BrowserView: View {
                     Group {
                         if !model.videos.isEmpty {
                             Button { showVideos = true } label: {
-                                Label(trp("browser_found", model.videos.count), systemImage: "tv")
+                                Label(trp("browser_found", model.sortedVideos.count), systemImage: "tv")
                                     .font(AppFont.labelLarge).padding(.horizontal, 18).frame(height: 48)
                                     .background(Palette.amber, in: Capsule()).foregroundStyle(Palette.onPrimary)
                                     .shadow(color: .black.opacity(0.35), radius: 8, y: 3)
@@ -429,11 +595,18 @@ struct BrowserView: View {
             // Vidéo lancée dans la page : elle part toute seule vers l'appli (sauf si c'est déjà elle qui passe).
             model.onAutoCast = { v in if cast.media?.url != v.url || !(cast.active || cast.onPhone) { send(v) } }
         }
-        .alert(tr("browser_miss_title"), isPresented: $model.notFound) {
-            Button(tr("browser_miss_retry")) { model.searchAgain() }
-            Button(tr("browser_miss_report")) { reportSite() }
-            Button(tr("action_close"), role: .cancel) {}
-        } message: { Text(tr("browser_miss_body")) }
+        .alert(missTitle, isPresented: $model.notFound) {
+            if model.isYouTube {
+                // L'appli YouTube a son propre bouton d'envoi, qui marche avec la télé.
+                Button(tr("browser_youtube_open")) { openInYouTube() }
+                Button(tr("action_close"), role: .cancel) {}
+            } else {
+                Button(tr("browser_miss_retry")) { model.searchAgain() }
+                Button(tr("browser_miss_report")) { reportSite() }
+                Button(tr("browser_miss_mute")) { model.muteMisses() }
+                Button(tr("action_close"), role: .cancel) {}
+            }
+        } message: { Text(missBody) }
         .overlay(alignment: .top) {
             if model.popupBlocked {
                 HStack(spacing: 10) {
@@ -459,13 +632,28 @@ struct BrowserView: View {
         .onChange(of: library.adblock) { _, on in model.setAdblock(on) }
     }
 
-    /// « Signaler ce site » : mail prérempli avec l'adresse de la page.
+    private var missTitle: String { tr(model.isYouTube ? "browser_youtube_title" : "browser_miss_title") }
+    private var missBody: String { tr(model.isYouTube ? "browser_youtube_body" : "browser_miss_body") }
+
+    /// Ouvre la vidéo dans l'appli YouTube si elle est installée, sinon dans Safari.
+    private func openInYouTube() {
+        guard let u = URL(string: model.address) else { return }
+        var c = URLComponents(url: u, resolvingAgainstBaseURL: false)
+        c?.scheme = "youtube"
+        if let app = c?.url {
+            UIApplication.shared.open(app, options: [:]) { ok in if !ok { UIApplication.shared.open(u) } }
+        } else {
+            UIApplication.shared.open(u)
+        }
+    }
+
+    /// « Signaler ce site » : mail prérempli avec l'adresse de la page et ce que l'appli y a vu.
     private func reportSite() {
         var c = URLComponents()
         c.scheme = "mailto"
         c.path = AppLinks.support
         c.queryItems = [URLQueryItem(name: "subject", value: "[Site] Tivicast \(AppLinks.version) iOS"),
-                        URLQueryItem(name: "body", value: "\(tr("report_intro"))\n\n\n————————\n\(model.address)")]
+                        URLQueryItem(name: "body", value: "\(tr("report_intro"))\n\n\n————————\n\(model.address)\n\(model.reportDetails)")]
         if let u = c.url { UIApplication.shared.open(u) }
     }
 
@@ -477,6 +665,13 @@ struct BrowserView: View {
         .disabled(!enabled)
         .opacity(enabled ? 1 : 0.38)
         .accessibilityLabel(label)
+    }
+
+    /// « Bloquer les pubs sur ce site » (coché : bloquées). Chez Arte, Plex… les pubs sont laissées par défaut.
+    private var siteAdsToggle: some View {
+        Toggle(isOn: Binding(get: { model.blocksAdsHere }, set: { model.setBlocksAdsHere($0) })) {
+            Label(tr("browser_block_ads_site"), systemImage: "hand.raised")
+        }
     }
 
     private var videoSheet: some View {
@@ -501,6 +696,9 @@ struct BrowserView: View {
                 if model.drm {
                     Section { Text(tr("err_drm")).foregroundStyle(Palette.error) }
                 }
+                if library.adblock && model.host != nil {
+                    Section { siteAdsToggle } footer: { Text(tr("browser_block_ads_site_hint")) }
+                }
             }
             .navigationTitle(tr("browser_sheet_title"))
             .navigationBarTitleDisplayMode(.inline)
@@ -513,6 +711,8 @@ struct BrowserView: View {
         let title = model.filmTitle.isEmpty ? Media.titleFromUrl(v.url) : model.filmTitle
         Task {
             let h = await model.headers(for: v.url)
+            // Liste fabriquée dans la page : servie par le relais, à son adresse actuelle sur le Wi-Fi.
+            let url = RelayServer.shared.currentUrl(v.url)
             // Sous-titres : ceux dans la langue du téléphone d'abord, sinon le premier.
             let lang = Locale.current.language.languageCode?.identifier ?? ""
             let best = model.tracks.firstIndex { !lang.isEmpty && $0.lang.hasPrefix(lang) } ?? (model.tracks.isEmpty ? -1 : 0)
@@ -520,7 +720,7 @@ struct BrowserView: View {
                 SubTrack(uri: t.url, name: !t.label.isEmpty ? t.label
                     : Locale.current.localizedString(forLanguageCode: t.lang)?.capitalized ?? "\(tr("subs_title")) \(i + 1)")
             }
-            cast.playNow(MediaItem(url: v.url, title: title, headers: h, image: model.pageImage, subs: subs, subIndex: best,
+            cast.playNow(MediaItem(url: url, title: title, headers: h, image: model.pageImage, subs: subs, subIndex: best,
                                    pageUrl: model.address))
         }
     }

@@ -93,7 +93,8 @@ fun HomeScreen(
     // Ambiances favorites (pack soutien) : des favoris comme les autres.
     val presetsAll by Ambiance.presets.collectAsState()
     val packOn by Supporter.unlocked.collectAsState()
-    val presets = if (packOn) presetsAll else emptyList()
+    // Les ambiances toutes faites mises en favori sont gratuites ; celles qu'on règle soi-même viennent du pack.
+    val presets = presetsAll.filter { packOn || it.free }
     val favs = remember(folders, favChannels, sites, order, presets) {
         orderedFavorites(folders, favChannels, sites, presets, order)
     }
@@ -150,10 +151,11 @@ fun HomeScreen(
     }
     val libRoots by Videotheque.roots.collectAsState()
     val hasLib = libRoots.any { it.on }
-    // Sources ouvertes ajoutées (PeerTube, Internet Archive) : leurs rangées à elles, sous les films.
+    // Sources ouvertes ajoutées (Arte, Plex, PeerTube, Internet Archive) : leurs titres se mêlent aux autres, dans
+    // les mêmes rangées (films, séries, genres).
     val openOn by OpenSources.on.collectAsState()
-    val openRows by produceState(emptyList<OpenSources.Row>(), openOn) {
-        value = if (openOn.isEmpty()) emptyList() else OpenSources.homeRows()
+    val web by produceState(emptyList<OpenSources.Hit>(), openOn) {
+        value = if (openOn.isEmpty()) emptyList() else runCatching { OpenSources.catalog() }.getOrDefault(emptyList())
     }
     val missing by com.rollandostudio.universaltvcast.lan.Presence.missing.collectAsState()
     var vodSeries by remember { mutableStateOf<VodItem?>(null) }
@@ -221,16 +223,8 @@ fun HomeScreen(
             }
             // Reprendre, favoris, chaînes (une rangée de petites tuiles), puis le contenu, toutes sources mêlées comme
             // Canal+ : vidéothèque du réseau, films libres, services de chaînes dans les mêmes rangées.
-            item(key = "feed") { FeedRows(if (kid) HomeFeed.VodData.EMPTY else vodData) { v -> vodSeries = VodItem(v.account, null, v.series) } }
-            // Sources ouvertes (PeerTube, Internet Archive) : une rangée par chaîne ou collection.
-            items(if (kid) 0 else openRows.size, key = { "o" + (openRows[it].name ?: openRows[it].title) }) { i ->
-                val row = openRows[i]
-                Column {
-                    SectionTitle(row.name ?: stringResource(row.title))
-                    LazyRow(contentPadding = PaddingValues(horizontal = Tiles.edge), horizontalArrangement = Arrangement.spacedBy(Tiles.gap)) {
-                        items(row.hits, key = { it.key }) { h -> HitCard(h, Modifier.width(if (h.wide) CARD_WIDE_WIDTH else CARD_WIDTH)) }
-                    }
-                }
+            item(key = "feed") {
+                FeedRows(if (kid) HomeFeed.VodData.EMPTY else vodData, if (kid) emptyList() else web) { v -> vodSeries = VodItem(v.account, null, v.series) }
             }
             // Sous le contenu : de quoi choisir ses sources (vidéothèque, films libres, services…), toujours à portée.
             // Pas pour un enfant : les sources sont des services.
