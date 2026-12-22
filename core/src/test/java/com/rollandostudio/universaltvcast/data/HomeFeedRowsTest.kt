@@ -47,6 +47,19 @@ class HomeFeedRowsTest {
         assertNull(rows.firstOrNull { it.kind == HomeFeed.Kind.MINE })
     }
 
+    @Test fun seriesGenreRowsBetweenGenres() {
+        // Deux genres de films, puis « Séries : Drame » ; seulement des séries dedans.
+        val films = (1..8).map { web("C$it", listOf("Comedy")) } + (1..7).map { web("H$it", listOf("Horror")) }
+        val series = (1..6).map { web("S$it", listOf("Drama"), series = true) } + (1..2).map { web("T$it", listOf("Crime"), series = true) }
+        val rows = HomeFeed.rows(emptyList(), HomeFeed.VodData.EMPTY, name, films + series, now)
+        val kinds = rows.map { it.kind }
+        val sg = rows.single { it.kind == HomeFeed.Kind.SERIES_GENRE }
+        assertEquals("Drama", sg.genre)
+        assertEquals(6, sg.items.size)
+        assertEquals(true, sg.items.all { it.isSeries })
+        assertEquals(HomeFeed.Kind.GENRE, kinds[kinds.indexOf(HomeFeed.Kind.SERIES_GENRE) - 1])
+    }
+
     @Test fun arteSeriesInSeriesRow() {
         val rows = HomeFeed.rows(emptyList(), HomeFeed.VodData.EMPTY, name, listOf(web("Série", listOf("Drama"), series = true)), now)
         assertEquals("Série", rows.first { it.kind == HomeFeed.Kind.SERIES }.items.single().title)

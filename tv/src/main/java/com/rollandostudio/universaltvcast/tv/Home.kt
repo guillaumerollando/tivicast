@@ -558,6 +558,7 @@ private fun rowTitle(r: HomeFeed.Row): String = when (r.kind) {
     HomeFeed.Kind.MOVIES -> stringResource(R.string.fav_icon_movie)
     HomeFeed.Kind.SERIES -> stringResource(R.string.fav_icon_series)
     HomeFeed.Kind.GENRE -> genreLabel(r.genre.orEmpty())
+    HomeFeed.Kind.SERIES_GENRE -> stringResource(R.string.home_series_genre, genreLabel(r.genre.orEmpty()))
     HomeFeed.Kind.CATEGORY -> r.label.orEmpty()
     HomeFeed.Kind.RANDOM -> stringResource(R.string.lan_random)
     HomeFeed.Kind.OTHER -> stringResource(R.string.home_lib_other)

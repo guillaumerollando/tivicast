@@ -128,6 +128,7 @@
     <string name="pc_computers">कंप्यूटर</string>
     <string name="pc_none_tv">कोई कंप्यूटर नहीं मिला। कंप्यूटर पर Tivicast इंस्टॉल करें, या उसे फ़ोन से जोड़ें: टीवी को भी पहुँच मिल जाएगी।</string>
     <string name="pc_link_how_tv">कंप्यूटर पर Tivicast खोलें, फ़ोन जोड़ने का विकल्प चुनें, फिर QR कोड के पास दिखा कोड यहाँ लिखें।</string>
+    <string name="home_series_genre">सीरीज़: %1$s</string>
     <string name="home_mine">मेरे वीडियो</string>
     <string name="search_src_open">अन्य स्रोत</string>
     <plurals name="lan_episodes">

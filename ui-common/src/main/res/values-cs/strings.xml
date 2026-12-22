@@ -128,6 +128,7 @@
     <string name="pc_computers">Počítače</string>
     <string name="pc_none_tv">Žádný počítač nenalezen. Nainstaluj Tivicast na počítač, nebo ho propoj z telefonu: přístup získá i televize.</string>
     <string name="pc_link_how_tv">Na počítači otevři Tivicast, zvol propojení telefonu a napiš sem kód zobrazený vedle QR kódu.</string>
+    <string name="home_series_genre">Seriály: %1$s</string>
     <string name="home_mine">Moje videa</string>
     <string name="search_src_open">Další zdroje</string>
     <plurals name="lan_episodes">

@@ -50,7 +50,7 @@ object HomeFeed {
         override val date get() = 0L
     }
 
-    enum class Kind { MINE, RECENT, MOVIES, SERIES, GENRE, CATEGORY, RANDOM, OTHER }
+    enum class Kind { MINE, RECENT, MOVIES, SERIES, GENRE, SERIES_GENRE, CATEGORY, RANDOM, OTHER }
     /**
      * Une rangée : [genre] code de l'annuaire (« Comedy ») ; [label] nom d'une catégorie d'un service ; [sources] les
      * clés du filtre de Rechercher qui la montrent en entier (« Tout voir »), quand elle vient d'une seule source.
@@ -132,10 +132,19 @@ object HomeFeed {
         val byCode = LinkedHashMap<String, MutableList<Item>>()
         pool.forEach { i -> codes(i).distinct().forEach { c -> byCode.getOrPut(c) { ArrayList() } += i } }
         val withCats = byCode.mapValues { (g, l) -> l + cats[fold(genreName(g))].orEmpty() + cats[fold(g)].orEmpty() }
-        for ((g, l) in withCats.filter { it.value.size >= 6 }.entries.sortedByDescending { it.value.size }.take(10)) {
+        // Séries par genre (« Séries : Drame »), glissées une rangée sur deux entre les genres, pour ne pas montrer que
+        // des films : 6 séries au moins, les 4 genres les plus fournis.
+        val seriesByCode = LinkedHashMap<String, MutableList<Item>>()
+        (libSeries + vod.series + webSeries).forEach { i -> codes(i).distinct().forEach { c -> seriesByCode.getOrPut(c) { ArrayList() } += i } }
+        val seriesRows = ArrayDeque(seriesByCode.filter { it.value.size >= 6 }.entries.sortedByDescending { it.value.size }.take(4)
+            .map { (g, l) -> Row(Kind.SERIES_GENRE, mix(l.distinctBy { it.key }), genre = g) })
+        for ((n, e) in withCats.filter { it.value.size >= 6 }.entries.sortedByDescending { it.value.size }.take(10).withIndex()) {
+            val (g, l) = e
             cats.remove(fold(genreName(g))); cats.remove(fold(g))
             out += Row(Kind.GENRE, mix(l.distinctBy { it.key }), genre = g)
+            if (n % 2 == 1) seriesRows.removeFirstOrNull()?.let { out += it }
         }
+        out += seriesRows
         // Les autres catégories : des services de chaînes (4 titres au moins), des films libres sans genre de l'annuaire
         // (« Classiques »), des sources ouvertes sans genre connu (« Films muets »).
         cats.values.filter { it.size >= 4 }.sortedByDescending { it.size }.forEach { l ->

@@ -33,6 +33,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.automirrored.rounded.ArrowForward
 import androidx.compose.material.icons.rounded.Close
@@ -448,11 +449,22 @@ internal fun ImageBadge(text: String, modifier: Modifier = Modifier) {
 
 /** La source d'un titre sur son affiche (« Arte », « Plex », « Libre ») : petite, sur fond sombre. */
 @Composable
-internal fun SourceBadge(text: String, modifier: Modifier = Modifier) {
-    Text(text, style = MaterialTheme.typography.labelSmall, color = Color.White, maxLines = 1,
-        modifier = modifier.clip(RoundedCornerShape(Radius.badge)).background(Color.Black.copy(alpha = Alpha.scrimStrong))
-            .padding(horizontal = 6.dp, vertical = 2.dp))
+internal fun SourceBadge(mark: SourceMark, modifier: Modifier = Modifier) {
+    val box = modifier.clip(RoundedCornerShape(6.dp)).background(Color.Black.copy(alpha = Alpha.scrimStrong))
+        .semantics { contentDescription = mark.name }
+    when {
+        // Logo du service (Arte, Plex…), comme les repères des chaînes sur les plateformes.
+        mark.logo != null -> RemoteImage(mark.logo, box.size(24.dp), contentScale = androidx.compose.ui.layout.ContentScale.Fit)
+        mark.icon != null -> Box(box.size(24.dp), contentAlignment = Alignment.Center) {
+            Icon(mark.icon, null, tint = Color.White, modifier = Modifier.size(16.dp))
+        }
+        else -> Text(mark.name, style = MaterialTheme.typography.labelSmall, color = Color.White, maxLines = 1,
+            modifier = box.padding(horizontal = 6.dp, vertical = 3.dp))
+    }
 }
+
+/** Repère de la source d'un titre : le logo du service, une icône (Libre, Archive, PeerTube) ou, à défaut, son nom. */
+internal class SourceMark(val name: String, val logo: String? = null, val icon: ImageVector? = null)
 
 /** Note d'un film (« ★ 7,4 »), la même sur une affiche et sur la fiche. */
 @Composable

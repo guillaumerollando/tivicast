@@ -2364,6 +2364,10 @@
    "en": "Other",
    "fr": "Autres"
   },
+  "home_series_genre": {
+   "en": "%1$s series",
+   "fr": "Séries : %1$s"
+  },
   "home_mine": {
    "en": "My videos",
    "fr": "Mes vidéos"

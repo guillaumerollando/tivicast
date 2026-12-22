@@ -838,6 +838,7 @@
   "browser_youtube_body": "YouTube oynatıcısını korur: videoları başka bir uygulama tarafından gönderilemez. Videoyu YouTube uygulamasında açıp yayınlama düğmesine dokunun veya televizyondaki YouTube uygulamasını kullanın.",
   "browser_youtube_open": "YouTube’da aç",
   "browser_miss_mute": "Bu site için gösterme",
+  "home_series_genre": "Diziler: %1$s",
   "home_mine": "Videolarım",
   "badge_free": "Özgür",
   "search_src_open": "Diğer kaynaklar",

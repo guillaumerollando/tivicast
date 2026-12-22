@@ -128,6 +128,7 @@
     <string name="pc_computers">電腦</string>
     <string name="pc_none_tv">找不到電腦。請在電腦上安裝 Tivicast，或從手機連結：電視也會取得存取權。</string>
     <string name="pc_link_how_tv">在電腦上開啟 Tivicast，選擇連結手機，然後在此輸入 QR 碼旁顯示的代碼。</string>
+    <string name="home_series_genre">影集：%1$s</string>
     <string name="home_mine">我的影片</string>
     <string name="search_src_open">其他來源</string>
     <plurals name="lan_episodes">

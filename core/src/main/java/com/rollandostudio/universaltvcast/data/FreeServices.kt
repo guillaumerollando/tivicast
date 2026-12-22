@@ -38,7 +38,25 @@ object FreeServices {
     private var app: Context? = null
     fun init(ctx: Context) {
         app = ctx.applicationContext
-        _blockAds.value = ctx.getSharedPreferences("sources", Context.MODE_PRIVATE).getBoolean("block_service_ads", false)
+        val p = ctx.getSharedPreferences("sources", Context.MODE_PRIVATE)
+        _blockAds.value = p.getBoolean("block_service_ads", false)
+        _logos.value = runCatching { JSONObject(p.getString("service_logos", "{}")!!).let { o -> o.keys().asSequence().associate { it.toInt() to o.getString(it) } } }.getOrDefault(emptyMap())
+    }
+
+    /** Logo de chaque service (numéro TMDB → image), donné par TMDB et gardé ici : repère de la source sur les affiches. */
+    private val _logos = kotlinx.coroutines.flow.MutableStateFlow<Map<Int, String>>(emptyMap())
+    val logos: kotlinx.coroutines.flow.StateFlow<Map<Int, String>> = _logos
+
+    private suspend fun loadLogos(region: String) {
+        if (OpenSources.Source.entries.all { it.service == null || _logos.value.containsKey(it.service.id) }) return
+        val got = runCatching { Tmdb.raw("watch/providers/movie?watch_region=$region").optJSONArray("results").objects() }.getOrNull() ?: return
+        val ids = OpenSources.Source.entries.mapNotNull { it.service?.id }.toSet()
+        val m = _logos.value.toMutableMap()
+        got.forEach { o -> val id = o.optInt("provider_id"); val path = o.optString("logo_path")
+            if (id in ids && path.startsWith("/")) m[id] = "https://image.tmdb.org/t/p/w92$path" }
+        _logos.value = m
+        app?.getSharedPreferences("sources", Context.MODE_PRIVATE)?.edit()
+            ?.putString("service_logos", JSONObject(m.mapKeys { it.key.toString() }).toString())?.apply()
     }
 
     /**
@@ -146,6 +164,7 @@ object FreeServices {
     suspend fun catalog(s: OpenSources.Source, on: List<OpenSources.Source>): List<OpenSources.Hit> = withContext(Dispatchers.IO) {
         val service = s.service ?: return@withContext emptyList()
         val region = region(service) ?: return@withContext emptyList()
+        loadLogos(region)
         suspend fun list(kind: String, pages: Int): List<OpenSources.Hit> {
             val out = ArrayList<OpenSources.Hit>()
             for (page in 1..pages) {
