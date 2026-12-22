@@ -97,16 +97,15 @@ internal fun MediaCard(
             MediaArt(title, image, Modifier.matchParentSize(), wide = wide, icon = icon, local = local)
             // En bas à gauche : le repère de la source, juste au-dessus du titre quand il est écrit sur l'image.
             val captioned = caption && (image != null || local != null)
-            if (captioned || source != null) Column(Modifier.align(Alignment.BottomStart).fillMaxWidth()) {
-                if (source != null) SourceBadge(source, Modifier.padding(start = 6.dp, bottom = if (captioned) 0.dp else 6.dp))
-                if (captioned) Text(
-                    title, style = MaterialTheme.typography.labelMedium, color = Color.White,
-                    maxLines = 2, overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.fillMaxWidth()
-                        .background(Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = Alpha.scrimStrong))))
-                        .padding(start = 8.dp, end = 8.dp, top = 18.dp, bottom = 8.dp),
-                )
-            }
+            if (captioned) Column(
+                Modifier.align(Alignment.BottomStart).fillMaxWidth()
+                    .background(Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = Alpha.scrimStrong))))
+                    .padding(start = 8.dp, end = 8.dp, top = 18.dp, bottom = 8.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
+                if (source != null) SourceBadge(source)
+                Text(title, style = MaterialTheme.typography.labelMedium, color = Color.White, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            } else if (source != null) SourceBadge(source, Modifier.align(Alignment.BottomStart).padding(6.dp))
             if (progress != null) ProgressStrip(progress, Modifier.align(Alignment.BottomStart).padding(horizontal = 8.dp, vertical = 8.dp))
             val corner = badge ?: rating?.let { Labels.ratingValue(it) }
             // En haut à droite : la note ou le petit texte du tri.

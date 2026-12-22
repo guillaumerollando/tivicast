@@ -25,7 +25,7 @@ import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
-import androidx.compose.material.icons.rounded.LockOpen
+import androidx.compose.material.icons.rounded.Copyright
 import androidx.compose.material.icons.rounded.Movie
 import androidx.compose.material.icons.rounded.VideoLibrary
 import androidx.compose.material3.CircularProgressIndicator
@@ -219,7 +219,7 @@ internal fun FeedCard(i: HomeFeed.Item, badge: String? = null, onClick: () -> Un
 @Composable
 internal fun sourceLabel(i: HomeFeed.Item): SourceMark? = when (i) {
     is HomeFeed.Lib -> null
-    is HomeFeed.Vod -> if (i.account == Xtream.FREE) SourceMark(stringResource(R.string.badge_free), icon = Icons.Rounded.LockOpen) else null
+    is HomeFeed.Vod -> if (i.account == Xtream.FREE) SourceMark(stringResource(R.string.badge_free), icon = Icons.Rounded.Copyright, mirror = true) else null
     is HomeFeed.Web -> sourceMark(i.hit)
 }
 
