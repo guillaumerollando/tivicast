@@ -8,6 +8,7 @@ import com.rollandostudio.universaltvcast.cast.Ambiance
 import com.rollandostudio.universaltvcast.cast.SubSource
 import com.rollandostudio.universaltvcast.data.IptvStore
 import com.rollandostudio.universaltvcast.data.Library
+import com.rollandostudio.universaltvcast.data.Look
 import com.rollandostudio.universaltvcast.data.Profiles
 import com.rollandostudio.universaltvcast.data.Supporter
 import com.rollandostudio.universaltvcast.data.orderedFavorites
@@ -380,6 +381,7 @@ object Pc {
                             "sharing_resumed" -> { set(id, Status.ONLINE); refresh(id); feed?.cancel(); feed = launch { give(id) } }
                             "history_changed" -> history[id]?.trySend(Unit)
                             "profiles_changed" -> profilesTick[id]?.trySend(Unit)
+                            "look_changed" -> lookTick[id]?.trySend(Unit)
                             "sources_changed" -> sourcesTick[id]?.trySend(Unit)
                             "home_changed" -> homeTick[id]?.trySend(Unit)
                             "cast_changed" -> PcRemote.changed(id)
@@ -452,6 +454,7 @@ object Pc {
         launch { giveLibrary(id) }
         launch { shareHistory(id) }
         launch { shareProfiles(id) }
+        launch { shareLook(id) }
         launch { takeSources(id) }
         launch { takeHome(id) }
         launch { PcRemote.watch(id) } // ce que le PC passe sur une télé
@@ -701,6 +704,29 @@ object Pc {
             } catch (e: PcError) {
                 Log.i(TAG, "profils non partagés : ${e.code}")
                 if (e.code != PcError.UNREACHABLE) return@coroutineScope // programme du PC d'avant les profils
+            }
+        }
+    }
+
+    // ------------------------------------------------------------------ personnalisation
+
+    private val lookTick = ConcurrentHashMap<String, Channel<Unit>>()
+
+    /**
+     * La couleur et le noir intégral en commun avec le PC ([PcLook]) : à la liaison, à chaque choix ici, et quand il
+     * prévient d'un choix fait chez lui (ou sur un autre téléphone relié).
+     */
+    private suspend fun shareLook(id: String) = coroutineScope {
+        if (!isOwn(id)) return@coroutineScope
+        val tick = Channel<Unit>(Channel.CONFLATED).also { lookTick[id] = it }
+        launch { Look.lookAt.collectLatest { delay(500); tick.trySend(Unit) } }
+        for (x in tick) {
+            try {
+                val r = ask(id, "POST", "/v1/look", PcLook.request(Look.accent.value, Look.oled.value, Look.lookAt.value))
+                PcLook.newer(r, Look.lookAt.value)?.let { Look.fromPc(it.accent, it.oled, it.at) }
+            } catch (e: PcError) {
+                Log.i(TAG, "personnalisation non partagée : ${e.code}")
+                if (e.code != PcError.UNREACHABLE) return@coroutineScope // programme du PC d'avant la personnalisation
             }
         }
     }

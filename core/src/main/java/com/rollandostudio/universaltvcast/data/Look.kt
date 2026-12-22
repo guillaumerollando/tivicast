@@ -56,6 +56,9 @@ object Look {
     val accent: StateFlow<Accent> = _accent
     private val _oled = MutableStateFlow(false)
     val oled: StateFlow<Boolean> = _oled
+    /** Date du dernier choix de couleur ou de noir intégral (ms), ici ou sur un PC relié (PcLook) ; 0 : jamais. */
+    private val _lookAt = MutableStateFlow(0L)
+    val lookAt: StateFlow<Long> = _lookAt
     private val _idle = MutableStateFlow(Idle.CLASSIC)
     val idle: StateFlow<Idle> = _idle
     private val _message = MutableStateFlow("")
@@ -139,6 +142,7 @@ object Look {
         val p = prefs
         _accent.value = runCatching { Accent.valueOf(p.getString("accent", "AMBER")!!) }.getOrDefault(Accent.AMBER)
         _oled.value = p.getBoolean("oled", false)
+        _lookAt.value = p.getLong("look_at", 0L)
         // « Horloge » (CLOCK) est devenue « Message » : l'écran d'attente est une image fixe, l'heure s'y figeait.
         _idle.value = runCatching { Idle.valueOf(p.getString("idle", "CLASSIC")!!.replace("CLOCK", "MESSAGE")) }.getOrDefault(Idle.CLASSIC)
         _message.value = p.getString("message", "").orEmpty()
@@ -162,8 +166,23 @@ object Look {
     fun idleNow() = if (pack()) idle.value else Idle.CLASSIC
     fun messageNow() = if (pack()) message.value.trim() else ""
 
-    fun setAccent(a: Accent) { _accent.value = a; prefs.edit().putString("accent", a.name).apply() }
-    fun setOled(on: Boolean) { _oled.value = on; prefs.edit().putBoolean("oled", on).apply() }
+    fun setAccent(a: Accent) { _accent.value = a; prefs.edit().putString("accent", a.name).apply(); chosen() }
+    fun setOled(on: Boolean) { _oled.value = on; prefs.edit().putBoolean("oled", on).apply(); chosen() }
+    /** Un choix fait ici : sa date passe après toutes celles déjà vues, pour qu'il gagne aussi sur le PC relié. */
+    private fun chosen() {
+        _lookAt.value = maxOf(System.currentTimeMillis(), _lookAt.value + 1)
+        prefs.edit().putLong("look_at", _lookAt.value).apply()
+    }
+
+    /** Choisis sur un PC relié, plus récents qu'ici : repris tels quels, avec leur date ([accent] null : garder la nôtre). */
+    fun fromPc(accent: Accent?, oled: Boolean, at: Long) {
+        if (at <= _lookAt.value) return
+        val e = prefs.edit()
+        accent?.let { _accent.value = it; e.putString("accent", it.name) }
+        _oled.value = oled; e.putBoolean("oled", oled)
+        _lookAt.value = at; e.putLong("look_at", at)
+        e.apply()
+    }
     fun setIdle(i: Idle) { _idle.value = i; prefs.edit().putString("idle", i.name).apply() }
     fun setMessage(m: String) { _message.value = m.take(60); prefs.edit().putString("message", m.take(60)).apply() }
     fun setClockBg(b: ClockBg) { _clockBg.value = b; prefs.edit().putString("clock_bg", b.name).apply() }
