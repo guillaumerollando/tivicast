@@ -302,6 +302,7 @@
     <string name="net_pc_body">Nainstaluj ho, vyber složky a tvá videa se objeví tady. Bez hesla, bez nastavování sdílení. Zdarma, pro Windows, macOS a Linux.</string>
     <string name="net_pc_open">Na počítači otevři:</string>
     <string name="net_pc_send">Poslat si odkaz</string>
+    <string name="net_pc_short">Tivicast pro počítač (zdarma)</string>
     <string name="net_login_denied">Přihlášeno, ale tento účet nemá oprávnění otevřít tuto složku.</string>
     <string name="net_empty_folder">Nejsou tu žádná videa, hudba ani fotky.</string>
     <string name="net_error">Tuto složku nelze otevřít. Je zařízení pořád zapnuté?</string>

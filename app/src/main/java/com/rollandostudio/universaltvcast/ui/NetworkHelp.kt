@@ -1,6 +1,12 @@
 package com.rollandostudio.universaltvcast.ui
 
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
 import android.content.Intent
+import android.net.Uri
+import android.os.Build
+import android.widget.Toast
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -10,14 +16,17 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Computer
+import androidx.compose.material.icons.rounded.ContentCopy
 import androidx.compose.material.icons.rounded.ExpandLess
 import androidx.compose.material.icons.rounded.ExpandMore
 import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -30,6 +39,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.rollandostudio.universaltvcast.R
 
@@ -38,27 +48,43 @@ import com.rollandostudio.universaltvcast.R
 /** La page du programme pour ordinateur (décidée le 2026-12-22) : courte, parce qu'on la tape sur le clavier de l'ordinateur ; elle passe toute seule dans la langue du navigateur. */
 private const val PC_PAGE = "rollandostudio.com/tivicast/pc"
 
-/** Le programme pour ordinateur, proposé là où l'on cherche les vidéos de son ordinateur : l'adresse, ou se l'envoyer. */
+/**
+ * Le programme pour ordinateur, proposé là où l'on cherche les vidéos de son ordinateur. Repliée, une seule ligne comme l'aide
+ * en dessous ; dépliée : ce qu'il fait, l'adresse sur une ligne (un appui l'ouvre), de quoi la copier ou se l'envoyer.
+ */
 @Composable
 internal fun ComputerAppCard() {
     val c = MaterialTheme.colorScheme
     val ctx = LocalContext.current
-    Column(Modifier.fillMaxWidth().padding(top = 8.dp).clip(RoundedCornerShape(Radius.panel)).background(c.primaryContainer.copy(alpha = Alpha.scrim)).padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            IconBadge(Icons.Rounded.Computer)
-            Spacer(Modifier.width(14.dp))
-            Text(stringResource(R.string.net_pc_title), style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+    val url = "https://$PC_PAGE"
+    var open by remember { mutableStateOf(false) }
+    Column(Modifier.fillMaxWidth().padding(top = 8.dp).clip(RoundedCornerShape(Radius.panel)).background(c.primaryContainer.copy(alpha = Alpha.scrim))) {
+        Row(Modifier.fillMaxWidth().clickable { open = !open }.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+            Icon(Icons.Rounded.Computer, null, Modifier.size(20.dp), tint = c.primary)
+            Spacer(Modifier.width(12.dp))
+            Text(stringResource(R.string.net_pc_short), style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
+            Icon(if (open) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore, null)
         }
-        Text(stringResource(R.string.net_pc_body), style = MaterialTheme.typography.bodyMedium)
-        Column {
-            Text(stringResource(R.string.net_pc_open), style = MaterialTheme.typography.bodySmall, color = c.onSurfaceVariant)
-            Text(PC_PAGE, style = MaterialTheme.typography.titleLarge, color = c.primary)
+        AnimatedVisibility(open) {
+            Column(Modifier.padding(start = 16.dp, end = 16.dp, bottom = 14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text(stringResource(R.string.net_pc_body), style = MaterialTheme.typography.bodyMedium, color = c.onSurfaceVariant)
+                Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(Radius.row)).background(c.surfaceContainerHigh)
+                    .clickable { runCatching { ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) } }
+                    .padding(start = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text(PC_PAGE, style = MaterialTheme.typography.bodyLarge, color = c.primary, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f))
+                    IconButton(onClick = {
+                        (ctx.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager)?.setPrimaryClip(ClipData.newPlainText("Tivicast", url))
+                        // Android 13 et plus affichent déjà leur propre confirmation.
+                        if (Build.VERSION.SDK_INT < 33) Toast.makeText(ctx, R.string.link_copied, Toast.LENGTH_SHORT).show()
+                    }) { Icon(Icons.Rounded.ContentCopy, stringResource(R.string.link_copied), tint = c.onSurfaceVariant) }
+                    IconButton(onClick = {
+                        val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, url)
+                        runCatching { ctx.startActivity(Intent.createChooser(send, null)) }
+                    }) { Icon(Icons.Rounded.Share, stringResource(R.string.net_pc_send), tint = c.onSurfaceVariant) }
+                }
+            }
         }
-        BigButton(stringResource(R.string.net_pc_send), icon = Icons.Rounded.Share, onClick = {
-            val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, "https://$PC_PAGE")
-            runCatching { ctx.startActivity(Intent.createChooser(send, null)) }
-        })
     }
 }
 

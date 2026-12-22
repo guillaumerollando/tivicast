@@ -284,6 +284,7 @@
     <string name="net_pc_body">Installieren, Ordner wählen, und deine Videos erscheinen hier. Kein Passwort, keine Freigabe einzurichten. Kostenlos, für Windows, macOS und Linux.</string>
     <string name="net_pc_open">Öffne auf deinem Computer:</string>
     <string name="net_pc_send">Link an mich senden</string>
+    <string name="net_pc_short">Tivicast für den Computer (kostenlos)</string>
     <string name="net_help_title">Videos deines Computers hier ansehen</string>
     <string name="net_help_intro">Handy, Computer und Fernseher müssen im selben Netzwerk sein (am selben Router).</string>
     <string name="net_help_windows">1. Rechtsklick auf den Ordner mit deinen Videos → Eigenschaften → Registerkarte Freigabe → Freigabe.\n2. Wähle deinen Namen, dann Freigabe.\n3. Prüfe, dass dein Netzwerk „Privat“ ist: Einstellungen → Netzwerk und Internet → dein WLAN oder Ethernet → Privat.\n4. Tippe hier auf deinen Computer und melde dich mit deinem Windows-Konto an.</string>

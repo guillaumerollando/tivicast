@@ -302,6 +302,7 @@
     <string name="net_pc_body">Kur, klasörlerini seç, videoların burada görünsün. Parola yok, ayarlanacak paylaşım yok. Ücretsiz, Windows, macOS ve Linux için.</string>
     <string name="net_pc_open">Bilgisayarında aç:</string>
     <string name="net_pc_send">Bağlantıyı bana gönder</string>
+    <string name="net_pc_short">Bilgisayar için Tivicast (ücretsiz)</string>
     <string name="net_login_denied">Oturum açıldı, ancak bu hesabın bu klasörü açma izni yok.</string>
     <string name="net_empty_folder">Burada video, müzik veya fotoğraf yok.</string>
     <string name="net_error">Bu klasör açılamıyor. Cihaz hâlâ açık mı?</string>

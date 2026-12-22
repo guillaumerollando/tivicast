@@ -284,6 +284,7 @@
     <string name="net_pc_body">Instálalo, elige tus carpetas y tus vídeos aparecerán aquí. Sin contraseña ni carpetas compartidas que configurar. Gratis, para Windows, macOS y Linux.</string>
     <string name="net_pc_open">En tu ordenador, abre:</string>
     <string name="net_pc_send">Enviarme el enlace</string>
+    <string name="net_pc_short">Tivicast para ordenador (gratis)</string>
     <string name="net_help_title">Ver aquí los vídeos de tu ordenador</string>
     <string name="net_help_intro">El móvil, el ordenador y la TV deben estar en la misma red (el mismo router).</string>
     <string name="net_help_windows">1. Clic derecho en la carpeta de tus vídeos → Propiedades → pestaña Compartir → Compartir.\n2. Elige tu nombre y luego Compartir.\n3. Comprueba que tu red es «Privada»: Configuración → Red e Internet → tu wifi o Ethernet → Privada.\n4. Aquí, toca tu ordenador e inicia sesión con tu cuenta de Windows.</string>

@@ -302,6 +302,7 @@
     <string name="net_pc_body">Installera, välj dina mappar så dyker dina videor upp här. Inget lösenord, ingen delning att ställa in. Gratis, för Windows, macOS och Linux.</string>
     <string name="net_pc_open">Öppna på datorn:</string>
     <string name="net_pc_send">Skicka länken till mig</string>
+    <string name="net_pc_short">Tivicast för datorn (gratis)</string>
     <string name="net_login_denied">Inloggad, men kontot har inte behörighet att öppna den här mappen.</string>
     <string name="net_empty_folder">Inga videor, ingen musik och inga foton här.</string>
     <string name="net_error">Kan inte öppna mappen. Är enheten fortfarande på?</string>

@@ -302,6 +302,7 @@
     <string name="net_pc_body">Instalează-l, alege dosarele și videoclipurile tale apar aici. Fără parolă, fără partajare de configurat. Gratuit, pentru Windows, macOS și Linux.</string>
     <string name="net_pc_open">Pe calculator, deschide:</string>
     <string name="net_pc_send">Trimite-mi linkul</string>
+    <string name="net_pc_short">Tivicast pentru calculator (gratuit)</string>
     <string name="net_login_denied">Cont acceptat, dar nu are permisiunea de a deschide acest dosar.</string>
     <string name="net_empty_folder">Niciun videoclip, nicio melodie sau poză aici.</string>
     <string name="net_error">Nu se poate deschide acest folder. Mai e dispozitivul pornit?</string>

@@ -359,6 +359,7 @@
   "net_pc_body": "Cài đặt, chọn thư mục, và video của bạn hiện ra ở đây. Không cần mật khẩu, không phải thiết lập chia sẻ. Miễn phí, cho Windows, macOS và Linux.",
   "net_pc_open": "Trên máy tính, mở:",
   "net_pc_send": "Gửi liên kết cho tôi",
+  "net_pc_short": "Tivicast cho máy tính (miễn phí)",
   "net_login_denied": "Đã đăng nhập, nhưng tài khoản này không có quyền mở thư mục này.",
   "net_empty_folder": "Ở đây không có video, nhạc hay ảnh.",
   "net_error": "Không mở được thư mục này. Thiết bị vẫn còn bật chứ?",

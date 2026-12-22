@@ -302,6 +302,7 @@
     <string name="net_pc_body">ติดตั้ง เลือกโฟลเดอร์ แล้ววิดีโอของคุณจะแสดงที่นี่ ไม่ต้องใช้รหัสผ่าน ไม่ต้องตั้งค่าการแชร์ ฟรี สำหรับ Windows, macOS และ Linux</string>
     <string name="net_pc_open">เปิดบนคอมพิวเตอร์:</string>
     <string name="net_pc_send">ส่งลิงก์ให้ฉัน</string>
+    <string name="net_pc_short">Tivicast สำหรับคอมพิวเตอร์ (ฟรี)</string>
     <string name="net_login_denied">เข้าสู่ระบบแล้ว แต่บัญชีนี้ไม่มีสิทธิ์เปิดโฟลเดอร์นี้</string>
     <string name="net_empty_folder">ไม่มีวิดีโอ เพลง หรือรูปภาพที่นี่</string>
     <string name="net_error">เปิดโฟลเดอร์นี้ไม่ได้ อุปกรณ์ยังเปิดอยู่หรือเปล่า</string>

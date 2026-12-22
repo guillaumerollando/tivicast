@@ -284,6 +284,7 @@
     <string name="net_pc_body">Install it, pick your folders, and your videos show up here. No password, no sharing to set up. Free, for Windows, macOS and Linux.</string>
     <string name="net_pc_open">On your computer, open:</string>
     <string name="net_pc_send">Send me the link</string>
+    <string name="net_pc_short">Tivicast for your computer (free)</string>
     <string name="net_help_title">Watch your computer’s videos here</string>
     <string name="net_help_intro">Your phone, your computer and your TV must be on the same network (the same router).</string>
     <string name="net_help_windows">1. Right-click the folder with your videos → Properties → Sharing tab → Share.\n2. Pick your name, then Share.\n3. Make sure your network is “Private”: Settings → Network &amp; internet → your Wi-Fi or Ethernet → Private.\n4. Here, tap your computer and sign in with your Windows account.</string>

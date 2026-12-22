@@ -1391,6 +1391,10 @@
    "en": "Send me the link",
    "fr": "M’envoyer le lien"
   },
+  "net_pc_short": {
+   "en": "Tivicast for your computer (free)",
+   "fr": "Tivicast pour ordinateur (gratuit)"
+  },
   "net_login_denied": {
    "en": "Signed in, but this account isn’t allowed to open this folder.",
    "fr": "Compte accepté, mais il n’a pas le droit d’ouvrir ce dossier."

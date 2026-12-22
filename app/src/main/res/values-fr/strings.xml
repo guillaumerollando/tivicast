@@ -284,6 +284,7 @@
     <string name="net_pc_body">Installe-le, choisis tes dossiers, et tes vidéos apparaissent ici. Pas de mot de passe, pas de partage à régler. Gratuit, pour Windows, macOS et Linux.</string>
     <string name="net_pc_open">Sur ton ordinateur, ouvre :</string>
     <string name="net_pc_send">M’envoyer le lien</string>
+    <string name="net_pc_short">Tivicast pour ordinateur (gratuit)</string>
     <string name="net_help_title">Regarder les vidéos de ton ordinateur</string>
     <string name="net_help_intro">Ton téléphone, ton ordinateur et ta télé doivent être sur le même réseau (la même box).</string>
     <string name="net_help_windows">1. Clic droit sur le dossier de tes vidéos → Propriétés → onglet Partage → Partager.\n2. Choisis ton nom, puis Partager.\n3. Vérifie que ton réseau est « Privé » : Paramètres → Réseau et Internet → ton Wi-Fi ou Ethernet → Privé.\n4. Ici, touche ton ordinateur et connecte-toi avec ton compte Windows.</string>

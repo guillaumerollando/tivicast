@@ -359,6 +359,7 @@
   "net_pc_body": "安装后选择文件夹，你的视频就会出现在这里。无需密码，无需设置共享。免费，支持 Windows、macOS 和 Linux。",
   "net_pc_open": "在电脑上打开：",
   "net_pc_send": "把链接发给我",
+  "net_pc_short": "电脑版 Tivicast（免费）",
   "net_login_denied": "已登录，但此帐户无权打开该文件夹。",
   "net_empty_folder": "这里没有视频、音乐或照片。",
   "net_error": "无法打开此文件夹。设备还开着吗？",

@@ -302,6 +302,7 @@
     <string name="net_pc_body">Встановіть, виберіть папки — і ваші відео з’являться тут. Без пароля й налаштування спільного доступу. Безкоштовно, для Windows, macOS і Linux.</string>
     <string name="net_pc_open">На комп’ютері відкрийте:</string>
     <string name="net_pc_send">Надіслати собі посилання</string>
+    <string name="net_pc_short">Tivicast для комп’ютера (безкоштовно)</string>
     <string name="net_login_denied">Вхід виконано, але цей обліковий запис не має права відкривати цю папку.</string>
     <string name="net_empty_folder">Тут немає відео, музики чи фото.</string>
     <string name="net_error">Не вдається відкрити цю папку. Пристрій досі ввімкнено?</string>

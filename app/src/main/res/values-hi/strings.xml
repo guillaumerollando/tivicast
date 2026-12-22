@@ -302,6 +302,7 @@
     <string name="net_pc_body">इसे इंस्टॉल करें, अपने फ़ोल्डर चुनें, और आपके वीडियो यहाँ दिखेंगे। न पासवर्ड, न शेयरिंग की सेटिंग। मुफ़्त, Windows, macOS और Linux के लिए।</string>
     <string name="net_pc_open">अपने कंप्यूटर पर खोलें:</string>
     <string name="net_pc_send">मुझे लिंक भेजें</string>
+    <string name="net_pc_short">कंप्यूटर के लिए Tivicast (मुफ़्त)</string>
     <string name="net_login_denied">खाता स्वीकार हुआ, लेकिन उसे यह फ़ोल्डर खोलने की अनुमति नहीं है।</string>
     <string name="net_empty_folder">यहाँ कोई वीडियो, संगीत या फ़ोटो नहीं है।</string>
     <string name="net_error">यह फ़ोल्डर नहीं खुल रहा। क्या डिवाइस अब भी चालू है?</string>
