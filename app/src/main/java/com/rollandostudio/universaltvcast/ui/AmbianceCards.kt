@@ -4,6 +4,9 @@ import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.material.icons.rounded.Star
+import androidx.compose.material.icons.rounded.StarBorder
+import com.rollandostudio.universaltvcast.cast.AMBIANCE_IDEAS
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -146,7 +149,9 @@ internal fun themeIcon(t: Ambiance.Theme) = when (t) {
 @Composable
 internal fun AmbTile(icon: ImageVector, title: String, sub: String, color: Color = Color(AMBIANCE_COLOR),
                     selected: Boolean = false, enabled: Boolean = true, modifier: Modifier = Modifier.width(140.dp),
-                    onLongClick: (() -> Unit)? = null, onClick: () -> Unit) {
+                    onLongClick: (() -> Unit)? = null,
+                    /** Étoile en haut à droite (null : pas d'étoile) : mettre en favori, sur l'accueil. */
+                    starred: Boolean? = null, onStar: () -> Unit = {}, onClick: () -> Unit) {
     Column(modifier.height(92.dp).semantics { this.selected = selected }.clip(RoundedCornerShape(Radius.card)).background(favBrush(color))
         .then(if (selected) Modifier.border(3.dp, Color.White, RoundedCornerShape(Radius.card)) else Modifier)
         .combinedClickable(enabled = enabled, onClick = onClick, onLongClick = onLongClick).padding(12.dp),
@@ -155,6 +160,12 @@ internal fun AmbTile(icon: ImageVector, title: String, sub: String, color: Color
             Icon(icon, null, tint = Color.White, modifier = Modifier.size(22.dp))
             Spacer(Modifier.weight(1f))
             if (selected) Icon(Icons.Rounded.CheckCircle, null, tint = Color.White, modifier = Modifier.size(20.dp))
+            if (starred != null) {
+                if (selected) Spacer(Modifier.width(6.dp))
+                Icon(if (starred) Icons.Rounded.Star else Icons.Rounded.StarBorder,
+                    stringResource(if (starred) R.string.amb_fav_remove else R.string.amb_fav_add), tint = Color.White,
+                    modifier = Modifier.size(22.dp).clip(androidx.compose.foundation.shape.CircleShape).clickable(onClick = onStar))
+            }
         }
         Column {
             Text(title, color = Color.White, style = MaterialTheme.typography.labelLarge,
@@ -165,10 +176,16 @@ internal fun AmbTile(icon: ImageVector, title: String, sub: String, color: Color
 }
 
 @Composable
-internal fun IdeaCard(idea: AmbianceIdea, selected: Boolean, modifier: Modifier, onClick: () -> Unit) =
+internal fun IdeaCard(idea: AmbianceIdea, selected: Boolean, modifier: Modifier, onClick: () -> Unit) {
     // Toujours la musique en titre, puis ce qu'on voit (« Électro » / « Visualiseur », « Jazz » / « Villes ») :
     // c'est elle qui distingue les idées, et on sait à quoi s'attendre d'une tuile à l'autre.
-    AmbTile(themeIcon(idea.theme), stringResource(idea.mood.label), stringResource(idea.theme.label), color = Color(idea.color), selected = selected, modifier = modifier, onClick = onClick)
+    val index = AMBIANCE_IDEAS.indexOf(idea)
+    val presets by Ambiance.presets.collectAsState()
+    val starred = remember(presets) { Ambiance.isIdeaFavorite(index) }
+    val name = stringResource(idea.mood.label) + " · " + stringResource(idea.theme.label)
+    AmbTile(themeIcon(idea.theme), stringResource(idea.mood.label), stringResource(idea.theme.label), color = Color(idea.color), selected = selected,
+        modifier = modifier, starred = starred, onStar = { Ambiance.toggleIdeaFavorite(idea, index, name) }, onClick = onClick)
+}
 
 /** Une ambiance gardée : toucher la choisit ; appui long propose de la retirer. */
 @Composable

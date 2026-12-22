@@ -146,6 +146,12 @@
     <string name="sources_service_free">Films et séries gratuits, sans pub ni compte.</string>
     <string name="sources_service_ads">Films et séries gratuits, sans compte. Financés par la pub, qui n’est donc pas bloquée sur son site.</string>
     <string name="sources_justwatch">Où regarder : données de JustWatch, par TMDB.</string>
+    <string name="badge_free">Libre</string>
+    <string name="sources_third_party">Catalogue fourni par TMDB (données JustWatch). Tivicast ne gère pas ces services : un titre peut manquer ou être faux.</string>
+    <string name="sources_block_ads">Bloquer les pubs de ces services</string>
+    <string name="sources_block_ads_sub">Non par défaut : la pub paie ces services gratuits. Plex ne lit plus rien quand elle est bloquée.</string>
+    <string name="amb_fav_add">Mettre en favori</string>
+    <string name="amb_fav_remove">Retirer des favoris</string>
     <string name="where_to_watch">Où veux-tu le regarder ?</string>
     <string name="no_longer_free">%1$s ne le propose plus gratuitement.</string>
     <string name="sources_yours">Les tiennes</string>
@@ -156,10 +162,12 @@
     <string name="sources_card">Vidéos libres</string>
     <string name="sources_card_sub">Films du domaine public, PeerTube, Internet Archive : gratuits et légaux.</string>
     <string name="search_tv">À la télé</string>
+    <string name="open_ia_cartoons">Dessins animés d’antan</string>
     <string name="iptv_my_sources">Mes sources</string>
     <string name="sources_free_manage">Sources libres</string>
     <string name="sources_change">Changer mes sources</string>
     <string name="sources_where">Tu retrouves cet écran sous le contenu de l’accueil (« Changer mes sources ») et dans les Réglages.</string>
+    <string name="open_peertube">PeerTube</string>
     <string name="pack_locked">Pack soutien</string>
     <string name="clock_bg_glow">Lueur</string>
     <string name="clock_bg_gradient">Dégradé</string>

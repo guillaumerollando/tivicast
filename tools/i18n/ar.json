@@ -813,7 +813,15 @@
   "browser_youtube_title": "لا يمكن إرسال YouTube من هنا",
   "browser_youtube_body": "يحمي YouTube مشغّله: لا يمكن لتطبيق آخر إرسال فيديوهاته. افتح الفيديو في تطبيق YouTube واضغط على زر البث فيه، أو استخدم تطبيق YouTube على التلفزيون.",
   "browser_youtube_open": "فتح في YouTube",
-  "browser_miss_mute": "عدم الإظهار لهذا الموقع"
+  "browser_miss_mute": "عدم الإظهار لهذا الموقع",
+  "home_mine": "فيديوهاتي",
+  "badge_free": "حر",
+  "search_src_open": "مصادر أخرى",
+  "sources_third_party": "الكتالوج من TMDB (بيانات JustWatch). لا يدير Tivicast هذه الخدمات: قد يكون عنوان ناقصًا أو خاطئًا.",
+  "sources_block_ads": "حظر إعلانات هذه الخدمات",
+  "sources_block_ads_sub": "متوقف افتراضيًا: الإعلانات تموّل هذه الخدمات المجانية. لا يشغّل Plex شيئًا عند حظرها.",
+  "amb_fav_add": "إضافة إلى المفضلة",
+  "amb_fav_remove": "إزالة من المفضلة"
  },
  "plurals": {
   "browser_found": {

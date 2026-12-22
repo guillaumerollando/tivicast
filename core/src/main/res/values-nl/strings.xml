@@ -44,10 +44,8 @@
     <string name="free_cat_drama">Drama</string>
     <string name="free_cat_animation">Animatie</string>
     <string name="open_ia_feature">Films uit het publieke domein</string>
-    <string name="open_ia_cartoons">Klassieke tekenfilms</string>
     <string name="open_ia_silent">Stomme films</string>
     <string name="open_ia_prelinger">Prelinger-archief</string>
-    <string name="open_peertube">PeerTube</string>
     <string name="amb_mood_hiphop">Hiphop</string>
     <string name="amb_mood_reggae">Reggae</string>
     <string name="amb_mood_electro">Elektro</string>

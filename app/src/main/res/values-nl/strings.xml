@@ -146,6 +146,12 @@
     <string name="sources_service_free">Gratis films en series, zonder reclame of account.</string>
     <string name="sources_service_ads">Gratis films en series, zonder account. Betaald door reclame, die op deze site dus niet wordt geblokkeerd.</string>
     <string name="sources_justwatch">Waar te kijken: gegevens van JustWatch, via TMDB.</string>
+    <string name="badge_free">Vrij</string>
+    <string name="sources_third_party">Catalogus geleverd door TMDB (gegevens van JustWatch). Tivicast beheert deze diensten niet: een titel kan ontbreken of onjuist zijn.</string>
+    <string name="sources_block_ads">Advertenties van deze diensten blokkeren</string>
+    <string name="sources_block_ads_sub">Standaard uit: reclame betaalt deze gratis diensten. Plex speelt niets af als die geblokkeerd is.</string>
+    <string name="amb_fav_add">Toevoegen aan favorieten</string>
+    <string name="amb_fav_remove">Verwijderen uit favorieten</string>
     <string name="where_to_watch">Waar wil je hem kijken?</string>
     <string name="no_longer_free">%1$s biedt dit niet meer gratis aan.</string>
     <string name="sources_yours">Van jou</string>
@@ -156,10 +162,12 @@
     <string name="sources_card">Vrije video’s</string>
     <string name="sources_card_sub">Films uit het publieke domein, PeerTube, Internet Archive: gratis en legaal.</string>
     <string name="search_tv">Op tv</string>
+    <string name="open_ia_cartoons">Klassieke tekenfilms</string>
     <string name="iptv_my_sources">Mijn bronnen</string>
     <string name="sources_free_manage">Vrije bronnen</string>
     <string name="sources_change">Mijn bronnen wijzigen</string>
     <string name="sources_where">Je vindt dit scherm onder de inhoud van het startscherm (‘Mijn bronnen wijzigen’) en in Instellingen.</string>
+    <string name="open_peertube">PeerTube</string>
     <string name="pack_locked">Steunpakket</string>
     <string name="clock_bg_glow">Gloed</string>
     <string name="clock_bg_gradient">Verloop</string>

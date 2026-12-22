@@ -433,10 +433,12 @@
     <string name="sources_card">मुक्त वीडियो</string>
     <string name="sources_card_sub">सार्वजनिक डोमेन की फ़िल्में, PeerTube, Internet Archive: मुफ़्त और कानूनी।</string>
     <string name="search_tv">टीवी पर</string>
+    <string name="open_ia_cartoons">क्लासिक कार्टून</string>
     <string name="iptv_my_sources">मेरे स्रोत</string>
     <string name="sources_free_manage">मुक्त स्रोत</string>
     <string name="sources_change">मेरे स्रोत बदलें</string>
     <string name="sources_where">यह स्क्रीन होम स्क्रीन की सामग्री के नीचे («मेरे स्रोत बदलें») और सेटिंग में मिलती है।</string>
+    <string name="open_peertube">PeerTube</string>
     <string name="pack_locked">समर्थक पैक</string>
     <string name="clock_bg_glow">चमक</string>
     <string name="clock_bg_gradient">ग्रेडिएंट</string>
@@ -547,6 +549,12 @@
     <string name="browser_youtube_body">YouTube अपने प्लेयर को सुरक्षित रखता है: उसके वीडियो कोई दूसरा ऐप नहीं भेज सकता। वीडियो को YouTube ऐप में खोलें और उसका कास्ट बटन दबाएँ, या टीवी के YouTube ऐप का इस्तेमाल करें।</string>
     <string name="browser_youtube_open">YouTube में खोलें</string>
     <string name="browser_miss_mute">इस साइट के लिए न दिखाएँ</string>
+    <string name="badge_free">मुक्त</string>
+    <string name="sources_third_party">कैटलॉग TMDB से (JustWatch डेटा)। Tivicast इन सेवाओं को नहीं चलाता: कोई शीर्षक गायब या गलत हो सकता है।</string>
+    <string name="sources_block_ads">इन सेवाओं के विज्ञापन रोकें</string>
+    <string name="sources_block_ads_sub">डिफ़ॉल्ट रूप से बंद: विज्ञापन इन मुफ़्त सेवाओं का खर्च उठाते हैं। रोकने पर Plex कुछ नहीं चलाता।</string>
+    <string name="amb_fav_add">पसंदीदा में जोड़ें</string>
+    <string name="amb_fav_remove">पसंदीदा से हटाएँ</string>
     <plurals name="browser_found">
         <item quantity="one">%d वीडियो</item>
         <item quantity="other">%d वीडियो</item>

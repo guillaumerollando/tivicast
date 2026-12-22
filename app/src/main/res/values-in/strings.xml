@@ -433,10 +433,12 @@
     <string name="sources_card">Video bebas</string>
     <string name="sources_card_sub">Film domain publik, PeerTube, Internet Archive: gratis dan legal.</string>
     <string name="search_tv">Di TV</string>
+    <string name="open_ia_cartoons">Kartun klasik</string>
     <string name="iptv_my_sources">Sumber saya</string>
     <string name="sources_free_manage">Sumber bebas</string>
     <string name="sources_change">Ubah sumber saya</string>
     <string name="sources_where">Layar ini ada di bawah konten layar utama («Ubah sumber saya») dan di Pengaturan.</string>
+    <string name="open_peertube">PeerTube</string>
     <string name="pack_locked">Paket pendukung</string>
     <string name="clock_bg_glow">Pendar</string>
     <string name="clock_bg_gradient">Gradasi</string>
@@ -547,6 +549,12 @@
     <string name="browser_youtube_body">YouTube melindungi pemutarnya: videonya tidak bisa dikirim oleh aplikasi lain. Buka video di aplikasi YouTube lalu ketuk tombol Cast-nya, atau gunakan aplikasi YouTube di TV.</string>
     <string name="browser_youtube_open">Buka di YouTube</string>
     <string name="browser_miss_mute">Jangan tampilkan untuk situs ini</string>
+    <string name="badge_free">Bebas</string>
+    <string name="sources_third_party">Katalog dari TMDB (data JustWatch). Tivicast tidak mengelola layanan ini: judul bisa hilang atau salah.</string>
+    <string name="sources_block_ads">Blokir iklan layanan ini</string>
+    <string name="sources_block_ads_sub">Mati secara bawaan: iklan membiayai layanan gratis ini. Plex tidak memutar apa pun jika diblokir.</string>
+    <string name="amb_fav_add">Tambahkan ke favorit</string>
+    <string name="amb_fav_remove">Hapus dari favorit</string>
     <plurals name="browser_found">
         <item quantity="other">%d video</item>
     </plurals>

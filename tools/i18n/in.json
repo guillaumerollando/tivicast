@@ -813,7 +813,15 @@
   "browser_youtube_title": "YouTube tidak bisa dikirim dari sini",
   "browser_youtube_body": "YouTube melindungi pemutarnya: videonya tidak bisa dikirim oleh aplikasi lain. Buka video di aplikasi YouTube lalu ketuk tombol Cast-nya, atau gunakan aplikasi YouTube di TV.",
   "browser_youtube_open": "Buka di YouTube",
-  "browser_miss_mute": "Jangan tampilkan untuk situs ini"
+  "browser_miss_mute": "Jangan tampilkan untuk situs ini",
+  "home_mine": "Video saya",
+  "badge_free": "Bebas",
+  "search_src_open": "Sumber lain",
+  "sources_third_party": "Katalog dari TMDB (data JustWatch). Tivicast tidak mengelola layanan ini: judul bisa hilang atau salah.",
+  "sources_block_ads": "Blokir iklan layanan ini",
+  "sources_block_ads_sub": "Mati secara bawaan: iklan membiayai layanan gratis ini. Plex tidak memutar apa pun jika diblokir.",
+  "amb_fav_add": "Tambahkan ke favorit",
+  "amb_fav_remove": "Hapus dari favorit"
  },
  "plurals": {
   "browser_found": {

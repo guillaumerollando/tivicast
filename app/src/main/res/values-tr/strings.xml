@@ -433,10 +433,12 @@
     <string name="sources_card">Özgür videolar</string>
     <string name="sources_card_sub">Kamu malı filmler, PeerTube, Internet Archive: ücretsiz ve yasal.</string>
     <string name="search_tv">TV\'de</string>
+    <string name="open_ia_cartoons">Klasik çizgi filmler</string>
     <string name="iptv_my_sources">Kaynaklarım</string>
     <string name="sources_free_manage">Özgür kaynaklar</string>
     <string name="sources_change">Kaynaklarımı değiştir</string>
     <string name="sources_where">Bu ekranı ana ekrandaki içeriğin altında («Kaynaklarımı değiştir») ve Ayarlar’da bulursun.</string>
+    <string name="open_peertube">PeerTube</string>
     <string name="pack_locked">Destek paketi</string>
     <string name="clock_bg_glow">Işıltı</string>
     <string name="clock_bg_gradient">Geçiş</string>
@@ -547,6 +549,12 @@
     <string name="browser_youtube_body">YouTube oynatıcısını korur: videoları başka bir uygulama tarafından gönderilemez. Videoyu YouTube uygulamasında açıp yayınlama düğmesine dokunun veya televizyondaki YouTube uygulamasını kullanın.</string>
     <string name="browser_youtube_open">YouTube’da aç</string>
     <string name="browser_miss_mute">Bu site için gösterme</string>
+    <string name="badge_free">Özgür</string>
+    <string name="sources_third_party">Katalog TMDB\'den (JustWatch verileri). Tivicast bu hizmetleri yönetmez: bir yapım eksik ya da hatalı olabilir.</string>
+    <string name="sources_block_ads">Bu hizmetlerin reklamlarını engelle</string>
+    <string name="sources_block_ads_sub">Varsayılan olarak kapalı: reklamlar bu ücretsiz hizmetleri finanse eder. Engellendiğinde Plex oynatmaz.</string>
+    <string name="amb_fav_add">Favorilere ekle</string>
+    <string name="amb_fav_remove">Favorilerden kaldır</string>
     <plurals name="browser_found">
         <item quantity="one">%d video</item>
         <item quantity="other">%d video</item>

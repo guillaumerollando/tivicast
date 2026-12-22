@@ -86,6 +86,8 @@ internal fun MediaCard(
     below: String? = null,
     belowSub: String? = null,
     description: String = title,
+    /** D'où vient le titre (« Arte », « Libre ») : discret, en haut à droite ; rien pour mes vidéos. */
+    source: String? = null,
     onClick: () -> Unit,
 ) {
     val c = MaterialTheme.colorScheme
@@ -101,10 +103,15 @@ internal fun MediaCard(
                     .padding(start = 8.dp, end = 8.dp, top = 18.dp, bottom = 8.dp),
             )
             if (progress != null) ProgressStrip(progress, Modifier.align(Alignment.BottomStart).padding(horizontal = 8.dp, vertical = 8.dp))
-            val corner = badge ?: rating?.let { Labels.ratingValue(it) }
-            when {
-                badge != null -> ImageBadge(badge, Modifier.align(Alignment.TopEnd).padding(6.dp))
-                rating != null && corner != null -> RatingBadge(rating, Modifier.align(Alignment.TopEnd).padding(6.dp))
+            val corner = badge ?: rating?.let { Labels.ratingValue(it) } ?: source
+            // En haut à droite : la source, puis dessous la note ou le petit texte du tri.
+            Column(Modifier.align(Alignment.TopEnd).padding(6.dp), horizontalAlignment = Alignment.End,
+                verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                if (source != null) SourceBadge(source)
+                when {
+                    badge != null -> ImageBadge(badge)
+                    rating != null && Labels.ratingValue(rating) != null -> RatingBadge(rating)
+                }
             }
             // « Vu » : coche en haut, à gauche si une pastille occupe déjà la droite.
             if (seen) SeenMark(Modifier.align(if (corner != null || marker != null) Alignment.TopStart else Alignment.TopEnd))

@@ -433,10 +433,12 @@
     <string name="sources_card">Video tự do</string>
     <string name="sources_card_sub">Phim phạm vi công cộng, PeerTube, Internet Archive: miễn phí và hợp pháp.</string>
     <string name="search_tv">Trên TV</string>
+    <string name="open_ia_cartoons">Hoạt hình cổ điển</string>
     <string name="iptv_my_sources">Nguồn của tôi</string>
     <string name="sources_free_manage">Nguồn tự do</string>
     <string name="sources_change">Đổi nguồn của tôi</string>
     <string name="sources_where">Màn hình này nằm dưới nội dung của màn hình chính («Đổi nguồn của tôi») và trong Cài đặt.</string>
+    <string name="open_peertube">PeerTube</string>
     <string name="pack_locked">Gói ủng hộ</string>
     <string name="clock_bg_glow">Phát sáng</string>
     <string name="clock_bg_gradient">Chuyển màu</string>
@@ -547,6 +549,12 @@
     <string name="browser_youtube_body">YouTube bảo vệ trình phát của mình: ứng dụng khác không thể gửi video của YouTube. Hãy mở video trong ứng dụng YouTube rồi nhấn nút truyền, hoặc dùng ứng dụng YouTube trên TV.</string>
     <string name="browser_youtube_open">Mở trong YouTube</string>
     <string name="browser_miss_mute">Không hiện cho trang này</string>
+    <string name="badge_free">Tự do</string>
+    <string name="sources_third_party">Danh mục do TMDB cung cấp (dữ liệu JustWatch). Tivicast không quản lý các dịch vụ này: một tựa phim có thể thiếu hoặc sai.</string>
+    <string name="sources_block_ads">Chặn quảng cáo của các dịch vụ này</string>
+    <string name="sources_block_ads_sub">Tắt theo mặc định: quảng cáo trả tiền cho các dịch vụ miễn phí này. Plex không phát khi bị chặn.</string>
+    <string name="amb_fav_add">Thêm vào yêu thích</string>
+    <string name="amb_fav_remove">Xóa khỏi yêu thích</string>
     <plurals name="browser_found">
         <item quantity="other">%d video</item>
     </plurals>

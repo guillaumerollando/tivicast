@@ -813,7 +813,15 @@
   "browser_youtube_title": "YouTube odsud nelze poslat",
   "browser_youtube_body": "YouTube chrání svůj přehrávač: jeho videa nemůže poslat jiná aplikace. Otevři video v aplikaci YouTube a klepni na její tlačítko odeslání, nebo použij aplikaci YouTube v televizi.",
   "browser_youtube_open": "Otevřít v YouTube",
-  "browser_miss_mute": "Pro tento web už nezobrazovat"
+  "browser_miss_mute": "Pro tento web už nezobrazovat",
+  "home_mine": "Moje videa",
+  "badge_free": "Volné",
+  "search_src_open": "Další zdroje",
+  "sources_third_party": "Katalog poskytuje TMDB (data JustWatch). Tivicast tyto služby neprovozuje: titul může chybět nebo být chybný.",
+  "sources_block_ads": "Blokovat reklamy těchto služeb",
+  "sources_block_ads_sub": "Ve výchozím stavu vypnuto: reklamy platí tyto bezplatné služby. Plex při jejich blokování nic nepřehraje.",
+  "amb_fav_add": "Přidat do oblíbených",
+  "amb_fav_remove": "Odebrat z oblíbených"
  },
  "plurals": {
   "browser_found": {

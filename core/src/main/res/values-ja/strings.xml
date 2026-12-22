@@ -74,10 +74,8 @@
     <string name="free_cat_drama">ドラマ</string>
     <string name="free_cat_animation">アニメーション</string>
     <string name="open_ia_feature">パブリックドメイン映画</string>
-    <string name="open_ia_cartoons">クラシックアニメ</string>
     <string name="open_ia_silent">サイレント映画</string>
     <string name="open_ia_prelinger">Prelingerアーカイブ</string>
-    <string name="open_peertube">PeerTube</string>
     <string name="amb_mood_hiphop">ヒップホップ</string>
     <string name="amb_mood_electro">エレクトロ</string>
     <string name="amb_mood_myradio">マイラジオ</string>

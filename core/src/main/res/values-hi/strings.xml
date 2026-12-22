@@ -74,10 +74,8 @@
     <string name="free_cat_drama">ड्रामा</string>
     <string name="free_cat_animation">एनिमेशन</string>
     <string name="open_ia_feature">सार्वजनिक डोमेन की फ़िल्में</string>
-    <string name="open_ia_cartoons">क्लासिक कार्टून</string>
     <string name="open_ia_silent">मूक फ़िल्में</string>
     <string name="open_ia_prelinger">Prelinger अभिलेखागार</string>
-    <string name="open_peertube">PeerTube</string>
     <string name="amb_mood_hiphop">हिप-हॉप</string>
     <string name="amb_mood_electro">इलेक्ट्रो</string>
     <string name="amb_mood_myradio">मेरा रेडियो</string>

@@ -146,6 +146,12 @@
     <string name="sources_service_free">Free films and series, no ads, no account.</string>
     <string name="sources_service_ads">Free films and series, no account. Paid for by ads, so they aren’t blocked on its site.</string>
     <string name="sources_justwatch">Where to watch: data from JustWatch, via TMDB.</string>
+    <string name="badge_free">Free</string>
+    <string name="sources_third_party">Catalogue provided by TMDB (JustWatch data). Tivicast doesn’t run these services: a title may be missing or wrong.</string>
+    <string name="sources_block_ads">Block these services’ ads</string>
+    <string name="sources_block_ads_sub">Off by default: ads pay for these free services. Plex won’t play while they’re blocked.</string>
+    <string name="amb_fav_add">Add to favourites</string>
+    <string name="amb_fav_remove">Remove from favourites</string>
     <string name="where_to_watch">Where do you want to watch it?</string>
     <string name="no_longer_free">%1$s no longer has this one for free.</string>
     <string name="sources_yours">Yours</string>
@@ -156,10 +162,12 @@
     <string name="sources_card">Free videos</string>
     <string name="sources_card_sub">Public domain films, PeerTube, Internet Archive: free and legal.</string>
     <string name="search_tv">On TV</string>
+    <string name="open_ia_cartoons">Classic cartoons</string>
     <string name="iptv_my_sources">My sources</string>
     <string name="sources_free_manage">Free sources</string>
     <string name="sources_change">Change my sources</string>
     <string name="sources_where">You’ll find this screen under the content of the home screen (“Change my sources”) and in Settings.</string>
+    <string name="open_peertube">PeerTube</string>
     <string name="pack_locked">Supporter pack</string>
     <string name="clock_bg_glow">Glow</string>
     <string name="clock_bg_gradient">Gradient</string>

@@ -433,10 +433,12 @@
     <string name="sources_card">Fria videor</string>
     <string name="sources_card_sub">Filmer i allmän egendom, PeerTube, Internet Archive: gratis och lagligt.</string>
     <string name="search_tv">På tv</string>
+    <string name="open_ia_cartoons">Klassiska tecknade filmer</string>
     <string name="iptv_my_sources">Mina källor</string>
     <string name="sources_free_manage">Fria källor</string>
     <string name="sources_change">Ändra mina källor</string>
     <string name="sources_where">Du hittar den här skärmen under innehållet på startskärmen (”Ändra mina källor”) och i Inställningar.</string>
+    <string name="open_peertube">PeerTube</string>
     <string name="pack_locked">Supporterpaket</string>
     <string name="clock_bg_glow">Sken</string>
     <string name="clock_bg_gradient">Toning</string>
@@ -547,6 +549,12 @@
     <string name="browser_youtube_body">YouTube skyddar sin spelare: videorna kan inte skickas av en annan app. Öppna videon i YouTube-appen och tryck på dess cast-knapp, eller använd YouTube-appen på tv:n.</string>
     <string name="browser_youtube_open">Öppna i YouTube</string>
     <string name="browser_miss_mute">Visa inte för den här webbplatsen</string>
+    <string name="badge_free">Fri</string>
+    <string name="sources_third_party">Katalog från TMDB (data från JustWatch). Tivicast driver inte dessa tjänster: en titel kan saknas eller vara fel.</string>
+    <string name="sources_block_ads">Blockera reklam i dessa tjänster</string>
+    <string name="sources_block_ads_sub">Av som standard: reklamen betalar för dessa gratistjänster. Plex spelar inget när den blockeras.</string>
+    <string name="amb_fav_add">Lägg till i favoriter</string>
+    <string name="amb_fav_remove">Ta bort från favoriter</string>
     <plurals name="browser_found">
         <item quantity="one">%d video</item>
         <item quantity="other">%d videor</item>

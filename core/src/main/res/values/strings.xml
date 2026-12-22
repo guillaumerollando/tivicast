@@ -45,10 +45,8 @@
     <string name="free_cat_drama">Drama</string>
     <string name="free_cat_animation">Animation</string>
     <string name="open_ia_feature">Public domain films</string>
-    <string name="open_ia_cartoons">Classic cartoons</string>
     <string name="open_ia_silent">Silent films</string>
     <string name="open_ia_prelinger">Prelinger Archives</string>
-    <string name="open_peertube">PeerTube</string>
     <string name="amb_mood_hiphop">Hip-hop</string>
     <string name="amb_mood_reggae">Reggae</string>
     <string name="amb_mood_electro">Electro</string>

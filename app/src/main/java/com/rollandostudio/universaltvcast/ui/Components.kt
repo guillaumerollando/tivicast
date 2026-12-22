@@ -445,6 +445,14 @@ internal fun ImageBadge(text: String, modifier: Modifier = Modifier) {
             .padding(horizontal = 6.dp, vertical = 2.dp))
 }
 
+/** La source d'un titre sur son affiche (« Arte », « Plex », « Libre ») : petite, sur fond sombre. */
+@Composable
+internal fun SourceBadge(text: String, modifier: Modifier = Modifier) {
+    Text(text, style = MaterialTheme.typography.labelSmall, color = Color.White, maxLines = 1,
+        modifier = modifier.clip(RoundedCornerShape(Radius.badge)).background(Color.Black.copy(alpha = Alpha.scrimStrong))
+            .padding(horizontal = 6.dp, vertical = 2.dp))
+}
+
 /** Note d'un film (« ★ 7,4 »), la même sur une affiche et sur la fiche. */
 @Composable
 internal fun RatingBadge(rating: Double, modifier: Modifier = Modifier, large: Boolean = false) {

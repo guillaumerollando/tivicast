@@ -123,12 +123,24 @@ internal fun SearchScreen(accounts: List<Xtream.Account>) {
         }
         val avail = choices.map { it.first }.toSet()
         if (picked.any { it !in avail }) picked = picked.filter { it in avail }
+        // « Tout voir » d'une rangée de l'accueil : la source cochée, films ou séries, le genre choisi.
+        val wanted by Nav.searchFilter.collectAsState()
+        var askedGenre by remember { mutableStateOf<String?>(null) }
+        LaunchedEffect(wanted) {
+            val f = wanted ?: return@LaunchedEffect
+            query = ""; settled = ""
+            picked = f.sources?.filter { it in avail }.orEmpty()
+            kind = f.kind
+            askedGenre = f.genre
+            Nav.searchFilter.value = null
+        }
         // Parcourir (avant de taper) : trier, un genre, masquer les vus, au hasard — comme dans un dossier du réseau.
         val ctx = LocalContext.current
         val prefs = remember { BrowsePrefs(ctx) }
         var settings by remember { mutableStateOf(prefs.load()) }
         fun change(s: Browse.Settings) { settings = s; prefs.save(s) }
-        val browsing = settled.length < 2 && (accounts.isNotEmpty() || libOn)
+        val browsing = settled.length < 2 && (accounts.isNotEmpty() || libOn || open.isNotEmpty())
+        val hitScope = rememberCoroutineScope()
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.weight(1f)) { SearchPill(query, { query = it }, R.string.search_hint) }
             // Un seul bouton « Trier et filtrer » (la recherche tient sur une ligne) : le tri et « Masquer les vus » quand
@@ -207,19 +219,31 @@ internal fun SearchScreen(accounts: List<Xtream.Account>) {
                 value = if (vodAccs.isEmpty()) HomeFeed.VodData.EMPTY else HomeFeed.vod(vodAccs)
             }
             val watched by LanStore.watched.collectAsState()
-            val everything = remember(lib, vod) { lib + vod.movies + vod.series }
+            // Arte, Plex, Blender, Internet Archive : leur catalogue se parcourt comme le reste, sans rien taper.
+            val webAll by produceState(emptyList<OpenSources.Hit>(), open, kid) {
+                value = if (kid || open.isEmpty()) emptyList() else runCatching { OpenSources.catalog() }.getOrDefault(emptyList())
+            }
+            val web = remember(webAll, picked) {
+                webAll.filter { h -> picked.isEmpty() || OpenSources.filterKeys(h).any { it in picked } }.map { HomeFeed.Web(it) }
+            }
+            val everything = remember(lib, vod, web) { lib + vod.movies + vod.series + web }
             val all = remember(everything, k) { Browse.ofKind(everything, k) }
             // Nom d'un genre dans la langue de l'appli (« Comedy » → « Comédie »), pour le mêler aux catégories des services.
             val gName: (String) -> String = remember(ctx) { { code: String -> Labels.genre(ctx, code) } }
             val genres = remember(all) { HomeFeed.genreList(all, gName) }
             var genre by rememberSaveable(kind) { mutableStateOf<String?>(null) }
+            LaunchedEffect(askedGenre, genres) {
+                val g = askedGenre ?: return@LaunchedEffect
+                genres.firstOrNull { com.rollandostudio.universaltvcast.util.Text.fold(it) == com.rollandostudio.universaltvcast.util.Text.fold(g) }
+                    ?.let { genre = it; askedGenre = null }
+            }
             val shown = remember(all, genre, settings, watched) { Browse.browse(all, genre, settings, watched, gName) }
             var detail by remember { mutableStateOf<Detail?>(null) }
             var series by remember { mutableStateOf<VodItem?>(null) }
             detail?.let { d -> DetailSheet(d) { detail = null } }
             series?.series?.let { sr -> SeriesSheet(series!!.account, sr, onDismiss = { series = null }, onPlayed = { series = null }) }
             val openItem = { i: HomeFeed.Item ->
-                detail = detailOf(i) { v -> series = VodItem(v.account, null, v.series) }
+                detail = detailOf(i, { h -> launchHit(h, ctx, hitScope) }) { v -> series = VodItem(v.account, null, v.series) }
             }
             LazyRow(contentPadding = PaddingValues(horizontal = Screen.edge), horizontalArrangement = Arrangement.spacedBy(Gaps.chip),
                 verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(bottom = 10.dp)) {
@@ -264,13 +288,14 @@ internal fun BrowseGrid(items: List<HomeFeed.Item>, sections: Boolean,
     val full: LazyGridItemSpanScope.() -> GridItemSpan =
         { GridItemSpan(maxLineSpan) }
     val tLib = stringResource(R.string.sources_videos); val tFree = stringResource(R.string.free_title); val tServ = stringResource(R.string.search_src_services)
+    val tOpen = stringResource(R.string.search_src_open)
     val c = MaterialTheme.colorScheme
     LazyVerticalGrid(state = state, columns = GridCells.Adaptive(Tiles.poster),
         contentPadding = PaddingValues(start = Tiles.edge, end = Tiles.edge, bottom = 16.dp + LocalBottomInset.current),
         horizontalArrangement = Arrangement.spacedBy(Tiles.gap), verticalArrangement = Arrangement.spacedBy(Tiles.gap)) {
         if (sections) {
             Browse.groupBySource(items).forEach { (g, list) ->
-                val title = when (g) { Browse.Source.VIDEOS -> tLib; Browse.Source.FREE -> tFree; Browse.Source.SERVICES -> tServ }
+                val title = when (g) { Browse.Source.VIDEOS -> tLib; Browse.Source.FREE -> tFree; Browse.Source.SERVICES -> tServ; Browse.Source.OPEN -> tOpen }
                 item(span = full, key = "h${g.ordinal}") {
                     SectionTitle(title, inset = 0.dp)
                 }
@@ -435,39 +460,68 @@ internal fun TvHitCard(t: TvHit) {
     }
 }
 
+/** Filtre posé sur Rechercher par « Tout voir » : [sources] clés cochées, [kind] « MOVIES »/« SERIES », [genre] son nom affiché. */
+data class SearchFilter(val sources: Set<String>? = null, val kind: String? = null, val genre: String? = null)
+
+/**
+ * Ouvre un titre d'une source ouverte : chez un seul service, son site s'ouvre dans le navigateur de l'appli (d'où la
+ * vidéo part sur la télé) ; chez plusieurs, on demande où ([HitChooser]) ; sinon sa vidéo est cherchée puis lancée.
+ */
+internal fun launchHit(h: OpenSources.Hit, ctx: android.content.Context, scope: kotlinx.coroutines.CoroutineScope, busy: (Boolean) -> Unit = {}) {
+    if (h.places.size > 1) { Nav.chooseHit.value = h; return }
+    h.places.firstOrNull()?.let { visitPlace(it, ctx, scope, busy); return }
+    busy(true)
+    scope.launch {
+        val m = runCatching { h.open() }.getOrNull()
+        busy(false)
+        if (m != null) playNow(m)
+        else android.widget.Toast.makeText(ctx, R.string.search_unavailable, android.widget.Toast.LENGTH_SHORT).show()
+    }
+}
+
+private fun visitPlace(p: OpenSources.Place, ctx: android.content.Context, scope: kotlinx.coroutines.CoroutineScope, busy: (Boolean) -> Unit) {
+    busy(true)
+    scope.launch {
+        val service = p.source.service!!
+        val url = runCatching { p.url() }.getOrElse { "https://${service.site}" }
+        busy(false)
+        if (url != null) Nav.openUrl.value = url
+        else android.widget.Toast.makeText(ctx, ctx.getString(R.string.no_longer_free, service.name), android.widget.Toast.LENGTH_LONG).show()
+    }
+}
+
+/** « Où le regarder » : un titre gratuit chez plusieurs services, l'un d'eux à choisir. Posé une fois, à la racine. */
+@Composable
+internal fun HitChooser() {
+    val h = Nav.chooseHit.collectAsState().value ?: return
+    val ctx = LocalContext.current
+    val scope = rememberCoroutineScope()
+    AppSheet({ Nav.chooseHit.value = null }, title = h.title, gap = Gaps.stack) {
+        item {
+            Text(stringResource(R.string.where_to_watch), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        items(h.places) { p -> SourceLink(Icons.Rounded.Movie, p.source.service!!.name, p.source.service!!.site) {
+            Nav.chooseHit.value = null; visitPlace(p, ctx, scope) {}
+        } }
+    }
+}
+
 /** La carte d'une vidéo de source ouverte ou du réseau : toucher cherche l'adresse de la vidéo, puis la lance. */
 @Composable
 internal fun HitCard(h: OpenSources.Hit, modifier: Modifier = Modifier) {
     val scope = rememberCoroutineScope()
     val ctx = LocalContext.current
     var busy by remember { mutableStateOf(false) }
-    // Service gratuit : son site s'ouvre dans le navigateur de l'appli, d'où la vidéo part sur la télé.
-    fun visit(p: OpenSources.Place) {
-        busy = true
-        scope.launch {
-            val service = p.source.service!!
-            val url = runCatching { p.url() }.getOrElse { "https://${service.site}" }
-            busy = false
-            if (url != null) Nav.openUrl.value = url
-            else android.widget.Toast.makeText(ctx, ctx.getString(R.string.no_longer_free, service.name), android.widget.Toast.LENGTH_LONG).show()
-        }
+    MediaCard(h.title, h.image, modifier, wide = h.wide, caption = h.caption, busy = busy, source = sourceName(h)) {
+        launchHit(h, ctx, scope) { busy = it }
     }
-    var choose by remember { mutableStateOf(false) }
-    if (choose) AppSheet({ choose = false }, title = h.title, gap = Gaps.stack) {
-        item {
-            Text(stringResource(R.string.where_to_watch), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        }
-        items(h.places) { p -> SourceLink(Icons.Rounded.Movie, p.source.service!!.name, p.source.service!!.site) { choose = false; visit(p) } }
-    }
-    MediaCard(h.title, h.image, modifier, wide = h.wide, caption = h.caption, busy = busy) {
-        if (h.places.size > 1) { choose = true; return@MediaCard }
-        h.places.firstOrNull()?.let { visit(it); return@MediaCard }
-        busy = true
-        scope.launch {
-            val m = runCatching { h.open() }.getOrNull()
-            busy = false
-            if (m != null) { playNow(m) }
-            else android.widget.Toast.makeText(ctx, R.string.search_unavailable, android.widget.Toast.LENGTH_SHORT).show()
-        }
-    }
+}
+
+/** Le nom court d'une source ouverte, pour le repère en haut à droite de l'affiche. */
+internal fun sourceName(h: OpenSources.Hit): String? = when (val s = h.source) {
+    null -> null
+    OpenSources.Source.PEERTUBE -> "PeerTube"
+    OpenSources.Source.ARCHIVE -> "Archive"
+    OpenSources.Source.ARD -> "ARD"
+    else -> s.service?.name
 }

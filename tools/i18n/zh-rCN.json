@@ -813,7 +813,15 @@
   "browser_youtube_title": "无法从这里发送 YouTube",
   "browser_youtube_body": "YouTube 保护了它的播放器：其他应用无法发送它的视频。请在 YouTube 应用中打开视频并点按投放按钮，或使用电视上的 YouTube 应用。",
   "browser_youtube_open": "在 YouTube 中打开",
-  "browser_miss_mute": "不再为此网站显示"
+  "browser_miss_mute": "不再为此网站显示",
+  "home_mine": "我的视频",
+  "badge_free": "自由",
+  "search_src_open": "其他来源",
+  "sources_third_party": "目录由 TMDB 提供（JustWatch 数据）。Tivicast 不运营这些服务：作品可能缺失或有误。",
+  "sources_block_ads": "屏蔽这些服务的广告",
+  "sources_block_ads_sub": "默认关闭：广告支撑这些免费服务。屏蔽后 Plex 无法播放。",
+  "amb_fav_add": "加入收藏",
+  "amb_fav_remove": "从收藏中移除"
  },
  "plurals": {
   "browser_found": {

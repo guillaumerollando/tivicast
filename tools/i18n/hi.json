@@ -813,7 +813,15 @@
   "browser_youtube_title": "YouTube यहाँ से नहीं भेजा जा सकता",
   "browser_youtube_body": "YouTube अपने प्लेयर को सुरक्षित रखता है: उसके वीडियो कोई दूसरा ऐप नहीं भेज सकता। वीडियो को YouTube ऐप में खोलें और उसका कास्ट बटन दबाएँ, या टीवी के YouTube ऐप का इस्तेमाल करें।",
   "browser_youtube_open": "YouTube में खोलें",
-  "browser_miss_mute": "इस साइट के लिए न दिखाएँ"
+  "browser_miss_mute": "इस साइट के लिए न दिखाएँ",
+  "home_mine": "मेरे वीडियो",
+  "badge_free": "मुक्त",
+  "search_src_open": "अन्य स्रोत",
+  "sources_third_party": "कैटलॉग TMDB से (JustWatch डेटा)। Tivicast इन सेवाओं को नहीं चलाता: कोई शीर्षक गायब या गलत हो सकता है।",
+  "sources_block_ads": "इन सेवाओं के विज्ञापन रोकें",
+  "sources_block_ads_sub": "डिफ़ॉल्ट रूप से बंद: विज्ञापन इन मुफ़्त सेवाओं का खर्च उठाते हैं। रोकने पर Plex कुछ नहीं चलाता।",
+  "amb_fav_add": "पसंदीदा में जोड़ें",
+  "amb_fav_remove": "पसंदीदा से हटाएँ"
  },
  "plurals": {
   "browser_found": {

@@ -215,7 +215,7 @@ fun SearchScreen() {
             if (sort == "source") {
                 // Par source : « Mes vidéos », « Films libres », « Mes services », chacun sous son titre.
                 Browse.groupBySource(shown).forEach { (g, list) ->
-                    val t = when (g) { Browse.Source.VIDEOS -> R.string.sources_videos; Browse.Source.FREE -> R.string.free_title; Browse.Source.SERVICES -> R.string.search_src_services }
+                    val t = when (g) { Browse.Source.VIDEOS -> R.string.sources_videos; Browse.Source.FREE -> R.string.free_title; Browse.Source.SERVICES -> R.string.search_src_services; Browse.Source.OPEN -> R.string.search_src_open }
                     item(key = "h$g", span = { GridItemSpan(maxLineSpan) }) {
                         Text(stringResource(t), style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(top = 6.dp))
                     }

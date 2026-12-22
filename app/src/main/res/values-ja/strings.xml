@@ -433,10 +433,12 @@
     <string name="sources_card">フリー動画</string>
     <string name="sources_card_sub">パブリックドメイン映画、PeerTube、Internet Archive：無料で合法。</string>
     <string name="search_tv">テレビで</string>
+    <string name="open_ia_cartoons">クラシックアニメ</string>
     <string name="iptv_my_sources">マイソース</string>
     <string name="sources_free_manage">フリーソース</string>
     <string name="sources_change">ソースを変更</string>
     <string name="sources_where">この画面はホーム画面のコンテンツの下(「ソースを変更」)と設定にあります。</string>
+    <string name="open_peertube">PeerTube</string>
     <string name="pack_locked">サポーターパック</string>
     <string name="clock_bg_glow">グロー</string>
     <string name="clock_bg_gradient">グラデーション</string>
@@ -547,6 +549,12 @@
     <string name="browser_youtube_body">YouTube はプレーヤーを保護しているため、ほかのアプリから動画を送信できません。YouTube アプリで動画を開いてキャストボタンをタップするか、テレビの YouTube アプリをお使いください。</string>
     <string name="browser_youtube_open">YouTube で開く</string>
     <string name="browser_miss_mute">このサイトでは表示しない</string>
+    <string name="badge_free">フリー</string>
+    <string name="sources_third_party">カタログはTMDB提供（JustWatchのデータ）。Tivicastはこれらのサービスを運営していません：作品が欠けていたり誤っていることがあります。</string>
+    <string name="sources_block_ads">これらのサービスの広告をブロック</string>
+    <string name="sources_block_ads_sub">既定ではオフ：広告がこれらの無料サービスを支えています。ブロックするとPlexは再生できません。</string>
+    <string name="amb_fav_add">お気に入りに追加</string>
+    <string name="amb_fav_remove">お気に入りから削除</string>
     <plurals name="browser_found">
         <item quantity="other">%d 本の動画</item>
     </plurals>

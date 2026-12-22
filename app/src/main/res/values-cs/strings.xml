@@ -433,10 +433,12 @@
     <string name="sources_card">Volná videa</string>
     <string name="sources_card_sub">Filmy z volného díla, PeerTube, Internet Archive: zdarma a legálně.</string>
     <string name="search_tv">V televizi</string>
+    <string name="open_ia_cartoons">Klasické animované filmy</string>
     <string name="iptv_my_sources">Moje zdroje</string>
     <string name="sources_free_manage">Volné zdroje</string>
     <string name="sources_change">Změnit mé zdroje</string>
     <string name="sources_where">Tuto obrazovku najdeš pod obsahem úvodní obrazovky („Změnit mé zdroje“) a v Nastavení.</string>
+    <string name="open_peertube">PeerTube</string>
     <string name="pack_locked">Balíček podpory</string>
     <string name="clock_bg_glow">Záře</string>
     <string name="clock_bg_gradient">Přechod</string>
@@ -547,6 +549,12 @@
     <string name="browser_youtube_body">YouTube chrání svůj přehrávač: jeho videa nemůže poslat jiná aplikace. Otevři video v aplikaci YouTube a klepni na její tlačítko odeslání, nebo použij aplikaci YouTube v televizi.</string>
     <string name="browser_youtube_open">Otevřít v YouTube</string>
     <string name="browser_miss_mute">Pro tento web už nezobrazovat</string>
+    <string name="badge_free">Volné</string>
+    <string name="sources_third_party">Katalog poskytuje TMDB (data JustWatch). Tivicast tyto služby neprovozuje: titul může chybět nebo být chybný.</string>
+    <string name="sources_block_ads">Blokovat reklamy těchto služeb</string>
+    <string name="sources_block_ads_sub">Ve výchozím stavu vypnuto: reklamy platí tyto bezplatné služby. Plex při jejich blokování nic nepřehraje.</string>
+    <string name="amb_fav_add">Přidat do oblíbených</string>
+    <string name="amb_fav_remove">Odebrat z oblíbených</string>
     <plurals name="browser_found">
         <item quantity="one">%d video</item>
         <item quantity="few">%d videa</item>

@@ -74,10 +74,8 @@
     <string name="free_cat_drama">Драма</string>
     <string name="free_cat_animation">Анімація</string>
     <string name="open_ia_feature">Фільми в суспільному надбанні</string>
-    <string name="open_ia_cartoons">Класичні мультфільми</string>
     <string name="open_ia_silent">Німе кіно</string>
     <string name="open_ia_prelinger">Архів Прелінджера</string>
-    <string name="open_peertube">PeerTube</string>
     <string name="amb_mood_hiphop">Хіп-хоп</string>
     <string name="amb_mood_electro">Електро</string>
     <string name="amb_mood_myradio">Моє радіо</string>

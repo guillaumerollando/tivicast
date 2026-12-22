@@ -433,10 +433,12 @@
     <string name="sources_card">Вільні відео</string>
     <string name="sources_card_sub">Фільми в суспільному надбанні, PeerTube, Internet Archive: безкоштовно й легально.</string>
     <string name="search_tv">На ТБ</string>
+    <string name="open_ia_cartoons">Класичні мультфільми</string>
     <string name="iptv_my_sources">Мої джерела</string>
     <string name="sources_free_manage">Вільні джерела</string>
     <string name="sources_change">Змінити джерела</string>
     <string name="sources_where">Цей екран є під вмістом головного екрана («Змінити джерела») і в Налаштуваннях.</string>
+    <string name="open_peertube">PeerTube</string>
     <string name="pack_locked">Пакет підтримки</string>
     <string name="clock_bg_glow">Сяйво</string>
     <string name="clock_bg_gradient">Градієнт</string>
@@ -547,6 +549,12 @@
     <string name="browser_youtube_body">YouTube захищає свій плеєр: його відео не може надіслати інший застосунок. Відкрийте відео в застосунку YouTube і натисніть кнопку трансляції або скористайтеся застосунком YouTube на телевізорі.</string>
     <string name="browser_youtube_open">Відкрити в YouTube</string>
     <string name="browser_miss_mute">Не показувати для цього сайту</string>
+    <string name="badge_free">Вільне</string>
+    <string name="sources_third_party">Каталог надає TMDB (дані JustWatch). Tivicast не керує цими сервісами: фільм може бути відсутнім або вказаним неправильно.</string>
+    <string name="sources_block_ads">Блокувати рекламу цих сервісів</string>
+    <string name="sources_block_ads_sub">Типово вимкнено: реклама оплачує ці безкоштовні сервіси. Plex нічого не відтворює, якщо її заблоковано.</string>
+    <string name="amb_fav_add">Додати до улюбленого</string>
+    <string name="amb_fav_remove">Прибрати з улюбленого</string>
     <plurals name="browser_found">
         <item quantity="one">%d відео</item>
         <item quantity="few">%d відео</item>

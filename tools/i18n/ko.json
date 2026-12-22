@@ -813,7 +813,15 @@
   "browser_youtube_title": "YouTube는 여기서 보낼 수 없어요",
   "browser_youtube_body": "YouTube는 플레이어를 보호하고 있어 다른 앱에서 동영상을 보낼 수 없어요. YouTube 앱에서 동영상을 열고 전송 버튼을 누르거나, TV의 YouTube 앱을 이용하세요.",
   "browser_youtube_open": "YouTube에서 열기",
-  "browser_miss_mute": "이 사이트에서는 표시 안 함"
+  "browser_miss_mute": "이 사이트에서는 표시 안 함",
+  "home_mine": "내 동영상",
+  "badge_free": "무료",
+  "search_src_open": "기타 소스",
+  "sources_third_party": "카탈로그 제공: TMDB(JustWatch 데이터). Tivicast는 이 서비스들을 운영하지 않습니다: 작품이 빠지거나 틀릴 수 있습니다.",
+  "sources_block_ads": "이 서비스들의 광고 차단",
+  "sources_block_ads_sub": "기본값은 꺼짐: 광고가 이 무료 서비스들을 운영합니다. 차단하면 Plex가 재생되지 않습니다.",
+  "amb_fav_add": "즐겨찾기에 추가",
+  "amb_fav_remove": "즐겨찾기에서 삭제"
  },
  "plurals": {
   "browser_found": {

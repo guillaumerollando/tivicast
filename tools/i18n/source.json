@@ -2267,6 +2267,38 @@
   "pc_link_how_tv": {
    "en": "On the computer, open Tivicast and choose to link a phone, then type here the code shown next to the QR code.",
    "fr": "Sur l’ordinateur, ouvre Tivicast et choisis « Relier un téléphone », puis tape ici le code affiché à côté du QR code."
+  },
+  "home_mine": {
+   "en": "My videos",
+   "fr": "Mes vidéos"
+  },
+  "badge_free": {
+   "en": "Free",
+   "fr": "Libre"
+  },
+  "search_src_open": {
+   "en": "Other sources",
+   "fr": "Autres sources"
+  },
+  "sources_third_party": {
+   "en": "Catalogue provided by TMDB (JustWatch data). Tivicast doesn’t run these services: a title may be missing or wrong.",
+   "fr": "Catalogue fourni par TMDB (données JustWatch). Tivicast ne gère pas ces services : un titre peut manquer ou être faux."
+  },
+  "sources_block_ads": {
+   "en": "Block these services’ ads",
+   "fr": "Bloquer les pubs de ces services"
+  },
+  "sources_block_ads_sub": {
+   "en": "Off by default: ads pay for these free services. Plex won’t play while they’re blocked.",
+   "fr": "Non par défaut : la pub paie ces services gratuits. Plex ne lit plus rien quand elle est bloquée."
+  },
+  "amb_fav_add": {
+   "en": "Add to favourites",
+   "fr": "Mettre en favori"
+  },
+  "amb_fav_remove": {
+   "en": "Remove from favourites",
+   "fr": "Retirer des favoris"
   }
  },
  "plurals": {

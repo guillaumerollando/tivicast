@@ -433,10 +433,12 @@
     <string name="sources_card">فيديوهات حرة</string>
     <string name="sources_card_sub">أفلام من الملك العام وPeerTube وInternet Archive: مجانية وقانونية.</string>
     <string name="search_tv">على التلفاز</string>
+    <string name="open_ia_cartoons">رسوم متحركة كلاسيكية</string>
     <string name="iptv_my_sources">مصادري</string>
     <string name="sources_free_manage">مصادر حرة</string>
     <string name="sources_change">غيّر مصادري</string>
     <string name="sources_where">تجد هذه الشاشة أسفل محتوى الشاشة الرئيسية («غيّر مصادري») وفي الإعدادات.</string>
+    <string name="open_peertube">PeerTube</string>
     <string name="pack_locked">حزمة الدعم</string>
     <string name="clock_bg_glow">توهج</string>
     <string name="clock_bg_gradient">تدرج</string>
@@ -547,6 +549,12 @@
     <string name="browser_youtube_body">يحمي YouTube مشغّله: لا يمكن لتطبيق آخر إرسال فيديوهاته. افتح الفيديو في تطبيق YouTube واضغط على زر البث فيه، أو استخدم تطبيق YouTube على التلفزيون.</string>
     <string name="browser_youtube_open">فتح في YouTube</string>
     <string name="browser_miss_mute">عدم الإظهار لهذا الموقع</string>
+    <string name="badge_free">حر</string>
+    <string name="sources_third_party">الكتالوج من TMDB (بيانات JustWatch). لا يدير Tivicast هذه الخدمات: قد يكون عنوان ناقصًا أو خاطئًا.</string>
+    <string name="sources_block_ads">حظر إعلانات هذه الخدمات</string>
+    <string name="sources_block_ads_sub">متوقف افتراضيًا: الإعلانات تموّل هذه الخدمات المجانية. لا يشغّل Plex شيئًا عند حظرها.</string>
+    <string name="amb_fav_add">إضافة إلى المفضلة</string>
+    <string name="amb_fav_remove">إزالة من المفضلة</string>
     <plurals name="browser_found">
         <item quantity="zero">%d فيديو</item>
         <item quantity="one">%d فيديو</item>

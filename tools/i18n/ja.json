@@ -813,7 +813,15 @@
   "browser_youtube_title": "YouTube はここから送信できません",
   "browser_youtube_body": "YouTube はプレーヤーを保護しているため、ほかのアプリから動画を送信できません。YouTube アプリで動画を開いてキャストボタンをタップするか、テレビの YouTube アプリをお使いください。",
   "browser_youtube_open": "YouTube で開く",
-  "browser_miss_mute": "このサイトでは表示しない"
+  "browser_miss_mute": "このサイトでは表示しない",
+  "home_mine": "マイビデオ",
+  "badge_free": "フリー",
+  "search_src_open": "その他のソース",
+  "sources_third_party": "カタログはTMDB提供（JustWatchのデータ）。Tivicastはこれらのサービスを運営していません：作品が欠けていたり誤っていることがあります。",
+  "sources_block_ads": "これらのサービスの広告をブロック",
+  "sources_block_ads_sub": "既定ではオフ：広告がこれらの無料サービスを支えています。ブロックするとPlexは再生できません。",
+  "amb_fav_add": "お気に入りに追加",
+  "amb_fav_remove": "お気に入りから削除"
  },
  "plurals": {
   "browser_found": {

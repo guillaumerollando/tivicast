@@ -813,7 +813,15 @@
   "browser_youtube_title": "無法從這裡傳送 YouTube",
   "browser_youtube_body": "YouTube 保護了它的播放器：其他應用程式無法傳送它的影片。請在 YouTube 應用程式中開啟影片並輕觸投放按鈕，或使用電視上的 YouTube 應用程式。",
   "browser_youtube_open": "在 YouTube 中開啟",
-  "browser_miss_mute": "不再為此網站顯示"
+  "browser_miss_mute": "不再為此網站顯示",
+  "home_mine": "我的影片",
+  "badge_free": "自由",
+  "search_src_open": "其他來源",
+  "sources_third_party": "目錄由 TMDB 提供（JustWatch 資料）。Tivicast 不經營這些服務：作品可能缺漏或有誤。",
+  "sources_block_ads": "封鎖這些服務的廣告",
+  "sources_block_ads_sub": "預設關閉：廣告支撐這些免費服務。封鎖後 Plex 無法播放。",
+  "amb_fav_add": "加入收藏",
+  "amb_fav_remove": "從收藏中移除"
  },
  "plurals": {
   "browser_found": {

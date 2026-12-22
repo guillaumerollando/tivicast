@@ -74,10 +74,8 @@
     <string name="free_cat_drama">ดราม่า</string>
     <string name="free_cat_animation">แอนิเมชัน</string>
     <string name="open_ia_feature">ภาพยนตร์สาธารณสมบัติ</string>
-    <string name="open_ia_cartoons">การ์ตูนคลาสสิก</string>
     <string name="open_ia_silent">ภาพยนตร์เงียบ</string>
     <string name="open_ia_prelinger">คลัง Prelinger</string>
-    <string name="open_peertube">PeerTube</string>
     <string name="amb_mood_hiphop">ฮิปฮอป</string>
     <string name="amb_mood_electro">อิเล็กโทร</string>
     <string name="amb_mood_myradio">วิทยุของฉัน</string>

@@ -52,11 +52,12 @@ object Browse {
     fun random(shown: List<HomeFeed.Item>, watched: Map<String, LanStore.Watch>, rnd: kotlin.random.Random = kotlin.random.Random): HomeFeed.Item? =
         shown.filter { !HomeFeed.seen(it, watched) }.ifEmpty { shown }.randomOrNull(rnd)
 
-    /** Les sources, dans l'ordre des sections : mes vidéos (réseau), films libres, mes services. */
-    enum class Source { VIDEOS, FREE, SERVICES }
+    /** Les sources, dans l'ordre des sections : mes vidéos (réseau), films libres, mes services, sources ouvertes. */
+    enum class Source { VIDEOS, FREE, SERVICES, OPEN }
 
     fun sourceOf(i: HomeFeed.Item): Source = when {
         i is HomeFeed.Lib -> Source.VIDEOS
+        i is HomeFeed.Web -> Source.OPEN
         (i as HomeFeed.Vod).account == Xtream.FREE -> Source.FREE
         else -> Source.SERVICES
     }

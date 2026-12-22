@@ -74,10 +74,8 @@
     <string name="free_cat_drama">Dramat</string>
     <string name="free_cat_animation">Animacja</string>
     <string name="open_ia_feature">Filmy z domeny publicznej</string>
-    <string name="open_ia_cartoons">Klasyczne kreskówki</string>
     <string name="open_ia_silent">Filmy nieme</string>
     <string name="open_ia_prelinger">Archiwum Prelingera</string>
-    <string name="open_peertube">PeerTube</string>
     <string name="amb_mood_hiphop">Hip-hop</string>
     <string name="amb_mood_electro">Elektro</string>
     <string name="amb_mood_myradio">Moje radio</string>

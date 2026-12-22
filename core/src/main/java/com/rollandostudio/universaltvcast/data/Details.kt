@@ -41,6 +41,7 @@ object Details {
         }
         is HomeFeed.Vod -> loaded?.info?.episodes?.takeIf { item.series != null }
             ?.let { e -> Have(e.map { it.season }.distinct().size, e.size) }
+        is HomeFeed.Web -> null
     }
 
     /** L'épisode que lance le bouton : saison, épisode ; [resume] s'il est commencé ; [started] si un épisode a été vu. */
@@ -59,12 +60,14 @@ object Details {
         }
         is HomeFeed.Vod -> loaded?.info?.episodes?.firstOrNull()?.takeIf { item.series != null }
             ?.let { Next(it.season, it.number, resume = false, started = false) }
+        is HomeFeed.Web -> null
     }
 
     /** L'adresse d'un film qui sert à suivre où l'on en est (« vu », reprise) ; null pour une série. */
     fun watchUrl(item: HomeFeed.Item): String? = when (item) {
         is HomeFeed.Lib -> item.tile.movie?.url
         is HomeFeed.Vod -> item.movie?.let { Xtream.movieUrl(item.account, it) }
+        is HomeFeed.Web -> null
     }
 
     /** Ce que dit le grand bouton. */
@@ -106,6 +109,7 @@ object Details {
                 ?.let { f -> Catalog.parse(f.name).let { p -> p.title to (movie?.year ?: p.year) } }
         }
         is HomeFeed.Vod -> Catalog.parse(item.title).let { p -> p.title.takeIf { it.isNotBlank() }?.let { it to (item.movie?.year ?: p.year) } }
+        is HomeFeed.Web -> null
     }
 
     /** Ce que lance le bouton : les vidéos dans l'ordre (épisodes qui s'enchaînent), et celle par où commencer. */
@@ -135,6 +139,8 @@ object Details {
             item.movie != null -> Playlist(listOf(Xtream.movieMedia(item.account, item.movie)), 0)
             else -> loaded?.medias?.takeIf { it.isNotEmpty() }?.let { Playlist(it, 0) }
         }
+        // Un titre d'une source ouverte s'ouvre chez elle (son site, ou sa vidéo cherchée au toucher) : voir l'écran.
+        is HomeFeed.Web -> null
     }
 
     /** Une série d'un service : ses saisons et épisodes, et de quoi lancer chacun (avec l'adresse du suivant). */

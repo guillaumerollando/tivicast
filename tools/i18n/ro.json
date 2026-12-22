@@ -813,7 +813,15 @@
   "browser_youtube_title": "YouTube nu poate fi trimis de aici",
   "browser_youtube_body": "YouTube își protejează playerul: videoclipurile sale nu pot fi trimise de altă aplicație. Deschide videoclipul în aplicația YouTube și atinge butonul ei de difuzare sau folosește aplicația YouTube a televizorului.",
   "browser_youtube_open": "Deschide în YouTube",
-  "browser_miss_mute": "Nu mai afișa pentru acest site"
+  "browser_miss_mute": "Nu mai afișa pentru acest site",
+  "home_mine": "Videoclipurile mele",
+  "badge_free": "Liber",
+  "search_src_open": "Alte surse",
+  "sources_third_party": "Catalog oferit de TMDB (date JustWatch). Tivicast nu administrează aceste servicii: un titlu poate lipsi sau poate fi greșit.",
+  "sources_block_ads": "Blochează reclamele acestor servicii",
+  "sources_block_ads_sub": "Dezactivat implicit: reclamele plătesc aceste servicii gratuite. Plex nu redă nimic când sunt blocate.",
+  "amb_fav_add": "Adaugă la favorite",
+  "amb_fav_remove": "Elimină din favorite"
  },
  "plurals": {
   "browser_found": {

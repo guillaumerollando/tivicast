@@ -51,6 +51,7 @@ import com.rollandostudio.universaltvcast.cast.TvCast
 import com.rollandostudio.universaltvcast.data.Details
 import com.rollandostudio.universaltvcast.data.Downloads
 import com.rollandostudio.universaltvcast.data.HomeFeed
+import com.rollandostudio.universaltvcast.data.OpenSources
 import com.rollandostudio.universaltvcast.data.Profiles
 import com.rollandostudio.universaltvcast.data.Xtream
 import com.rollandostudio.universaltvcast.lan.Catalog
@@ -63,7 +64,7 @@ import com.rollandostudio.universaltvcast.lan.Videotheque
  * Canal+ : les rangées viennent de [HomeFeed] ; ici, on les dessine. Une série d'un service s'ouvre par [onVodSeries].
  */
 @Composable
-internal fun FeedRows(vod: HomeFeed.VodData, onVodSeries: (HomeFeed.Vod) -> Unit) {
+internal fun FeedRows(vod: HomeFeed.VodData, web: List<OpenSources.Hit>, onVodSeries: (HomeFeed.Vod) -> Unit) {
     val all by Videotheque.items.collectAsState()
     val roots by Videotheque.roots.collectAsState()
     val scanning by Videotheque.scanning.collectAsState()
@@ -74,31 +75,46 @@ internal fun FeedRows(vod: HomeFeed.VodData, onVodSeries: (HomeFeed.Vod) -> Unit
     // Les rangées ne dépendent que de ce qui est vu ou pas (le « déjà vu » sort des récents), pas de la position de
     // lecture enregistrée toutes les 15 s : elles ne sont refaites que quand un film passe à « vu ».
     val seen = remember(watched) { watched.filterValues { it.finished }.keys }
-    val rows = remember(all, roots, seen, vod, profileNow) {
+    val rows = remember(all, roots, seen, vod, web, profileNow) {
         val name = { code: String -> Labels.genre(ctx, code) }
-        HomeFeed.rows(Videotheque.homeRows(all, roots, LanStore.watched.value), vod, name)
+        HomeFeed.rows(Videotheque.homeRows(all, roots, LanStore.watched.value), vod, name, web)
     }
     var full by remember { mutableStateOf<HomeFeed.Row?>(null) }
     // Un toucher ouvre la fiche (titre, résumé, grand bouton « Lire »), comme toutes les applis de films.
     var detail by remember { mutableStateOf<Detail?>(null) }
-    val open = { i: HomeFeed.Item -> detail = detailOf(i, onVodSeries) }
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
+    val open = { i: HomeFeed.Item -> detail = detailOf(i, { h -> launchHit(h, ctx, scope) }, onVodSeries) }
+    // « Tout voir » : Rechercher, filtré sur ce que montre la rangée (sa source, son genre, films ou séries) ; les
+    // rangées sans filtre possible (récents, au hasard, vidéos non reconnues) s'ouvrent en grille.
+    val seeAll = { row: HomeFeed.Row ->
+        val f = when (row.kind) {
+            HomeFeed.Kind.MOVIES -> SearchFilter(kind = "MOVIES")
+            HomeFeed.Kind.SERIES -> SearchFilter(kind = "SERIES")
+            HomeFeed.Kind.GENRE -> SearchFilter(genre = Labels.genre(ctx, row.genre.orEmpty()))
+            HomeFeed.Kind.MINE -> SearchFilter(sources = row.sources)
+            HomeFeed.Kind.CATEGORY -> row.sources?.let { SearchFilter(sources = it, genre = row.label) }
+            else -> null
+        }
+        if (f != null) { Nav.searchFilter.value = f; Nav.tab.value = Tab.SEARCH } else full = row
+    }
     detail?.let { d -> DetailSheet(d) { detail = null } }
     Column(verticalArrangement = Arrangement.spacedBy(Gaps.section)) {
         if (rows.isEmpty() && scanning && roots.any { it.on }) LoadingBlock(stringResource(R.string.home_lib_scanning))
         DownloadedRow(all, roots, open)
         rows.forEach { row ->
             Column {
-                SectionTitle(rowTitle(row), action = stringResource(R.string.home_see_all).takeIf { row.items.size > ROW }) { full = row }
+                SectionTitle(rowTitle(row))
                 LazyRow(contentPadding = PaddingValues(horizontal = Tiles.edge), horizontalArrangement = Arrangement.spacedBy(Tiles.gap)) {
                     items(row.items.take(ROW), key = { it.key }) { t -> Box(Modifier.width(CARD_WIDTH)) { FeedCard(t) { open(t) } } }
                     if (row.items.size > ROW) item(key = "all") {
-                        SeeAllTile(stringResource(R.string.home_see_all), Modifier.width(CARD_WIDTH).aspectRatio(2f / 3f), Radius.tile) { full = row }
+                        SeeAllTile(stringResource(R.string.home_see_all), Modifier.width(CARD_WIDTH).aspectRatio(2f / 3f), Radius.tile) { seeAll(row) }
                     }
                 }
             }
         }
     }
     full?.let { r -> FeedGrid(r, onVodSeries) { full = null } }
+    HitChooser()
 }
 
 private const val ROW = 20
@@ -152,6 +168,7 @@ private fun DownloadedRow(all: List<Videotheque.Item>, roots: List<Videotheque.R
 
 @Composable
 private fun rowTitle(r: HomeFeed.Row): String = when (r.kind) {
+    HomeFeed.Kind.MINE -> stringResource(R.string.home_mine)
     HomeFeed.Kind.RECENT -> stringResource(R.string.home_lib_recent)
     HomeFeed.Kind.MOVIES -> stringResource(R.string.fav_icon_movie)
     HomeFeed.Kind.SERIES -> stringResource(R.string.fav_icon_series)
@@ -169,7 +186,16 @@ internal fun FeedCard(i: HomeFeed.Item, badge: String? = null, onClick: () -> Un
     val v = i as? HomeFeed.Vod
     val frame = v != null && i.poster != null && v.movie?.url?.contains("archive.org/download") == true &&
         i.poster?.contains("wikimedia") != true && i.poster?.contains("tmdb.org") != true
-    MediaCard(i.title, i.poster, caption = frame, badge = badge, icon = if (series) Icons.Rounded.VideoLibrary else Icons.Rounded.Movie, onClick = onClick)
+    MediaCard(i.title, i.poster, caption = frame || (i as? HomeFeed.Web)?.hit?.caption == true && i.poster != null, badge = badge,
+        icon = if (series) Icons.Rounded.VideoLibrary else Icons.Rounded.Movie, source = sourceLabel(i), onClick = onClick)
+}
+
+/** D'où vient une tuile, pour son repère : rien pour mes vidéos et mes abonnements, « Libre », le nom du service. */
+@Composable
+internal fun sourceLabel(i: HomeFeed.Item): String? = when (i) {
+    is HomeFeed.Lib -> null
+    is HomeFeed.Vod -> if (i.account == Xtream.FREE) stringResource(R.string.badge_free) else null
+    is HomeFeed.Web -> sourceName(i.hit)
 }
 
 /** Toute une rangée en grille (« Tout voir »), plein écran. */
@@ -177,7 +203,9 @@ internal fun FeedCard(i: HomeFeed.Item, badge: String? = null, onClick: () -> Un
 private fun FeedGrid(row: HomeFeed.Row, onVodSeries: (HomeFeed.Vod) -> Unit, onClose: () -> Unit) {
     var detail by remember { mutableStateOf<Detail?>(null) }
     // Une série d'un service ouvre ses épisodes à l'accueil : la grille se ferme d'abord.
-    val open = { i: HomeFeed.Item -> detail = detailOf(i) { v -> onClose(); onVodSeries(v) } }
+    val ctx = LocalContext.current
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
+    val open = { i: HomeFeed.Item -> detail = detailOf(i, { h -> launchHit(h, ctx, scope) }) { v -> onClose(); onVodSeries(v) } }
     // « Lire » (ou les épisodes) mène ailleurs : la grille se ferme pour ne pas rester par-dessus.
     val tab by Nav.tab.collectAsState()
     val net by Nav.network.collectAsState()
@@ -200,7 +228,7 @@ private fun FeedGrid(row: HomeFeed.Row, onVodSeries: (HomeFeed.Vod) -> Unit, onC
 }
 
 /** La fiche d'une tuile de l'accueil (vidéothèque ou service). */
-internal fun detailOf(i: HomeFeed.Item, onVodSeries: (HomeFeed.Vod) -> Unit): Detail = when (i) {
+internal fun detailOf(i: HomeFeed.Item, onHit: (OpenSources.Hit) -> Unit = {}, onVodSeries: (HomeFeed.Vod) -> Unit): Detail = when (i) {
     is HomeFeed.Lib -> {
         val t = i.tile
         val m = t.movie
@@ -229,6 +257,12 @@ internal fun detailOf(i: HomeFeed.Item, onVodSeries: (HomeFeed.Vod) -> Unit): De
             loadSeries = sr?.let { { vodSeries(i) } },
             onEpisodes = if (sr != null) ({ onVodSeries(i) }) else null,
             tmdb = mv?.tmdb ?: sr?.tmdb)
+    }
+    // Titre d'Arte, de Plex, d'Internet Archive… : « Lire » l'ouvre chez sa source.
+    is HomeFeed.Web -> {
+        val h = i.hit
+        Detail(title = Catalog.displayTitle(h.title), year = h.year, image = h.image, plot = h.plot, rating = h.rating,
+            genres = h.genres, onPlay = { onHit(h) }, tmdb = h.tmdb)
     }
 }
 
