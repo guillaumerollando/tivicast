@@ -328,6 +328,7 @@
     <string name="style_color">สี</string>
     <string name="style_oled">ดำสนิท (หน้าจอ OLED)</string>
     <string name="style_oled_sub">พื้นหลังสีดำทั้งหมด: ดำลึกขึ้นและประหยัดแบตเตอรี่ขึ้นเล็กน้อย</string>
+    <string name="style_pc_shared">สีและสีดำสนิทใช้กับพีซีที่เชื่อมต่อด้วย</string>
     <string name="style_idle">หน้าจอรอของทีวี</string>
     <string name="style_idle_classic">คลาสสิก</string>
     <string name="style_idle_photo">รูปภาพ</string>

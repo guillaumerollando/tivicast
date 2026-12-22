@@ -21,6 +21,7 @@
     <string name="style_color">Couleur</string>
     <string name="style_oled">Noir intégral (écrans OLED)</string>
     <string name="style_oled_sub">Fond tout noir : plus profond, et un peu moins de batterie.</string>
+    <string name="style_pc_shared">La couleur et le noir intégral valent aussi pour le PC relié.</string>
     <string name="style_idle">Écran d’attente de la télé</string>
     <string name="style_idle_classic">Classique</string>
     <string name="style_idle_photo">Photo</string>

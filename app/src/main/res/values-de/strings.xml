@@ -21,6 +21,7 @@
     <string name="style_color">Farbe</string>
     <string name="style_oled">Echtes Schwarz (OLED-Bildschirme)</string>
     <string name="style_oled_sub">Komplett schwarzer Hintergrund: tiefer und etwas akkuschonender.</string>
+    <string name="style_pc_shared">Farbe und echtes Schwarz gelten auch für den verbundenen PC.</string>
     <string name="style_idle">Wartebildschirm des Fernsehers</string>
     <string name="style_idle_classic">Klassisch</string>
     <string name="style_idle_photo">Foto</string>

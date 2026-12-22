@@ -21,6 +21,7 @@
     <string name="style_color">Kleur</string>
     <string name="style_oled">Echt zwart (oled-schermen)</string>
     <string name="style_oled_sub">Volledig zwarte achtergrond: dieper en iets zuiniger met de batterij.</string>
+    <string name="style_pc_shared">Kleur en echt zwart gelden ook voor de gekoppelde pc.</string>
     <string name="style_idle">Wachtscherm van de tv</string>
     <string name="style_idle_classic">Klassiek</string>
     <string name="style_idle_photo">Foto</string>

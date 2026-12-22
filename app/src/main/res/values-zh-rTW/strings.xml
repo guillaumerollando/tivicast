@@ -328,6 +328,7 @@
     <string name="style_color">顏色</string>
     <string name="style_oled">純黑(OLED 螢幕)</string>
     <string name="style_oled_sub">全黑背景:更深邃,也更省一點電。</string>
+    <string name="style_pc_shared">顏色和純黑也會套用到已連結的電腦。</string>
     <string name="style_idle">電視待機畫面</string>
     <string name="style_idle_classic">經典</string>
     <string name="style_idle_photo">照片</string>

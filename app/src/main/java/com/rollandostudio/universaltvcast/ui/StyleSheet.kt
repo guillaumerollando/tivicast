@@ -104,6 +104,7 @@ fun StyleSheet(onDismiss: () -> Unit) {
     val price by Supporter.price.collectAsState()
     val accent by Look.accent.collectAsState()
     val oled by Look.oled.collectAsState()
+    val pcLinked = com.rollandostudio.universaltvcast.pc.Pc.status.collectAsState().value.values.any { it != com.rollandostudio.universaltvcast.pc.Pc.Status.REMOVED }
     val idle by Look.idle.collectAsState()
     val message by Look.message.collectAsState()
     val icon by Look.icon.collectAsState()
@@ -199,6 +200,11 @@ fun StyleSheet(onDismiss: () -> Unit) {
                 // Rangée de réglage ordinaire ; sa marge intérieure tombe sur celle de la fenêtre.
                 SwitchSetting(stringResource(R.string.style_oled), stringResource(R.string.style_oled_sub), oled,
                     modifier = dim.bleed(16.dp), enabled = enabled) { Look.setOled(it) }
+            }
+            // Un PC relié prend la même couleur et le même noir (PcLook) : on le dit.
+            if (pcLinked) item {
+                Text(stringResource(R.string.style_pc_shared), dim, style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
 
             // ---------------------------------------------------------------- écran d'attente

@@ -21,6 +21,7 @@
     <string name="style_color">Color</string>
     <string name="style_oled">True black (OLED screens)</string>
     <string name="style_oled_sub">An all-black background: deeper, and a little easier on the battery.</string>
+    <string name="style_pc_shared">Color and true black also apply to your linked PC.</string>
     <string name="style_idle">TV waiting screen</string>
     <string name="style_idle_classic">Classic</string>
     <string name="style_idle_photo">Photo</string>

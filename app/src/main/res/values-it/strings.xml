@@ -21,6 +21,7 @@
     <string name="style_color">Colore</string>
     <string name="style_oled">Nero assoluto (schermi OLED)</string>
     <string name="style_oled_sub">Sfondo tutto nero: più profondo e consuma un po’ meno batteria.</string>
+    <string name="style_pc_shared">Il colore e il nero integrale valgono anche per il PC collegato.</string>
     <string name="style_idle">Schermata d’attesa della TV</string>
     <string name="style_idle_classic">Classica</string>
     <string name="style_idle_photo">Foto</string>

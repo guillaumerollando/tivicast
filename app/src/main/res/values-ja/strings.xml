@@ -328,6 +328,7 @@
     <string name="style_color">色</string>
     <string name="style_oled">真っ黒(OLED画面向け)</string>
     <string name="style_oled_sub">背景を真っ黒にします。より深い黒で、バッテリーも少し節約できます。</string>
+    <string name="style_pc_shared">色とトゥルーブラックは、リンクしたPCにも反映されます。</string>
     <string name="style_idle">テレビの待機画面</string>
     <string name="style_idle_classic">クラシック</string>
     <string name="style_idle_photo">写真</string>

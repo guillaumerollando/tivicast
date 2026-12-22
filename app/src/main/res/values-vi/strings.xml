@@ -328,6 +328,7 @@
     <string name="style_color">Màu</string>
     <string name="style_oled">Đen tuyền (màn hình OLED)</string>
     <string name="style_oled_sub">Nền đen hoàn toàn: sâu hơn và tiết kiệm pin hơn một chút.</string>
+    <string name="style_pc_shared">Màu sắc và đen tuyền cũng áp dụng cho PC đã liên kết.</string>
     <string name="style_idle">Màn hình chờ của TV</string>
     <string name="style_idle_classic">Cổ điển</string>
     <string name="style_idle_photo">Ảnh</string>

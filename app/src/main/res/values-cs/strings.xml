@@ -328,6 +328,7 @@
     <string name="style_color">Barva</string>
     <string name="style_oled">Opravdová černá (displeje OLED)</string>
     <string name="style_oled_sub">Zcela černé pozadí: hlubší a o trochu šetrnější k baterii.</string>
+    <string name="style_pc_shared">Barva a čistě černá platí i pro propojený počítač.</string>
     <string name="style_idle">Čekací obrazovka televize</string>
     <string name="style_idle_classic">Klasická</string>
     <string name="style_idle_photo">Fotka</string>

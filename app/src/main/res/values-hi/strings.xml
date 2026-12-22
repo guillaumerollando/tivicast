@@ -328,6 +328,7 @@
     <string name="style_color">रंग</string>
     <string name="style_oled">गहरा काला (OLED स्क्रीन)</string>
     <string name="style_oled_sub">पूरी तरह काली पृष्ठभूमि: ज़्यादा गहरी और बैटरी पर थोड़ी हल्की।</string>
+    <string name="style_pc_shared">रंग और पूरा काला जुड़े हुए पीसी पर भी लागू होते हैं।</string>
     <string name="style_idle">टीवी की प्रतीक्षा स्क्रीन</string>
     <string name="style_idle_classic">क्लासिक</string>
     <string name="style_idle_photo">फ़ोटो</string>

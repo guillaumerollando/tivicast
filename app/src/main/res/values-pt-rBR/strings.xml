@@ -21,6 +21,7 @@
     <string name="style_color">Cor</string>
     <string name="style_oled">Preto absoluto (telas OLED)</string>
     <string name="style_oled_sub">Fundo todo preto: mais profundo e gasta um pouco menos de bateria.</string>
+    <string name="style_pc_shared">A cor e o preto total também valem para o PC vinculado.</string>
     <string name="style_idle">Tela de espera da TV</string>
     <string name="style_idle_classic">Clássica</string>
     <string name="style_idle_photo">Foto</string>

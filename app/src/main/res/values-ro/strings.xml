@@ -328,6 +328,7 @@
     <string name="style_color">Culoare</string>
     <string name="style_oled">Negru real (ecrane OLED)</string>
     <string name="style_oled_sub">Fundal complet negru: mai profund și puțin mai blând cu bateria.</string>
+    <string name="style_pc_shared">Culoarea și negrul complet se aplică și pe PC-ul conectat.</string>
     <string name="style_idle">Ecran de așteptare al televizorului</string>
     <string name="style_idle_classic">Clasic</string>
     <string name="style_idle_photo">Fotografie</string>

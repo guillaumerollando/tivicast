@@ -21,6 +21,7 @@
     <string name="style_color">Color</string>
     <string name="style_oled">Negro puro (pantallas OLED)</string>
     <string name="style_oled_sub">Fondo totalmente negro: más profundo y gasta algo menos de batería.</string>
+    <string name="style_pc_shared">El color y el negro puro también se aplican al PC vinculado.</string>
     <string name="style_idle">Pantalla de espera de la TV</string>
     <string name="style_idle_classic">Clásica</string>
     <string name="style_idle_photo">Foto</string>

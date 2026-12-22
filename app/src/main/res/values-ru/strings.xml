@@ -328,6 +328,7 @@
     <string name="style_color">Цвет</string>
     <string name="style_oled">Настоящий чёрный (экраны OLED)</string>
     <string name="style_oled_sub">Полностью чёрный фон: глубже и немного экономнее для батареи.</string>
+    <string name="style_pc_shared">Цвет и глубокий чёрный действуют и на связанном ПК.</string>
     <string name="style_idle">Экран ожидания телевизора</string>
     <string name="style_idle_classic">Классический</string>
     <string name="style_idle_photo">Фото</string>

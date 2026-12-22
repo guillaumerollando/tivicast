@@ -328,6 +328,7 @@
     <string name="style_color">Renk</string>
     <string name="style_oled">Gerçek siyah (OLED ekranlar)</string>
     <string name="style_oled_sub">Tamamen siyah arka plan: daha derin ve pile biraz daha az yük bindirir.</string>
+    <string name="style_pc_shared">Renk ve tam siyah, bağlı bilgisayarda da geçerlidir.</string>
     <string name="style_idle">TV bekleme ekranı</string>
     <string name="style_idle_classic">Klasik</string>
     <string name="style_idle_photo">Fotoğraf</string>
