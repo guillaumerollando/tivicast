@@ -812,7 +812,8 @@
   "pc_link_how_tv": "Bilgisayarda Tivicast’i aç, telefon eşlemeyi seç, sonra QR kodunun yanındaki kodu buraya yaz.",
   "browser_youtube_title": "YouTube buradan gönderilemez",
   "browser_youtube_body": "YouTube oynatıcısını korur: videoları başka bir uygulama tarafından gönderilemez. Videoyu YouTube uygulamasında açıp yayınlama düğmesine dokunun veya televizyondaki YouTube uygulamasını kullanın.",
-  "browser_youtube_open": "YouTube’da aç"
+  "browser_youtube_open": "YouTube’da aç",
+  "browser_miss_mute": "Bu site için gösterme"
  },
  "plurals": {
   "browser_found": {

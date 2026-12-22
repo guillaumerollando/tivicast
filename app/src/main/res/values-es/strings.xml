@@ -502,6 +502,7 @@
     <string name="browser_miss_body">La app puede volver a buscar arrancando ella misma el reproductor del sitio. Si no funciona, avísanos de este sitio: lo haremos compatible.</string>
     <string name="browser_miss_retry">Buscar de nuevo</string>
     <string name="browser_miss_report">Avisar de este sitio</string>
+    <string name="browser_miss_mute">No mostrar en este sitio</string>
     <string name="browser_miss_drm_title">Vídeo protegido</string>
     <string name="browser_miss_drm">Este sitio bloquea sus vídeos (DRM): solo se ven en su propio reproductor o app, nunca en otro sitio. Usa su app o la de la tele.</string>
     <string name="browser_youtube_title">YouTube no se puede enviar desde aquí</string>

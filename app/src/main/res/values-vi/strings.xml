@@ -546,6 +546,7 @@
     <string name="browser_youtube_title">Không thể gửi YouTube từ đây</string>
     <string name="browser_youtube_body">YouTube bảo vệ trình phát của mình: ứng dụng khác không thể gửi video của YouTube. Hãy mở video trong ứng dụng YouTube rồi nhấn nút truyền, hoặc dùng ứng dụng YouTube trên TV.</string>
     <string name="browser_youtube_open">Mở trong YouTube</string>
+    <string name="browser_miss_mute">Không hiện cho trang này</string>
     <plurals name="browser_found">
         <item quantity="other">%d video</item>
     </plurals>

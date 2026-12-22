@@ -502,6 +502,7 @@
     <string name="browser_miss_body">Die App kann erneut suchen und dabei den Player der Seite selbst starten. Klappt das nicht, melde uns die Seite: Wir machen sie kompatibel.</string>
     <string name="browser_miss_retry">Erneut suchen</string>
     <string name="browser_miss_report">Seite melden</string>
+    <string name="browser_miss_mute">Für diese Seite nicht mehr zeigen</string>
     <string name="browser_miss_drm_title">Geschütztes Video</string>
     <string name="browser_miss_drm">Diese Seite sperrt ihre Videos (DRM): Sie laufen nur in ihrem eigenen Player oder ihrer App. Nutze ihre App oder die des Fernsehers.</string>
     <string name="browser_youtube_title">YouTube lässt sich von hier nicht senden</string>

@@ -502,6 +502,7 @@
     <string name="browser_miss_body">De app kan opnieuw zoeken door zelf de speler van de site te starten. Lukt dat niet, meld ons de site: we maken hem compatibel.</string>
     <string name="browser_miss_retry">Opnieuw zoeken</string>
     <string name="browser_miss_report">Site melden</string>
+    <string name="browser_miss_mute">Niet meer tonen voor deze site</string>
     <string name="browser_miss_drm_title">Beveiligde video</string>
     <string name="browser_miss_drm">Deze site vergrendelt zijn video’s (DRM): ze spelen alleen in de eigen speler of app. Gebruik de app van de site of van de tv.</string>
     <string name="browser_youtube_title">YouTube kan niet van hieruit worden verstuurd</string>

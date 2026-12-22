@@ -546,6 +546,7 @@
     <string name="browser_youtube_title">YouTube buradan gönderilemez</string>
     <string name="browser_youtube_body">YouTube oynatıcısını korur: videoları başka bir uygulama tarafından gönderilemez. Videoyu YouTube uygulamasında açıp yayınlama düğmesine dokunun veya televizyondaki YouTube uygulamasını kullanın.</string>
     <string name="browser_youtube_open">YouTube’da aç</string>
+    <string name="browser_miss_mute">Bu site için gösterme</string>
     <plurals name="browser_found">
         <item quantity="one">%d video</item>
         <item quantity="other">%d video</item>

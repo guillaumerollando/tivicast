@@ -812,7 +812,8 @@
   "pc_link_how_tv": "कंप्यूटर पर Tivicast खोलें, फ़ोन जोड़ने का विकल्प चुनें, फिर QR कोड के पास दिखा कोड यहाँ लिखें।",
   "browser_youtube_title": "YouTube यहाँ से नहीं भेजा जा सकता",
   "browser_youtube_body": "YouTube अपने प्लेयर को सुरक्षित रखता है: उसके वीडियो कोई दूसरा ऐप नहीं भेज सकता। वीडियो को YouTube ऐप में खोलें और उसका कास्ट बटन दबाएँ, या टीवी के YouTube ऐप का इस्तेमाल करें।",
-  "browser_youtube_open": "YouTube में खोलें"
+  "browser_youtube_open": "YouTube में खोलें",
+  "browser_miss_mute": "इस साइट के लिए न दिखाएँ"
  },
  "plurals": {
   "browser_found": {

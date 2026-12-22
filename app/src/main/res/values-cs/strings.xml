@@ -546,6 +546,7 @@
     <string name="browser_youtube_title">YouTube odsud nelze poslat</string>
     <string name="browser_youtube_body">YouTube chrání svůj přehrávač: jeho videa nemůže poslat jiná aplikace. Otevři video v aplikaci YouTube a klepni na její tlačítko odeslání, nebo použij aplikaci YouTube v televizi.</string>
     <string name="browser_youtube_open">Otevřít v YouTube</string>
+    <string name="browser_miss_mute">Pro tento web už nezobrazovat</string>
     <plurals name="browser_found">
         <item quantity="one">%d video</item>
         <item quantity="few">%d videa</item>

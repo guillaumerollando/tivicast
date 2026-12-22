@@ -546,6 +546,7 @@
     <string name="browser_youtube_title">YouTube nu poate fi trimis de aici</string>
     <string name="browser_youtube_body">YouTube își protejează playerul: videoclipurile sale nu pot fi trimise de altă aplicație. Deschide videoclipul în aplicația YouTube și atinge butonul ei de difuzare sau folosește aplicația YouTube a televizorului.</string>
     <string name="browser_youtube_open">Deschide în YouTube</string>
+    <string name="browser_miss_mute">Nu mai afișa pentru acest site</string>
     <plurals name="browser_found">
         <item quantity="one">%d videoclip</item>
         <item quantity="few">%d videoclipuri</item>

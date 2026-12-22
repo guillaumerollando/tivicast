@@ -812,7 +812,8 @@
   "pc_link_how_tv": "パソコンで Tivicast を開き、スマホをつなぐ項目を選んで、QR コードの横のコードをここに入力してください。",
   "browser_youtube_title": "YouTube はここから送信できません",
   "browser_youtube_body": "YouTube はプレーヤーを保護しているため、ほかのアプリから動画を送信できません。YouTube アプリで動画を開いてキャストボタンをタップするか、テレビの YouTube アプリをお使いください。",
-  "browser_youtube_open": "YouTube で開く"
+  "browser_youtube_open": "YouTube で開く",
+  "browser_miss_mute": "このサイトでは表示しない"
  },
  "plurals": {
   "browser_found": {

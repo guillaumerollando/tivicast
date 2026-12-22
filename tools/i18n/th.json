@@ -812,7 +812,8 @@
   "pc_link_how_tv": "บนคอมพิวเตอร์ เปิด Tivicast เลือกจับคู่โทรศัพท์ แล้วพิมพ์รหัสที่แสดงข้างคิวอาร์โค้ดที่นี่",
   "browser_youtube_title": "ส่ง YouTube จากที่นี่ไม่ได้",
   "browser_youtube_body": "YouTube ป้องกันเครื่องเล่นของตัวเอง แอปอื่นจึงส่งวิดีโอของ YouTube ไม่ได้ เปิดวิดีโอในแอป YouTube แล้วแตะปุ่มแคสต์ หรือใช้แอป YouTube บนทีวี",
-  "browser_youtube_open": "เปิดใน YouTube"
+  "browser_youtube_open": "เปิดใน YouTube",
+  "browser_miss_mute": "ไม่ต้องแสดงสำหรับเว็บนี้"
  },
  "plurals": {
   "browser_found": {
