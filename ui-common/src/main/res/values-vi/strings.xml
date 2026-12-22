@@ -127,6 +127,8 @@
     <string name="pc_computers">Máy tính</string>
     <string name="pc_none_tv">Không tìm thấy máy tính. Cài Tivicast trên máy tính, hoặc liên kết từ điện thoại: TV cũng sẽ truy cập được.</string>
     <string name="pc_link_how_tv">Trên máy tính, mở Tivicast, chọn liên kết điện thoại, rồi nhập vào đây mã hiện cạnh mã QR.</string>
+    <string name="home_mine">Video của tôi</string>
+    <string name="search_src_open">Nguồn khác</string>
     <plurals name="lan_episodes">
         <item quantity="other">%d tập</item>
     </plurals>

@@ -127,6 +127,8 @@
     <string name="pc_computers">Komputery</string>
     <string name="pc_none_tv">Nie znaleziono komputera. Zainstaluj Tivicast na komputerze albo połącz go z telefonu: telewizor też dostanie dostęp.</string>
     <string name="pc_link_how_tv">Na komputerze otwórz Tivicast, wybierz połączenie telefonu i wpisz tu kod widoczny obok kodu QR.</string>
+    <string name="home_mine">Moje filmy</string>
+    <string name="search_src_open">Inne źródła</string>
     <plurals name="lan_episodes">
         <item quantity="one">%d odcinek</item>
         <item quantity="few">%d odcinki</item>

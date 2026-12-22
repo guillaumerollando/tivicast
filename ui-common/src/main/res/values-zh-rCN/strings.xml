@@ -127,6 +127,8 @@
     <string name="pc_computers">电脑</string>
     <string name="pc_none_tv">未找到电脑。请在电脑上安装 Tivicast，或从手机关联：电视也会获得访问权限。</string>
     <string name="pc_link_how_tv">在电脑上打开 Tivicast，选择关联手机，然后在此输入二维码旁显示的代码。</string>
+    <string name="home_mine">我的视频</string>
+    <string name="search_src_open">其他来源</string>
     <plurals name="lan_episodes">
         <item quantity="other">%d 集</item>
     </plurals>

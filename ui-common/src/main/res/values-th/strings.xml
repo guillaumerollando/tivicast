@@ -127,6 +127,8 @@
     <string name="pc_computers">คอมพิวเตอร์</string>
     <string name="pc_none_tv">ไม่พบคอมพิวเตอร์ ติดตั้ง Tivicast บนคอมพิวเตอร์ หรือจับคู่จากโทรศัพท์ แล้วทีวีจะเข้าถึงได้ด้วย</string>
     <string name="pc_link_how_tv">บนคอมพิวเตอร์ เปิด Tivicast เลือกจับคู่โทรศัพท์ แล้วพิมพ์รหัสที่แสดงข้างคิวอาร์โค้ดที่นี่</string>
+    <string name="home_mine">วิดีโอของฉัน</string>
+    <string name="search_src_open">แหล่งอื่น</string>
     <plurals name="lan_episodes">
         <item quantity="other">%d ตอน</item>
     </plurals>

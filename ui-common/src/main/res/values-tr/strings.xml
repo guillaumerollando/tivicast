@@ -127,6 +127,8 @@
     <string name="pc_computers">Bilgisayarlar</string>
     <string name="pc_none_tv">Bilgisayar bulunamadı. Bilgisayarına Tivicast’i kur ya da telefonundan eşle: televizyon da erişim kazanır.</string>
     <string name="pc_link_how_tv">Bilgisayarda Tivicast’i aç, telefon eşlemeyi seç, sonra QR kodunun yanındaki kodu buraya yaz.</string>
+    <string name="home_mine">Videolarım</string>
+    <string name="search_src_open">Diğer kaynaklar</string>
     <plurals name="lan_episodes">
         <item quantity="one">%d bölüm</item>
         <item quantity="other">%d bölüm</item>
