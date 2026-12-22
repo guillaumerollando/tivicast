@@ -1,0 +1,5 @@
+Yeni: Bilgisayar için Tivicast (Windows, macOS, Linux). Bilgisayarındaki videolar ayarsız televizyonda: rollandostudio.com/tivicast/pc
+• Tek katalog: Arte, Plex, ARD, ZDF, PeerTube ve Internet Archive kendi videolarınla birlikte
+• Tarayıcı: daha çok video bulunuyor; YouTube kendi uygulamasında açılıyor
+• Windows paylaşılan klasörleri düzeltildi
+• Kaldığın her video için bir görsel

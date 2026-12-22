@@ -1,0 +1,5 @@
+新機能：パソコン版 Tivicast（Windows、macOS、Linux）。PCの動画を設定なしでテレビに：rollandostudio.com/tivicast/pc
+• ひとつのカタログ：Arte、Plex、ARD、ZDF、PeerTube、Internet Archive をあなたの動画と一緒に
+• ブラウザー：より多くの動画を検出。YouTube はそのアプリで開きます
+• Windows の共有フォルダーを修正
+• 続きから見る動画すべてに画像

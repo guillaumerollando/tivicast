@@ -1,0 +1,5 @@
+Neu: Tivicast für den Computer (Windows, macOS, Linux). Die Videos deines PCs auf dem Fernseher, ohne Einrichtung: rollandostudio.com/tivicast/pc
+• Ein Katalog: Arte, Plex, ARD, ZDF, PeerTube und Internet Archive zusammen mit deinen Videos
+• Browser: mehr Videos erkannt; YouTube öffnet sich in seiner App
+• Freigegebene Windows-Ordner repariert
+• Ein Bild für jedes Video zum Weiterschauen

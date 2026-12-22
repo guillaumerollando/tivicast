@@ -1,0 +1,5 @@
+새 기능: 컴퓨터용 Tivicast (Windows, macOS, Linux). PC의 동영상을 설정 없이 TV로: rollandostudio.com/tivicast/pc
+• 하나의 카탈로그: Arte, Plex, ARD, ZDF, PeerTube, Internet Archive를 내 동영상과 함께
+• 브라우저: 더 많은 동영상 감지, YouTube는 해당 앱에서 열림
+• Windows 공유 폴더 문제 수정
+• 이어 볼 동영상마다 이미지 표시

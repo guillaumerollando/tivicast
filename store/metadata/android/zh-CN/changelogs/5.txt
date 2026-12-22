@@ -1,0 +1,5 @@
+新功能：电脑版 Tivicast（Windows、macOS、Linux）。无需设置，把电脑里的视频放到电视上：rollandostudio.com/tivicast/pc
+• 统一目录：Arte、Plex、ARD、ZDF、PeerTube 和 Internet Archive 与你的视频放在一起
+• 浏览器：能找到更多视频；YouTube 在其应用中打开
+• 修复 Windows 共享文件夹
+• 每个继续观看的视频都有图片

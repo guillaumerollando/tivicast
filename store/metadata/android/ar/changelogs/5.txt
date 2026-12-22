@@ -1,0 +1,5 @@
+جديد: Tivicast للحاسوب (Windows وmacOS وLinux). فيديوهات حاسوبك على التلفاز دون أي إعداد: rollandostudio.com/tivicast/pc
+• كتالوج واحد: Arte وPlex وARD وZDF وPeerTube وInternet Archive مع فيديوهاتك
+• المتصفح: اكتشاف فيديوهات أكثر؛ يفتح YouTube في تطبيقه
+• إصلاح المجلدات المشتركة في Windows
+• صورة لكل فيديو لاستئنافه
