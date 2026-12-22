@@ -90,8 +90,26 @@ internal object PcShare {
         return o.put("hash", PcCrypto.b64(hash))
     }
 
-    /** Un relevé pour le PC. [pos], [dur] en secondes, [at] en millisecondes. */
+    /** Un relevé pour le PC. [pos], [dur] en secondes, [at] en millisecondes ; « removed » : retirée de « Reprendre ». */
     fun entry(key: String, w: LanStore.Watch, title: String?, poster: String?): JSONObject =
         JSONObject().put("key", key).put("pos", w.pos).put("dur", w.dur).put("done", w.finished).put("at", w.at)
+            .apply { if (w.removed) put("removed", true) }
             .apply { title?.ifBlank { null }?.let { put("title", it.take(100)) }; poster?.takeIf { it.startsWith("http") }?.let { put("poster", it) } }
+
+    /** Un relevé venu du PC. */
+    fun watch(e: JSONObject): LanStore.Watch =
+        LanStore.Watch(e.optDouble("pos", 0.0), e.optDouble("dur", 0.0), e.optBoolean("done"), e.optLong("at"), e.optBoolean("removed"))
+
+    /**
+     * Les cartes de « Reprendre » (clés de l'historique) qu'un retrait fait sur le PC enlève : celles dont la vidéo la plus
+     * récente a été retirée là-bas ([removed] : adresse → date du retrait) après avoir été lancée ici. Un épisode lancé ici
+     * depuis : la carte reste.
+     */
+    fun removedKeys(recents: List<com.rollandostudio.universaltvcast.data.Recent>, removed: Map<String, Long>): Set<String> {
+        if (removed.isEmpty()) return emptySet()
+        return recents.filter { !it.live }.groupBy { it.key }.values.mapNotNull { l ->
+            val last = l.maxBy { it.time }
+            last.key.takeIf { removed[last.url]?.let { at -> last.time <= at } == true }
+        }.toSet()
+    }
 }

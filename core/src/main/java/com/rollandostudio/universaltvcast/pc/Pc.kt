@@ -815,11 +815,14 @@ object Pc {
         if (back == null || back.length() == 0) return
         val watched = JSONObject()
         val resume = org.json.JSONArray()
+        val removed = HashMap<String, Long>()
         for (n in 0 until back.length()) {
             val e = back.getJSONObject(n)
             val url = PcShare.url(e.getString("key"), pc, known(id), smb) ?: continue
-            val w = LanStore.Watch(e.optDouble("pos", 0.0), e.optDouble("dur", 0.0), e.optBoolean("done"), e.optLong("at"))
-            watched.put(url, org.json.JSONArray().put(w.pos).put(w.dur).put(w.done).put(w.at))
+            val w = PcShare.watch(e)
+            watched.put(url, org.json.JSONArray().put(w.pos).put(w.dur).put(w.done).put(w.at).apply { if (w.removed) put(true) })
+            // Retirée de « Reprendre » sur le PC : retirée ici aussi (plus bas), sans y revenir.
+            if (w.removed) { removed[url] = w.at; continue }
             // Commencé sur le PC : dans « Reprendre » ici aussi. Vidéo d'un site lancée depuis le navigateur du PC (« web ») :
             // la clé est l'adresse de sa page, qu'on rouvre pour reprendre, comme une vidéo du navigateur d'ici.
             val title = inventory[url]?.let { it.seriesTitle ?: it.title } ?: e.optString("title")
@@ -848,6 +851,8 @@ object Pc {
         LanStore.mergeWatched(watched.toString())
         sent = LanStore.watched.value
         if (resume.length() > 0) Library.mergeRecents(resume.toString())
+        // Le retrait est déjà dans les relevés (venu du PC) : rien à lui renvoyer.
+        PcShare.removedKeys(Library.recents.value, removed).forEach { Library.removeRecent(it, tell = false) }
         Log.i(TAG, "relevés repris du PC : ${watched.length()}")
     }
 

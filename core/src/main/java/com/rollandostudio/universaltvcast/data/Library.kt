@@ -306,11 +306,15 @@ object Library {
         saveRecents()
     }
 
-    /** Retire de « Reprendre » toute la série (et son favori, s'il y en a un, sinon elle y reviendrait). */
-    fun removeRecent(key: String) {
+    /**
+     * Retire de « Reprendre » toute la série (et son favori, s'il y en a un, sinon elle y reviendrait). [tell] : le
+     * retrait est noté pour les PC reliés ([LanStore.removed]) ; faux quand il vient de l'un d'eux.
+     */
+    fun removeRecent(key: String, tell: Boolean = true) {
         val gone = _recents.value.filter { it.key == key }
         _recents.update { l -> l.filter { it.key != key } }
         saveRecents()
+        if (tell) LanStore.removed(gone.filter { !it.live }.map { it.url })
         _bookmarks.value.filter { b -> b.isSeries && (b.key == key || gone.any { b.sameSeries(it) }) }.forEach { removeBookmark(it) }
     }
     fun removeRecent(r: Recent) = removeRecent(r.key)
@@ -340,7 +344,11 @@ object Library {
         saveRecents()
     }
 
-    fun clearRecents() { _recents.value = emptyList(); saveRecents() }
+    fun clearRecents() {
+        val gone = _recents.value.filter { !it.live }.map { it.url }
+        _recents.value = emptyList(); saveRecents()
+        LanStore.removed(gone)
+    }
 
     /** Historique au format enregistré (JSON), pour la télé reliée (voir link/Snapshot). */
     fun recentsJson(): String { flush(); return prefs.getString(Profiles.key("recents"), "[]") ?: "[]" }

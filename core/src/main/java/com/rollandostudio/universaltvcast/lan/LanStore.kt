@@ -107,7 +107,11 @@ object LanStore {
 
     /** Où l'on en est d'une vidéo du réseau (pour la mosaïque : barre d'avancement, « vu »). */
     /** [at] : quand (ms), pour fusionner avec l'autre appareil (téléphone ↔ télé) ; 0 : avant qu'on le note. */
-    data class Watch(val pos: Double, val dur: Double, val done: Boolean, val at: Long = 0L) {
+    /**
+     * [removed] : retirée de « Reprendre » à la date [at] (ici ou sur un PC relié) ; elle repart alors du début, « vu »
+     * gardé. Passe à l'autre appareil comme un relevé : le plus récent gagne, et une lecture plus récente la remet.
+     */
+    data class Watch(val pos: Double, val dur: Double, val done: Boolean, val at: Long = 0L, val removed: Boolean = false) {
         val finished: Boolean get() = Resume.finished(pos, dur, done)
         val progress: Float? get() = if (dur > 0 && pos >= Resume.MIN && !finished) (pos / dur).toFloat() else null
         /** Où reprendre (la règle commune, [Resume]). */
@@ -238,12 +242,12 @@ object LanStore {
 
     private fun parseWatched(json: String): Map<String, Watch> = runCatching {
         val o = JSONObject(json)
-        o.keys().asSequence().associateWith { k -> o.getJSONArray(k).let { Watch(it.getDouble(0), it.getDouble(1), it.getBoolean(2), it.optLong(3)) } }
+        o.keys().asSequence().associateWith { k -> o.getJSONArray(k).let { Watch(it.getDouble(0), it.getDouble(1), it.getBoolean(2), it.optLong(3), it.optBoolean(4)) } }
     }.getOrDefault(emptyMap())
 
     private fun watchedJson(m: Map<String, Watch>): String {
         val o = JSONObject()
-        m.forEach { (k, v) -> o.put(k, org.json.JSONArray().put(v.pos).put(v.dur).put(v.done).put(v.at)) }
+        m.forEach { (k, v) -> o.put(k, org.json.JSONArray().put(v.pos).put(v.dur).put(v.done).put(v.at).apply { if (v.removed) put(true) }) }
         return o.toString()
     }
 
@@ -304,6 +308,22 @@ object LanStore {
         val w = cur[url] ?: return
         storeWatched((cur - url) + (url to Watch(0.0, w.dur, false, System.currentTimeMillis())))
     }
+
+    /**
+     * Retirées de « Reprendre » ici : le retrait est noté, daté de maintenant, pour que les PC reliés les retirent aussi
+     * (un PC d'avant ce champ la voit revenue au début). Seulement ce qui y est suivi : le reste, le PC ne l'a pas.
+     */
+    @Synchronized
+    fun removed(urls: Collection<String>) {
+        val cur = watched.value
+        val now = System.currentTimeMillis()
+        val gone = urls.mapNotNull { u -> cur[u]?.let { u to tombstone(it, now) } }
+        if (gone.isNotEmpty()) storeWatched(cur + gone)
+    }
+
+    /** Le relevé d'une vidéo retirée de « Reprendre » : au début, « vu » gardé. */
+    fun tombstone(w: Watch, now: Long): Watch =
+        if (w.finished) Watch(w.pos, w.dur, true, now, removed = true) else Watch(0.0, w.dur, false, now, removed = true)
 
     // ------------------------------------------------------------------ dossiers favoris
 

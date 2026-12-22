@@ -22,3 +22,13 @@ class WatchedMergeTest {
         assertEquals(true, at(m, "a").getBoolean(2))
     }
 }
+
+class WatchedRemovedTest {
+    @Test fun leRetraitSeGardeALaFusion() {
+        val m = LanStore.mergeWatchedJson("""{"a":[1200,3600,false,1000]}""", """{"a":[0,3600,false,2000,true]}""")
+        assertEquals(true, JSONObject(m).getJSONArray("a").optBoolean(4))
+        // Relancée ensuite : le relevé plus récent l'emporte, sans le retrait.
+        val n = LanStore.mergeWatchedJson(m, """{"a":[300,3600,false,3000]}""")
+        assertEquals(false, JSONObject(n).getJSONArray("a").optBoolean(4))
+    }
+}
