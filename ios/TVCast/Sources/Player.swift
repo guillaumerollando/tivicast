@@ -46,6 +46,7 @@ struct PlayerScreen: View {
                         }
                         Group {
                             MainButton()
+                            if !channel && !cast.isLive && !cast.skips.isEmpty { SkipSegmentButton() }
                             if channel || cast.isLive { LiveBar(behind: cast.liveBehind, paused: cast.phase == .paused, active: cast.active || cast.onPhone, onGoLive: { cast.goLive() }) } else { ProgressBar() }
                             Controls()
                             WatchElsewhereButton()
