@@ -27,7 +27,9 @@ import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.AccountBalance
 import androidx.compose.material.icons.rounded.ArrowDownward
+import androidx.compose.material.icons.rounded.Hub
 import androidx.compose.material.icons.rounded.ArrowUpward
 import androidx.compose.material.icons.rounded.Casino
 import androidx.compose.material.icons.rounded.Check
@@ -512,16 +514,19 @@ internal fun HitCard(h: OpenSources.Hit, modifier: Modifier = Modifier) {
     val scope = rememberCoroutineScope()
     val ctx = LocalContext.current
     var busy by remember { mutableStateOf(false) }
-    MediaCard(h.title, h.image, modifier, wide = h.wide, caption = h.caption, busy = busy, source = sourceName(h)) {
+    MediaCard(h.title, h.image, modifier, wide = h.wide, caption = h.caption, busy = busy, source = sourceMark(h)) {
         launchHit(h, ctx, scope) { busy = it }
     }
 }
 
-/** Le nom court d'une source ouverte, pour le repère en haut à droite de l'affiche. */
-internal fun sourceName(h: OpenSources.Hit): String? = when (val s = h.source) {
-    null -> null
-    OpenSources.Source.PEERTUBE -> "PeerTube"
-    OpenSources.Source.ARCHIVE -> "Archive"
-    OpenSources.Source.ARD -> "ARD"
-    else -> s.service?.name
+/** Le nom court d'une source ouverte, pour le repère en bas à gauche de l'affiche. */
+@Composable
+internal fun sourceMark(h: OpenSources.Hit): SourceMark? {
+    val logos by com.rollandostudio.universaltvcast.data.FreeServices.logos.collectAsState()
+    return when (val s = h.source) {
+        null -> null
+        OpenSources.Source.PEERTUBE -> SourceMark("PeerTube", icon = Icons.Rounded.Hub)
+        OpenSources.Source.ARCHIVE -> SourceMark("Internet Archive", icon = Icons.Rounded.AccountBalance)
+        else -> s.service?.let { SourceMark(it.name, logos[it.id]) }
+    }
 }

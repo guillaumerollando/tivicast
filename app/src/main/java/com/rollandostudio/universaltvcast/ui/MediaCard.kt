@@ -87,7 +87,7 @@ internal fun MediaCard(
     belowSub: String? = null,
     description: String = title,
     /** D'où vient le titre (« Arte », « Libre ») : discret, en haut à droite ; rien pour mes vidéos. */
-    source: String? = null,
+    source: SourceMark? = null,
     onClick: () -> Unit,
 ) {
     val c = MaterialTheme.colorScheme
@@ -95,19 +95,22 @@ internal fun MediaCard(
         .semantics { contentDescription = description }) {
         Box(Modifier.fillMaxWidth().aspectRatio(if (wide) 16f / 9f else 2f / 3f)) {
             MediaArt(title, image, Modifier.matchParentSize(), wide = wide, icon = icon, local = local)
-            if (caption && (image != null || local != null)) Text(
-                title, style = MaterialTheme.typography.labelMedium, color = Color.White,
-                maxLines = 2, overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.align(Alignment.BottomStart).fillMaxWidth()
-                    .background(Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = Alpha.scrimStrong))))
-                    .padding(start = 8.dp, end = 8.dp, top = 18.dp, bottom = 8.dp),
-            )
+            // En bas à gauche : le repère de la source, juste au-dessus du titre quand il est écrit sur l'image.
+            val captioned = caption && (image != null || local != null)
+            if (captioned || source != null) Column(Modifier.align(Alignment.BottomStart).fillMaxWidth()) {
+                if (source != null) SourceBadge(source, Modifier.padding(start = 6.dp, bottom = if (captioned) 0.dp else 6.dp))
+                if (captioned) Text(
+                    title, style = MaterialTheme.typography.labelMedium, color = Color.White,
+                    maxLines = 2, overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.fillMaxWidth()
+                        .background(Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = Alpha.scrimStrong))))
+                        .padding(start = 8.dp, end = 8.dp, top = 18.dp, bottom = 8.dp),
+                )
+            }
             if (progress != null) ProgressStrip(progress, Modifier.align(Alignment.BottomStart).padding(horizontal = 8.dp, vertical = 8.dp))
-            val corner = badge ?: rating?.let { Labels.ratingValue(it) } ?: source
-            // En haut à droite : la source, puis dessous la note ou le petit texte du tri.
-            Column(Modifier.align(Alignment.TopEnd).padding(6.dp), horizontalAlignment = Alignment.End,
-                verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                if (source != null) SourceBadge(source)
+            val corner = badge ?: rating?.let { Labels.ratingValue(it) }
+            // En haut à droite : la note ou le petit texte du tri.
+            Column(Modifier.align(Alignment.TopEnd).padding(6.dp), horizontalAlignment = Alignment.End) {
                 when {
                     badge != null -> ImageBadge(badge)
                     rating != null && Labels.ratingValue(rating) != null -> RatingBadge(rating)

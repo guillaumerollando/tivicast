@@ -127,6 +127,7 @@
     <string name="pc_computers">Комп’ютери</string>
     <string name="pc_none_tv">Комп’ютер не знайдено. Установіть Tivicast на комп’ютер або зв’яжіть його з телефона: телевізор теж отримає доступ.</string>
     <string name="pc_link_how_tv">На комп’ютері відкрийте Tivicast, виберіть прив’язку телефона й уведіть тут код поруч із QR-кодом.</string>
+    <string name="home_series_genre">Серіали: %1$s</string>
     <string name="home_mine">Мої відео</string>
     <string name="search_src_open">Інші джерела</string>
     <plurals name="lan_episodes">

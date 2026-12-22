@@ -814,6 +814,7 @@
   "browser_youtube_body": "YouTube はプレーヤーを保護しているため、ほかのアプリから動画を送信できません。YouTube アプリで動画を開いてキャストボタンをタップするか、テレビの YouTube アプリをお使いください。",
   "browser_youtube_open": "YouTube で開く",
   "browser_miss_mute": "このサイトでは表示しない",
+  "home_series_genre": "シリーズ：%1$s",
   "home_mine": "マイビデオ",
   "badge_free": "フリー",
   "search_src_open": "その他のソース",

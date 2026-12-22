@@ -22,6 +22,7 @@ import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.rounded.LockOpen
 import androidx.compose.material.icons.rounded.Movie
 import androidx.compose.material.icons.rounded.VideoLibrary
 import androidx.compose.material3.CircularProgressIndicator
@@ -91,6 +92,7 @@ internal fun FeedRows(vod: HomeFeed.VodData, web: List<OpenSources.Hit>, onVodSe
             HomeFeed.Kind.MOVIES -> SearchFilter(kind = "MOVIES")
             HomeFeed.Kind.SERIES -> SearchFilter(kind = "SERIES")
             HomeFeed.Kind.GENRE -> SearchFilter(genre = Labels.genre(ctx, row.genre.orEmpty()))
+            HomeFeed.Kind.SERIES_GENRE -> SearchFilter(kind = "SERIES", genre = Labels.genre(ctx, row.genre.orEmpty()))
             HomeFeed.Kind.MINE -> SearchFilter(sources = row.sources)
             HomeFeed.Kind.CATEGORY -> row.sources?.let { SearchFilter(sources = it, genre = row.label) }
             else -> null
@@ -173,6 +175,7 @@ private fun rowTitle(r: HomeFeed.Row): String = when (r.kind) {
     HomeFeed.Kind.MOVIES -> stringResource(R.string.fav_icon_movie)
     HomeFeed.Kind.SERIES -> stringResource(R.string.fav_icon_series)
     HomeFeed.Kind.GENRE -> genreLabel(r.genre.orEmpty())
+    HomeFeed.Kind.SERIES_GENRE -> stringResource(R.string.home_series_genre, genreLabel(r.genre.orEmpty()))
     HomeFeed.Kind.CATEGORY -> r.label.orEmpty()
     HomeFeed.Kind.RANDOM -> stringResource(R.string.lan_random)
     HomeFeed.Kind.OTHER -> stringResource(R.string.home_lib_other)
@@ -192,10 +195,10 @@ internal fun FeedCard(i: HomeFeed.Item, badge: String? = null, onClick: () -> Un
 
 /** D'où vient une tuile, pour son repère : rien pour mes vidéos et mes abonnements, « Libre », le nom du service. */
 @Composable
-internal fun sourceLabel(i: HomeFeed.Item): String? = when (i) {
+internal fun sourceLabel(i: HomeFeed.Item): SourceMark? = when (i) {
     is HomeFeed.Lib -> null
-    is HomeFeed.Vod -> if (i.account == Xtream.FREE) stringResource(R.string.badge_free) else null
-    is HomeFeed.Web -> sourceName(i.hit)
+    is HomeFeed.Vod -> if (i.account == Xtream.FREE) SourceMark(stringResource(R.string.badge_free), icon = Icons.Rounded.LockOpen) else null
+    is HomeFeed.Web -> sourceMark(i.hit)
 }
 
 /** Toute une rangée en grille (« Tout voir »), plein écran. */

@@ -47,6 +47,7 @@
     <string name="tab_search">Search</string>
     <string name="search_hint">Film, series, video…</string>
     <string name="search_none">Nothing found.</string>
+    <string name="home_series_genre">%1$s series</string>
     <string name="home_mine">My videos</string>
     <string name="search_src_open">Other sources</string>
     <string name="help_report">Report a problem</string>

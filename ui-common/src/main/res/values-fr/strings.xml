@@ -47,6 +47,7 @@
     <string name="tab_search">Rechercher</string>
     <string name="search_hint">Film, série, vidéo…</string>
     <string name="search_none">Rien trouvé.</string>
+    <string name="home_series_genre">Séries : %1$s</string>
     <string name="home_mine">Mes vidéos</string>
     <string name="search_src_open">Autres sources</string>
     <string name="help_report">Signaler un problème</string>

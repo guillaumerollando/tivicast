@@ -127,6 +127,7 @@
     <string name="pc_computers">Komputer</string>
     <string name="pc_none_tv">Komputer tidak ditemukan. Pasang Tivicast di komputer, atau tautkan dari ponsel: TV juga mendapat akses.</string>
     <string name="pc_link_how_tv">Di komputer, buka Tivicast, pilih menautkan ponsel, lalu ketik di sini kode di sebelah kode QR.</string>
+    <string name="home_series_genre">Serial: %1$s</string>
     <string name="home_mine">Video saya</string>
     <string name="search_src_open">Sumber lain</string>
     <plurals name="lan_episodes">

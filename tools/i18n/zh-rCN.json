@@ -814,6 +814,7 @@
   "browser_youtube_body": "YouTube 保护了它的播放器：其他应用无法发送它的视频。请在 YouTube 应用中打开视频并点按投放按钮，或使用电视上的 YouTube 应用。",
   "browser_youtube_open": "在 YouTube 中打开",
   "browser_miss_mute": "不再为此网站显示",
+  "home_series_genre": "剧集：%1$s",
   "home_mine": "我的视频",
   "badge_free": "自由",
   "search_src_open": "其他来源",

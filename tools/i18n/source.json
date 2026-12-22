@@ -2268,6 +2268,10 @@
    "en": "On the computer, open Tivicast and choose to link a phone, then type here the code shown next to the QR code.",
    "fr": "Sur l’ordinateur, ouvre Tivicast et choisis « Relier un téléphone », puis tape ici le code affiché à côté du QR code."
   },
+  "home_series_genre": {
+   "en": "%1$s series",
+   "fr": "Séries : %1$s"
+  },
   "home_mine": {
    "en": "My videos",
    "fr": "Mes vidéos"
