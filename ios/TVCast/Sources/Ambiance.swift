@@ -89,6 +89,16 @@ final class AmbianceEngine: ObservableObject {
 
     func deletePreset(_ p: AmbPreset) { presets.removeAll { $0.id == p.id } }
 
+    /// Une idée toute faite est dans les favoris (étoile).
+    func isFavorite(_ idea: AmbIdea) -> Bool { presets.contains { $0.idea == idea.id } }
+
+    /// Étoile d'une idée toute faite : gratuite (décision du 22/12), elle la met dans les favoris de l'accueil ou l'en retire.
+    func toggleFavorite(_ idea: AmbIdea) {
+        if isFavorite(idea) { presets.removeAll { $0.idea == idea.id }; return }
+        presets.insert(AmbPreset(name: idea.title, theme: idea.theme, mood: idea.mood, radio: nil, clock: clock,
+                                 seconds: idea.seconds, viz: idea.viz, idea: idea.id), at: 0)
+    }
+
     var suggestedName: String { theme.label + " · " + mood.label }
 
     // MARK: Lancer, arrêter
@@ -320,6 +330,8 @@ struct AmbPreset: Codable, Identifiable, Hashable {
     var clock: Bool
     var seconds: Int
     var viz: [String]?
+    /// L'idée toute faite d'où vient ce favori (étoile, gratuite) ; nil : ambiance réglée et gardée (pack soutien).
+    var idea: String?
 }
 
 extension String {

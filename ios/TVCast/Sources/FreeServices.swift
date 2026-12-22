@@ -20,7 +20,8 @@ enum FreeServices {
         var site: String {
             switch self { case .arte: "arte.tv"; case .plex: "plex.tv"; case .ard: "ardmediathek.de"; case .zdf: "zdf.de" }
         }
-        /// Payé par la pub : elle y est laissée, sinon il refuse de lire.
+        /// Payé par la pub : sans elle, il refuse de lire (Plex). Les pubs de tous les services sont laissées par défaut
+        /// (décision du 22/12 : Arte compris) ; « Bloquer les pubs sur ce site », dans le navigateur, les retire.
         var ads: Bool { self == .plex }
         var countries: Set<String> {
             switch self {
@@ -51,10 +52,10 @@ enum FreeServices {
     /// Les services proposés ici : ceux du pays, et seulement si TMDB est là pour dire leur catalogue.
     static var available: [Service] { Tmdb.enabled ? Service.allCases.filter { $0.region != nil } : [] }
 
-    /// Vrai si [host] est un service payé par la pub, que l'utilisateur a ajouté.
-    @MainActor static func needsAds(_ host: String?) -> Bool {
-        guard let host else { return false }
-        return Library.shared.services.contains { $0.ads && (host == $0.site || host.hasSuffix("." + $0.site)) }
+    /// Le service ajouté aux sources dont [host] est le site (ses pubs y sont laissées par défaut), s'il y en a un.
+    @MainActor static func added(_ host: String?) -> Service? {
+        guard let host else { return nil }
+        return Library.shared.serviceList.first { host == $0.site || host.hasSuffix("." + $0.site) }
     }
 
     // MARK: Où chaque titre est gratuit
@@ -71,25 +72,37 @@ enum FreeServices {
         return free
     }
 
-    /// Un titre rendu par TMDB, réduit à ce qui sert (et qui passe d'une tâche à l'autre).
-    private struct Found: Sendable { let title: Title; let poster: String? }
-    private static func found(_ t: [String: Any], series: Bool) -> Found? {
+    /// Un titre rendu par TMDB, réduit à ce qui sert (et qui passe d'une tâche à l'autre, et se garde sur le disque).
+    /// [genres] : codes des genres TMDB (« Comedy », « Sci-Fi »…) ; [services] : où il est gratuit.
+    struct Entry: Codable, Sendable {
+        let id: Int
+        let name: String
+        let year: Int?
+        let series: Bool
+        let poster: String?
+        var genres: [String] = []
+        var services: [String] = []
+        var title: Title { Title(id: id, name: name, year: year, series: series) }
+    }
+    private static func found(_ t: [String: Any], series: Bool) -> Entry? {
         guard let id = t["id"] as? Int, let name = t[series ? "name" : "title"] as? String, !name.isEmpty,
               !OpenSources.isUnsafe(name) else { return nil }
         let year = Int(((t[series ? "first_air_date" : "release_date"] as? String) ?? "").prefix(4))
         let poster = (t["poster_path"] as? String).flatMap { $0.hasPrefix("/") ? "https://image.tmdb.org/t/p/w342" + $0 : nil }
-        return Found(title: Title(id: id, name: name, year: year, series: series), poster: poster)
+        var genres: [String] = []
+        for g in (t["genre_ids"] as? [Int] ?? []).compactMap({ Tmdb.genreCodes[$0] }) where !genres.contains(g) { genres.append(g) }
+        return Entry(id: id, name: name, year: year, series: series, poster: poster, genres: genres)
     }
 
     /// Les titres gratuits chez un des services ajoutés, avec les endroits où les voir (dans l'ordre reçu).
-    private static func hits(_ found: [Found], on: [Service]) async -> [OpenSources.Hit] {
+    private static func free(_ found: [Entry], on: [Service]) async -> [Entry] {
         let at: [Int: [Service]] = await withTaskGroup(of: (Int, [Service]).self) { group in
             for (i, f) in found.enumerated() {
                 group.addTask {
                     var ok: [Service] = []
                     for s in on {
                         guard let r = s.region else { continue }
-                        if await freeOn(f.title.id, f.title.series, r).contains(s.tmdb) { ok.append(s) }
+                        if await freeOn(f.id, f.series, r).contains(s.tmdb) { ok.append(s) }
                     }
                     return (i, ok)
                 }
@@ -100,47 +113,73 @@ enum FreeServices {
         }
         return found.enumerated().compactMap { i, f in
             guard let services = at[i], !services.isEmpty else { return nil }
-            let t = f.title
-            return OpenSources.Hit(id: "fs:\(t.series ? "s" : "m")\(t.id)", title: t.name, image: f.poster,
-                                   sub: services.map(\.name).joined(separator: " · "), wide: false, caption: f.poster == nil,
-                                   places: services.map { s in OpenSources.Place(service: s) { await page(t, s) } }) { nil }
+            var e = f
+            e.services = services.map(\.rawValue)
+            return e
         }
+    }
+
+    /// La carte d'un titre : un toucher ouvre sa page chez le service (ou fait choisir le service).
+    static func hit(_ e: Entry) -> OpenSources.Hit {
+        let t = e.title
+        let services = e.services.compactMap(Service.init(rawValue:))
+        return OpenSources.Hit(id: "fs:\(t.series ? "s" : "m")\(t.id)", title: t.name, image: e.poster,
+                               sub: services.map(\.name).joined(separator: " · "), wide: false, caption: e.poster == nil,
+                               places: services.map { s in OpenSources.Place(service: s) { await page(t, s) } },
+                               genres: e.genres, series: t.series) { nil }
     }
 
     /// Films et séries dont le titre contient [query], gratuits chez un des services [on].
     static func search(_ query: String, on: [Service]) async -> [OpenSources.Hit] {
         guard !on.isEmpty, Tmdb.enabled else { return [] }
         let r = try? await Tmdb.raw("search/multi?include_adult=false&language=\(Tmdb.locale)&query=\(OpenSources.enc(query))")
-        let list = (r?["results"] as? [[String: Any]] ?? []).compactMap { t -> Found? in
+        let list = (r?["results"] as? [[String: Any]] ?? []).compactMap { t -> Entry? in
             guard let kind = t["media_type"] as? String, kind == "movie" || kind == "tv" else { return nil }
             return found(t, series: kind == "tv")
         }
-        return await hits(list, on: on)
+        return await free(list, on: on).map(hit)
     }
 
-    /// La rangée d'un service : ses films gratuits les plus connus, une série tous les trois titres.
-    static func row(_ s: Service, on: [Service]) async -> [OpenSources.Hit] {
-        guard let region = s.region else { return [] }
-        func list(_ kind: String, _ want: Int) async -> [OpenSources.Hit] {
-            var out: [OpenSources.Hit] = []
-            for page in 1...4 {
+    // MARK: Catalogue (tuiles de l'accueil et de Rechercher)
+
+    /// Catalogues déjà faits, gardés 24 h sur le téléphone : l'accueil ne refait pas des centaines de demandes à TMDB.
+    private static let catalogs = DiskCache<[Entry]>("free-services-catalog", max: 40)
+    private static func catalogKey(_ s: Service, _ on: [Service]) -> String {
+        "\(s.rawValue)|\(s.region ?? "")|\(Tmdb.locale)|" + on.map(\.rawValue).joined(separator: "+")
+    }
+
+    /// Le catalogue d'un service : ses films gratuits les plus connus (une centaine) et ses séries (une cinquantaine),
+    /// avec leurs genres. Les titres présents ailleurs gardent tous les endroits où les voir ([on] : services ajoutés).
+    static func catalog(_ s: Service, on: [Service]) async -> [Entry] {
+        guard let region = s.region, Tmdb.enabled else { return [] }
+        let k = catalogKey(s, on)
+        if let e = catalogs.entry(k), let v = e.v, !v.isEmpty, Date().timeIntervalSince1970 - e.t < 24 * 3600 { return v }
+        func list(_ kind: String, _ want: Int, _ pages: Int) async -> [Entry] {
+            var out: [Entry] = []
+            for page in 1...pages {
                 guard let r = try? await Tmdb.raw("discover/\(kind)?language=\(Tmdb.locale)&watch_region=\(region)&with_watch_providers=\(s.tmdb)"
                     + "&with_watch_monetization_types=free%7Cads&sort_by=popularity.desc&include_adult=false&page=\(page)") else { break }
                 let l = (r["results"] as? [[String: Any]] ?? []).compactMap { found($0, series: kind == "tv") }.filter { $0.poster != nil }
                 // Une recherche « ce service + gratuit » ne lie pas les deux : seul le détail du titre le dit.
-                out += await hits(l, on: on).filter { h in h.places.contains { $0.service == s } }
+                out += await free(l, on: on).filter { $0.services.contains(s.rawValue) }
                 if out.count >= want || page >= (r["total_pages"] as? Int ?? 1) { break }
             }
             return Array(out.prefix(want))
         }
-        let films = await list("movie", 18)
-        var series = await list("tv", 8)
-        var out: [OpenSources.Hit] = []
-        for (i, f) in films.enumerated() {
-            out.append(f)
-            if i % 2 == 1, !series.isEmpty { out.append(series.removeFirst()) }
+        async let films = list("movie", 100, 8)
+        async let series = list("tv", 50, 5)
+        let all = await films + series
+        // Rien reçu (hors ligne) : l'ancien catalogue sert encore, et on redemandera.
+        if all.isEmpty { return catalogs.value(k) ?? [] }
+        catalogs.set(k, all)
+        return all
+    }
+
+    /// Un film n'est plus gratuit chez [s] : il sort des catalogues gardés.
+    private static func drop(_ t: Title, _ s: Service) {
+        for k in catalogs.keys() where k.hasPrefix(s.rawValue + "|") {
+            if let v = catalogs.value(k) { catalogs.set(k, v.filter { !($0.id == t.id && $0.series == t.series) }) }
         }
-        return out + series
     }
 
     // MARK: Adresses
@@ -157,7 +196,8 @@ enum FreeServices {
                 let k = key(t.id, t.series, r)
                 cache.set(k, (cache.value(k) ?? []).filter { $0 != s.tmdb })
             }
-            OpenSources.forgetServiceRows()
+            drop(t, s)
+            await MainActor.run { HomeCatalog.shared.forget("fs:\(t.series ? "s" : "m")\(t.id)") }
             return nil
         }
     }

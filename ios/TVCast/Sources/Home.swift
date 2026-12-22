@@ -10,9 +10,10 @@ struct HomeScreen: View {
     @ObservedObject private var iptv = IptvStore.shared
     @ObservedObject private var lan = LanStore.shared
     @ObservedObject private var videotheque = Videotheque.shared
+    @ObservedObject private var amb = AmbianceEngine.shared
 
     var body: some View {
-        let regular = !history.resumable.isEmpty || !library.bookmarks.isEmpty || library.anySource
+        let regular = !history.resumable.isEmpty || !library.bookmarks.isEmpty || library.anySource || !amb.presets.isEmpty
             || !iptv.recents.isEmpty || !iptv.favs.isEmpty
             || !lan.folders.isEmpty || !videotheque.roots.isEmpty
         ScrollView {
@@ -154,6 +155,7 @@ struct FavTileFrame<Art: View>: View {
 
 struct RegularHome: View {
     @ObservedObject private var iptv = IptvStore.shared
+    @ObservedObject private var amb = AmbianceEngine.shared
     @EnvironmentObject var nav: Nav
     @EnvironmentObject var cast: CastController
     @EnvironmentObject var library: Library
@@ -172,23 +174,24 @@ struct RegularHome: View {
                     }
                 }
             }
-            if !library.bookmarks.isEmpty || !iptv.favs.isEmpty || !LanStore.shared.folders.isEmpty {
+            if !library.bookmarks.isEmpty || !iptv.favs.isEmpty || !LanStore.shared.folders.isEmpty || !amb.presets.isEmpty {
                 VStack(alignment: .leading, spacing: 0) {
-                    SectionTitle(tr(library.bookmarks.allSatisfy(\.isSite) && iptv.favs.isEmpty ? "home_sites" : "home_favorites"))
+                    SectionTitle(tr(library.bookmarks.allSatisfy(\.isSite) && iptv.favs.isEmpty && amb.presets.isEmpty ? "home_sites" : "home_favorites"))
                     ScrollView(.horizontal, showsIndicators: false) {
                         LazyHStack(spacing: Metrics.tileGap) {
                             FolderFavTiles()
                             ForEach(iptv.favs, id: \.url) { IptvFavTile(channel: $0) }
+                            ForEach(amb.presets) { p in PresetTile(preset: p) }
                             ForEach(library.bookmarks) { b in SiteTile(bookmark: b) }
                         }
                         .padding(.horizontal, Metrics.edge)
                     }
                 }
             }
+            // Mes vidéos (NAS, ordinateur) en tête ; puis toutes les sources mêlées, par Films, Séries et genres.
+            CatalogRows(mineOnly: true)
             HomeChannelsRow()
-            VideothequeRows()
-            if library.freeFilms { FreeFilmsRows() }
-            if library.peertube || library.archive || !library.services.isEmpty { OpenSourceRows() }
+            CatalogRows()
             if library.anySource {
                 Button { nav.showSources = true } label: {
                     Label(tr("sources_change"), systemImage: "slider.horizontal.3").font(AppFont.labelLarge)
@@ -259,6 +262,33 @@ struct ResumeCard: View {
     }
 }
 
+/// Une ambiance favorite (idée étoilée ou ambiance gardée) : à la couleur de l'Ambiance. Un toucher charge ses réglages
+/// et ouvre la fenêtre de l'Ambiance, d'où elle part sur la télé. Appui long : retirer.
+struct PresetTile: View {
+    @EnvironmentObject var nav: Nav
+    let preset: AmbPreset
+
+    var body: some View {
+        let color = AmbIdea.all.first { $0.id == preset.idea }?.color ?? ActionColors.ambiance
+        Button {
+            AmbianceEngine.shared.applyPreset(preset)
+            nav.showAmbiance = true
+        } label: {
+            FavTileFrame(label: preset.name, background: tileGradient(color)) {
+                Image(systemName: preset.theme.icon).font(.system(size: 22, weight: .semibold)).foregroundStyle(.white)
+                    .padding(.bottom, 14)
+            }
+        }
+        .buttonStyle(PressStyle())
+        .accessibilityLabel(preset.name)
+        .contextMenu {
+            Button(role: .destructive) { AmbianceEngine.shared.deletePreset(preset) } label: {
+                Label(tr("cd_bookmark_remove"), systemImage: "star.slash")
+            }
+        }
+    }
+}
+
 /// Tuile d'un site en favori : à sa couleur, son logo et son nom. Appui long : déplacer, retirer.
 struct SiteTile: View {
     @EnvironmentObject var nav: Nav
@@ -303,32 +333,5 @@ struct SiteIcon: View {
         }
         .frame(width: size, height: size)
         .clipShape(RoundedRectangle(cornerRadius: size / 3.5))
-    }
-}
-
-/// Rangées de la source « Films libres » sur l'accueil, par genre.
-struct FreeFilmsRows: View {
-    @State private var chosen: FreeMovie?
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: Metrics.section) {
-            ForEach(FreeCatalog.genres, id: \.key) { g in
-                let list = FreeCatalog.movies.filter { $0.category == g.key }
-                if !list.isEmpty {
-                    VStack(alignment: .leading, spacing: 0) {
-                        SectionTitle(g.label)
-                        ScrollView(.horizontal, showsIndicators: false) {
-                            LazyHStack(spacing: Metrics.tileGap) {
-                                ForEach(list) { m in
-                                    Button { chosen = m } label: { Poster(url: m.poster, title: m.name) }.buttonStyle(PressStyle())
-                                }
-                            }
-                            .padding(.horizontal, Metrics.edge)
-                        }
-                    }
-                }
-            }
-        }
-        .sheet(item: $chosen) { m in FreeMovieSheet(movie: m) }
     }
 }

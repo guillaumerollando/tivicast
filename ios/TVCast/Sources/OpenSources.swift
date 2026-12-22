@@ -14,11 +14,14 @@ enum OpenSources {
         let title: String
         let image: String?
         let sub: String?
-        let wide: Bool
+        var wide: Bool
         /// L'image manque : la carte écrit le titre.
         var caption = false
         /// Les services gratuits où le voir (leur site s'ouvre) ; vide : la vidéo se lance directement par [open].
         var places: [Place] = []
+        /// Codes des genres (ceux de TMDB : « Comedy », « Animation »…), pour les rangées de l'accueil ; vide : inconnu.
+        var genres: [String] = []
+        var series = false
         let open: () async -> MediaItem?
     }
 
@@ -145,7 +148,7 @@ enum OpenSources {
                          pageUrl: "https://archive.org/details/\(id)")
     }
 
-    // MARK: Accueil
+    // MARK: Catalogue (tuiles de l'accueil et de Rechercher)
 
     nonisolated(unsafe) private static var cache: [String: (Date, [Hit])] = [:]
     private static let lock = NSLock()
@@ -153,36 +156,49 @@ enum OpenSources {
         lock.withLock { cache[key].flatMap { Date().timeIntervalSince($0.0) < 6 * 3600 ? $0.1 : nil } }
     }
     private static func keep(_ key: String, _ hits: [Hit]) { lock.withLock { cache[key] = (Date(), hits) } }
-    /// Un film n'est plus gratuit : les rangées des services sont refaites à la prochaine demande.
-    static func forgetServiceRows() { lock.withLock { cache = cache.filter { !$0.key.hasPrefix("fs-") } } }
 
-    /// Rangées de l'accueil pour les sources ajoutées (gardées 6 h ; une rangée injoignable est sautée).
-    static func homeRows(peertube: Bool, archive: Bool, services: [FreeServices.Service]) async -> [Row] {
-        var rows: [Row] = []
-        // Services gratuits d'abord. Un film présent chez deux d'entre eux n'est montré qu'une fois (les deux endroits
-        // sont proposés au toucher) : la rangée dépend donc de tous les services ajoutés.
+    /// Une collection gardée 6 h (injoignable : rien, et on redemandera).
+    private static func load(_ key: String, _ fetch: () async -> [Hit]) async -> [Hit] {
+        if let c = cached(key) { return c }
+        let hits = await fetch()
+        if !hits.isEmpty { keep(key, hits) }
+        return hits
+    }
+
+    /// Les films de Blender (chaîne « Blender Open Movies » de video.blender.org), sans les making-of ni les
+    /// bandes-annonces : ils vont dans « Animation ».
+    static func blenderMovies() async -> [Hit] {
+        await load("pt-blender-movies") {
+            await peertubeChannel(host: "video.blender.org", path: "/api/v1/video-channels/blender_open_movies/videos?sort=-publishedAt&count=40")
+                .filter { h in
+                    let n = h.title.lowercased()
+                    return !n.contains("making of") && !n.contains("teaser") && !n.contains("trailer") && !n.contains("showcase")
+                }
+                .map { var h = $0; h.genres = ["Animation"]; return h }
+        }
+    }
+
+    /// Les collections d'Internet Archive : dessins animés (« Animation »), longs métrages, muets et films Prelinger
+    /// (genre inconnu : rangée « Domaine public »).
+    static func archiveCatalog() async -> [Hit] {
+        async let cartoons = load("ia-cartoons") { await archiveCollection("classic_cartoons").map { var h = $0; h.genres = ["Animation"]; return h } }
+        async let feature = load("ia-feature") { await archiveCollection("feature_films") }
+        async let silent = load("ia-silent") { await archiveCollection("silent_films") }
+        async let prelinger = load("ia-prelinger") { await archiveCollection("prelinger") }
         var seen = Set<String>()
-        for s in services {
-            let key = "fs-\(s.rawValue)-" + services.map(\.rawValue).joined(separator: "+")
-            var hits = cached(key) ?? []
-            if hits.isEmpty { hits = await FreeServices.row(s, on: services); if !hits.isEmpty { keep(key, hits) } }
-            let fresh = hits.filter { seen.insert($0.id).inserted }
-            if !fresh.isEmpty { rows.append(Row(title: s.name, hits: fresh)) }
-        }
-        var wanted: [(String, String, () async -> [Hit])] = []
-        if peertube { wanted.append(("pt-blender", tr("open_peertube"), { await peertubeChannel(host: "video.blender.org", path: "/api/v1/videos?sort=-publishedAt&count=24&isLocal=true") })) }
-        if archive {
-            wanted.append(("ia-feature", tr("open_ia_feature"), { await archiveCollection("feature_films") }))
-            wanted.append(("ia-cartoons", tr("open_ia_cartoons"), { await archiveCollection("classic_cartoons") }))
-            wanted.append(("ia-silent", tr("open_ia_silent"), { await archiveCollection("silent_films") }))
-            wanted.append(("ia-prelinger", tr("open_ia_prelinger"), { await archiveCollection("prelinger") }))
-        }
-        for (key, title, load) in wanted {
-            var hits = cached(key) ?? []
-            if hits.isEmpty { hits = await load(); if !hits.isEmpty { keep(key, hits) } }
-            if !hits.isEmpty { rows.append(Row(title: title, hits: hits)) }
-        }
-        return rows
+        return (await cartoons + feature + silent + prelinger).filter { seen.insert($0.id).inserted }
+    }
+}
+
+/// Repère de la source en haut à droite d'une affiche (Arte, Plex, Libre, PeerTube…) ; rien sur mes vidéos.
+struct SourceMark: View {
+    let text: String
+    var body: some View {
+        Text(text).font(AppFont.labelSmall).foregroundStyle(.white).lineLimit(1)
+            .padding(.horizontal, 6).padding(.vertical, 3)
+            .background(.black.opacity(0.7), in: RoundedRectangle(cornerRadius: 6))
+            .padding(5)
+            .accessibilityHidden(true)
     }
 }
 
@@ -190,6 +206,10 @@ enum OpenSources {
 struct HitCard: View {
     @EnvironmentObject var cast: CastController
     let hit: OpenSources.Hit
+    /// Repère de la source (en haut à droite de l'image) ; nil : aucun.
+    var mark: String?
+    /// Dans une grille (Rechercher) : l'affiche prend la largeur de la colonne.
+    var fill = false
     @State private var busy = false
     @State private var failed = false
     @State private var choose = false
@@ -222,14 +242,18 @@ struct HitCard: View {
                     RemoteImage(url: hit.image)
                     if busy { Color.black.opacity(0.55); ProgressView().tint(.white) }
                 }
-                .frame(width: w, height: hit.wide ? w * 9 / 16 : w * 3 / 2)
+                .frame(width: fill ? nil : w, height: fill ? nil : (hit.wide ? w * 9 / 16 : w * 3 / 2))
+                .frame(maxWidth: fill ? .infinity : nil)
+                .aspectRatio(fill ? (hit.wide ? 16.0 / 9.0 : 2.0 / 3.0) : nil, contentMode: .fit)
                 .clipShape(RoundedRectangle(cornerRadius: Radius.tile))
+                .overlay(alignment: .topTrailing) { if let mark { SourceMark(text: mark) } }
                 if hit.wide || hit.caption {
                     Text(hit.title).font(AppFont.labelMedium).foregroundStyle(Palette.onSurface).lineLimit(2)
                         .multilineTextAlignment(.leading)
                 }
             }
-            .frame(width: w, alignment: .leading)
+            .frame(width: fill ? nil : w, alignment: .leading)
+            .frame(maxWidth: fill ? .infinity : nil, alignment: .leading)
         }
         .buttonStyle(PressStyle())
         .accessibilityLabel(hit.title)
@@ -239,31 +263,6 @@ struct HitCard: View {
         }
         .confirmationDialog(tr("where_to_watch"), isPresented: $choose, titleVisibility: .visible) {
             ForEach(hit.places) { p in Button(p.service.name) { visit(p) } }
-        }
-    }
-}
-
-/// Rangées des services gratuits, de PeerTube et d'Internet Archive sur l'accueil (une par chaîne ou collection).
-struct OpenSourceRows: View {
-    @EnvironmentObject var library: Library
-    @State private var rows: [OpenSources.Row] = []
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: Metrics.section) {
-            ForEach(rows) { row in
-                VStack(alignment: .leading, spacing: 0) {
-                    SectionTitle(row.title)
-                    ScrollView(.horizontal, showsIndicators: false) {
-                        LazyHStack(alignment: .top, spacing: Metrics.tileGap) {
-                            ForEach(row.hits) { h in HitCard(hit: h) }
-                        }
-                        .padding(.horizontal, Metrics.edge)
-                    }
-                }
-            }
-        }
-        .task(id: "\(library.peertube)-\(library.archive)-\(library.serviceList.map(\.rawValue))") {
-            rows = await OpenSources.homeRows(peertube: library.peertube, archive: library.archive, services: library.serviceList)
         }
     }
 }

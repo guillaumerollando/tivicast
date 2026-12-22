@@ -24,6 +24,7 @@ final class DiskCache<V: Codable>: @unchecked Sendable {
     func entry(_ key: String) -> Entry? { lock.lock(); defer { lock.unlock() }; return dict[key] }
     func contains(_ key: String) -> Bool { entry(key) != nil }
     func value(_ key: String) -> V? { entry(key)?.v }
+    func keys() -> [String] { lock.lock(); defer { lock.unlock() }; return Array(dict.keys) }
 
     func set(_ key: String, _ value: V?) {
         lock.lock()
@@ -103,7 +104,7 @@ enum Tmdb {
     private static let seasonsCache = DiskCache<[String: Ep]>("tmdb-seasons", max: 2000)
     private static let certsCache = DiskCache<Certs>("tmdb-certs", max: 4000)
 
-    private static let genreCodes: [Int: String] = [
+    static let genreCodes: [Int: String] = [
         28: "Action", 12: "Adventure", 16: "Animation", 35: "Comedy", 80: "Crime", 99: "Documentary",
         18: "Drama", 10751: "Family", 14: "Fantasy", 36: "History", 27: "Horror", 10402: "Music", 9648: "Mystery",
         10749: "Romance", 878: "Sci-Fi", 53: "Thriller", 10752: "War", 37: "Western",

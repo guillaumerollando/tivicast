@@ -204,10 +204,11 @@ final class BrowserModel: NSObject, ObservableObject, WKScriptMessageHandler, WK
     // MARK: Pubs
 
     private let adSwitch = AdSwitch()
-    /// Pubs bloquées, sauf chez un service gratuit payé par la pub que l'utilisateur a ajouté à ses sources (Plex refuse
-    /// de lire un film tant qu'elle est bloquée). Les fenêtres surgissantes, elles, restent refusées.
+    /// Pubs bloquées, sauf chez un service gratuit que l'utilisateur a ajouté à ses sources (Arte, Plex… : leurs pubs
+    /// sont laissées, Plex refuse même de lire sans elles), et sauf choix contraire pour ce site (« Bloquer les pubs sur
+    /// ce site », menu du bouton Recharger). Les fenêtres surgissantes, elles, restent refusées.
     private func updateBlocking() {
-        let on = (UserDefaults.standard.object(forKey: "adblock") as? Bool ?? true) && !FreeServices.needsAds(webView.url?.host)
+        let on = Library.shared.blocksAds(webView.url?.host)
         guard on != adSwitch.on else { return }
         adSwitch.on = on
         let ucc = webView.configuration.userContentController
@@ -260,6 +261,16 @@ final class BrowserModel: NSObject, ObservableObject, WKScriptMessageHandler, WK
     func setAdblock(_ on: Bool) {
         updateBlocking()
         if started { webView.reload() }
+    }
+
+    /// Le site affiché, et si ses pubs y sont bloquées (case du menu).
+    var host: String? { webView.url?.host }
+    var blocksAdsHere: Bool { Library.shared.blocksAds(host) }
+    /// « Bloquer les pubs sur ce site » : retenu pour ce site, et la page est rechargée.
+    func setBlocksAdsHere(_ on: Bool) {
+        guard let host else { return }
+        Library.shared.setBlocksAds(host, on)
+        setAdblock(on)
     }
 
     /// Adresse tapée : un site (« exemple.fr ») ou une recherche (DuckDuckGo, comme sur Android).
@@ -520,7 +531,17 @@ struct BrowserView: View {
                     }
                 }
                 barButton("chevron.right", tr("cd_forward"), enabled: model.canGoForward) { model.webView.goForward() }
-                barButton("arrow.clockwise", tr("cd_reload"), enabled: model.started) { model.webView.reload() }
+                // Un toucher recharge ; appui long : « Bloquer les pubs sur ce site ».
+                Menu {
+                    Button { model.webView.reload() } label: { Label(tr("cd_reload"), systemImage: "arrow.clockwise") }
+                    if library.adblock && model.host != nil { siteAdsToggle }
+                } label: {
+                    Image(systemName: "arrow.clockwise").font(.system(size: 18, weight: .medium)).frame(width: 38, height: 40)
+                        .foregroundStyle(Palette.onSurface)
+                } primaryAction: { model.webView.reload() }
+                .disabled(!model.started)
+                .opacity(model.started ? 1 : 0.38)
+                .accessibilityLabel(tr("cd_reload"))
             }
             .padding(.horizontal, 6).padding(.vertical, 6)
             .background(Palette.tabGlass.opacity(0.96))
@@ -646,6 +667,13 @@ struct BrowserView: View {
         .accessibilityLabel(label)
     }
 
+    /// « Bloquer les pubs sur ce site » (coché : bloquées). Chez Arte, Plex… les pubs sont laissées par défaut.
+    private var siteAdsToggle: some View {
+        Toggle(isOn: Binding(get: { model.blocksAdsHere }, set: { model.setBlocksAdsHere($0) })) {
+            Label(tr("browser_block_ads_site"), systemImage: "hand.raised")
+        }
+    }
+
     private var videoSheet: some View {
         NavigationStack {
             List {
@@ -667,6 +695,9 @@ struct BrowserView: View {
                 } footer: { Text(tr("browser_sheet_hint")) }
                 if model.drm {
                     Section { Text(tr("err_drm")).foregroundStyle(Palette.error) }
+                }
+                if library.adblock && model.host != nil {
+                    Section { siteAdsToggle } footer: { Text(tr("browser_block_ads_site_hint")) }
                 }
             }
             .navigationTitle(tr("browser_sheet_title"))

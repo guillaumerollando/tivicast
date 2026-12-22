@@ -86,6 +86,8 @@ enum LanSearch {
 /// SearchScreen (dans son ScrollView), avec la requête tapée.
 struct LanSearchSection: View {
     let query: String
+    /// Filtre de Rechercher (films ou séries, genre) appliqué à la vidéothèque.
+    var keep: (Videotheque.Tile) -> Bool = { _ in true }
     @EnvironmentObject var cast: CastController
     @ObservedObject private var lib = Videotheque.shared
     @ObservedObject private var store = LanStore.shared
@@ -95,7 +97,7 @@ struct LanSearchSection: View {
     @State private var detail: LibDetail?
 
     var body: some View {
-        let tiles = lib.search(query)
+        let tiles = lib.search(query).filter(keep)
         // Profil enfant : seulement la vidéothèque de son âge (pas les fichiers non reconnus du réseau).
         let lan = profiles.kid ? [] : hits
         VStack(alignment: .leading, spacing: 0) {

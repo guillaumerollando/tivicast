@@ -49,6 +49,8 @@ final class Library: ObservableObject {
     var anySource: Bool { freeFilms || peertube || archive || !services.isEmpty }
     /// Bloquer les pubs du navigateur (oui par défaut).
     @Published var adblock: Bool { didSet { d.set(adblock, forKey: "adblock") } }
+    /// Choix fait site par site (« Bloquer les pubs sur ce site », menu du navigateur) : vrai = bloquer, faux = laisser.
+    @Published private(set) var adSites: [String: Bool] = [:]
     /// Secouer le téléphone ouvre l'aide (oui par défaut).
     @Published var shakeHelp: Bool { didSet { d.set(shakeHelp, forKey: "shake_help") } }
     /// Conseils déjà écartés (« Ne plus afficher »).
@@ -65,6 +67,32 @@ final class Library: ObservableObject {
         if let data = d.data(forKey: "bookmarks"), let v = try? JSONDecoder().decode([Bookmark].self, from: data) { bookmarks = v }
         dismissedStarters = Set(d.stringArray(forKey: "dismissed_starters") ?? [])
         dismissedTips = Set(d.stringArray(forKey: "dismissed_tips") ?? [])
+        adSites = d.dictionary(forKey: "adblock_sites") as? [String: Bool] ?? [:]
+    }
+
+    // MARK: Pubs site par site
+
+    /// Le nom sous lequel un site est retenu : celui du service gratuit (arte.tv pour www.arte.tv et ses sous-domaines),
+    /// sinon l'adresse sans « www. ».
+    func adSiteKey(_ host: String) -> String {
+        if let s = FreeServices.added(host) { return s.site }
+        return host.hasPrefix("www.") ? String(host.dropFirst(4)) : host
+    }
+
+    /// Les pubs sont bloquées sur ce site : bloqueur allumé, sauf choix contraire pour ce site ; chez un service gratuit
+    /// ajouté aux sources (Arte, Plex…), elles sont laissées tant qu'on ne demande pas à les bloquer.
+    func blocksAds(_ host: String?) -> Bool {
+        guard adblock else { return false }
+        guard let host, !host.isEmpty else { return true }
+        if let v = adSites[adSiteKey(host)] { return v }
+        return FreeServices.added(host) == nil
+    }
+
+    func setBlocksAds(_ host: String, _ on: Bool) {
+        let k = adSiteKey(host)
+        // Le choix par défaut n'est pas retenu : le site suit de nouveau le réglage général.
+        if on == (FreeServices.added(host) == nil) { adSites[k] = nil } else { adSites[k] = on }
+        d.set(adSites, forKey: "adblock_sites")
     }
 
     // MARK: Favoris
