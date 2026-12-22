@@ -543,6 +543,9 @@
     <string name="pc_link_ask">Zobaczysz tu jego filmy i włączysz je na telewizorze. Wszystko zostaje w sieci domowej.</string>
     <string name="pc_link_code">Kod widoczny na komputerze</string>
     <string name="pc_link_do">Połącz</string>
+    <string name="pc_join_on">Twój komputer odtwarza na %1$s</string>
+    <string name="pc_join_any">Twój komputer odtwarza na telewizorze</string>
+    <string name="pc_join_do">Dołącz do odtwarzania</string>
     <string name="chan_group_auto">Motoryzacja</string>
     <string name="chan_group_business">Gospodarka</string>
     <string name="chan_group_classic">Klasyka</string>

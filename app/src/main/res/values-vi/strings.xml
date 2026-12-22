@@ -543,6 +543,9 @@
     <string name="pc_link_ask">Bạn sẽ thấy video của máy tính tại đây và phát được trên TV. Mọi thứ chỉ ở trong mạng nhà bạn.</string>
     <string name="pc_link_code">Mã hiện trên máy tính</string>
     <string name="pc_link_do">Liên kết</string>
+    <string name="pc_join_on">Máy tính của bạn đang phát trên %1$s</string>
+    <string name="pc_join_any">Máy tính của bạn đang phát trên TV</string>
+    <string name="pc_join_do">Tham gia phát</string>
     <string name="chan_group_auto">Ô tô</string>
     <string name="chan_group_business">Kinh tế</string>
     <string name="chan_group_classic">Kinh điển</string>

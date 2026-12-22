@@ -54,6 +54,11 @@ data class CastState(
     val remote: String? = null,
     /** La télé lit la vidéo elle-même sur l'ordinateur relié : rien ne passe par le téléphone. */
     val direct: Boolean = false,
+    /**
+     * L'ordinateur relié passe une vidéo sur une télé pendant que ce téléphone a sa propre lecture (même en pause) : le
+     * bandeau « Rejoindre la lecture » la propose ([TvCast.joinOffer]) au lieu de couper celle du téléphone.
+     */
+    val offer: RemoteOffer? = null,
 ) {
     val active: Boolean get() = phase in setOf(Phase.SENDING, Phase.BUFFERING, Phase.PLAYING, Phase.PAUSED)
 

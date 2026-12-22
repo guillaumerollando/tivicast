@@ -295,6 +295,9 @@
     <string name="pc_link_ask">Je ziet de video’s hier en speelt ze af op je tv. Alles blijft op je thuisnetwerk.</string>
     <string name="pc_link_code">Code op de computer</string>
     <string name="pc_link_do">Koppelen</string>
+    <string name="pc_join_on">Je computer speelt af op %1$s</string>
+    <string name="pc_join_any">Je computer speelt af op een tv</string>
+    <string name="pc_join_do">Meedoen met afspelen</string>
     <string name="net_pc_title">Het makkelijkst: Tivicast op je computer</string>
     <string name="net_pc_body">Installeer het, kies je mappen en je video’s verschijnen hier. Geen wachtwoord, niets te delen of in te stellen. Gratis, voor Windows en Linux.</string>
     <string name="net_pc_open">Open op je computer:</string>

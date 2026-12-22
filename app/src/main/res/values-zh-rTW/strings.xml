@@ -543,6 +543,9 @@
     <string name="pc_link_ask">你會在這裡看到電腦裡的影片，並可在電視上播放。一切都只在家用網路內。</string>
     <string name="pc_link_code">電腦上顯示的代碼</string>
     <string name="pc_link_do">連結</string>
+    <string name="pc_join_on">你的電腦正在 %1$s 上播放</string>
+    <string name="pc_join_any">你的電腦正在電視上播放</string>
+    <string name="pc_join_do">加入播放</string>
     <string name="chan_group_auto">汽車</string>
     <string name="chan_group_business">財經</string>
     <string name="chan_group_classic">經典</string>

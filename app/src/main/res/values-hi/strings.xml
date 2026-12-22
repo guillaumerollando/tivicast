@@ -543,6 +543,9 @@
     <string name="pc_link_ask">आपको इसके वीडियो यहाँ दिखेंगे और आप उन्हें टीवी पर चला सकेंगे। सब कुछ घर के नेटवर्क में ही रहता है।</string>
     <string name="pc_link_code">कंप्यूटर पर दिखा कोड</string>
     <string name="pc_link_do">जोड़ें</string>
+    <string name="pc_join_on">आपका कंप्यूटर %1$s पर चला रहा है</string>
+    <string name="pc_join_any">आपका कंप्यूटर एक टीवी पर चला रहा है</string>
+    <string name="pc_join_do">प्लेबैक से जुड़ें</string>
     <string name="chan_group_auto">ऑटो</string>
     <string name="chan_group_business">कारोबार</string>
     <string name="chan_group_classic">क्लासिक</string>

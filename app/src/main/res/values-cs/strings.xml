@@ -543,6 +543,9 @@
     <string name="pc_link_ask">Uvidíš tu jeho videa a pustíš je na televizi. Vše zůstává v domácí síti.</string>
     <string name="pc_link_code">Kód zobrazený na počítači</string>
     <string name="pc_link_do">Propojit</string>
+    <string name="pc_join_on">Tvůj počítač přehrává na %1$s</string>
+    <string name="pc_join_any">Tvůj počítač přehrává na televizi</string>
+    <string name="pc_join_do">Připojit se k přehrávání</string>
     <string name="chan_group_auto">Auto a moto</string>
     <string name="chan_group_business">Ekonomika</string>
     <string name="chan_group_classic">Klasika</string>

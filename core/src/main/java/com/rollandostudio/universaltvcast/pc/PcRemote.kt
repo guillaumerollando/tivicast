@@ -2,6 +2,7 @@ package com.rollandostudio.universaltvcast.pc
 
 import com.rollandostudio.universaltvcast.cast.AppRemote
 import com.rollandostudio.universaltvcast.cast.Media
+import com.rollandostudio.universaltvcast.cast.RemoteOffer
 import com.rollandostudio.universaltvcast.cast.RemoteStatus
 import com.rollandostudio.universaltvcast.cast.TvCast
 import com.rollandostudio.universaltvcast.lan.Smb
@@ -65,15 +66,20 @@ internal class PcRemote(val id: String, override var name: String) : AppRemote {
                         if (e.code == "introuvable") break // programme du PC d'avant la télé pilotée
                         continue
                     }
-                    if (!o.optBoolean("playing") || o.optString("state") == "failed") continue
+                    if (!o.optBoolean("playing") || o.optString("state") == "failed") {
+                        remotes[id]?.let { TvCast.dropOffer(it) } // plus rien sur la télé : plus de bandeau
+                        continue
+                    }
                     val name = o.optString("tv").ifEmpty { Pc.saved(id)?.name.orEmpty() }
                     val url = url(id, o.optString("key"))
                     val r = remotes.getOrPut(id) { PcRemote(id, name) }.also { it.name = name; it.handOff = url != null }
-                    TvCast.showRemote(r, media(id, o, url))
+                    val m = media(id, o, url)
+                    TvCast.showRemote(r, m, RemoteOffer(r, m, o.optString("tv"), offerId(id, o)))
                 }
             } finally {
                 ended.cancel()
                 ticks.remove(id, tick)
+                remotes[id]?.let { TvCast.dropOffer(it) }
             }
         }
 
@@ -88,6 +94,13 @@ internal class PcRemote(val id: String, override var name: String) : AppRemote {
          *  une adresse qui ne sert qu'à la reconnaître. */
         fun media(id: String, o: JSONObject, url: String? = null) = Media(url = url ?: "$PREFIX$id/cast", title = o.optString("title"),
             posterUrl = o.optString("poster").takeIf { it.startsWith("http") }, startSec = o.optDouble("pos", 0.0))
+
+        /**
+         * Ce qui distingue une lecture du PC d'une autre (bandeau écarté : pas reproposé pour la même) : sa télé et son début
+         * (« since ») ; un programme du PC d'avant « since » : sa télé et son titre.
+         */
+        fun offerId(id: String, o: JSONObject): String =
+            "$id|${o.optString("tv")}|" + (o.optLong("since", 0L).takeIf { it > 0 }?.toString() ?: o.optString("title"))
 
         /** Début de l'adresse d'une lecture du PC que le téléphone ne sait pas lire lui-même. */
         const val PREFIX = "tivicast-pc://"

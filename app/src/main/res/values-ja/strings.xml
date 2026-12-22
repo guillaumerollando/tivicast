@@ -543,6 +543,9 @@
     <string name="pc_link_ask">パソコンの動画がここに表示され、テレビで再生できます。すべて家のネットワーク内で完結します。</string>
     <string name="pc_link_code">パソコンに表示されたコード</string>
     <string name="pc_link_do">つなぐ</string>
+    <string name="pc_join_on">パソコンが%1$sで再生中</string>
+    <string name="pc_join_any">パソコンがテレビで再生中</string>
+    <string name="pc_join_do">再生に参加</string>
     <string name="chan_group_auto">車・バイク</string>
     <string name="chan_group_business">経済</string>
     <string name="chan_group_classic">クラシック作品</string>

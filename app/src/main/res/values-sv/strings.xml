@@ -543,6 +543,9 @@
     <string name="pc_link_ask">Du ser datorns videor här och kan spela dem på tv:n. Allt stannar i hemnätverket.</string>
     <string name="pc_link_code">Koden som visas på datorn</string>
     <string name="pc_link_do">Länka</string>
+    <string name="pc_join_on">Din dator spelar upp på %1$s</string>
+    <string name="pc_join_any">Din dator spelar upp på en tv</string>
+    <string name="pc_join_do">Anslut till uppspelningen</string>
     <string name="chan_group_auto">Motor</string>
     <string name="chan_group_business">Ekonomi</string>
     <string name="chan_group_classic">Klassiker</string>

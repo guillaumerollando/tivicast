@@ -543,6 +543,9 @@
     <string name="pc_link_ask">Здесь появятся видео с компьютера, их можно включить на телевизоре. Всё остаётся в домашней сети.</string>
     <string name="pc_link_code">Код на экране компьютера</string>
     <string name="pc_link_do">Связать</string>
+    <string name="pc_join_on">Компьютер воспроизводит на %1$s</string>
+    <string name="pc_join_any">Компьютер воспроизводит на телевизоре</string>
+    <string name="pc_join_do">Присоединиться к просмотру</string>
     <string name="chan_group_auto">Авто</string>
     <string name="chan_group_business">Экономика</string>
     <string name="chan_group_classic">Классика</string>

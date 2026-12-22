@@ -295,6 +295,9 @@
     <string name="pc_link_ask">Vedrai qui i suoi video e potrai guardarli sulla TV. Tutto resta sulla rete di casa.</string>
     <string name="pc_link_code">Codice mostrato sul computer</string>
     <string name="pc_link_do">Collega</string>
+    <string name="pc_join_on">Il tuo computer sta riproducendo su %1$s</string>
+    <string name="pc_join_any">Il tuo computer sta riproducendo su una TV</string>
+    <string name="pc_join_do">Unisciti alla riproduzione</string>
     <string name="net_pc_title">Il modo più semplice: Tivicast sul tuo computer</string>
     <string name="net_pc_body">Installalo, scegli le cartelle e i tuoi video compaiono qui. Nessuna password, nessuna condivisione da impostare. Gratis, per Windows e Linux.</string>
     <string name="net_pc_open">Sul tuo computer, apri:</string>

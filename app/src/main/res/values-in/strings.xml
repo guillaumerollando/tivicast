@@ -543,6 +543,9 @@
     <string name="pc_link_ask">Kamu akan melihat videonya di sini dan bisa memutarnya di TV. Semuanya tetap di jaringan rumah.</string>
     <string name="pc_link_code">Kode yang tampil di komputer</string>
     <string name="pc_link_do">Tautkan</string>
+    <string name="pc_join_on">Komputermu sedang memutar di %1$s</string>
+    <string name="pc_join_any">Komputermu sedang memutar di TV</string>
+    <string name="pc_join_do">Ikuti pemutaran</string>
     <string name="chan_group_auto">Otomotif</string>
     <string name="chan_group_business">Ekonomi</string>
     <string name="chan_group_classic">Klasik</string>

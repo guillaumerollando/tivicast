@@ -543,6 +543,9 @@
     <string name="pc_link_ask">你会在这里看到电脑里的视频，并可在电视上播放。一切都只在家庭网络内。</string>
     <string name="pc_link_code">电脑上显示的代码</string>
     <string name="pc_link_do">关联</string>
+    <string name="pc_join_on">你的电脑正在 %1$s 上播放</string>
+    <string name="pc_join_any">你的电脑正在电视上播放</string>
+    <string name="pc_join_do">加入播放</string>
     <string name="chan_group_auto">汽车</string>
     <string name="chan_group_business">财经</string>
     <string name="chan_group_classic">经典</string>

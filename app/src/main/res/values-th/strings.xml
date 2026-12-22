@@ -543,6 +543,9 @@
     <string name="pc_link_ask">คุณจะเห็นวิดีโอของคอมพิวเตอร์ที่นี่และเล่นบนทีวีได้ ทุกอย่างอยู่ในเครือข่ายบ้านเท่านั้น</string>
     <string name="pc_link_code">รหัสที่แสดงบนคอมพิวเตอร์</string>
     <string name="pc_link_do">จับคู่</string>
+    <string name="pc_join_on">คอมพิวเตอร์ของคุณกำลังเล่นบน %1$s</string>
+    <string name="pc_join_any">คอมพิวเตอร์ของคุณกำลังเล่นบนทีวี</string>
+    <string name="pc_join_do">ร่วมการเล่น</string>
     <string name="chan_group_auto">รถยนต์</string>
     <string name="chan_group_business">เศรษฐกิจ</string>
     <string name="chan_group_classic">คลาสสิก</string>

@@ -295,6 +295,9 @@
     <string name="pc_link_ask">You’ll see its videos here and play them on your TV. Everything stays on your home network.</string>
     <string name="pc_link_code">Code shown on the computer</string>
     <string name="pc_link_do">Link</string>
+    <string name="pc_join_on">Your computer is playing on %1$s</string>
+    <string name="pc_join_any">Your computer is playing on a TV</string>
+    <string name="pc_join_do">Join playback</string>
     <string name="net_pc_title">The easy way: Tivicast on your computer</string>
     <string name="net_pc_body">Install it, pick your folders, and your videos show up here. No password, no sharing to set up. Free, for Windows and Linux.</string>
     <string name="net_pc_open">On your computer, open:</string>

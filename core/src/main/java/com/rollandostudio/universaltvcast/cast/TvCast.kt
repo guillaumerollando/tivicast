@@ -155,18 +155,53 @@ object TvCast {
     /** Le volume de la lecture en cours se règle par l'appli qui la pilote (PC relié) : les touches du téléphone passent par elle. */
     fun remoteHasVolume(): Boolean = remoteOn?.hasVolume == true
 
-    fun showRemote(r: AppRemote, media: Media) = exec {
+    fun showRemote(r: AppRemote, media: Media, offer: RemoteOffer? = null) = exec {
         val s = _state.value
         val mine = remoteOn
         if (mine == r) {
             if (s.media?.title != media.title || s.media?.url != media.url) _state.update { it.copy(media = media, position = media.startSec, duration = 0.0, remote = r.name) }
+            if (s.offer != null) _state.update { it.copy(offer = null) }
             return@exec
         }
-        if (mine != null || s.active || sending() || thisDevice) return@exec
+        if (mine != null || s.active || sending() || thisDevice) {
+            // Le téléphone garde sa lecture ; le bandeau propose de rejoindre celle du PC (pas celle déjà écartée).
+            if (offer != null && offer.id !in dismissedOffers && s.offer != offer) _state.update { it.copy(offer = offer) }
+            return@exec
+        }
         _state.update { it.copy(media = media, onPhone = false, phase = Phase.SENDING, position = media.startSec, duration = 0.0,
-            notice = null, remote = r.name) }
+            notice = null, remote = r.name, offer = null) }
         remoteOn = r; remoteSince = System.currentTimeMillis()
         followRemote(r)
+    }
+
+    /** Lectures proposées puis écartées (bandeau fermé) : elles ne reviennent pas, le temps de la session. */
+    private val dismissedOffers: MutableSet<String> = java.util.concurrent.ConcurrentHashMap.newKeySet()
+
+    /** La lecture proposée par [r] s'est arrêtée (ou le PC n'est plus suivi) : le bandeau disparaît. */
+    fun dropOffer(r: AppRemote) = _state.update { if (it.offer?.remote == r) it.copy(offer = null) else it }
+
+    /** Bandeau fermé : cette lecture-là n'est plus proposée. */
+    fun dismissOffer() = _state.update { s -> s.offer?.let { dismissedOffers += it.id }; s.copy(offer = null) }
+
+    /**
+     * « Rejoindre la lecture » : le téléphone laisse la sienne (sans rien envoyer à la télé, qui passe peut-être déjà
+     * celle du PC ; où il en était reste dans l'historique) et montre celle du PC, pilotée par lui.
+     */
+    fun joinOffer() = exec {
+        val o = _state.value.offer ?: return@exec
+        remoteOn?.let { if (it != o.remote) { remoteOn = null; remoteJob?.cancel() } }
+        if (_state.value.onPhone) PhoneEngine.stop()
+        pendingCast = false
+        proxy.stopLive()
+        Album.slideJob?.cancel(); seekJob?.cancel(); pollJob?.cancel()
+        Album.stopStream()
+        CastService.stop(app)
+        _state.update { it.copy(media = o.media, onPhone = false, phase = Phase.SENDING, position = o.media.startSec, duration = 0.0,
+            notice = null, remote = o.remote.name, offer = null, slides = null, idle = false, live = false, liveBehind = 0.0,
+            liveWindow = 0.0, isHls = false, splitAudio = false, subIndex = -1, subDelay = 0.0, embeddedSubs = emptyList(),
+            skips = emptyList(), audioTracks = emptyList(), audioIndex = -1) }
+        remoteOn = o.remote; remoteSince = System.currentTimeMillis()
+        followRemote(o.remote)
     }
 
     fun init(ctx: Context) {

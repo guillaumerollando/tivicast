@@ -543,6 +543,9 @@
     <string name="pc_link_ask">Vei vedea aici videoclipurile lui și le vei putea reda la televizor. Totul rămâne în rețeaua de acasă.</string>
     <string name="pc_link_code">Codul afișat pe computer</string>
     <string name="pc_link_do">Asociază</string>
+    <string name="pc_join_on">Computerul tău redă pe %1$s</string>
+    <string name="pc_join_any">Computerul tău redă pe un televizor</string>
+    <string name="pc_join_do">Alătură-te redării</string>
     <string name="chan_group_auto">Auto</string>
     <string name="chan_group_business">Economie</string>
     <string name="chan_group_classic">Clasice</string>

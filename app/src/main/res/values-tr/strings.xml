@@ -543,6 +543,9 @@
     <string name="pc_link_ask">Videolarını burada görür ve televizyonda oynatabilirsin. Her şey ev ağında kalır.</string>
     <string name="pc_link_code">Bilgisayarda gösterilen kod</string>
     <string name="pc_link_do">Eşle</string>
+    <string name="pc_join_on">Bilgisayarın %1$s üzerinde oynatıyor</string>
+    <string name="pc_join_any">Bilgisayarın bir TV’de oynatıyor</string>
+    <string name="pc_join_do">Oynatmaya katıl</string>
     <string name="chan_group_auto">Otomobil</string>
     <string name="chan_group_business">Ekonomi</string>
     <string name="chan_group_classic">Klasikler</string>

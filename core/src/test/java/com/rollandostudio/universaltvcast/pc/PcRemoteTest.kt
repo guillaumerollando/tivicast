@@ -36,6 +36,21 @@ class PcRemoteTest {
         assertEquals(null, PcRemote.url("pc1", "http://abo/movie/u/p/1.mkv")); assertEquals(null, PcRemote.url("pc1", ""))
     }
 
+    @Test fun memeLectureDuPc() {
+        val o = JSONObject("""{"playing":true,"title":"Dune","state":"paused","pos":100,"since":1700000000000,"tv":"Salon"}""")
+        val id = PcRemote.offerId("pc1", o)
+        // Pause, avance : toujours la même lecture (bandeau écarté : pas reproposé).
+        assertEquals(id, PcRemote.offerId("pc1", JSONObject(o.toString()).put("state", "playing").put("pos", 900)))
+        // Relancée (autre début), autre télé, autre PC : une autre lecture, proposée à nouveau.
+        assertNotEquals(id, PcRemote.offerId("pc1", JSONObject(o.toString()).put("since", 1700000099000)))
+        assertNotEquals(id, PcRemote.offerId("pc1", JSONObject(o.toString()).put("tv", "Chambre")))
+        assertNotEquals(id, PcRemote.offerId("pc2", o))
+        // Programme du PC d'avant « since » : la télé et le titre.
+        val old = JSONObject("""{"playing":true,"title":"Dune","tv":"Salon"}""")
+        assertEquals(PcRemote.offerId("pc1", old), PcRemote.offerId("pc1", JSONObject(old.toString()).put("pos", 50)))
+        assertNotEquals(PcRemote.offerId("pc1", old), PcRemote.offerId("pc1", JSONObject(old.toString()).put("title", "Alien")))
+    }
+
     @Test fun chainesRegardeesDansLEmpreinte() {
         val a = com.rollandostudio.universaltvcast.data.Iptv.Channel("Arte", "https://a/arte.m3u8")
         val h = PcChannels.hash(listOf(a), emptySet(), PcChannels.Extra(seen = mapOf(a.url to 5L)))

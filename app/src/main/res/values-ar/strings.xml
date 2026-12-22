@@ -543,6 +543,9 @@
     <string name="pc_link_ask">سترى مقاطع الفيديو الخاصة به هنا ويمكنك تشغيلها على التلفاز. كل شيء يبقى داخل شبكة المنزل.</string>
     <string name="pc_link_code">الرمز الظاهر على الكمبيوتر</string>
     <string name="pc_link_do">ربط</string>
+    <string name="pc_join_on">يعرض حاسوبك على %1$s</string>
+    <string name="pc_join_any">يعرض حاسوبك على تلفاز</string>
+    <string name="pc_join_do">الانضمام إلى التشغيل</string>
     <string name="chan_group_auto">سيارات</string>
     <string name="chan_group_business">اقتصاد</string>
     <string name="chan_group_classic">كلاسيكيات</string>
