@@ -137,4 +137,7 @@
     <plurals name="detail_available">
         <item quantity="other">%d tập có sẵn</item>
     </plurals>
+    <string name="profile_color">Màu</string>
+    <string name="profile_pc_same">Máy tính “%1$s” cũng lưu những gì điện thoại này xem vào hồ sơ này, và có thể đổi hồ sơ.</string>
+    <string name="pc_profile_set_short">Đã chọn từ “%1$s”</string>
 </resources>

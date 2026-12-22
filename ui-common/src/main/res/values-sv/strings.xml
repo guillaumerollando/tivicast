@@ -140,4 +140,7 @@
         <item quantity="one">%d tillgänglig</item>
         <item quantity="other">%d tillgängliga</item>
     </plurals>
+    <string name="profile_color">Färg</string>
+    <string name="profile_pc_same">Datorn ”%1$s” sparar också det den här telefonen tittar på i den här profilen, och kan byta den.</string>
+    <string name="pc_profile_set_short">Vald från ”%1$s”</string>
 </resources>

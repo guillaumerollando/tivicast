@@ -140,4 +140,7 @@
         <item quantity="one">%d verfügbar</item>
         <item quantity="other">%d verfügbar</item>
     </plurals>
+    <string name="profile_color">Farbe</string>
+    <string name="profile_pc_same">Der Computer „%1$s“ ordnet das, was dieses Telefon ansieht, ebenfalls diesem Profil zu und kann es ändern.</string>
+    <string name="pc_profile_set_short">Von „%1$s“ gewählt</string>
 </resources>

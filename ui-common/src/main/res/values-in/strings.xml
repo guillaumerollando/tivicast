@@ -137,4 +137,7 @@
     <plurals name="detail_available">
         <item quantity="other">%d tersedia</item>
     </plurals>
+    <string name="profile_color">Warna</string>
+    <string name="profile_pc_same">Komputer “%1$s” juga menyimpan tontonan ponsel ini di profil ini, dan bisa mengubahnya.</string>
+    <string name="pc_profile_set_short">Dipilih dari “%1$s”</string>
 </resources>

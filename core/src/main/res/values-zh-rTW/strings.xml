@@ -143,4 +143,6 @@
     <string name="pc_err_expired">此代碼已失效。請在電腦上顯示新代碼。</string>
     <string name="pc_err_update">這台電腦上的 Tivicast 版本較新。請更新應用程式後使用。</string>
     <string name="pc_err_other">電腦傳回錯誤（%1$s）。</string>
+    <string name="pc_profile_set">「%1$s」已將這支手機切換到設定檔「%2$s」</string>
+    <string name="pc_profile_set_main">「%1$s」已將這支手機切換到主要設定檔</string>
 </resources>

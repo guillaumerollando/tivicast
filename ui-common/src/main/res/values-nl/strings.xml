@@ -140,4 +140,7 @@
         <item quantity="one">%d beschikbaar</item>
         <item quantity="other">%d beschikbaar</item>
     </plurals>
+    <string name="profile_color">Kleur</string>
+    <string name="profile_pc_same">De computer ‘%1$s’ zet wat deze telefoon kijkt ook in dit profiel, en kan het wijzigen.</string>
+    <string name="pc_profile_set_short">Gekozen vanaf ‘%1$s’</string>
 </resources>

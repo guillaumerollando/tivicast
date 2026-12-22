@@ -143,4 +143,6 @@
     <string name="pc_err_expired">이 코드는 더 이상 쓸 수 없어요. 컴퓨터에서 새 코드를 표시하세요.</string>
     <string name="pc_err_update">이 컴퓨터의 Tivicast가 더 최신 버전이에요. 앱을 업데이트하세요.</string>
     <string name="pc_err_other">컴퓨터가 오류로 응답했어요(%1$s).</string>
+    <string name="pc_profile_set">‘%1$s’에서 이 휴대폰을 ‘%2$s’ 프로필로 바꿨습니다</string>
+    <string name="pc_profile_set_main">‘%1$s’에서 이 휴대폰을 기본 프로필로 바꿨습니다</string>
 </resources>

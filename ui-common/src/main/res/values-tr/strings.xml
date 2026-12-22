@@ -140,4 +140,7 @@
         <item quantity="one">%d mevcut</item>
         <item quantity="other">%d mevcut</item>
     </plurals>
+    <string name="profile_color">Renk</string>
+    <string name="profile_pc_same">“%1$s” bilgisayarı da bu telefonun izlediklerini bu profile kaydeder ve profili değiştirebilir.</string>
+    <string name="pc_profile_set_short">“%1$s” üzerinden seçildi</string>
 </resources>

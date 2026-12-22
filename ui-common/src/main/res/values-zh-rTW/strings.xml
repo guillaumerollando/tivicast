@@ -137,4 +137,7 @@
     <plurals name="detail_available">
         <item quantity="other">可看 %d 集</item>
     </plurals>
+    <string name="profile_color">顏色</string>
+    <string name="profile_pc_same">電腦「%1$s」也會把這支手機觀看的內容記入此設定檔，並且可以變更。</string>
+    <string name="pc_profile_set_short">在「%1$s」上選擇</string>
 </resources>

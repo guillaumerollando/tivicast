@@ -143,4 +143,6 @@
     <string name="pc_err_expired">此代码已失效。请在电脑上显示新代码。</string>
     <string name="pc_err_update">这台电脑上的 Tivicast 版本更新。请更新应用后使用。</string>
     <string name="pc_err_other">电脑返回了错误（%1$s）。</string>
+    <string name="pc_profile_set">“%1$s”已将这部手机切换到档案“%2$s”</string>
+    <string name="pc_profile_set_main">“%1$s”已将这部手机切换到主档案</string>
 </resources>

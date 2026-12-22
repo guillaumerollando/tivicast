@@ -143,4 +143,6 @@
     <string name="err_channel_denied">Questo canale non risponde (errore %1$s): il link potrebbe non funzionare più o essere visibile solo nel suo paese.</string>
     <string name="err_source_unreachable">Il video non risponde: il sito o il canale potrebbe essere offline. Riprova più tardi.</string>
     <string name="notice_tv_not_starting">La TV non avvia la riproduzione. È accesa? In standby accetta il video ma non lo mostra.</string>
+    <string name="pc_profile_set">«%1$s» ha messo questo telefono sul profilo «%2$s»</string>
+    <string name="pc_profile_set_main">«%1$s» ha messo questo telefono sul profilo principale</string>
 </resources>

@@ -152,4 +152,7 @@
         <item quantity="many">%d متاحة</item>
         <item quantity="other">%d متاحة</item>
     </plurals>
+    <string name="profile_color">اللون</string>
+    <string name="profile_pc_same">يحفظ الحاسوب «%1$s» أيضًا ما يشاهده هذا الهاتف في هذا الملف الشخصي، ويمكنه تغييره.</string>
+    <string name="pc_profile_set_short">اختير من «%1$s»</string>
 </resources>

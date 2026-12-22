@@ -137,4 +137,7 @@
     <plurals name="detail_available">
         <item quantity="other">%d개 시청 가능</item>
     </plurals>
+    <string name="profile_color">색상</string>
+    <string name="profile_pc_same">컴퓨터 ‘%1$s’도 이 휴대폰에서 본 내용을 이 프로필에 기록하며, 프로필을 바꿀 수 있습니다.</string>
+    <string name="pc_profile_set_short">‘%1$s’에서 선택함</string>
 </resources>

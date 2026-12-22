@@ -137,4 +137,7 @@
     <plurals name="detail_available">
         <item quantity="other">ดูได้ %d ตอน</item>
     </plurals>
+    <string name="profile_color">สี</string>
+    <string name="profile_pc_same">คอมพิวเตอร์ “%1$s” ก็บันทึกสิ่งที่โทรศัพท์เครื่องนี้ดูไว้ในโปรไฟล์นี้ด้วย และเปลี่ยนโปรไฟล์ได้</string>
+    <string name="pc_profile_set_short">เลือกจาก “%1$s”</string>
 </resources>

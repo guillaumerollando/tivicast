@@ -143,4 +143,6 @@
     <string name="err_channel_denied">Deze zender reageert niet (fout %1$s): de link werkt misschien niet meer, of hij is alleen in zijn eigen land te zien.</string>
     <string name="err_source_unreachable">De video reageert niet: de site of zender is misschien offline. Probeer het later opnieuw.</string>
     <string name="notice_tv_not_starting">De tv start het afspelen niet. Staat hij aan? In stand-by neemt hij de video aan maar toont hem niet.</string>
+    <string name="pc_profile_set">‘%1$s’ heeft deze telefoon op het profiel ‘%2$s’ gezet</string>
+    <string name="pc_profile_set_main">‘%1$s’ heeft deze telefoon op het hoofdprofiel gezet</string>
 </resources>

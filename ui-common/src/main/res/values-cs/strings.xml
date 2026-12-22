@@ -146,4 +146,7 @@
         <item quantity="many">%d dostupných</item>
         <item quantity="other">%d dostupných</item>
     </plurals>
+    <string name="profile_color">Barva</string>
+    <string name="profile_pc_same">Počítač „%1$s“ také ukládá, co tento telefon sleduje, do tohoto profilu a může ho změnit.</string>
+    <string name="pc_profile_set_short">Vybráno z „%1$s“</string>
 </resources>

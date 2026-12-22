@@ -143,4 +143,6 @@
     <string name="err_channel_denied">Dieser Sender antwortet nicht (Fehler %1$s): Der Link funktioniert vielleicht nicht mehr, oder er ist nur in seinem Land verfügbar.</string>
     <string name="err_source_unreachable">Das Video antwortet nicht: Die Seite oder der Sender ist vielleicht offline. Versuch es später erneut.</string>
     <string name="notice_tv_not_starting">Der Fernseher startet die Wiedergabe nicht. Ist er eingeschaltet? Im Standby nimmt er das Video an, zeigt es aber nicht.</string>
+    <string name="pc_profile_set">„%1$s“ hat dieses Telefon auf das Profil „%2$s“ umgestellt</string>
+    <string name="pc_profile_set_main">„%1$s“ hat dieses Telefon auf das Hauptprofil umgestellt</string>
 </resources>

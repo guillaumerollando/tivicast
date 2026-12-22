@@ -137,4 +137,7 @@
     <plurals name="detail_available">
         <item quantity="other">視聴可能 %d話</item>
     </plurals>
+    <string name="profile_color">色</string>
+    <string name="profile_pc_same">パソコン「%1$s」も、このスマホで見たものをこのプロフィールに記録し、変更することもできます。</string>
+    <string name="pc_profile_set_short">「%1$s」で選択</string>
 </resources>

@@ -140,4 +140,7 @@
         <item quantity="one">%d available</item>
         <item quantity="other">%d available</item>
     </plurals>
+    <string name="profile_color">Colour</string>
+    <string name="profile_pc_same">The computer “%1$s” also files what this phone watches under this profile, and can change it.</string>
+    <string name="pc_profile_set_short">Chosen from “%1$s”</string>
 </resources>

@@ -11,8 +11,10 @@ import org.json.JSONObject
  * Les profils de la famille : chacun son « Reprendre » et ses « vu ». Un profil enfant ne montre que ce qui est de
  * son âge (âge conseillé de TMDB ; inconnu : caché), sans les services de chaînes.
  *
- * Discret : sans profil ajouté, rien ne change (le profil de départ, sans nom, garde les réglages d'avant). La liste
- * est recopiée sur la télé reliée ; le profil choisi reste propre à chaque appareil.
+ * Discret : sans profil ajouté, rien ne change (le profil de départ, « Principal », garde les réglages d'avant ; on
+ * peut lui donner un nom, une couleur, ou en faire un profil enfant, comme aux autres : [main]). La liste et le profil de
+ * départ sont recopiés sur la télé reliée et mis en commun avec un PC relié ; le profil choisi reste propre à chaque
+ * appareil.
  */
 object Profiles {
     /**
@@ -28,6 +30,16 @@ object Profiles {
 
     /** Le profil de départ : ses données gardent les clés d'avant les profils. */
     const val MAIN = ""
+
+    /** Couleurs qu'on peut choisir : celle de l'appli, puis celles données aux nouveaux profils (mêmes sur le PC). */
+    private val NEXT = listOf(0xFF4FC3F7, 0xFF81C784, 0xFFF06292, 0xFFBA68C8, 0xFFFFD54F, 0xFF4DB6AC)
+    val COLORS = listOf(0xFFFFB74D) + NEXT
+
+    /** Le profil de départ tel qu'à l'origine : sans nom (« Principal »), couleur de l'appli (0), adulte. */
+    private val PLAIN = Profile(MAIN, "", color = 0)
+    private val _main = MutableStateFlow(PLAIN)
+    /** Le profil de départ : nom (vide : « Principal »), couleur (0 : celle de l'appli), enfant ou pas. */
+    val main: StateFlow<Profile> = _main
 
     private lateinit var shared: android.content.SharedPreferences
     private lateinit var local: android.content.SharedPreferences
@@ -46,6 +58,7 @@ object Profiles {
         shared = ctx.getSharedPreferences("profiles", Context.MODE_PRIVATE)
         local = ctx.getSharedPreferences("profile_here", Context.MODE_PRIVATE)
         setAll(read(shared.getString("list", "[]")!!).filter { !it.gone })
+        setMain(readMain(shared.getString("main", null)))
         setCurrent(local.getString("current", MAIN)!!.takeIf { it == MAIN || _all.value.any { p -> p.id == it } } ?: MAIN)
     }
 
@@ -56,6 +69,7 @@ object Profiles {
     fun reload() {
         if (!::shared.isInitialized) return
         setAll(read(shared.getString("list", "[]")!!).filter { !it.gone })
+        setMain(readMain(shared.getString("main", null)))
         setCurrent(local.getString("current", MAIN)!!.takeIf { it == MAIN || _all.value.any { p -> p.id == it } } ?: MAIN)
     }
 
@@ -67,11 +81,20 @@ object Profiles {
     val isKid: StateFlow<Boolean> = _isKid
     private fun setAll(l: List<Profile>) { _all.value = l; _isKid.value = kid }
     private fun setCurrent(id: String) { _current.value = id; _isKid.value = kid }
+    private fun setMain(p: Profile) { _main.value = p; _isKid.value = kid }
 
-    /** Le profil choisi (null : celui de départ). */
+    /** Le profil choisi (null : celui de départ, voir [main]). */
     fun profile(): Profile? = _all.value.firstOrNull { it.id == _current.value }
-    val kid: Boolean get() = profile()?.kid == true
-    val maxAge: Int? get() = profile()?.maxAge
+    /** Le profil choisi, celui de départ compris. */
+    private fun chosen(): Profile = profile() ?: _main.value
+    val kid: Boolean get() = chosen().kid
+    val maxAge: Int? get() = chosen().maxAge
+    /** Des profils à montrer : un profil ajouté, ou celui de départ modifié. */
+    val any: Boolean get() = _all.value.isNotEmpty() || _main.value.copy(at = 0) != PLAIN
+
+    /** Le nom d'un profil, celui de départ compris (vide : [default], « Principal » dans la langue de l'appareil). */
+    fun nameOf(id: String, default: String): String =
+        (if (id == MAIN) _main.value.name else _all.value.firstOrNull { it.id == id }?.name).orEmpty().ifBlank { default }
 
     /** Clé d'une donnée propre au profil choisi (« recents » → « recents:k3f… »). */
     fun key(base: String): String = if (_current.value == MAIN) base else "$base:${_current.value}"
@@ -81,7 +104,7 @@ object Profiles {
      * ce dont l'âge est inconnu seulement s'il l'a permis ([Profile.showUnknown]).
      */
     fun allows(age: Int?): Boolean {
-        val p = profile() ?: return true
+        val p = chosen()
         val m = p.maxAge ?: return true
         return if (age == null || age < 0) p.showUnknown else age <= m
     }
@@ -93,16 +116,41 @@ object Profiles {
         synchronized(listeners) { listeners.toList() }.forEach { runCatching { it() } }
     }
 
-    fun add(name: String, maxAge: Int?, showUnknown: Boolean = false): Profile {
-        val colors = listOf(0xFF4FC3F7, 0xFF81C784, 0xFFF06292, 0xFFBA68C8, 0xFFFFD54F, 0xFF4DB6AC)
-        val p = Profile(java.util.UUID.randomUUID().toString().take(8), name.trim().take(30), maxAge, colors[_all.value.size % colors.size], showUnknown = showUnknown && maxAge != null, at = System.currentTimeMillis())
+    /** Ajoute un profil ; [color] 0 : la suivante de la liste. */
+    fun add(name: String, maxAge: Int?, showUnknown: Boolean = false, color: Long = 0): Profile {
+        val p = Profile(java.util.UUID.randomUUID().toString().take(8), name.trim().take(30), maxAge, color.takeIf { it != 0L } ?: NEXT[_all.value.size % NEXT.size],
+            showUnknown = showUnknown && maxAge != null, at = System.currentTimeMillis())
         save(raw() + p)
         return p
     }
 
-    fun edit(id: String, name: String, maxAge: Int?, showUnknown: Boolean = false) = save(raw().map {
-        if (it.id == id) it.copy(name = name.trim().take(30), maxAge = maxAge, showUnknown = showUnknown && maxAge != null, at = System.currentTimeMillis()) else it
-    })
+    /**
+     * Modifie un profil ; [color] 0 : la même. Le profil de départ ([MAIN]) aussi : son nom peut rester vide
+     * (« Principal »), sa couleur revenir à celle de l'appli (0) ; il ne se supprime pas.
+     */
+    fun edit(id: String, name: String, maxAge: Int?, showUnknown: Boolean = false, color: Long = 0) {
+        val now = System.currentTimeMillis()
+        if (id == MAIN) return saveMain(Profile(MAIN, name.trim().take(30), maxAge, color, showUnknown = showUnknown && maxAge != null, at = now))
+        save(raw().map {
+            if (it.id == id) it.copy(name = name.trim().take(30), maxAge = maxAge, showUnknown = showUnknown && maxAge != null, at = now,
+                color = color.takeIf { c -> c != 0L } ?: it.color) else it
+        })
+    }
+
+    private fun saveMain(p: Profile) {
+        shared.edit().putString("main", writeMain(p)).apply()
+        setMain(p)
+    }
+
+    /** Le profil de départ, pour l'autre appareil (recopié sur la télé avec la liste, donné au PC). */
+    fun mainJson(): String = writeMain(_main.value)
+
+    /** Le profil de départ reçu d'un PC relié : pris s'il a changé plus récemment qu'ici. */
+    fun mainFrom(json: String) {
+        if (!::shared.isInitialized) return
+        val p = readMain(json)
+        if (p.at > _main.value.at) saveMain(p)
+    }
 
     /** Supprime un profil (ses « vu » et son historique partent avec lui). */
     fun remove(id: String) {
@@ -145,6 +193,16 @@ object Profiles {
         }
         return write(out.values.toList())
     }
+
+    /** Le profil de départ, au format d'un profil de la liste (sans identifiant) ; illisible ou absent : tel qu'à l'origine. */
+    fun readMain(json: String?): Profile = runCatching {
+        val o = JSONObject(json ?: return PLAIN)
+        val age = o.optInt("age", -1).takeIf { it >= 0 }
+        Profile(MAIN, o.optString("name").trim().take(30), age, o.optLong("color", 0), false, o.optBoolean("unknown") && age != null, o.optLong("at"))
+    }.getOrDefault(PLAIN)
+
+    fun writeMain(p: Profile): String =
+        JSONObject().put("name", p.name).put("age", p.maxAge ?: -1).put("color", p.color).put("unknown", p.showUnknown).put("at", p.at).toString()
 
     private fun read(json: String): List<Profile> = runCatching {
         val a = JSONArray(json)

@@ -143,4 +143,6 @@
     <string name="pc_err_expired">Этот код больше не действует. Откройте новый на компьютере.</string>
     <string name="pc_err_update">На этом компьютере более новая версия Tivicast. Обновите приложение.</string>
     <string name="pc_err_other">Компьютер ответил ошибкой (%1$s).</string>
+    <string name="pc_profile_set">«%1$s» переключил этот телефон на профиль «%2$s»</string>
+    <string name="pc_profile_set_main">«%1$s» переключил этот телефон на основной профиль</string>
 </resources>

@@ -143,4 +143,6 @@
     <string name="pc_err_expired">Koden fungerar inte längre. Visa en ny på datorn.</string>
     <string name="pc_err_update">Datorn har en nyare Tivicast. Uppdatera appen för att använda den.</string>
     <string name="pc_err_other">Datorn svarade med ett fel (%1$s).</string>
+    <string name="pc_profile_set">”%1$s” bytte den här telefonen till profilen ”%2$s”</string>
+    <string name="pc_profile_set_main">”%1$s” bytte den här telefonen till huvudprofilen</string>
 </resources>

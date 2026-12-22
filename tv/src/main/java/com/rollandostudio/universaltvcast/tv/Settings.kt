@@ -97,6 +97,7 @@ private fun SupportSection() {
 private fun ProfileSection() {
     val all by com.rollandostudio.universaltvcast.data.Profiles.all.collectAsState()
     val now by com.rollandostudio.universaltvcast.data.Profiles.current.collectAsState()
+    val main by com.rollandostudio.universaltvcast.data.Profiles.main.collectAsState()
     val c = MaterialTheme.colorScheme
     Text(stringResource(R.string.profile_title), style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(top = 18.dp))
     val list = all.filter { !it.gone }
@@ -105,7 +106,9 @@ private fun ProfileSection() {
         return
     }
     Row(horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically) {
-        Pill(null, stringResource(R.string.profile_main), on = now == com.rollandostudio.universaltvcast.data.Profiles.MAIN, big = true) {
+        // Le profil de départ, tel qu'on l'a réglé sur le téléphone (ou sur un PC relié) : nom, couleur, enfant.
+        Pill(null, main.name.ifBlank { stringResource(R.string.profile_main) }, sub = main.maxAge?.let { stringResource(R.string.profile_kid_until, it) },
+            on = now == com.rollandostudio.universaltvcast.data.Profiles.MAIN, big = true, dot = main.color.takeIf { it != 0L }?.let { Color(it) }) {
             com.rollandostudio.universaltvcast.data.Profiles.switchTo(com.rollandostudio.universaltvcast.data.Profiles.MAIN)
         }
         list.forEach { p ->

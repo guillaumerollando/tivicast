@@ -143,4 +143,6 @@
     <string name="pc_err_expired">Bu kod artık geçerli değil. Bilgisayarda yenisini göster.</string>
     <string name="pc_err_update">Bu bilgisayarda daha yeni bir Tivicast var. Kullanmak için uygulamayı güncelle.</string>
     <string name="pc_err_other">Bilgisayar bir hatayla yanıt verdi (%1$s).</string>
+    <string name="pc_profile_set">“%1$s” bu telefonu “%2$s” profiline geçirdi</string>
+    <string name="pc_profile_set_main">“%1$s” bu telefonu ana profile geçirdi</string>
 </resources>

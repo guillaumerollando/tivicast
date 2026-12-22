@@ -143,4 +143,7 @@
         <item quantity="many">%d disponibles</item>
         <item quantity="other">%d disponibles</item>
     </plurals>
+    <string name="profile_color">Color</string>
+    <string name="profile_pc_same">El ordenador «%1$s» también guarda lo que ve este teléfono en este perfil, y puede cambiarlo.</string>
+    <string name="pc_profile_set_short">Elegido desde «%1$s»</string>
 </resources>

@@ -144,4 +144,6 @@
     <string name="err_channel_denied">This channel isn’t responding (error %1$s): its link may no longer work, or it may only be available in its own country.</string>
     <string name="err_source_unreachable">The video isn’t responding: the site or channel may be offline. Try again later.</string>
     <string name="notice_tv_not_starting">The TV isn’t starting playback. Is it switched on? A TV on standby accepts the video but doesn’t show it.</string>
+    <string name="pc_profile_set">“%1$s” switched this phone to the profile “%2$s”</string>
+    <string name="pc_profile_set_main">“%1$s” switched this phone to the main profile</string>
 </resources>

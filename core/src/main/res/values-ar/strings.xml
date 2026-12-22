@@ -143,4 +143,6 @@
     <string name="pc_err_expired">هذا الرمز لم يعد صالحًا. اعرض رمزًا جديدًا على الكمبيوتر.</string>
     <string name="pc_err_update">على هذا الكمبيوتر إصدار أحدث من Tivicast. حدّث التطبيق لاستخدامه.</string>
     <string name="pc_err_other">أجاب الكمبيوتر بخطأ (%1$s).</string>
+    <string name="pc_profile_set">نقل «%1$s» هذا الهاتف إلى الملف الشخصي «%2$s»</string>
+    <string name="pc_profile_set_main">نقل «%1$s» هذا الهاتف إلى الملف الشخصي الرئيسي</string>
 </resources>

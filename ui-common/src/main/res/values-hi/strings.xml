@@ -140,4 +140,7 @@
         <item quantity="one">%d उपलब्ध</item>
         <item quantity="other">%d उपलब्ध</item>
     </plurals>
+    <string name="profile_color">रंग</string>
+    <string name="profile_pc_same">कंप्यूटर “%1$s” भी इस फ़ोन पर देखी गई चीज़ें इसी प्रोफ़ाइल में रखता है, और इसे बदल सकता है।</string>
+    <string name="pc_profile_set_short">“%1$s” से चुना गया</string>
 </resources>

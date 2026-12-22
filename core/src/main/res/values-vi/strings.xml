@@ -143,4 +143,6 @@
     <string name="pc_err_expired">Mã này không còn dùng được. Hãy hiện mã mới trên máy tính.</string>
     <string name="pc_err_update">Máy tính này có Tivicast mới hơn. Hãy cập nhật ứng dụng để dùng.</string>
     <string name="pc_err_other">Máy tính trả về lỗi (%1$s).</string>
+    <string name="pc_profile_set">“%1$s” đã chuyển điện thoại này sang hồ sơ “%2$s”</string>
+    <string name="pc_profile_set_main">“%1$s” đã chuyển điện thoại này sang hồ sơ chính</string>
 </resources>

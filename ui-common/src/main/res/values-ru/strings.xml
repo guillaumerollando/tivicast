@@ -146,4 +146,7 @@
         <item quantity="many">%d доступно</item>
         <item quantity="other">%d доступно</item>
     </plurals>
+    <string name="profile_color">Цвет</string>
+    <string name="profile_pc_same">Компьютер «%1$s» тоже сохраняет то, что смотрит этот телефон, в этом профиле и может его сменить.</string>
+    <string name="pc_profile_set_short">Выбран на «%1$s»</string>
 </resources>

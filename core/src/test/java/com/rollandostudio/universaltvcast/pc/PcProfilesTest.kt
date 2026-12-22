@@ -48,4 +48,29 @@ class PcProfilesTest {
         // La date part avec la liste (recopiée sur la télé et donnée au PC).
         assertEquals(100L, m.getValue("a").getLong("at"))
     }
+
+    /** Le profil de départ part avec la liste ; illisible, il ne bloque pas l'échange. */
+    @Test fun requestCarriesTheMainProfile() {
+        val o = PcProfiles.request("[]", "", Profiles.writeMain(Profiles.Profile(Profiles.MAIN, "Papa", 12, 0xFF81C784, at = 7)))
+        val m = o.getJSONObject("main")
+        assertEquals("Papa", m.getString("name")); assertEquals(12, m.getInt("age")); assertEquals(7L, m.getLong("at"))
+        assertFalse(PcProfiles.request("[]", "", "pas du json").has("main"))
+        assertFalse(PcProfiles.request("[]", "").has("main"))
+        val back = Profiles.readMain(PcProfiles.main(JSONObject().put("main", m)))
+        assertEquals("Papa", back.name); assertEquals(12, back.maxAge); assertEquals(Profiles.MAIN, back.id)
+        assertNull(PcProfiles.main(JSONObject("{}")))
+        // Absent ou illisible : le profil de départ tel qu'à l'origine (sans nom, adulte, couleur de l'appli).
+        assertEquals(Profiles.readMain(null), Profiles.readMain("{"))
+        assertNull(Profiles.readMain(null).maxAge); assertEquals(0L, Profiles.readMain(null).color)
+    }
+
+    /** Le PC demande à ce téléphone de passer sur un profil : seulement un profil connu ici, et pas celui où il est déjà. */
+    @Test fun switchAskedByThePc() {
+        val known = setOf("lea12345", "tom12345")
+        assertEquals("tom12345", PcProfiles.switchTo(JSONObject("""{"switch":"tom12345"}"""), "lea12345", known))
+        assertEquals(Profiles.MAIN, PcProfiles.switchTo(JSONObject("""{"switch":""}"""), "lea12345", known))
+        assertNull(PcProfiles.switchTo(JSONObject("""{"switch":"tom12345"}"""), "tom12345", known))
+        assertNull(PcProfiles.switchTo(JSONObject("""{"switch":"inconnu1"}"""), "lea12345", known))
+        assertNull(PcProfiles.switchTo(JSONObject("""{"profile":"lea12345"}"""), "lea12345", known))
+    }
 }

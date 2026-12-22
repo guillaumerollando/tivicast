@@ -190,7 +190,7 @@ object Pc {
     }
 
     private fun keep(id: String, r: JSONObject, at: PcAddress): LanDevice {
-        clients.remove(id); asked.remove(id); withProfiles.remove(id)
+        clients.remove(id); asked.remove(id); withProfiles.remove(id); _profilePcs.update { it - id }
         LanStore.save(LanStore.Saved(LanDevice.Kind.PC, r.optString("name").ifEmpty { "PC" }, id, -1, user = r.getString("device"),
             location = at.encode()), r.getString("key"))
         _status.update { it - id }
@@ -687,6 +687,29 @@ object Pc {
     private val profilesTick = ConcurrentHashMap<String, Channel<Unit>>()
     /** PC qui connaissent les profils (un échange de /v1/profiles a réussi depuis la liaison). */
     private val withProfiles = ConcurrentHashMap.newKeySet<String>()
+    private val _profilePcs = MutableStateFlow<Set<String>>(emptySet())
+    /**
+     * Les PC reliés qui connaissent les profils (identifiants) : ils rangent ce que regarde ce téléphone dans le profil
+     * choisi ici, et peuvent le changer (l'écran des profils le dit).
+     */
+    val profilePcs: StateFlow<Set<String>> = _profilePcs
+    private val _profileSetBy = MutableStateFlow<Pair<String, String>?>(null)
+    /** Le dernier profil choisi pour ce téléphone depuis un PC relié : (nom du PC, profil). */
+    val profileSetBy: StateFlow<Pair<String, String>?> = _profileSetBy
+
+    /**
+     * Le PC a choisi un autre profil pour ce téléphone (« ce téléphone, c'est Léa », dans ses réglages) : il y passe, et le
+     * dit. L'échange qui suit le changement de profil annonce au PC que c'est fait.
+     */
+    private fun switchedBy(id: String, profile: String) {
+        Profiles.switchTo(profile)
+        if (Profiles.current.value != profile) return
+        val pc = saved(id)?.name ?: "PC"
+        _profileSetBy.value = pc to profile
+        val text = if (profile == Profiles.MAIN && Profiles.main.value.name.isBlank()) app.getString(R.string.pc_profile_set_main, pc)
+            else app.getString(R.string.pc_profile_set, pc, Profiles.nameOf(profile, ""))
+        android.os.Handler(android.os.Looper.getMainLooper()).post { android.widget.Toast.makeText(app, text, android.widget.Toast.LENGTH_LONG).show() }
+    }
 
     /**
      * La liste des profils en commun avec le PC ([PcProfiles]) : à la liaison, à chaque changement de la liste ou du profil
@@ -695,12 +718,17 @@ object Pc {
     private suspend fun shareProfiles(id: String) = coroutineScope {
         if (!isOwn(id)) return@coroutineScope
         val tick = Channel<Unit>(Channel.CONFLATED).also { profilesTick[id] = it }
-        launch { combine(Profiles.all, Profiles.current) { a, b -> a to b }.collectLatest { delay(800); tick.trySend(Unit) } }
+        launch { combine(Profiles.all, Profiles.current, Profiles.main) { a, b, c -> Triple(a, b, c) }.collectLatest { delay(800); tick.trySend(Unit) } }
         for (x in tick) {
             try {
-                val r = ask(id, "POST", "/v1/profiles", PcProfiles.request(Profiles.listJson(), Profiles.current.value))
+                val r = ask(id, "POST", "/v1/profiles", PcProfiles.request(Profiles.listJson(), Profiles.current.value, Profiles.mainJson()))
                 PcProfiles.merged(r)?.let { Profiles.mergeFrom(it) }
-                if (withProfiles.add(id)) history[id]?.trySend(Unit) // l'historique des autres profils peut partir
+                PcProfiles.main(r)?.let { Profiles.mainFrom(it) }
+                PcProfiles.switchTo(r, Profiles.current.value, Profiles.all.value.map { it.id }.toSet())?.let { switchedBy(id, it) }
+                if (withProfiles.add(id)) {
+                    _profilePcs.update { it + id }
+                    history[id]?.trySend(Unit) // l'historique des autres profils peut partir
+                }
             } catch (e: PcError) {
                 Log.i(TAG, "profils non partagés : ${e.code}")
                 if (e.code != PcError.UNREACHABLE) return@coroutineScope // programme du PC d'avant les profils
