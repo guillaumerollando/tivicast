@@ -149,10 +149,11 @@ struct SkipSegmentButton: View {
         HStack {
             Spacer()
             if let seg {
-                let toNext = seg.kind == .credits && hasNext
+                let toNext: Bool = seg.kind == .credits && hasNext
+                let key: String = toNext ? "next_episode" : Self.key(seg.kind)
+                let icon: String = toNext ? "forward.end.fill" : "forward.fill"
                 Button { cast.skipSegment(seg) } label: {
-                    Label(tr(toNext ? "next_episode" : seg.kind == .intro ? "skip_intro" : seg.kind == .recap ? "skip_recap" : "skip_credits"),
-                          systemImage: toNext ? "forward.end.fill" : "forward.fill")
+                    Label(tr(key), systemImage: icon)
                         .font(AppFont.labelLarge).foregroundStyle(Palette.onPrimary)
                         .padding(.horizontal, 20).frame(minHeight: 44)
                         .background(Palette.amber, in: RoundedRectangle(cornerRadius: Radius.row))
@@ -162,6 +163,14 @@ struct SkipSegmentButton: View {
             }
         }
         .animation(.easeOut(duration: 0.2), value: seg)
+    }
+
+    static func key(_ k: Skips.Kind) -> String {
+        switch k {
+        case .intro: return "skip_intro"
+        case .recap: return "skip_recap"
+        case .credits: return "skip_credits"
+        }
     }
 }
 
