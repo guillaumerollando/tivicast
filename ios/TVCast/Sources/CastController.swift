@@ -445,7 +445,9 @@ final class CastController: ObservableObject {
             }
         }
         // Sous-titres et images cherchés d'après le nom du fichier, avant le premier envoi (5 s au plus), comme Android.
-        if let name = identifiableName(m) {
+        // Vidéo du PC relié : les sous-titres rangés à côté d'elle sont proposés, qu'on reconnaisse le film ou non.
+        let name = identifiableName(m)
+        if name != nil || (PcLink.owns(m.url) && m.subs.isEmpty && !Demo.on) {
             phase = .loading
             identifyJob = Task { [weak self] in
                 await self?.identify(m, name: name)
@@ -457,7 +459,7 @@ final class CastController: ObservableObject {
             go()
         }
         findSkips(m)
-        if !m.isFile { History.shared.started(url: m.url, title: m.title, headers: m.headers, image: m.image) }
+        if !m.isFile { History.shared.started(url: m.url, title: m.title, headers: m.headers, image: m.image, page: m.pageUrl) }
     }
 
     // MARK: - Sous-titres trouvés en ligne, passages à sauter, langue (comme `TvCast.kt`)
@@ -482,11 +484,19 @@ final class CastController: ObservableObject {
         return FileName.parse(name).title.count >= 2 ? name : nil
     }
 
-    private func identify(_ m: MediaItem, name: String) async {
-        let p = FileName.parse(name)
-        let parsed = ParsedName(title: p.title, year: p.year, season: p.season, episode: p.episode)
+    private func identify(_ m: MediaItem, name: String?) async {
         let lang = Locale.current.language.languageCode?.identifier ?? "en"
         let preferred = lang == "en" ? ["en"] : [lang, "en"]
+        // Ceux du PC d'abord (rangés à côté de la vidéo), puis ceux trouvés en ligne.
+        let near = m.subs.isEmpty ? await PcLink.shared.subs(m.url) : []
+        if !near.isEmpty, var cur = media, cur.url == m.url {
+            cur.subs = near.map(\.track)
+            cur.subIndex = preferred.lazy.compactMap { l in near.firstIndex { $0.lang.map(SubtitleFinder.norm) == l } }.first ?? -1
+            media = cur
+        }
+        guard let name, !Task.isCancelled else { return }
+        let p = FileName.parse(name)
+        let parsed = ParsedName(title: p.title, year: p.year, season: p.season, episode: p.episode)
         let size: Int64? = m.filePath.flatMap { (try? FileManager.default.attributesOfItem(atPath: $0)[.size] as? NSNumber)?.int64Value }
         let result: SubtitleFinder.Result? = await withTaskGroup(of: SubtitleFinder.Result?.self) { g in
             g.addTask { await SubtitleFinder.find(parsed, fileName: name, videoSize: size, preferred: preferred) }
@@ -497,14 +507,15 @@ final class CastController: ObservableObject {
         }
         guard let result, var cur = media, cur.url == m.url else { return }
         var counts: [String: Int] = [:]
-        cur.subs = result.subs.map { f -> SubTrack in
+        cur.subs = near.map(\.track) + result.subs.map { f -> SubTrack in
             let label = SubtitleFinder.label(f.lang)
             counts[label, default: 0] += 1
             let n = counts[label]!
             return SubTrack(uri: f.url, name: n == 1 ? label : "\(label) \(n)")
         }
-        // Choisis d'office : la langue du téléphone, sinon l'anglais.
-        cur.subIndex = preferred.lazy.compactMap { l in result.subs.firstIndex { SubtitleFinder.norm($0.lang) == l } }.first ?? -1
+        // Choisis d'office : la langue du téléphone, sinon l'anglais (ceux du PC d'abord).
+        let langs = near.map(\.lang) + result.subs.map { Optional($0.lang) }
+        cur.subIndex = preferred.lazy.compactMap { l in langs.firstIndex { $0.map(SubtitleFinder.norm) == l } }.first ?? -1
         // Titre qui n'est que le nom du fichier : le vrai titre (« Dune », « The Office S02E05 »).
         if cur.title == name || (cur.title.contains(".") && !cur.title.contains(" ")) || cur.title == (name as NSString).deletingPathExtension {
             cur.title = result.name
@@ -586,11 +597,11 @@ final class CastController: ObservableObject {
         onPhone = true
         phase = .loading
         error = nil
-        if LanPlayback.isSmb(m.url) {
-            // Partage SMB : lu par le relais du téléphone lui-même.
+        if LanPlayback.isSmb(m.url) || LanPlayback.isPc(m.url) {
+            // Partage SMB : lu par le relais du téléphone lui-même ; Tivicast sur l'ordinateur : lien du PC.
             let item = m
             Task {
-                guard let s = try? await LanPlayback.relayUrl(item.url, mime: item.mime, host: "127.0.0.1"), let u = URL(string: s) else { return }
+                guard let s = try? await LanPlayback.resolved(item.url, mime: item.mime, host: "127.0.0.1"), let u = URL(string: s) else { return }
                 var local = item
                 local.url = u.absoluteString
                 playOnPhone(local, url: u)
@@ -687,10 +698,11 @@ final class CastController: ObservableObject {
         let srcUrl = m.url, headers = m.headers, title = m.title, image = m.image, startAt = m.startAt
         Task {
             do {
-                // Fichier d'un partage SMB (NAS, ordinateur) : le relais le lit par morceaux.
+                // Fichier d'un partage SMB (NAS, ordinateur) : le relais le lit par morceaux. Tivicast sur l'ordinateur :
+                // la télé le prend sur le PC, par un lien temporaire.
                 var url = srcUrl
                 let smb = LanPlayback.isSmb(url)
-                if smb { url = try await LanPlayback.relayUrl(url, mime: m.mime) }
+                if let r = try await LanPlayback.resolved(url, mime: m.mime) { url = r }
                 // Type réel annoncé par le site si l'adresse ne le dit pas (« /video?id=… »).
                 var mime = m.mime ?? Media.guessMime(url)
                 if mime == "video/mp4", let probe = try? await Http.request(url, headers: headers.merging(["Range": "bytes=0-1023"]) { a, _ in a }, timeout: 8),
@@ -1101,6 +1113,8 @@ final class CastController: ObservableObject {
         switch e {
         case TvError.busy: fail(tr("err_tv_busy"))
         case TvError.upnp(let d): fail(tr("err_tv", d))
+        // Tivicast sur l'ordinateur : la vraie raison (éteint, disque débranché, vidéo partie…).
+        case let p as PcError: fail(p.text)
         default: fail(tr("err_generic", "\(e)"))
         }
     }

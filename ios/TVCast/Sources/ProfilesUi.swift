@@ -10,11 +10,13 @@ struct ProfileDot: View {
 
     var body: some View {
         let letter = (profile?.name.first ?? tr("profile_main").first).map { String($0).uppercased() } ?? "?"
+        // Le profil de départ garde la couleur de l'appli tant qu'on ne lui en donne pas une (couleur 0).
+        let color = profile.flatMap { $0.color == 0 ? nil : Color(hex: $0.color) }
         Text(letter)
             .font(.system(size: size * 0.45, weight: .bold))
-            .foregroundStyle(profile != nil ? Color.black.opacity(0.8) : Palette.onPrimaryContainer)
+            .foregroundStyle(color != nil ? Color.black.opacity(0.8) : Palette.onPrimaryContainer)
             .frame(width: size, height: size)
-            .background(profile.map { Color(hex: $0.color) } ?? Palette.primaryContainer, in: Circle())
+            .background(color ?? Palette.primaryContainer, in: Circle())
             .accessibilityHidden(true)
     }
 }
@@ -31,7 +33,7 @@ struct ProfileSettingsRow: View {
                 ProfileDot(profile: p, size: 26).frame(width: 24)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(tr("profile_title")).font(AppFont.bodyLarge).foregroundStyle(Palette.onSurface)
-                    Text(profiles.all.isEmpty ? tr("profile_sub_none") : p?.name ?? tr("profile_main"))
+                    Text(profiles.all.isEmpty && p == nil ? tr("profile_sub_none") : profiles.nameOf(profiles.current))
                         .font(AppFont.bodyMedium).foregroundStyle(Palette.muted)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -54,8 +56,8 @@ struct ProfilesSheet: View {
     var body: some View {
         AppSheet(title: tr("profile_title")) {
             Text(tr("profile_explain")).font(AppFont.bodyMedium).foregroundStyle(Palette.muted).padding(.bottom, 4)
-            row(nil)
-            ForEach(profiles.all) { p in row(p) }
+            row(profiles.mainShown, id: Profiles.main)
+            ForEach(profiles.all) { p in row(p, id: p.id) }
             Button { adding = true } label: {
                 HStack(spacing: 16) {
                     Image(systemName: "plus").font(.system(size: 18, weight: .semibold)).foregroundStyle(Palette.amber)
@@ -72,8 +74,10 @@ struct ProfilesSheet: View {
         .sheet(item: $editing) { p in ProfileEditSheet(profile: p) }
     }
 
-    private func row(_ p: Profiles.Profile?) -> some View {
-        let id = p?.id ?? Profiles.main
+    /// Une ligne : un toucher pour passer sur ce profil, le crayon pour le modifier (le profil de départ aussi, comme
+    /// sur Android : nom, profil enfant ; il ne se supprime pas).
+    private func row(_ p: Profiles.Profile?, id: String) -> some View {
+        let main = id == Profiles.main
         return HStack(spacing: 16) {
             Button {
                 profiles.switchTo(id)
@@ -82,7 +86,7 @@ struct ProfilesSheet: View {
                 HStack(spacing: 16) {
                     ProfileDot(profile: p)
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(p?.name ?? tr("profile_main")).font(AppFont.bodyLarge).foregroundStyle(Palette.onSurface)
+                        Text(profiles.nameOf(id)).font(AppFont.bodyLarge).foregroundStyle(Palette.onSurface)
                         if let age = p?.maxAge {
                             Text(tr("profile_kid_until", age)).font(AppFont.bodyMedium).foregroundStyle(Palette.muted)
                         }
@@ -93,11 +97,11 @@ struct ProfilesSheet: View {
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            if let p {
-                Button { editing = p } label: { Image(systemName: "pencil").foregroundStyle(Palette.muted).frame(width: 40, height: 40) }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel(tr("profile_edit"))
+            Button { editing = main ? profiles.mainProfile : p } label: {
+                Image(systemName: "pencil").foregroundStyle(Palette.muted).frame(width: 40, height: 40)
             }
+            .buttonStyle(.plain)
+            .accessibilityLabel(tr("profile_edit"))
         }
         .padding(.vertical, 8)
     }
@@ -133,7 +137,7 @@ struct ProfileEditSheet: View {
                         // Vidéos dont l'âge est inconnu (vidéos perso, fichiers non reconnus) : cachées, sauf si on les permet.
                         SwitchRow(icon: "questionmark.video", title: tr("profile_unknown"), sub: tr("profile_unknown_sub"), on: $unknown)
                     }
-                    if profile != nil {
+                    if let p = profile, p.id != Profiles.main {
                         Button(role: .destructive) { confirmDelete = true } label: {
                             Text(tr("profile_delete")).font(AppFont.labelLarge).foregroundStyle(Palette.error)
                         }
@@ -149,7 +153,7 @@ struct ProfileEditSheet: View {
                 ToolbarItem(placement: .cancellationAction) { Button(tr("action_cancel")) { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
                     Button(tr("profile_save")) { save() }
-                        .disabled(name.trimmingCharacters(in: .whitespaces).isEmpty)
+                        .disabled(profile?.id != Profiles.main && name.trimmingCharacters(in: .whitespaces).isEmpty)
                 }
             }
             .alert(tr("profile_delete_q", profile?.name ?? ""), isPresented: $confirmDelete) {

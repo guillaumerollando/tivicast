@@ -69,13 +69,15 @@ enum LanDlna {
 enum LanBrowser {
     /// Adresse de lecture d'une vidéo (celle que l'historique et « vu » retiennent).
     static func playUrl(_ e: LanFile) -> String {
-        guard let d = e.device, d.kind == .share else { return e.ref }
+        guard let d = e.device else { return e.ref }
+        if d.kind == .pc { return PcLink.url(d.host, ref: e.ref) }
+        guard d.kind == .share else { return e.ref }
         return LanSmb.url(d, ref: e.ref)
     }
 
     /// Image d'un fichier voisin (affiche) : smb:// pour un partage, http pour un serveur multimédia.
     static func imageUrl(_ e: LanFile) -> String? {
-        guard let d = e.device else { return nil }
+        guard let d = e.device, d.kind != .pc else { return nil }
         if d.kind == .share { return LanSmb.url(d, ref: e.ref) }
         return e.thumb ?? (e.ref.hasPrefix("http") ? e.ref : nil)
     }
@@ -86,6 +88,8 @@ enum LanBrowser {
     static func list(_ d: LanDevice, _ ref: String?) async throws -> [LanFile] {
         let out: [LanFile]
         if d.kind == .mediaServer { out = keepPosters(try await LanDlna.browse(d, ref ?? "0")) }
+        // Ordinateur avec Tivicast : déjà retenu à la liaison (`PcLink.link`).
+        else if d.kind == .pc { return try await PcLink.shared.list(d, ref ?? "") }
         else if let ref { out = try await LanSmb.list(d, ref) }
         else { out = try await LanSmb.shares(d) }
         if ref == nil {
@@ -103,6 +107,7 @@ enum LanBrowser {
     static func children(_ folder: LanFile) async -> [LanFile] {
         guard let d = folder.device else { return [] }
         if d.kind == .mediaServer { return (try? await LanDlna.browse(d, folder.ref)) ?? [] }
+        if d.kind == .pc { return (try? await PcLink.shared.list(d, folder.ref)) ?? [] }
         return (try? await LanSmb.list(d, folder.ref)) ?? []
     }
 
@@ -177,6 +182,18 @@ enum LanBrowser {
 /// d'octets (la télé peut avancer). Le contrôleur de lecture appelle [relayUrl] au moment d'envoyer la vidéo.
 enum LanPlayback {
     static func isSmb(_ url: String) -> Bool { url.hasPrefix("smb://") }
+
+    /// Vidéo d'un ordinateur avec Tivicast (« tivicast-pc:// ») : la télé et le téléphone la prennent directement sur le
+    /// PC, par un lien temporaire demandé au moment de lire.
+    static func isPc(_ url: String) -> Bool { PcLink.owns(url) }
+
+    /// L'adresse à donner au lecteur ou à la télé : relais du téléphone pour un partage, lien du PC pour Tivicast sur
+    /// l'ordinateur ; nil pour une adresse à lire telle quelle.
+    static func resolved(_ url: String, mime: String? = nil, host: String? = nil) async throws -> String? {
+        if isPc(url) { return try await PcLink.shared.link(url).url }
+        if isSmb(url) { return try await relayUrl(url, mime: mime, host: host) }
+        return nil
+    }
 
     /// Inscrit le fichier sur le relais ; renvoie l'adresse complète (« http://192.168.1.23:38211/p/ab12cd34/Dune.mkv »).
     /// [host] : « 127.0.0.1 » pour une lecture sur le téléphone, nil pour la télé (adresse Wi-Fi du téléphone).

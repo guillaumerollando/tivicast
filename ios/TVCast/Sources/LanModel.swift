@@ -10,7 +10,8 @@ import Darwin
 
 /// Un appareil du réseau qui partage des vidéos : serveur multimédia (DLNA) ou ordinateur / NAS (dossiers partagés).
 struct LanDevice: Codable, Hashable, Identifiable {
-    enum Kind: String, Codable { case mediaServer = "MEDIA_SERVER", share = "SHARE" }
+    /// `pc` : un ordinateur avec le programme Tivicast (`host` : son identifiant, voir `PcLink`).
+    enum Kind: String, Codable { case mediaServer = "MEDIA_SERVER", share = "SHARE", pc = "PC" }
 
     var kind: Kind
     var name: String
@@ -44,7 +45,8 @@ struct LanFile: Hashable, Identifiable {
 
     var name: String
     var folder: Bool
-    /// Dossier DLNA : son identifiant ; fichier DLNA : son adresse http ; SMB : son chemin depuis le partage.
+    /// Dossier DLNA : son identifiant ; fichier DLNA : son adresse http ; SMB : son chemin depuis le partage ;
+    /// PC : « <dossier partagé>/<sous-dossiers> », ou « <identifiant de la vidéo>/<nom> ».
     var ref: String
     var kind: Kind = .other
     var mime: String?
@@ -364,6 +366,15 @@ final class LanNav: ObservableObject {
     static let shared = LanNav()
     /// Dossier à ouvrir à la prochaine apparition de l'écran Réseau.
     @Published var pendingFolder: LanStore.Folder?
+    /// QR code d'un ordinateur lu par l'appareil photo (lien « tivicast://pair?… ») : à relier à l'écran Réseau.
+    @Published var pendingInvite: PcInvite?
+
+    /// Lien « tivicast://pair?… » ouvert par l'appareil photo : l'écran Réseau propose de relier ce PC.
+    func open(_ url: URL) {
+        guard url.scheme == "tivicast", let i = PcInvite.parse(url.absoluteString) else { return }
+        pendingInvite = i
+        Nav.shared.showNetwork = true
+    }
 
     func open(_ f: LanStore.Folder) {
         pendingFolder = f

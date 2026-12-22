@@ -160,6 +160,7 @@ struct RegularHome: View {
     @EnvironmentObject var cast: CastController
     @EnvironmentObject var library: Library
     @ObservedObject private var history = History.shared
+    @ObservedObject private var lan = LanStore.shared
 
     var body: some View {
         VStack(alignment: .leading, spacing: Metrics.section) {
@@ -172,6 +173,8 @@ struct RegularHome: View {
                         }
                         .padding(.horizontal, Metrics.edge)
                     }
+                    // Aucune carte sans image, même règle que le PC (`RecentArt`).
+                    .task(id: history.resumable.map(\.url)) { await RecentArt.fill(history.resumable) }
                 }
             }
             if !library.bookmarks.isEmpty || !iptv.favs.isEmpty || !LanStore.shared.folders.isEmpty || !amb.presets.isEmpty {
@@ -179,10 +182,15 @@ struct RegularHome: View {
                     SectionTitle(tr(library.bookmarks.allSatisfy(\.isSite) && iptv.favs.isEmpty && amb.presets.isEmpty ? "home_sites" : "home_favorites"))
                     ScrollView(.horizontal, showsIndicators: false) {
                         LazyHStack(spacing: Metrics.tileGap) {
-                            FolderFavTiles()
-                            ForEach(iptv.favs, id: \.url) { IptvFavTile(channel: $0) }
-                            ForEach(amb.presets) { p in PresetTile(preset: p) }
-                            ForEach(library.bookmarks) { b in SiteTile(bookmark: b) }
+                            // Dans l'ordre choisi sur un PC relié, sinon dossiers, chaînes, ambiances, sites.
+                            ForEach(FavOrder.ordered()) { f in
+                                switch f {
+                                case .folder(let x): FolderFavTile(folder: x)
+                                case .channel(let x): IptvFavTile(channel: x)
+                                case .preset(let x): PresetTile(preset: x)
+                                case .site(let x): SiteTile(bookmark: x)
+                                }
+                            }
                         }
                         .padding(.horizontal, Metrics.edge)
                     }

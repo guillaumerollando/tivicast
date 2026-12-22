@@ -46,6 +46,10 @@ final class Look: ObservableObject {
     @Published private(set) var icon: AppIcon
     /// Change à chaque modification du style : l'appli se redessine avec les nouvelles couleurs.
     @Published private(set) var version = 0
+    /// Date du dernier choix de couleur ou de noir intégral (millisecondes, 0 : jamais choisi), pour garder le plus
+    /// récent avec un PC relié (`/v1/look`).
+    @Published private(set) var lookAt: Int64
+    private var takingPc = false
 
     private let d = UserDefaults.standard
 
@@ -53,6 +57,7 @@ final class Look: ObservableObject {
         accent = Accent(rawValue: d.string(forKey: "look_accent") ?? "") ?? .amber
         oled = d.bool(forKey: "look_oled")
         icon = AppIcon(rawValue: d.string(forKey: "look_icon") ?? "") ?? .night
+        lookAt = (d.object(forKey: "look_at") as? NSNumber)?.int64Value ?? 0
         Self.apply(accent: accent, oled: oled)
     }
 
@@ -71,9 +76,23 @@ final class Look: ObservableObject {
         }
     }
 
+    /// Le choix fait sur le PC relié (plus récent qu'ici) : repris tel quel, avec sa date. Couleur inconnue : on garde la nôtre.
+    func fromPc(accent a: Accent?, oled o: Bool, at: Int64) {
+        takingPc = true
+        if let a, a != accent { accent = a }
+        if o != oled { oled = o }
+        takingPc = false
+        lookAt = at
+        d.set(NSNumber(value: at), forKey: "look_at")
+    }
+
     private func save() {
         d.set(accent.rawValue, forKey: "look_accent")
         d.set(oled, forKey: "look_oled")
+        if !takingPc {
+            lookAt = Int64(Date().timeIntervalSince1970 * 1000)
+            d.set(NSNumber(value: lookAt), forKey: "look_at")
+        }
         Self.apply(accent: accent, oled: oled)
         version += 1
     }

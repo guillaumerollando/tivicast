@@ -68,6 +68,10 @@ targets:
           - CFBundleURLName: com.rollandostudio.universaltvcast
             CFBundleURLSchemes:
               - universaltvcast
+          # QR code du programme Tivicast pour ordinateur (« tivicast://pair?… »), lu par l'appareil photo.
+          - CFBundleURLName: com.rollandostudio.universaltvcast.pc
+            CFBundleURLSchemes:
+              - tivicast
         # Polices de l'appli Android (Inter Display pour les titres, Inter pour le reste).
         UIAppFonts:
           - inter_display_extrabold.otf
@@ -77,13 +81,15 @@ targets:
         NSAppTransportSecurity:
           NSAllowsArbitraryLoads: true
           NSAllowsLocalNetworking: true
-        NSLocalNetworkUsageDescription: To find your TVs on the Wi-Fi and send them videos.
+        NSLocalNetworkUsageDescription: To find your TVs and computers on the Wi-Fi, send them videos and play theirs.
         # Google Cast : appareils trouvés par Bonjour (lecteur multimédia par défaut de Google, CC1AD845).
         NSBonjourServices:
           - _googlecast._tcp
           - _CC1AD845._googlecast._tcp
           # Appli Tivicast sur une télé Android (télés reliées).
           - _tvcastlink._tcp
+          # Programme Tivicast sur un ordinateur (Windows, macOS, Linux).
+          - _tivicast-pc._tcp
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.rollandostudio.universaltvcast

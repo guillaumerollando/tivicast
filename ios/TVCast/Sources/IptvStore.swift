@@ -291,6 +291,22 @@ final class IptvStore: ObservableObject {
         refreshAll()
     }
 
+    /// Une chaîne regardée renommée sur le PC relié (vide : le nom d'origine, qu'on ne connaît plus ici : rien ne change).
+    func renameRecent(_ url: String, _ name: String) {
+        let n = name.trimmingCharacters(in: .whitespaces)
+        guard !n.isEmpty, recents.contains(where: { $0.url == url && $0.name != n }) else { return }
+        recents = recents.map { c in var x = c; if x.url == url { x.name = n }; return x }
+        saveRecents()
+    }
+
+    /// Une chaîne favorite renommée (sur le PC relié).
+    func renameFav(_ url: String, _ name: String) {
+        let n = name.trimmingCharacters(in: .whitespaces)
+        guard !n.isEmpty, favs.contains(where: { $0.url == url && $0.name != n }) else { return }
+        favs = favs.map { c in var x = c; if x.url == url { x.name = n }; return x }
+        if let data = try? JSONEncoder().encode(favs) { d.set(data, forKey: "iptv_favs") }
+    }
+
     func isFav(_ url: String) -> Bool { favs.contains { $0.url == url } }
 
     func toggleFav(_ ch: Iptv.Channel) {

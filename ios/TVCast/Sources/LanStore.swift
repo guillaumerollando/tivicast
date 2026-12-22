@@ -105,6 +105,8 @@ final class LanStore: ObservableObject {
         var done: Bool
         /// Quand (secondes depuis 1970), pour garder le plus récent.
         var at: Double = 0
+        /// Retirée de « Reprendre » à cette date (le retrait part au PC relié, qui la retire aussi).
+        var removed: Bool?
         var finished: Bool { ResumeRule.finished(pos, dur, done: done) }
         var progress: Double? { dur > 0 && pos >= ResumeRule.min && !finished ? pos / dur : nil }
         var resumeAt: Double { ResumeRule.at(pos, dur, finished: finished) }
@@ -153,6 +155,28 @@ final class LanStore: ObservableObject {
         if now || Date().timeIntervalSince(lastWrite) > 30 { flush() }
     }
 
+    /// Cartes de « Reprendre » retirées (ou historique effacé) : un relevé daté « removed » par clé (adresse, ou page
+    /// d'une vidéo de site), qui part au PC relié ; « vu » et l'avancement sont gardés.
+    func removed(_ urls: [String]) {
+        guard !urls.isEmpty else { return }
+        let now = Date().timeIntervalSince1970
+        for u in Set(urls) {
+            let w = watched[u]
+            store(u, Watch(pos: w?.pos ?? 0, dur: w?.dur ?? 0, done: w?.done ?? false, at: now, removed: true), now: false)
+        }
+        flush()
+    }
+
+    /// Relevés venus du PC relié : par vidéo, le plus récent gagne.
+    func mergeWatched(_ from: [String: Watch]) {
+        var changed = false
+        for (u, w) in from where (watched[u]?.at ?? -1) < w.at {
+            store(u, w, now: false)
+            changed = true
+        }
+        if changed { flush() }
+    }
+
     /// Écrit tout de suite ce qui attend.
     func flush() {
         guard dirty else { return }
@@ -195,7 +219,7 @@ final class LanStore: ObservableObject {
         if let data = try? JSONEncoder().encode(known) { d.set(data, forKey: "lan_media") }
     }
 
-    func isLan(_ url: String) -> Bool { known[url] != nil || url.hasPrefix("smb://") }
+    func isLan(_ url: String) -> Bool { known[url] != nil || url.hasPrefix("smb://") || PcLink.owns(url) }
 
     /// De quoi relancer une vidéo du réseau sans repasser par son dossier (reprise comprise).
     func mediaFor(_ url: String) -> LanMedia? {

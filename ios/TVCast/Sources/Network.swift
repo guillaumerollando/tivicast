@@ -21,6 +21,8 @@ final class NetworkModel: ObservableObject {
     @discardableResult
     func addByAddress(_ text: String) async -> LanDevice? {
         guard let d = await LanAdd.find(text) else { message = tr("net_add_none"); return nil }
+        // Ordinateur avec Tivicast : retenu seulement une fois relié.
+        if d.kind == .pc { message = nil; return d }
         let store = LanStore.shared
         let old = store.find(d.kind, d.host, d.port)
         var s = old ?? LanStore.Saved(kind: d.kind, name: d.name, host: d.host, port: d.port)
@@ -39,6 +41,10 @@ enum LanAdd {
         let host0 = parsed.host, port = parsed.port
         let share = Lan.parseShare(address)
         let host = await Task.detached { Lan.resolve(host0) }.value ?? host0
+        // Le programme Tivicast de l'ordinateur d'abord : rien à régler, pas de mot de passe.
+        if share == nil, let pc = await PcLink.shared.probe(host, port: port > 0 ? port : PcLink.defaultPort) {
+            return LanDevice(kind: .pc, name: pc.name, host: pc.id)
+        }
         // Port donné : serveur multimédia d'abord (8200, 9000…), sinon dossiers partagés. Sans port : partage d'abord.
         func dlna() async -> LanDevice? {
             await MediaServers.probe(host, port: port > 0 ? port : nil).map { LanDevice.of($0) }
@@ -72,6 +78,9 @@ struct NetworkScreen: View {
     @EnvironmentObject var cast: CastController
     @ObservedObject private var store = LanStore.shared
     @ObservedObject private var lib = Videotheque.shared
+    @ObservedObject private var pcs = PcLink.shared
+    @ObservedObject private var lanNav = LanNav.shared
+    @State private var linkFor: PcToLink?
     @State private var devices: [LanDevice] = []
     @State private var scanning = false
     @State private var path: [Place] = []
@@ -104,6 +113,33 @@ struct NetworkScreen: View {
         }
         .background(Palette.background.ignoresSafeArea())
         .task { await start() }
+        .onAppear { PcLink.shared.discover(true) }
+        .onDisappear { PcLink.shared.discover(false) }
+        // Ordinateurs avec le programme Tivicast : ils s'annoncent eux-mêmes.
+        .onChange(of: pcs.found, initial: true) { _, found in
+            for f in found { addDevice(LanDevice(kind: .pc, name: store.find(.pc, f.id, -1)?.name ?? f.name, host: f.id)) }
+        }
+        // Le contenu d'un PC vient de changer : le dossier ouvert suit, sans clignoter.
+        .onChange(of: pcs.changes) { _, _ in
+            guard let p = path.last, p.device.kind == .pc, entries != nil else { return }
+            Task {
+                if let list = try? await LanBrowser.list(p.device, p.ref), path.last == p { entries = list }
+            }
+        }
+        // QR code lu par l'appareil photo.
+        .onChange(of: lanNav.pendingInvite, initial: true) { _, i in
+            guard let i else { return }
+            lanNav.pendingInvite = nil
+            linkFor = PcToLink(name: i.name, invite: i)
+        }
+        .sheet(item: $linkFor) { pc in
+            PcLinkSheet(pc: pc) { d in
+                linkFor = nil
+                show(tr("pc_link_ok", d.name))
+                addDevice(d)
+                go(Place(device: d, ref: nil, title: d.name))
+            }
+        }
         .sheet(item: $loginFor) { d in
             LoginSheet(device: d) {
                 loginFor = nil
@@ -113,6 +149,11 @@ struct NetworkScreen: View {
         .sheet(isPresented: $adding) {
             AddDeviceSheet { d in
                 adding = false
+                if d.kind == .pc {
+                    addDevice(d)
+                    if store.find(.pc, d.host, -1) == nil { askLink(d) } else { go(Place(device: d, ref: nil, title: d.name)) }
+                    return
+                }
                 devices.removeAll { $0.kind == d.kind && $0.host == d.host && $0.port == d.port }
                 devices.append(d)
                 go(Place(device: d, ref: nil, title: d.name))
@@ -249,6 +290,9 @@ struct NetworkScreen: View {
                     }
                 }
                 ForEach(sorted) { d in deviceRow(d, saved: saved.contains(d.key)) }
+                if let error {
+                    Text(error).font(AppFont.bodyMedium).foregroundStyle(Palette.error).padding(.vertical, 8)
+                }
                 if devices.isEmpty && !scanning {
                     Text(tr("net_none")).font(AppFont.bodyMedium).foregroundStyle(Palette.muted).padding(.vertical, 8)
                 }
@@ -256,6 +300,8 @@ struct NetworkScreen: View {
                     Label(tr("net_add"), systemImage: "plus").font(AppFont.labelLarge)
                 }
                 .padding(.vertical, 8)
+                // Le plus simple : le programme Tivicast sur l'ordinateur (seulement quand aucun n'est en vue).
+                if !devices.contains(where: { $0.kind == .pc }) { ComputerAppCard() }
                 ShareHelp(startOpen: devices.isEmpty && !scanning)
             }
             .padding(.horizontal, Metrics.edge)
@@ -264,12 +310,14 @@ struct NetworkScreen: View {
     }
 
     private func deviceRow(_ d: LanDevice, saved: Bool) -> some View {
-        Button { go(Place(device: d, ref: nil, title: d.name)) } label: {
+        Button {
+            if d.kind == .pc && (!saved || pcs.status[d.host] == .removed) { askLink(d) } else { go(Place(device: d, ref: nil, title: d.name)) }
+        } label: {
             HStack(spacing: 14) {
                 IconBadge(icon: d.kind == .mediaServer ? "server.rack" : "desktopcomputer")
                 VStack(alignment: .leading, spacing: 2) {
                     Text(d.name).font(AppFont.titleSmall).foregroundStyle(Palette.onSurface).lineLimit(1)
-                    Text(tr(d.kind == .mediaServer ? "net_media_server" : "net_shared_folders") + " · " + (d.model ?? d.address))
+                    Text(subtitle(d, saved: saved))
                         .font(AppFont.bodySmall).foregroundStyle(Palette.muted).lineLimit(1)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -282,11 +330,35 @@ struct NetworkScreen: View {
         .contextMenu {
             if saved {
                 Button(role: .destructive) {
-                    store.forget(d.key)
-                    LanSmb.closeAll()
+                    if d.kind == .pc {
+                        PcLink.shared.forget(d.host)
+                        if !pcs.found.contains(where: { $0.id == d.host }) { devices.removeAll { $0.key == d.key } }
+                    } else {
+                        store.forget(d.key)
+                        LanSmb.closeAll()
+                    }
                 } label: { Label(tr("net_forget"), systemImage: "trash") }
             }
         }
+    }
+
+    /// « Serveur multimédia · 192.168.1.40 » ; un PC : « Tivicast sur cet ordinateur · Connecté ».
+    private func subtitle(_ d: LanDevice, saved: Bool) -> String {
+        guard d.kind == .pc else { return tr(d.kind == .mediaServer ? "net_media_server" : "net_shared_folders") + " · " + (d.model ?? d.address) }
+        let s = pcs.status[d.host]
+        let state: String
+        if !saved || s == .removed { state = "pc_to_link" }
+        else if s == .online { state = "pc_online" }
+        else if s == .paused { state = "pc_paused" }
+        else if s == .offline { state = "pc_off" }
+        else { state = "pc_connecting" }
+        return tr("pc_app") + " · " + tr(state)
+    }
+
+    /// Relier ce PC : il faut qu'il soit en vue sur le réseau (le code se vérifie avec son certificat).
+    private func askLink(_ d: LanDevice) {
+        if let f = pcs.found.first(where: { $0.id == d.host }) { linkFor = PcToLink(name: d.name, found: f) }
+        else { error = tr("pc_err_off") }
     }
 
     // MARK: Dossier ouvert
@@ -392,6 +464,16 @@ struct NetworkScreen: View {
                 guard !Task.isCancelled, path.last == place else { return }
                 entries = list
                 loading = false
+            } catch let e as PcError {
+                guard path.last == place else { return }
+                loading = false
+                if e.needsLink && pcs.found.contains(where: { $0.id == place.device.host }) {
+                    path.removeLast()
+                    if path.isEmpty { entries = nil }
+                    askLink(place.device)
+                } else {
+                    self.error = e.text
+                }
             } catch LanSmb.Failure.needLogin {
                 guard path.last == place else { return }
                 loading = false

@@ -7,43 +7,43 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Um deine Fernseher im WLAN zu finden und ihnen Videos zu senden."
+            "value": "Um deine Fernseher und Computer im WLAN zu finden, ihnen Videos zu senden und ihre abzuspielen."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "To find your TVs on the Wi-Fi and send them videos."
+            "value": "To find your TVs and computers on the Wi-Fi, send them videos and play theirs."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Para encontrar tus televisores en el Wi-Fi y enviarles vídeos."
+            "value": "Para encontrar tus televisores y ordenadores en el Wi-Fi, enviarles vídeos y reproducir los suyos."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pour trouver tes télés sur le Wi-Fi et leur envoyer des vidéos."
+            "value": "Pour trouver tes télés et tes ordinateurs sur le Wi-Fi, leur envoyer des vidéos et lire les leurs."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Per trovare le tue TV sul Wi-Fi e inviare loro i video."
+            "value": "Per trovare le tue TV e i tuoi computer sul Wi-Fi, inviare loro i video e riprodurre i loro."
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Om je tv’s op de wifi te vinden en er video’s naartoe te sturen."
+            "value": "Om je tv’s en computers op de wifi te vinden, er video’s naartoe te sturen en die van hen af te spelen."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Para encontrar suas TVs no Wi-Fi e enviar vídeos para elas."
+            "value": "Para encontrar suas TVs e computadores no Wi-Fi, enviar vídeos para eles e reproduzir os deles."
           }
         }
       }

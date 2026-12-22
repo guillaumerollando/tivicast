@@ -205,6 +205,7 @@ final class Videotheque: ObservableObject {
             let entries: [LanFile]
             do {
                 if dev.kind == .mediaServer { entries = try await LanDlna.browse(dev, ref.isEmpty ? "0" : ref) }
+                else if dev.kind == .pc { entries = try await PcLink.shared.list(dev, ref, all: true) }
                 else if ref.isEmpty { entries = try await LanSmb.shares(dev) }
                 else { entries = try await LanSmb.list(dev, ref, sidecars: true) }
             } catch {
@@ -236,7 +237,7 @@ final class Videotheque: ObservableObject {
                 if p.isEpisode, let parent = parents.last {
                     seriesDir = seasonDir.test(parent.0) && parents.count >= 2 ? parents[parents.count - 2] : parent
                 }
-                let url = share ? LanSmb.url(dev, ref: e.ref) : e.ref
+                let url = share ? LanSmb.url(dev, ref: e.ref) : dev.kind == .pc ? PcLink.url(dev.host, ref: e.ref) : e.ref
                 let base = e.base
                 let own = p.isEpisode ? (seriesDir.flatMap { side[$0.1] } ?? [:]) : here
                 func art(_ names: String...) -> String? {

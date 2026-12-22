@@ -64,6 +64,7 @@ struct RootView: View {
             if importing { ProgressView().controlSize(.large).padding(24).background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: Radius.card)) }
 
             PillTabBar(search: showSearch, solid: nav.tab == .browser)
+            PcNotice()
         }
         .onChange(of: showSearch) { _, on in if !on && nav.tab == .search { nav.tab = .home } }
         .sheet(isPresented: $nav.showTvs) { TvPicker() }
@@ -78,12 +79,17 @@ struct RootView: View {
         .fullScreenCover(isPresented: $nav.showNetwork) { NetworkScreen() }
         .fullScreenCover(isPresented: $iptv.showScreen) { IptvScreen() }
         .task { await IptvStore.shared.refreshStale() }
-        .onOpenURL { AppGroup.handle($0, cast: cast, nav: nav) }
+        .onOpenURL { url in
+            // « tivicast://pair?… » : QR code du programme Tivicast de l'ordinateur, lu par l'appareil photo.
+            if url.scheme == "tivicast" { LanNav.shared.open(url) } else { AppGroup.handle(url, cast: cast, nav: nav) }
+        }
         .onChange(of: phase) { _, p in
             if p == .active { Videotheque.shared.refresh(); PhoneLink.shared.rediscover(); AppGroup.takeShare(cast: cast, nav: nav) }
+            // Ordinateurs reliés suivis en direct seulement quand l'appli est à l'écran.
+            PcLink.shared.live(p == .active)
             if p == .background { LanStore.shared.flush() }
         }
-        .onAppear { Videotheque.shared.refresh() }
+        .onAppear { Videotheque.shared.refresh(); PcLink.shared.live(true) }
         .alert(tr("sources_added_title"), isPresented: $nav.sourceAdded) {
             Button(tr("sources_added_ok")) {}
         } message: { Text(tr("sources_added_body")) }

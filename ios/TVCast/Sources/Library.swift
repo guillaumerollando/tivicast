@@ -55,6 +55,8 @@ final class Library: ObservableObject {
     @Published var shakeHelp: Bool { didSet { d.set(shakeHelp, forKey: "shake_help") } }
     /// Conseils déjà écartés (« Ne plus afficher »).
     @Published private(set) var dismissedTips: Set<String> = []
+    /// Ordre de « Mes favoris » sur l'accueil, choisi sur un PC relié (clés de `FavItem`) ; vide : l'ordre d'origine.
+    @Published private(set) var favOrder: [String] = []
 
     init() {
         freeFilms = d.bool(forKey: "free_on")
@@ -68,6 +70,7 @@ final class Library: ObservableObject {
         dismissedStarters = Set(d.stringArray(forKey: "dismissed_starters") ?? [])
         dismissedTips = Set(d.stringArray(forKey: "dismissed_tips") ?? [])
         adSites = d.dictionary(forKey: "adblock_sites") as? [String: Bool] ?? [:]
+        favOrder = d.stringArray(forKey: "fav_order") ?? []
     }
 
     // MARK: Pubs site par site
@@ -113,6 +116,20 @@ final class Library: ObservableObject {
         guard let i = bookmarks.firstIndex(of: b), bookmarks.indices.contains(i + delta) else { return }
         bookmarks.swapAt(i, i + delta)
         saveBookmarks()
+    }
+
+    /// Nom d'un favori (changé sur le PC relié).
+    func rename(_ b: Bookmark, _ name: String) {
+        let n = name.trimmingCharacters(in: .whitespaces)
+        guard !n.isEmpty else { return }
+        bookmarks = bookmarks.map { x in var y = x; if y.url == b.url { y.title = n }; return y }
+        saveBookmarks()
+    }
+
+    func setFavOrder(_ keys: [String]) {
+        guard keys != favOrder else { return }
+        favOrder = keys
+        d.set(keys, forKey: "fav_order")
     }
 
     private func saveBookmarks() {

@@ -258,6 +258,10 @@ final class PhoneLink: ObservableObject {
             // Partage SMB : la télé n'en a pas les accès (pas de recopie des réglages depuis l'iPhone).
             fileName = (URLComponents(string: m.url)?.path).map { ($0 as NSString).lastPathComponent }
             url = try await LanPlayback.relayUrl(m.url, mime: m.mime)
+        } else if let p = PcLink.parse(m.url) {
+            // Tivicast sur l'ordinateur : la télé prend la vidéo sur le PC.
+            fileName = p.name
+            url = try await PcLink.shared.link(m.url).url
         }
         // Un fichier ajouté sur le téléphone : la télé ne le voit pas, l'iPhone le lui sert.
         let subs = m.subs.map { s in
