@@ -809,7 +809,10 @@
   "pc_err_other": "Bilgisayar bir hatayla yanıt verdi (%1$s).",
   "pc_computers": "Bilgisayarlar",
   "pc_none_tv": "Bilgisayar bulunamadı. Bilgisayarına Tivicast’i kur ya da telefonundan eşle: televizyon da erişim kazanır.",
-  "pc_link_how_tv": "Bilgisayarda Tivicast’i aç, telefon eşlemeyi seç, sonra QR kodunun yanındaki kodu buraya yaz."
+  "pc_link_how_tv": "Bilgisayarda Tivicast’i aç, telefon eşlemeyi seç, sonra QR kodunun yanındaki kodu buraya yaz.",
+  "browser_youtube_title": "YouTube buradan gönderilemez",
+  "browser_youtube_body": "YouTube oynatıcısını korur: videoları başka bir uygulama tarafından gönderilemez. Videoyu YouTube uygulamasında açıp yayınlama düğmesine dokunun veya televizyondaki YouTube uygulamasını kullanın.",
+  "browser_youtube_open": "YouTube’da aç"
  },
  "plurals": {
   "browser_found": {

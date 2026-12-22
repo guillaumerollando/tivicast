@@ -14993,6 +14993,435 @@
         }
       }
     },
+    "browser_youtube_body": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يحمي YouTube مشغّله: لا يمكن لتطبيق آخر إرسال فيديوهاته. افتح الفيديو في تطبيق YouTube واضغط على زر البث فيه، أو استخدم تطبيق YouTube على التلفزيون."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "YouTube chrání svůj přehrávač: jeho videa nemůže poslat jiná aplikace. Otevři video v aplikaci YouTube a klepni na její tlačítko odeslání, nebo použij aplikaci YouTube v televizi."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "YouTube schützt seinen Player: Seine Videos lassen sich nicht von einer anderen App senden. Öffne das Video in der YouTube-App und tippe auf ihre Cast-Taste, oder nutze die YouTube-App des Fernsehers."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "YouTube protects its player: its videos can’t be sent by another app. Open the video in the YouTube app and tap its Cast button, or use the YouTube app on your TV."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "YouTube protege su reproductor: sus vídeos no se pueden enviar desde otra app. Abre el vídeo en la app de YouTube y toca su botón de enviar, o usa la app de YouTube de la TV."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "YouTube protège son lecteur : ses vidéos ne peuvent pas être envoyées par une autre appli. Ouvre la vidéo dans l’appli YouTube et touche son bouton d’envoi, ou passe par l’appli YouTube de la télé."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "YouTube अपने प्लेयर को सुरक्षित रखता है: उसके वीडियो कोई दूसरा ऐप नहीं भेज सकता। वीडियो को YouTube ऐप में खोलें और उसका कास्ट बटन दबाएँ, या टीवी के YouTube ऐप का इस्तेमाल करें।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "YouTube melindungi pemutarnya: videonya tidak bisa dikirim oleh aplikasi lain. Buka video di aplikasi YouTube lalu ketuk tombol Cast-nya, atau gunakan aplikasi YouTube di TV."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "YouTube protegge il suo lettore: i suoi video non si possono inviare da un’altra app. Apri il video nell’app YouTube e tocca il suo pulsante di trasmissione, oppure usa l’app YouTube della TV."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "YouTube はプレーヤーを保護しているため、ほかのアプリから動画を送信できません。YouTube アプリで動画を開いてキャストボタンをタップするか、テレビの YouTube アプリをお使いください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "YouTube는 플레이어를 보호하고 있어 다른 앱에서 동영상을 보낼 수 없어요. YouTube 앱에서 동영상을 열고 전송 버튼을 누르거나, TV의 YouTube 앱을 이용하세요."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "YouTube beveiligt zijn speler: de video’s kunnen niet door een andere app worden verstuurd. Open de video in de YouTube-app en tik op de cast-knop, of gebruik de YouTube-app van de tv."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "YouTube chroni swój odtwarzacz: jego filmów nie może wysłać inna aplikacja. Otwórz film w aplikacji YouTube i dotknij jej przycisku przesyłania albo użyj aplikacji YouTube na telewizorze."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O YouTube protege o seu player: os vídeos dele não podem ser enviados por outro app. Abra o vídeo no app do YouTube e toque no botão de transmitir, ou use o app do YouTube da TV."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "YouTube își protejează playerul: videoclipurile sale nu pot fi trimise de altă aplicație. Deschide videoclipul în aplicația YouTube și atinge butonul ei de difuzare sau folosește aplicația YouTube a televizorului."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "YouTube защищает свой плеер: его видео нельзя отправить из другого приложения. Откройте видео в приложении YouTube и нажмите кнопку трансляции или воспользуйтесь приложением YouTube на телевизоре."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "YouTube skyddar sin spelare: videorna kan inte skickas av en annan app. Öppna videon i YouTube-appen och tryck på dess cast-knapp, eller använd YouTube-appen på tv:n."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "YouTube ป้องกันเครื่องเล่นของตัวเอง แอปอื่นจึงส่งวิดีโอของ YouTube ไม่ได้ เปิดวิดีโอในแอป YouTube แล้วแตะปุ่มแคสต์ หรือใช้แอป YouTube บนทีวี"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "YouTube oynatıcısını korur: videoları başka bir uygulama tarafından gönderilemez. Videoyu YouTube uygulamasında açıp yayınlama düğmesine dokunun veya televizyondaki YouTube uygulamasını kullanın."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "YouTube захищає свій плеєр: його відео не може надіслати інший застосунок. Відкрийте відео в застосунку YouTube і натисніть кнопку трансляції або скористайтеся застосунком YouTube на телевізорі."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "YouTube bảo vệ trình phát của mình: ứng dụng khác không thể gửi video của YouTube. Hãy mở video trong ứng dụng YouTube rồi nhấn nút truyền, hoặc dùng ứng dụng YouTube trên TV."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "YouTube 保护了它的播放器：其他应用无法发送它的视频。请在 YouTube 应用中打开视频并点按投放按钮，或使用电视上的 YouTube 应用。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "YouTube 保護了它的播放器：其他應用程式無法傳送它的影片。請在 YouTube 應用程式中開啟影片並輕觸投放按鈕，或使用電視上的 YouTube 應用程式。"
+          }
+        }
+      }
+    },
+    "browser_youtube_open": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "فتح في YouTube"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Otevřít v YouTube"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In YouTube öffnen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open in YouTube"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abrir en YouTube"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ouvrir dans YouTube"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "YouTube में खोलें"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buka di YouTube"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apri in YouTube"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "YouTube で開く"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "YouTube에서 열기"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Openen in YouTube"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Otwórz w YouTube"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abrir no YouTube"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deschide în YouTube"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Открыть в YouTube"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Öppna i YouTube"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "เปิดใน YouTube"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "YouTube’da aç"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Відкрити в YouTube"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mở trong YouTube"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在 YouTube 中打开"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在 YouTube 中開啟"
+          }
+        }
+      }
+    },
+    "browser_youtube_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لا يمكن إرسال YouTube من هنا"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "YouTube odsud nelze poslat"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "YouTube lässt sich von hier nicht senden"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "YouTube can’t be sent from here"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "YouTube no se puede enviar desde aquí"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "YouTube ne peut pas être envoyé d’ici"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "YouTube यहाँ से नहीं भेजा जा सकता"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "YouTube tidak bisa dikirim dari sini"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "YouTube non si può inviare da qui"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "YouTube はここから送信できません"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "YouTube는 여기서 보낼 수 없어요"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "YouTube kan niet van hieruit worden verstuurd"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "YouTube nie da się stąd wysłać"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O YouTube não pode ser enviado daqui"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "YouTube nu poate fi trimis de aici"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "YouTube нельзя отправить отсюда"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "YouTube kan inte skickas härifrån"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ส่ง YouTube จากที่นี่ไม่ได้"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "YouTube buradan gönderilemez"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "YouTube не можна надіслати звідси"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Không thể gửi YouTube từ đây"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法从这里发送 YouTube"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無法從這裡傳送 YouTube"
+          }
+        }
+      }
+    },
     "cd_back": {
       "extractionState": "manual",
       "localizations": {

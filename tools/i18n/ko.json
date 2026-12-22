@@ -809,7 +809,10 @@
   "pc_err_other": "컴퓨터가 오류로 응답했어요(%1$s).",
   "pc_computers": "컴퓨터",
   "pc_none_tv": "컴퓨터를 찾지 못했어요. 컴퓨터에 Tivicast를 설치하거나 휴대전화에서 연결하세요. TV에서도 쓸 수 있게 돼요.",
-  "pc_link_how_tv": "컴퓨터에서 Tivicast를 열고 휴대전화 연결을 선택한 다음 QR 코드 옆의 코드를 여기에 입력하세요."
+  "pc_link_how_tv": "컴퓨터에서 Tivicast를 열고 휴대전화 연결을 선택한 다음 QR 코드 옆의 코드를 여기에 입력하세요.",
+  "browser_youtube_title": "YouTube는 여기서 보낼 수 없어요",
+  "browser_youtube_body": "YouTube는 플레이어를 보호하고 있어 다른 앱에서 동영상을 보낼 수 없어요. YouTube 앱에서 동영상을 열고 전송 버튼을 누르거나, TV의 YouTube 앱을 이용하세요.",
+  "browser_youtube_open": "YouTube에서 열기"
  },
  "plurals": {
   "browser_found": {

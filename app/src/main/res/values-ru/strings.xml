@@ -543,6 +543,9 @@
     <string name="pc_link_ask">Здесь появятся видео с компьютера, их можно включить на телевизоре. Всё остаётся в домашней сети.</string>
     <string name="pc_link_code">Код на экране компьютера</string>
     <string name="pc_link_do">Связать</string>
+    <string name="browser_youtube_title">YouTube нельзя отправить отсюда</string>
+    <string name="browser_youtube_body">YouTube защищает свой плеер: его видео нельзя отправить из другого приложения. Откройте видео в приложении YouTube и нажмите кнопку трансляции или воспользуйтесь приложением YouTube на телевизоре.</string>
+    <string name="browser_youtube_open">Открыть в YouTube</string>
     <plurals name="browser_found">
         <item quantity="one">%d видео</item>
         <item quantity="few">%d видео</item>

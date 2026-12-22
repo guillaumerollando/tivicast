@@ -66,7 +66,7 @@ class BrowserController(context: Context) {
             ServiceWorkerControllerCompat.getInstance().setServiceWorkerClient(object : ServiceWorkerClientCompat() {
                 override fun shouldInterceptRequest(request: WebResourceRequest): WebResourceResponse? {
                     if (blocking() && AdBlock.isAd(request.url, pageSite)) {
-                        blockedCount++
+                        noteBlocked(request.url)
                         return WebResourceResponse("text/plain", "utf-8", ByteArrayInputStream(ByteArray(0)))
                     }
                     sniffer.inspect(request)
@@ -112,6 +112,8 @@ class BrowserController(context: Context) {
     /** Une vidéo de la page vient d'être lancée par l'utilisateur (lecteur du site) : direction le lecteur de l'appli. */
     private fun onUserPlay() {
         if (System.currentTimeMillis() < autoUntil) return
+        // YouTube : rien ne sera repéré ; on le dit une fois par vidéo, sans attendre 15 s pour rien.
+        if (isYouTube) { if (youTubeWarned.add(pageKey(url))) notFound = true; return }
         // Déjà envoyée et toujours dans le lecteur : on laisse regarder dans la page (pas de boucle). Si autre chose
         // a été lancé depuis (une chaîne…), la relancer depuis la page la renvoie au lecteur comme la première fois.
         val playing = TvCast.state.value.media?.pageUrl?.let(::pageKey)
@@ -217,6 +219,7 @@ class BrowserController(context: Context) {
 
     /** « Trouver la vidéo de cette page » : la vidéo déjà repérée part ; sinon on démarre le lecteur du site (son coupé). */
     fun findVideoNow() {
+        if (isYouTube) { notFound = true; return }
         notFound = false
         manualSearch = true
         runCatching { webView.settings.mediaPlaybackRequiresUserGesture = false; webView.evaluateJavascript(VideoSniffer.NUDGE, null) }
@@ -287,6 +290,46 @@ class BrowserController(context: Context) {
         set(v) { barShown = if (v) 1f else 0f }
     /** Nombre de pubs bloquées depuis le lancement (pour le journal). */
     @Volatile var blockedCount = 0
+    /** Pubs bloquées sur la page affichée, par site (pour « Signaler ce site »). */
+    private val pageBlocked = java.util.concurrent.ConcurrentHashMap<String, Int>()
+    /** Fenêtres ou sauts vers un autre site bloqués sur la page affichée. */
+    @Volatile private var jumpsBlocked = 0
+
+    private fun noteBlocked(u: Uri) {
+        blockedCount++
+        pageBlocked.merge(u.host?.removePrefix("www.") ?: "?", 1, Int::plus)
+    }
+
+    /**
+     * Ce que l'appli a vu sur la page, joint à « Signaler ce site » : sans ces lignes, on ne sait pas si le bloqueur de
+     * pubs a arrêté le lecteur ou si la vidéo est protégée (retour du 22/12).
+     */
+    fun reportDetails(): String = buildString {
+        val on = blocking()
+        append("Bloqueur de pubs : ").append(
+            when {
+                !Library.adBlock.value -> "coupé"
+                on -> "actif"
+                else -> "suspendu sur ce site"
+            }
+        ).append("\n")
+        val total = pageBlocked.values.sum()
+        append("Pubs bloquées sur la page : ").append(total)
+        if (total > 0) append(" (").append(
+            pageBlocked.entries.sortedByDescending { it.value }.take(10).joinToString(", ") { "${it.key} ×${it.value}" }
+        ).append(if (pageBlocked.size > 10) ", …)" else ")")
+        append("\n")
+        if (jumpsBlocked > 0) append("Sauts vers un autre site bloqués : ").append(jumpsBlocked).append("\n")
+        append("Vidéo protégée (DRM) : ").append(if (sniffer.drm) "oui" else "non").append("\n")
+        val f = sniffer.found.value
+        append("Vidéos repérées : ").append(f.size)
+        if (f.isNotEmpty()) append(" (").append(f.count { it.short }).append(" courtes, ").append(f.count { it.silent }).append(" sans son)")
+        append("\n")
+    }
+
+    /** Page YouTube : son lecteur ne se laisse pas envoyer ailleurs (morceaux sans liste), on le dit tout de suite. */
+    val isYouTube: Boolean get() = isYouTubeUrl(url)
+    private val youTubeWarned = HashSet<String>()
     /** Site de la page affichée : ce qui en vient n'est jamais pris pour une pub. */
     @Volatile private var pageSite: String? = null
     /**
@@ -329,6 +372,7 @@ class BrowserController(context: Context) {
 
     private fun blockJump(target: String) {
         blockedCount++
+        jumpsBlocked++
         android.util.Log.i("TvCastWeb", "saut vers un autre site bloqué (pas un lien touché) : ${Uri.parse(target).host}")
         blockedJump = target
         mainHandler.removeCallbacks(clearJump)
@@ -413,7 +457,7 @@ class BrowserController(context: Context) {
         webViewClient = object : WebViewClient() {
             override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse? {
                 if (blocking() && AdBlock.isAd(request.url, pageSite)) {
-                    blockedCount++
+                    noteBlocked(request.url)
                     return WebResourceResponse("text/plain", "utf-8", ByteArrayInputStream(ByteArray(0)))
                 }
                 sniffer.inspect(request)
@@ -423,7 +467,7 @@ class BrowserController(context: Context) {
             override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
                 val scheme = request.url.scheme
                 if (scheme != "http" && scheme != "https") return true // intent://, market://… : on reste ici.
-                if (blocking() && AdBlock.blocked(request.url)) { blockedCount++; return true }
+                if (blocking() && AdBlock.blocked(request.url)) { noteBlocked(request.url); return true }
                 // La page part vers un autre site sans qu'on ait touché de lien (pas une redirection du serveur) :
                 // la pub qui remplace l'épisode quand on touche la vidéo.
                 if (request.isForMainFrame && !request.isRedirect && !jumpAllowed(request.url)) {
@@ -517,7 +561,7 @@ class BrowserController(context: Context) {
                     view.post { v.destroy() }
                     val u = Uri.parse(url)
                     if (u.scheme != "http" && u.scheme != "https") return
-                    if (blocking() && AdBlock.blocked(u)) { blockedCount++; return }
+                    if (blocking() && AdBlock.blocked(u)) { noteBlocked(u); return }
                     // Fenêtre ouverte en touchant autre chose qu'un lien vers ce site (la vidéo…) : pub « pop-under ».
                     if (!jumpAllowed(u)) { blockJump(url); return }
                     android.util.Log.i("TvCastWeb", "lien « nouvel onglet » ouvert ici : ${u.host}")
@@ -587,6 +631,8 @@ class BrowserController(context: Context) {
         val page = u.substringBefore('#').replace(Regex("([?&])(t|time|start|pos|position)=[^&]*&?"), "$1").trimEnd('?', '&')
         if (page != lastPage) {
             sniffer.reset()
+            pageBlocked.clear()
+            jumpsBlocked = 0
             // Série suivie : ouvrir un épisode plus loin fait avancer le marque-page.
             Library.advanceBookmark(u, onlyForward = true)
         }
@@ -622,4 +668,10 @@ class BrowserController(context: Context) {
         barVisible = true
         webView.loadUrl(target)
     }
+}
+
+/** youtube.com, m.youtube.com, music.youtube.com, youtu.be, youtube-nocookie.com. */
+fun isYouTubeUrl(u: String): Boolean {
+    val h = runCatching { Uri.parse(u).host }.getOrNull()?.lowercase() ?: return false
+    return listOf("youtube.com", "youtu.be", "youtube-nocookie.com").any { h == it || h.endsWith(".$it") }
 }

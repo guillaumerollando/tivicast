@@ -543,6 +543,9 @@
     <string name="pc_link_ask">パソコンの動画がここに表示され、テレビで再生できます。すべて家のネットワーク内で完結します。</string>
     <string name="pc_link_code">パソコンに表示されたコード</string>
     <string name="pc_link_do">つなぐ</string>
+    <string name="browser_youtube_title">YouTube はここから送信できません</string>
+    <string name="browser_youtube_body">YouTube はプレーヤーを保護しているため、ほかのアプリから動画を送信できません。YouTube アプリで動画を開いてキャストボタンをタップするか、テレビの YouTube アプリをお使いください。</string>
+    <string name="browser_youtube_open">YouTube で開く</string>
     <plurals name="browser_found">
         <item quantity="other">%d 本の動画</item>
     </plurals>

@@ -809,7 +809,10 @@
   "pc_err_other": "Počítač odpověděl chybou (%1$s).",
   "pc_computers": "Počítače",
   "pc_none_tv": "Žádný počítač nenalezen. Nainstaluj Tivicast na počítač, nebo ho propoj z telefonu: přístup získá i televize.",
-  "pc_link_how_tv": "Na počítači otevři Tivicast, zvol propojení telefonu a napiš sem kód zobrazený vedle QR kódu."
+  "pc_link_how_tv": "Na počítači otevři Tivicast, zvol propojení telefonu a napiš sem kód zobrazený vedle QR kódu.",
+  "browser_youtube_title": "YouTube odsud nelze poslat",
+  "browser_youtube_body": "YouTube chrání svůj přehrávač: jeho videa nemůže poslat jiná aplikace. Otevři video v aplikaci YouTube a klepni na její tlačítko odeslání, nebo použij aplikaci YouTube v televizi.",
+  "browser_youtube_open": "Otevřít v YouTube"
  },
  "plurals": {
   "browser_found": {

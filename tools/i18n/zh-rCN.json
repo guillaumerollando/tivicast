@@ -809,7 +809,10 @@
   "pc_err_other": "电脑返回了错误（%1$s）。",
   "pc_computers": "电脑",
   "pc_none_tv": "未找到电脑。请在电脑上安装 Tivicast，或从手机关联：电视也会获得访问权限。",
-  "pc_link_how_tv": "在电脑上打开 Tivicast，选择关联手机，然后在此输入二维码旁显示的代码。"
+  "pc_link_how_tv": "在电脑上打开 Tivicast，选择关联手机，然后在此输入二维码旁显示的代码。",
+  "browser_youtube_title": "无法从这里发送 YouTube",
+  "browser_youtube_body": "YouTube 保护了它的播放器：其他应用无法发送它的视频。请在 YouTube 应用中打开视频并点按投放按钮，或使用电视上的 YouTube 应用。",
+  "browser_youtube_open": "在 YouTube 中打开"
  },
  "plurals": {
   "browser_found": {

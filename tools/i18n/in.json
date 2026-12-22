@@ -809,7 +809,10 @@
   "pc_err_other": "Komputer menjawab dengan kesalahan (%1$s).",
   "pc_computers": "Komputer",
   "pc_none_tv": "Komputer tidak ditemukan. Pasang Tivicast di komputer, atau tautkan dari ponsel: TV juga mendapat akses.",
-  "pc_link_how_tv": "Di komputer, buka Tivicast, pilih menautkan ponsel, lalu ketik di sini kode di sebelah kode QR."
+  "pc_link_how_tv": "Di komputer, buka Tivicast, pilih menautkan ponsel, lalu ketik di sini kode di sebelah kode QR.",
+  "browser_youtube_title": "YouTube tidak bisa dikirim dari sini",
+  "browser_youtube_body": "YouTube melindungi pemutarnya: videonya tidak bisa dikirim oleh aplikasi lain. Buka video di aplikasi YouTube lalu ketuk tombol Cast-nya, atau gunakan aplikasi YouTube di TV.",
+  "browser_youtube_open": "Buka di YouTube"
  },
  "plurals": {
   "browser_found": {

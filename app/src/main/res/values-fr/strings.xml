@@ -504,6 +504,9 @@
     <string name="browser_miss_report">Signaler ce site</string>
     <string name="browser_miss_drm_title">Vidéo protégée</string>
     <string name="browser_miss_drm">Ce site verrouille ses vidéos (DRM) : elles ne se regardent que dans son propre lecteur ou son appli, jamais ailleurs. Passe par son appli ou celle de la télé.</string>
+    <string name="browser_youtube_title">YouTube ne peut pas être envoyé d’ici</string>
+    <string name="browser_youtube_body">YouTube protège son lecteur : ses vidéos ne peuvent pas être envoyées par une autre appli. Ouvre la vidéo dans l’appli YouTube et touche son bouton d’envoi, ou passe par l’appli YouTube de la télé.</string>
+    <string name="browser_youtube_open">Ouvrir dans YouTube</string>
     <string name="report_site_intro">La vidéo de cette page n’a pas été repérée. (Ajoute ce qui peut aider : ce que tu as touché, ce qui s’est passé.)</string>
     <string name="start_arte">Films, documentaires, concerts</string>
     <string name="start_nasa">L’espace en vidéo</string>

@@ -809,7 +809,10 @@
   "pc_err_other": "Máy tính trả về lỗi (%1$s).",
   "pc_computers": "Máy tính",
   "pc_none_tv": "Không tìm thấy máy tính. Cài Tivicast trên máy tính, hoặc liên kết từ điện thoại: TV cũng sẽ truy cập được.",
-  "pc_link_how_tv": "Trên máy tính, mở Tivicast, chọn liên kết điện thoại, rồi nhập vào đây mã hiện cạnh mã QR."
+  "pc_link_how_tv": "Trên máy tính, mở Tivicast, chọn liên kết điện thoại, rồi nhập vào đây mã hiện cạnh mã QR.",
+  "browser_youtube_title": "Không thể gửi YouTube từ đây",
+  "browser_youtube_body": "YouTube bảo vệ trình phát của mình: ứng dụng khác không thể gửi video của YouTube. Hãy mở video trong ứng dụng YouTube rồi nhấn nút truyền, hoặc dùng ứng dụng YouTube trên TV.",
+  "browser_youtube_open": "Mở trong YouTube"
  },
  "plurals": {
   "browser_found": {

@@ -809,7 +809,10 @@
   "pc_err_other": "Computerul a răspuns cu o eroare (%1$s).",
   "pc_computers": "Computere",
   "pc_none_tv": "Niciun computer găsit. Instalează Tivicast pe computer sau asociază-l de pe telefon: și televizorul va avea acces.",
-  "pc_link_how_tv": "Pe computer, deschide Tivicast, alege asocierea unui telefon, apoi scrie aici codul afișat lângă codul QR."
+  "pc_link_how_tv": "Pe computer, deschide Tivicast, alege asocierea unui telefon, apoi scrie aici codul afișat lângă codul QR.",
+  "browser_youtube_title": "YouTube nu poate fi trimis de aici",
+  "browser_youtube_body": "YouTube își protejează playerul: videoclipurile sale nu pot fi trimise de altă aplicație. Deschide videoclipul în aplicația YouTube și atinge butonul ei de difuzare sau folosește aplicația YouTube a televizorului.",
+  "browser_youtube_open": "Deschide în YouTube"
  },
  "plurals": {
   "browser_found": {

@@ -543,6 +543,9 @@
     <string name="pc_link_ask">你會在這裡看到電腦裡的影片，並可在電視上播放。一切都只在家用網路內。</string>
     <string name="pc_link_code">電腦上顯示的代碼</string>
     <string name="pc_link_do">連結</string>
+    <string name="browser_youtube_title">無法從這裡傳送 YouTube</string>
+    <string name="browser_youtube_body">YouTube 保護了它的播放器：其他應用程式無法傳送它的影片。請在 YouTube 應用程式中開啟影片並輕觸投放按鈕，或使用電視上的 YouTube 應用程式。</string>
+    <string name="browser_youtube_open">在 YouTube 中開啟</string>
     <plurals name="browser_found">
         <item quantity="other">%d 部影片</item>
     </plurals>

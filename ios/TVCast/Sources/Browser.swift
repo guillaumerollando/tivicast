@@ -29,6 +29,30 @@ final class BrowserModel: NSObject, ObservableObject, WKScriptMessageHandler, WK
     @Published var nextUrl: String?
     /// Vidéo lancée dans la page mais pas repérée : l'écran le dit (« Chercher encore », « Signaler ce site »).
     @Published var notFound = false
+    /// Fenêtres de pub refusées sur la page affichée (pour « Signaler ce site »).
+    private var popupsBlocked = 0
+
+    /// Page YouTube : son lecteur ne se laisse pas envoyer ailleurs (morceaux sans liste) ; on le dit tout de suite.
+    var isYouTube: Bool { Self.isYouTube(webView.url?.host ?? URL(string: address)?.host) }
+    static func isYouTube(_ host: String?) -> Bool {
+        guard let h = host?.lowercased() else { return false }
+        return ["youtube.com", "youtu.be", "youtube-nocookie.com"].contains { h == $0 || h.hasSuffix("." + $0) }
+    }
+    private var youTubeWarned = Set<String>()
+
+    /// Ce que l'appli a vu sur la page, joint à « Signaler ce site » (retour du 22/12 : sans ça, impossible de savoir
+    /// si le bloqueur de pubs a arrêté le lecteur ou si la vidéo est protégée). WebKit ne dit pas quelles requêtes son
+    /// bloqueur a arrêtées : seulement s'il était actif.
+    var reportDetails: String {
+        let wanted = UserDefaults.standard.object(forKey: "adblock") as? Bool ?? true
+        let state: String = !wanted ? "coupé" : (adSwitch.on ? "actif" : "suspendu sur ce site")
+        var lines: [String] = ["Bloqueur de pubs : \(state)"]
+        if popupsBlocked > 0 { lines.append("Fenêtres de pub refusées : \(popupsBlocked)") }
+        lines.append("Vidéo protégée (DRM) : \(drm ? "oui" : "non")")
+        let short = videos.filter { $0.duration > 0 && $0.duration < 60 }.count
+        lines.append("Vidéos repérées : \(videos.count)" + (videos.isEmpty ? "" : " (\(short) courtes)"))
+        return lines.joined(separator: "\n")
+    }
     /// Une vidéo vient d'être lancée par l'utilisateur dans la page : elle part toute seule vers l'appli.
     var onAutoCast: ((FoundVideo) -> Void)?
     private var waitTask: Task<Void, Never>?
@@ -72,7 +96,7 @@ final class BrowserModel: NSObject, ObservableObject, WKScriptMessageHandler, WK
         guard page != lastPage else { return }
         lastPage = page
         // Un vrai chargement a déjà tout remis à zéro (didStartProvisionalNavigation).
-        if !webView.isLoading { videos = []; tracks = []; drm = false; nextUrl = nil; pageImage = nil; notFound = false }
+        if !webView.isLoading { videos = []; tracks = []; drm = false; popupsBlocked = 0; nextUrl = nil; pageImage = nil; notFound = false }
         syncState()
         checkBottom()
     }
@@ -187,6 +211,11 @@ final class BrowserModel: NSObject, ObservableObject, WKScriptMessageHandler, WK
     private func userPlayed() {
         waitTask?.cancel()
         notFound = false
+        // YouTube : rien ne sera repéré ; on le dit une fois par vidéo, sans attendre pour rien.
+        if isYouTube {
+            if youTubeWarned.insert(lastPage.isEmpty ? address : lastPage).inserted { notFound = true }
+            return
+        }
         waitTask = Task { [weak self] in
             try? await Task.sleep(nanoseconds: 1_000_000_000)
             for _ in 0..<14 {
@@ -205,6 +234,7 @@ final class BrowserModel: NSObject, ObservableObject, WKScriptMessageHandler, WK
 
     /// « Chercher encore » : on relance le lecteur du site (son coupé) et on attend la vidéo.
     func searchAgain() {
+        if isYouTube { notFound = true; return }
         notFound = false
         nudge()
         userPlayed()
@@ -259,6 +289,7 @@ final class BrowserModel: NSObject, ObservableObject, WKScriptMessageHandler, WK
         loading = true
         videos = []
         drm = false
+        popupsBlocked = 0
         pageImage = nil
         tracks = []
         updateBlocking()
@@ -296,6 +327,7 @@ final class BrowserModel: NSObject, ObservableObject, WKScriptMessageHandler, WK
         } else {
             blockedPopup = navigationAction.request.url
             popupBlocked = true
+            popupsBlocked += 1
         }
         return nil
     }
@@ -429,11 +461,17 @@ struct BrowserView: View {
             // Vidéo lancée dans la page : elle part toute seule vers l'appli (sauf si c'est déjà elle qui passe).
             model.onAutoCast = { v in if cast.media?.url != v.url || !(cast.active || cast.onPhone) { send(v) } }
         }
-        .alert(tr("browser_miss_title"), isPresented: $model.notFound) {
-            Button(tr("browser_miss_retry")) { model.searchAgain() }
-            Button(tr("browser_miss_report")) { reportSite() }
-            Button(tr("action_close"), role: .cancel) {}
-        } message: { Text(tr("browser_miss_body")) }
+        .alert(missTitle, isPresented: $model.notFound) {
+            if model.isYouTube {
+                // L'appli YouTube a son propre bouton d'envoi, qui marche avec la télé.
+                Button(tr("browser_youtube_open")) { openInYouTube() }
+                Button(tr("action_close"), role: .cancel) {}
+            } else {
+                Button(tr("browser_miss_retry")) { model.searchAgain() }
+                Button(tr("browser_miss_report")) { reportSite() }
+                Button(tr("action_close"), role: .cancel) {}
+            }
+        } message: { Text(missBody) }
         .overlay(alignment: .top) {
             if model.popupBlocked {
                 HStack(spacing: 10) {
@@ -459,13 +497,28 @@ struct BrowserView: View {
         .onChange(of: library.adblock) { _, on in model.setAdblock(on) }
     }
 
-    /// « Signaler ce site » : mail prérempli avec l'adresse de la page.
+    private var missTitle: String { tr(model.isYouTube ? "browser_youtube_title" : "browser_miss_title") }
+    private var missBody: String { tr(model.isYouTube ? "browser_youtube_body" : "browser_miss_body") }
+
+    /// Ouvre la vidéo dans l'appli YouTube si elle est installée, sinon dans Safari.
+    private func openInYouTube() {
+        guard let u = URL(string: model.address) else { return }
+        var c = URLComponents(url: u, resolvingAgainstBaseURL: false)
+        c?.scheme = "youtube"
+        if let app = c?.url {
+            UIApplication.shared.open(app, options: [:]) { ok in if !ok { UIApplication.shared.open(u) } }
+        } else {
+            UIApplication.shared.open(u)
+        }
+    }
+
+    /// « Signaler ce site » : mail prérempli avec l'adresse de la page et ce que l'appli y a vu.
     private func reportSite() {
         var c = URLComponents()
         c.scheme = "mailto"
         c.path = AppLinks.support
         c.queryItems = [URLQueryItem(name: "subject", value: "[Site] Tivicast \(AppLinks.version) iOS"),
-                        URLQueryItem(name: "body", value: "\(tr("report_intro"))\n\n\n————————\n\(model.address)")]
+                        URLQueryItem(name: "body", value: "\(tr("report_intro"))\n\n\n————————\n\(model.address)\n\(model.reportDetails)")]
         if let u = c.url { UIApplication.shared.open(u) }
     }
 

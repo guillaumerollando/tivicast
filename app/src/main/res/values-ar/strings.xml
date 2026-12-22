@@ -543,6 +543,9 @@
     <string name="pc_link_ask">سترى مقاطع الفيديو الخاصة به هنا ويمكنك تشغيلها على التلفاز. كل شيء يبقى داخل شبكة المنزل.</string>
     <string name="pc_link_code">الرمز الظاهر على الكمبيوتر</string>
     <string name="pc_link_do">ربط</string>
+    <string name="browser_youtube_title">لا يمكن إرسال YouTube من هنا</string>
+    <string name="browser_youtube_body">يحمي YouTube مشغّله: لا يمكن لتطبيق آخر إرسال فيديوهاته. افتح الفيديو في تطبيق YouTube واضغط على زر البث فيه، أو استخدم تطبيق YouTube على التلفزيون.</string>
+    <string name="browser_youtube_open">فتح في YouTube</string>
     <plurals name="browser_found">
         <item quantity="zero">%d فيديو</item>
         <item quantity="one">%d فيديو</item>

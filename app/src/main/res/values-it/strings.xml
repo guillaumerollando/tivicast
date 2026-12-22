@@ -504,6 +504,9 @@
     <string name="browser_miss_report">Segnala il sito</string>
     <string name="browser_miss_drm_title">Video protetto</string>
     <string name="browser_miss_drm">Questo sito blocca i suoi video (DRM): si vedono solo nel suo lettore o nella sua app. Usa la sua app o quella della TV.</string>
+    <string name="browser_youtube_title">YouTube non si può inviare da qui</string>
+    <string name="browser_youtube_body">YouTube protegge il suo lettore: i suoi video non si possono inviare da un’altra app. Apri il video nell’app YouTube e tocca il suo pulsante di trasmissione, oppure usa l’app YouTube della TV.</string>
+    <string name="browser_youtube_open">Apri in YouTube</string>
     <string name="report_site_intro">Il video di questa pagina non è stato trovato. (Aggiungi ciò che aiuta: cosa hai toccato, cosa è successo.)</string>
     <string name="start_arte">Film, documentari, concerti</string>
     <string name="start_nasa">Lo spazio in video</string>

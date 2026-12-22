@@ -504,6 +504,9 @@
     <string name="browser_miss_report">Report this site</string>
     <string name="browser_miss_drm_title">Protected video</string>
     <string name="browser_miss_drm">This site locks its videos (DRM): they can only be watched in its own player or app, never sent elsewhere. Use its app or the TV’s own app.</string>
+    <string name="browser_youtube_title">YouTube can’t be sent from here</string>
+    <string name="browser_youtube_body">YouTube protects its player: its videos can’t be sent by another app. Open the video in the YouTube app and tap its Cast button, or use the YouTube app on your TV.</string>
+    <string name="browser_youtube_open">Open in YouTube</string>
     <string name="report_site_intro">The video on this page wasn’t found. (Add anything useful: what you clicked, what happened.)</string>
     <string name="start_arte">Films, documentaries, concerts</string>
     <string name="start_nasa">Space on video</string>

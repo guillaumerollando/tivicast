@@ -543,6 +543,9 @@
     <string name="pc_link_ask">Bạn sẽ thấy video của máy tính tại đây và phát được trên TV. Mọi thứ chỉ ở trong mạng nhà bạn.</string>
     <string name="pc_link_code">Mã hiện trên máy tính</string>
     <string name="pc_link_do">Liên kết</string>
+    <string name="browser_youtube_title">Không thể gửi YouTube từ đây</string>
+    <string name="browser_youtube_body">YouTube bảo vệ trình phát của mình: ứng dụng khác không thể gửi video của YouTube. Hãy mở video trong ứng dụng YouTube rồi nhấn nút truyền, hoặc dùng ứng dụng YouTube trên TV.</string>
+    <string name="browser_youtube_open">Mở trong YouTube</string>
     <plurals name="browser_found">
         <item quantity="other">%d video</item>
     </plurals>
