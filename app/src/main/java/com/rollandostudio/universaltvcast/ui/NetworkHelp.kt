@@ -31,7 +31,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import com.rollandostudio.universaltvcast.BuildConfig
 import com.rollandostudio.universaltvcast.R
 
 // L'aide de l'écran Réseau : comment partager un dossier depuis Windows, Mac, Linux ou un NAS.
@@ -39,16 +38,9 @@ import com.rollandostudio.universaltvcast.R
 /** La page du programme pour ordinateur (décidée le 2026-12-22) : courte, parce qu'on la tape sur le clavier de l'ordinateur ; elle passe toute seule dans la langue du navigateur. */
 private const val PC_PAGE = "rollandostudio.com/tivicast/pc"
 
-/**
- * La page et le programme sont-ils en ligne ? Tant que non, la carte ne se voit que dans la version de débogage. À passer à
- * vrai dans la version qui sait se relier au programme.
- */
-private const val PC_ONLINE = false
-
 /** Le programme pour ordinateur, proposé là où l'on cherche les vidéos de son ordinateur : l'adresse, ou se l'envoyer. */
 @Composable
 internal fun ComputerAppCard() {
-    if (!PC_ONLINE && !BuildConfig.DEBUG) return
     val c = MaterialTheme.colorScheme
     val ctx = LocalContext.current
     Column(Modifier.fillMaxWidth().padding(top = 8.dp).clip(RoundedCornerShape(Radius.panel)).background(c.primaryContainer.copy(alpha = Alpha.scrim)).padding(16.dp),
