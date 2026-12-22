@@ -74,10 +74,16 @@ object Snapshot {
             // L'historique de la télé n'est pas remplacé : il est fusionné avec celui du téléphone (le plus récent gagne).
             // De même pour ce qui a été vu, et où l'on en est, et pour la liste des profils (un par clé : chaque profil
             // a son historique et ses « vu ») : la télé garde ce qu'elle a vu elle-même.
-            fun merged(k: String) = (name == "library" && (k == "recents" || k.startsWith("recents:"))) ||
+            // Les retraits de « Reprendre » (« gone ») se fusionnent aussi : un retrait fait d'un côté vaut des deux.
+            fun merged(k: String) = (name == "library" && (k == "recents" || k.startsWith("recents:") || k == "gone" || k.startsWith("gone:"))) ||
                 (name == "lan" && (k == "watched" || k.startsWith("watched:"))) || (name == "profiles" && k == "list")
             val tvOwn = ctx.getSharedPreferences(name, Context.MODE_PRIVATE).all.filter { (k, v) -> merged(k) && v is String }.mapValues { it.value as String }
             val phone = PrefsCodec.decodeAll(o)
+            // Retraits des deux côtés, profil par profil (clé de l'historique → retraits fusionnés).
+            fun goneFor(recentsKey: String): Map<String, Long> {
+                val g = "gone" + recentsKey.removePrefix("recents")
+                return Library.mergeGone(Library.parseGone(tvOwn[g]), Library.parseGone(phone[g] as? String))
+            }
             val pcList = when (name) { "lan" -> "devices"; "videotheque" -> "roots"; else -> null }?.takeIf { ownPcs.isNotEmpty() }
             val pcs = pcList?.let { withOwnPcs(ctx.getSharedPreferences(name, Context.MODE_PRIVATE).getString(it, null), phone[it] as? String) }
             // Les mots de passe déjà enregistrés sur la télé restent ; le reste est remplacé par celui du téléphone.
@@ -86,7 +92,10 @@ object Snapshot {
                 tvOwn.forEach { (k, tv) ->
                     val p = phone[k] as? String
                     e.putString(k, when (name) {
-                        "library" -> if (p != null) Library.mergeRecentsJson(tv, p) else tv
+                        "library" -> when {
+                            k == "gone" || k.startsWith("gone:") -> Library.mergeGoneJson(tv, p)
+                            else -> Library.mergeRecentsJson(tv, p, goneFor(k))
+                        }
                         "lan" -> LanStore.mergeWatchedJson(tv, p)
                         else -> Profiles.mergeJson(tv, p)
                     })

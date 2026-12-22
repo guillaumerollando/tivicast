@@ -314,6 +314,7 @@ object Library {
         val gone = _recents.value.filter { it.key == key }
         _recents.update { l -> l.filter { it.key != key } }
         saveRecents()
+        noteGone(listOf(key))
         if (tell) LanStore.removed(gone.filter { !it.live }.map { it.url })
         _bookmarks.value.filter { b -> b.isSeries && (b.key == key || gone.any { b.sameSeries(it) }) }.forEach { removeBookmark(it) }
     }
@@ -346,9 +347,71 @@ object Library {
 
     fun clearRecents() {
         val gone = _recents.value.filter { !it.live }.map { it.url }
+        noteGone(_recents.value.map { it.key })
         _recents.value = emptyList(); saveRecents()
         LanStore.removed(gone)
     }
+
+    // ------------------------------------------------------------------ retraits (téléphone ↔ télé reliée)
+
+    /**
+     * Les cartes retirées de « Reprendre » (clé de la série → quand, en ms), une liste par profil (« gone »,
+     * « gone:<profil> »). Elles passent à l'autre appareil avec l'historique : une entrée de l'historique plus ancienne
+     * qu'un retrait de sa série ne revient pas par lui ; une lecture plus récente la remet.
+     */
+    private fun goneKey(recentsKey: String) = "gone" + recentsKey.removePrefix("recents")
+
+    private fun noteGone(keys: Collection<String>, at: Long = System.currentTimeMillis()) {
+        if (keys.isEmpty() || !::prefs.isInitialized) return
+        val k = goneKey(Profiles.key("recents"))
+        val cur = parseGone(prefs.getString(k, null))
+        prefs.edit().putString(k, goneJson(mergeGone(cur, keys.associateWith { at }))).apply()
+    }
+
+    /** Les retraits de tous les profils, pour l'autre appareil. */
+    fun allGoneJson(): JSONObject = JSONObject().apply {
+        prefs.all.forEach { (k, v) -> if ((k == "gone" || k.startsWith("gone:")) && v is String) put(k, v) }
+    }
+
+    /** Les retraits venus de l'autre appareil (chaque profil) : gardés ici, et la carte disparaît d'ici aussi. */
+    fun mergeAllGone(o: JSONObject?) {
+        if (o == null) return
+        val e = prefs.edit()
+        o.keys().forEach { k ->
+            if (k != "gone" && !k.startsWith("gone:")) return@forEach
+            e.putString(k, mergeGoneJson(prefs.getString(k, null), o.optString(k)))
+        }
+        e.commit()
+        // Les historiques des autres profils, tels qu'enregistrés.
+        val mine = Profiles.key("recents")
+        val e2 = prefs.edit()
+        prefs.all.forEach { (k, v) ->
+            if (k == mine || (k != "recents" && !k.startsWith("recents:")) || v !is String) return@forEach
+            e2.putString(k, mergeRecentsJson(v, null, parseGone(prefs.getString(goneKey(k), null))))
+        }
+        e2.apply()
+        val gone = gone()
+        if (_recents.value.any { isGone(it, gone) }) { _recents.update { l -> l.filterNot { isGone(it, gone) } }; saveRecents() }
+    }
+
+    private fun gone(): Map<String, Long> = if (::prefs.isInitialized) parseGone(prefs.getString(goneKey(Profiles.key("recents")), null)) else emptyMap()
+
+    /** Retirée après avoir été lancée : la carte ne revient pas. */
+    fun isGone(r: Recent, gone: Map<String, Long>): Boolean = gone[r.key]?.let { r.time <= it } == true
+
+    /** Deux listes de retraits en une : le plus récent par série ; les 300 plus récents gardés. */
+    fun mergeGone(a: Map<String, Long>, b: Map<String, Long>): Map<String, Long> =
+        (a.keys + b.keys).associateWith { maxOf(a[it] ?: 0L, b[it] ?: 0L) }
+            .entries.sortedByDescending { it.value }.take(300).associate { it.key to it.value }
+
+    fun mergeGoneJson(a: String?, b: String?): String = goneJson(mergeGone(parseGone(a), parseGone(b)))
+
+    fun parseGone(json: String?): Map<String, Long> = runCatching {
+        val o = JSONObject(json ?: return emptyMap())
+        o.keys().asSequence().associateWith { o.getLong(it) }
+    }.getOrDefault(emptyMap())
+
+    private fun goneJson(m: Map<String, Long>): String = JSONObject().apply { m.forEach { (k, v) -> put(k, v) } }.toString()
 
     /** Historique au format enregistré (JSON), pour la télé reliée (voir link/Snapshot). */
     fun recentsJson(): String { flush(); return prefs.getString(Profiles.key("recents"), "[]") ?: "[]" }
@@ -366,16 +429,16 @@ object Library {
         o.keys().forEach { k ->
             if (k != "recents" && !k.startsWith("recents:")) return@forEach
             if (k == mine) mergeRecents(o.getString(k))
-            else e.putString(k, mergeRecentsJson(prefs.getString(k, "[]"), o.getString(k)))
+            else e.putString(k, mergeRecentsJson(prefs.getString(k, "[]"), o.getString(k), parseGone(prefs.getString(goneKey(k), null))))
         }
         e.apply()
     }
 
-    /** Deux historiques enregistrés (JSON) en un, sans les charger à l'écran. */
-    fun mergeRecentsJson(a: String?, b: String?): String {
+    /** Deux historiques enregistrés (JSON) en un, sans les charger à l'écran ; sans ce qui a été retiré depuis ([gone]). */
+    fun mergeRecentsJson(a: String?, b: String?, gone: Map<String, Long> = emptyMap()): String {
         val x = runCatching { readRecents(JSONArray(a ?: "[]")) }.getOrDefault(emptyList())
         val y = runCatching { readRecents(JSONArray(b ?: "[]")) }.getOrDefault(emptyList())
-        val keep = mergeRecentLists(x, y).map { it.url }.toSet()
+        val keep = mergeRecentLists(x, y, gone).map { it.url }.toSet()
         // Les entrées gardées, au format enregistré (on reprend l'objet JSON d'origine : rien de perdu).
         val raw = runCatching { JSONArray(a ?: "[]") }.getOrNull().objects() + runCatching { JSONArray(b ?: "[]") }.getOrNull().objects()
         return JSONArray(raw.filter { it.optString("url") in keep }.groupBy { it.optString("url") }.values
@@ -389,13 +452,17 @@ object Library {
     fun mergeRecents(json: String) {
         val other = runCatching { readRecents(JSONArray(json)) }.getOrDefault(emptyList())
         if (other.isEmpty()) return
-        _recents.update { l -> mergeRecentLists(l, other) }
+        val gone = gone()
+        _recents.update { l -> mergeRecentLists(l, other, gone) }
         saveRecents()
     }
 
-    /** Deux historiques en un : une entrée par adresse, la plus récente ; du plus récent au plus ancien. */
-    fun mergeRecentLists(a: List<Recent>, b: List<Recent>): List<Recent> =
-        (a + b).groupBy { it.url }.values.map { e -> e.maxBy { it.time } }.sortedByDescending { it.time }.take(60)
+    /**
+     * Deux historiques en un : une entrée par adresse, la plus récente ; du plus récent au plus ancien. Sans les
+     * entrées d'une série retirée de « Reprendre » après leur lecture ([gone] : clé → date du retrait).
+     */
+    fun mergeRecentLists(a: List<Recent>, b: List<Recent>, gone: Map<String, Long> = emptyMap()): List<Recent> =
+        (a + b).filterNot { isGone(it, gone) }.groupBy { it.url }.values.map { e -> e.maxBy { it.time } }.sortedByDescending { it.time }.take(60)
 
     /** La page appartient-elle à une série (ou un site) déjà en favori ? */
     fun bookmarkFor(url: String): Bookmark? {

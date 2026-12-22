@@ -151,6 +151,8 @@ object TvLink {
             .put("recentsAll", com.rollandostudio.universaltvcast.data.Library.allRecentsJson())
             .put("watchedAll", com.rollandostudio.universaltvcast.lan.LanStore.allWatchedJson())
             .put("profiles", com.rollandostudio.universaltvcast.data.Profiles.listJson())
+            // Les retraits de « Reprendre » vus par la télé (venus d'un PC relié à elle, ou d'une recopie d'avant).
+            .put("goneAll", com.rollandostudio.universaltvcast.data.Library.allGoneJson())
         if (m.optString("t") == "status") TvCast.state.value.let { st ->
             reply.put("active", st.media != null && st.phase in setOf(Phase.LOADING, Phase.SENDING, Phase.BUFFERING, Phase.PLAYING, Phase.PAUSED))
                 .put("playing", st.phase == Phase.PLAYING).put("pos", st.position).put("dur", st.duration).put("live", st.live)
