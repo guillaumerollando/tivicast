@@ -27,6 +27,13 @@ class PcRemoteTest {
         assertEquals("Dune", m.title); assertEquals("https://image.tmdb.org/a.jpg", m.posterUrl); assertEquals(12.0, m.startSec, 0.0)
         assertEquals(PcRemote("pc1", "Salon"), PcRemote("pc1", "Chambre")) // même PC : même lecture suivie
         assertNotEquals(PcRemote("pc1", "Salon"), PcRemote("pc2", "Salon"))
+        // Le téléphone ne sait pas la lire lui-même : une adresse qui ne sert qu'à la reconnaître, et pas de reprise ici.
+        assertTrue(m.url.startsWith(PcRemote.PREFIX)); assertFalse(PcRemote("pc1", "Salon").canHandOff)
+        // Un fichier du PC (clé « pc: ») : son adresse sur le téléphone, la même que dans la collection.
+        val mine = PcRemote.media("pc1", JSONObject("""{"playing":true,"title":"Dune","pos":12}"""), "content://x.pc/pc1/v1/Dune.mkv")
+        assertEquals("content://x.pc/pc1/v1/Dune.mkv", mine.url)
+        // Une adresse (abonnement, site) n'est jamais une clé que le téléphone lit lui-même.
+        assertEquals(null, PcRemote.url("pc1", "http://abo/movie/u/p/1.mkv")); assertEquals(null, PcRemote.url("pc1", ""))
     }
 
     @Test fun chainesRegardeesDansLEmpreinte() {

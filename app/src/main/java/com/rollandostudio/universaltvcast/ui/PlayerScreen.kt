@@ -207,7 +207,8 @@ fun PlayerScreen(state: CastState, onChooseTv: () -> Unit) {
         Progress(state)
         Controls(state)
         // Un seul écran pour les deux : sur la télé, ou sur ce téléphone (finir l'épisode dans son lit), au même endroit.
-        if (tvAvailable || (state.active && !state.onPhone)) BigButton(
+        // Lecture du PC que le téléphone ne sait pas lire lui-même (abonnement, site) : pas de bouton qui ne ferait rien.
+        if ((tvAvailable || (state.active && !state.onPhone)) && (state.onPhone || TvCast.canHandOff())) BigButton(
             stringResource(if (state.onPhone) R.string.phone_watch_tv else R.string.phone_watch),
             icon = if (state.onPhone) Icons.Rounded.Cast else Icons.Rounded.Smartphone, kind = ButtonKind.Outlined,
             enabled = state.phase != Phase.LOADING,

@@ -137,7 +137,9 @@ object TvCast {
                     position = if (hold) it.position else st.position, duration = st.duration.takeIf { d -> d > 0 } ?: it.duration,
                     volume = if (st.volume >= 0 && !volumeSending) st.volume else it.volume) }
             }
-            if (remoteOn === r) { remoteOn = null; _state.update { it.copy(phase = Phase.STOPPED, remote = null) } }
+            // Une lecture du PC que le téléphone ne sait pas lire lui-même : rien à relancer ensuite, l'écran se vide.
+            if (remoteOn === r) { remoteOn = null; _state.update { it.copy(phase = Phase.STOPPED, remote = null,
+                media = it.media?.takeUnless { m -> m.url.startsWith(com.rollandostudio.universaltvcast.pc.PcRemote.PREFIX) }) } }
         }
     }
     @Volatile private var remoteSince = 0L
@@ -147,11 +149,17 @@ object TvCast {
      * la pilotent par [r], sans rien envoyer à la télé. Rien si ce téléphone lit déjà quelque chose lui-même : on ne coupe
      * pas sa lecture, et on n'envoie pas « Arrêter » à une télé qui lit peut-être celle du PC.
      */
+    /** « Regarder sur ce téléphone » possible : faux pendant une lecture du PC que le téléphone ne sait pas lire lui-même. */
+    fun canHandOff(): Boolean = remoteOn?.canHandOff ?: true
+
+    /** Le volume de la lecture en cours se règle par l'appli qui la pilote (PC relié) : les touches du téléphone passent par elle. */
+    fun remoteHasVolume(): Boolean = remoteOn?.hasVolume == true
+
     fun showRemote(r: AppRemote, media: Media) = exec {
         val s = _state.value
         val mine = remoteOn
         if (mine == r) {
-            if (s.media?.title != media.title) _state.update { it.copy(media = media, position = media.startSec, duration = 0.0) }
+            if (s.media?.title != media.title || s.media?.url != media.url) _state.update { it.copy(media = media, position = media.startSec, duration = 0.0, remote = r.name) }
             return@exec
         }
         if (mine != null || s.active || sending() || thisDevice) return@exec
@@ -1640,6 +1648,8 @@ object TvCast {
     }
 
     fun changeVolume(delta: Int) = exec {
+        // Lecture pilotée par une autre appli (PC relié) : le volume passe par elle.
+        if (remoteOn?.hasVolume == true) { _state.value.volume?.let { setVolume(it + delta) }; return@exec }
         val r = target() ?: throw NoTv()
         val current = _state.value.volume ?: if (r.cast) CastControl.volume() else Dlna.getVolume(r)
         val v = (current + delta).coerceIn(0, 100)

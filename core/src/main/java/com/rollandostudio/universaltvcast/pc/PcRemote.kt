@@ -4,18 +4,27 @@ import com.rollandostudio.universaltvcast.cast.AppRemote
 import com.rollandostudio.universaltvcast.cast.Media
 import com.rollandostudio.universaltvcast.cast.RemoteStatus
 import com.rollandostudio.universaltvcast.cast.TvCast
+import com.rollandostudio.universaltvcast.lan.Smb
 import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.launch
 import org.json.JSONObject
 import java.util.concurrent.ConcurrentHashMap
 
 /**
  * Une vidéo que l'ordinateur relié passe sur une télé (lancée depuis son programme) : le téléphone la montre dans son écran
  * de lecture et la pilote par le PC (« /v1/cast »), comme une lecture qu'il aurait lancée lui-même. Le PC ne donne jamais
- * l'adresse de la vidéo : le téléphone ne peut pas la reprendre lui-même ([canHandOff] faux).
+ * l'adresse de la vidéo ; quand c'est un de ses fichiers ou un partage du réseau, il donne sa clé commune (« key ») : le
+ * téléphone sait alors la lire lui-même et peut la reprendre ([canHandOff]).
  */
-internal class PcRemote(val id: String, override val name: String) : AppRemote {
+internal class PcRemote(val id: String, override var name: String) : AppRemote {
+    /** Vrai quand le téléphone sait lire lui-même la vidéo en cours (fichier du PC, partage du réseau). */
+    @Volatile var handOff = false
     override val hasVolume get() = true
-    override val canHandOff get() = false
+    override val canHandOff get() = handOff
 
     /** Le PC ne reçoit pas les vidéos du téléphone par ce chemin : l'envoi habituel suit. */
     override suspend fun play(m: Media): Boolean = false
@@ -33,33 +42,55 @@ internal class PcRemote(val id: String, override val name: String) : AppRemote {
 
     companion object {
         private val ticks = ConcurrentHashMap<String, Channel<Unit>>()
+        /** Un seul objet par PC : [TvCast] garde celui qu'il suit, dont [handOff] et [name] se mettent à jour. */
+        private val remotes = ConcurrentHashMap<String, PcRemote>()
 
         /** Le PC a prévenu (« cast_changed ») : relire ce qui passe. */
         fun changed(id: String) { ticks[id]?.trySend(Unit) }
 
         /**
-         * Pendant le suivi du PC : à la liaison puis à chaque changement annoncé, une lecture en cours sur la télé passe à
-         * l'écran de lecture du téléphone. Sa fin, c'est [TvCast] qui la voit en interrogeant [status].
+         * Pendant le suivi du PC : à la liaison, à chaque changement annoncé, et quand la lecture du téléphone lui-même
+         * s'arrête (le PC a pu lancer la sienne pendant ce temps : elle n'avait pas pris la place), une lecture en cours
+         * sur la télé passe à l'écran de lecture du téléphone. Sa fin, c'est [TvCast] qui la voit en interrogeant [status].
          */
-        suspend fun watch(id: String) {
+        suspend fun watch(id: String) = coroutineScope {
             val tick = Channel<Unit>(Channel.CONFLATED).also { ticks[id] = it }
+            val ended = launch {
+                TvCast.state.map { it.active }.distinctUntilChanged().drop(1).collect { active -> if (!active) tick.trySend(Unit) }
+            }
             try {
                 tick.trySend(Unit)
                 for (x in tick) {
                     val o = try { Pc.ask(id, "GET", "/v1/cast") } catch (e: PcError) {
-                        if (e.code == "introuvable") return // programme du PC d'avant la télé pilotée
+                        if (e.code == "introuvable") break // programme du PC d'avant la télé pilotée
                         continue
                     }
                     if (!o.optBoolean("playing") || o.optString("state") == "failed") continue
                     val name = o.optString("tv").ifEmpty { Pc.saved(id)?.name.orEmpty() }
-                    TvCast.showRemote(PcRemote(id, name), media(id, o))
+                    val url = url(id, o.optString("key"))
+                    val r = remotes.getOrPut(id) { PcRemote(id, name) }.also { it.name = name; it.handOff = url != null }
+                    TvCast.showRemote(r, media(id, o, url))
                 }
-            } finally { ticks.remove(id, tick) }
+            } finally {
+                ended.cancel()
+                ticks.remove(id, tick)
+            }
         }
 
-        /** Ce que montre l'écran de lecture : titre et affiche ; l'adresse ne sert qu'à la reconnaître. */
-        fun media(id: String, o: JSONObject) = Media(url = "tivicast-pc://$id/cast", title = o.optString("title"),
+        /** L'adresse sur ce téléphone de la vidéo de clé [key] (« pc: », « smb: ») ; null s'il ne sait pas la lire lui-même. */
+        fun url(id: String, key: String): String? {
+            if (!key.startsWith("pc:") && !key.startsWith("smb:")) return null
+            val s = Pc.saved(id) ?: return null
+            return PcShare.url(key, Pc.device(s), Pc.known(id), Smb.authority)
+        }
+
+        /** Ce que montre l'écran de lecture : titre et affiche ; l'adresse, celle du téléphone quand il sait la lire, sinon
+         *  une adresse qui ne sert qu'à la reconnaître. */
+        fun media(id: String, o: JSONObject, url: String? = null) = Media(url = url ?: "$PREFIX$id/cast", title = o.optString("title"),
             posterUrl = o.optString("poster").takeIf { it.startsWith("http") }, startSec = o.optDouble("pos", 0.0))
+
+        /** Début de l'adresse d'une lecture du PC que le téléphone ne sait pas lire lui-même. */
+        const val PREFIX = "tivicast-pc://"
 
         /**
          * L'état donné par le PC, à l'instant [now]. Il relève la télé toutes les 2 s : en lecture, la place avance du temps

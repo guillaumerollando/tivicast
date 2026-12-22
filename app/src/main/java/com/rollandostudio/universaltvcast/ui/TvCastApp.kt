@@ -417,7 +417,7 @@ private data class AppTop(
     val rendererName: String?, val searching: Boolean,
 ) {
     constructor(s: CastState) : this(s.active, s.onPhone, s.phase == Phase.SENDING, s.media?.backdropUrl, s.slides != null,
-        s.renderer?.name, s.searching)
+        s.renderer?.name ?: s.remote, s.searching) // lecture lancée par le PC relié : le nom de sa télé
 }
 
 /** L'état de lecture complet, lu ici seulement : seuls les écrans qui en ont besoin se redessinent à chaque seconde. */

@@ -296,7 +296,7 @@ class MainActivity : ComponentActivity(), SensorEventListener {
     @android.annotation.SuppressLint("RestrictedApi") // faux positif connu : surcharge publique d’Activity
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
         val s = TvCast.state.value
-        if (s.active && !s.onPhone && (s.renderer?.rcUrl != null || s.renderer?.cast == true) &&
+        if (s.active && !s.onPhone && (s.renderer?.rcUrl != null || s.renderer?.cast == true || TvCast.remoteHasVolume()) &&
             (event.keyCode == KeyEvent.KEYCODE_VOLUME_UP || event.keyCode == KeyEvent.KEYCODE_VOLUME_DOWN)
         ) {
             if (event.action == KeyEvent.ACTION_DOWN) TvCast.changeVolume(if (event.keyCode == KeyEvent.KEYCODE_VOLUME_UP) 2 else -2)

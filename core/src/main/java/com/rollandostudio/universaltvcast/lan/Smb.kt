@@ -274,7 +274,8 @@ object Smb {
         .appendPath(d.address).apply { ref.split('/').filter { it.isNotEmpty() }.forEach { appendPath(it) } }.build()
 
     /** Nom de [SmbProvider] : propre à chaque appli (téléphone, télé), donné au démarrage par [init]. */
-    private var authority = ""
+    internal var authority = ""
+        private set
 
     fun init(ctx: android.content.Context) { authority = ctx.packageName + ".smb" }
 
