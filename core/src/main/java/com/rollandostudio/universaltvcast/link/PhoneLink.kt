@@ -116,6 +116,9 @@ object PhoneLink {
     /** Recopie les réglages vers la télé ; elle renvoie son historique, fusionné ici (le plus récent gagne). */
     suspend fun sync(tv: Tv): Boolean {
         val r = request(tv, JSONObject().put("t", "sync").put("snap", Snapshot.export(app))) ?: return false
+        // Retraits de « Reprendre » d'abord : l'historique de la télé (pas encore à jour de cette recopie) ne remet pas
+        // ce qui vient d'être retiré ici, et ce qu'elle a retiré disparaît d'ici.
+        com.rollandostudio.universaltvcast.data.Library.mergeAllGone(r.optJSONObject("goneAll"))
         // (Télé d'avant les profils : son historique seul ; sinon, celui de chaque profil plus bas.)
         if (!r.has("recentsAll")) r.optString("recents").takeIf { it.startsWith("[") }?.let { com.rollandostudio.universaltvcast.data.Library.mergeRecents(it) }
         // Ce qui a été vu sur la télé (et où elle en est) : la reprise et « vu » valent aussi sur le téléphone.

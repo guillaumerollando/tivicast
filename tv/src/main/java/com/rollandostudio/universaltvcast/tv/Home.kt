@@ -75,6 +75,8 @@ import com.rollandostudio.universaltvcast.data.Recent
 import com.rollandostudio.universaltvcast.data.ResumeItem
 import com.rollandostudio.universaltvcast.data.Supporter
 import com.rollandostudio.universaltvcast.data.Xtream
+import com.rollandostudio.universaltvcast.data.OpenSources
+import kotlinx.coroutines.launch
 import com.rollandostudio.universaltvcast.data.orderedFavorites
 import com.rollandostudio.universaltvcast.data.resumeItems
 import com.rollandostudio.universaltvcast.lan.LanStore
@@ -545,9 +547,16 @@ private fun feedRows(kid: Boolean): List<HomeFeed.Row> {
     val watched by LanStore.watched.collectAsState()
     val ctx = LocalContext.current
     val profile by com.rollandostudio.universaltvcast.data.Profiles.current.collectAsState()
-    return remember(all, roots, watched, vod, profile) {
+    // Sources ouvertes choisies sur le téléphone (recopiées) : PeerTube et Internet Archive, dont la vidéo se lit ici.
+    // Pas les services (Arte, Plex, ARD, ZDF) : ils s'ouvrent dans un navigateur, que la télé n'a pas.
+    val openOn by OpenSources.on.collectAsState()
+    val web by produceState(emptyList<OpenSources.Hit>(), openOn, kid) {
+        value = if (kid || openOn.none { it.service == null }) emptyList()
+        else runCatching { OpenSources.catalog() }.getOrDefault(emptyList()).filter { tvPlayable(it) }
+    }
+    return remember(all, roots, watched, vod, profile, web) {
         val name = { code: String -> Labels.genre(ctx, code) }
-        HomeFeed.rows(Videotheque.homeRows(all, roots, watched), vod, name)
+        HomeFeed.rows(Videotheque.homeRows(all, roots, watched), vod, name, web)
     }
 }
 
@@ -587,7 +596,7 @@ internal fun HomeFeed.Item.hero(): Hero = when (this) {
         Hero(p.title.ifBlank { title }, backdrop = movie?.backdrop, rating = rating, year = y, durSec = movie?.durSec?.toDouble(),
             lookup = Details.lookup(this)?.let { (t, ly) -> Triple(t, ly ?: y, series != null) })
     }
-    // La télé n'a pas de navigateur : les sources ouvertes n'y sont pas montrées (voir le téléphone).
+    // Source ouverte dont la vidéo se lit ici (PeerTube, Internet Archive).
     is HomeFeed.Web -> Hero(title, backdrop = poster, rating = rating, year = hit.year)
 }
 
@@ -604,7 +613,17 @@ private fun openResume(r: ResumeItem, activity: android.app.Activity?) {
 }
 
 /** Un film ou une série : sa fiche (résumé, durée, note ; « Lire », « Reprendre », l'épisode suivant). */
-private fun openFeed(i: HomeFeed.Item) = TvNav.go(Screen.Detail(i))
+private fun openFeed(i: HomeFeed.Item) {
+    // Source ouverte : sa vidéo est cherchée puis lancée (pas de fiche pour elle sur la télé).
+    if (i is HomeFeed.Web) { openScope.launch { runCatching { i.hit.open() }.getOrNull()?.let { play(it) } }; return }
+    TvNav.go(Screen.Detail(i))
+}
+
+private val openScope = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob() + kotlinx.coroutines.Dispatchers.Main)
+
+/** Un titre de source ouverte que la télé sait lire : une vidéo à elle (PeerTube, Internet Archive), pas un site. */
+internal fun tvPlayable(h: OpenSources.Hit): Boolean =
+    h.places.isEmpty() && (h.source == OpenSources.Source.PEERTUBE || h.source == OpenSources.Source.ARCHIVE)
 
 /** Lire tout de suite (depuis la fiche) : un film, ou l'épisode où l'on en est d'une série (et les suivants). */
 internal fun playFeed(i: HomeFeed.Item) { com.rollandostudio.universaltvcast.data.Details.play(i)?.let { play(it.first) } }
