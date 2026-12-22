@@ -211,12 +211,13 @@ object LanStore {
     }.getOrDefault(false)
 
     @Synchronized
-    fun progress(url0: String, pos: Double, dur: Double, done: Boolean = false, force: Boolean = false) {
+    fun progress(url0: String, pos: Double, dur: Double, done: Boolean = false, force: Boolean = false, track: Boolean = false) {
         // Lu depuis sa copie sur le téléphone : noté pour l'original (même reprise, même « vu »).
         val url = Downloads.sourceOf(url0) ?: url0
-        // Ce qu'on suit : les vidéos du réseau, les films et épisodes des services et des films libres, et ce qu'on
-        // a marqué « vu » à la main ; pas chaque vidéo d'un site.
-        val tracked = isLan(url) || url != url0 || force || watched.value.containsKey(url) ||
+        // Ce qu'on suit : les vidéos du réseau, les films et épisodes des services et des films libres, ce qu'on
+        // a marqué « vu » à la main, et ([track]) les cartes de « Reprendre » à partager avec le PC (page d'une vidéo
+        // d'un site, lien direct) ; pas chaque vidéo d'un site.
+        val tracked = isLan(url) || url != url0 || force || track || watched.value.containsKey(url) ||
             Xtream.knows(url)
         if (!tracked) return
         val cur = watched.value
@@ -314,10 +315,12 @@ object LanStore {
      * (un PC d'avant ce champ la voit revenue au début). Seulement ce qui y est suivi : le reste, le PC ne l'a pas.
      */
     @Synchronized
-    fun removed(urls: Collection<String>) {
+    fun removed(urls: Collection<String>, shared: Collection<String> = emptyList()) {
         val cur = watched.value
         val now = System.currentTimeMillis()
-        val gone = urls.mapNotNull { u -> cur[u]?.let { u to tombstone(it, now) } }
+        val gone = urls.mapNotNull { u -> cur[u]?.let { u to tombstone(it, now) } } +
+            // Clés communes des cartes (page d'un site, lien direct) : notées même sans relevé, le PC les a peut-être.
+            shared.distinct().map { u -> u to (cur[u]?.let { tombstone(it, now) } ?: Watch(0.0, 0.0, false, now, removed = true)) }
         if (gone.isNotEmpty()) storeWatched(cur + gone)
     }
 

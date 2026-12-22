@@ -801,13 +801,15 @@ object Pc {
         // Le profil de ces relevés : ce que le PC rend n'ira que dans celui-là (changé entre-temps : rien n'est repris).
         val profile = Profiles.current.value
         val mine = LanStore.watched.value
-        val recents = Library.recents.value.associateBy { it.url }
+        val all = Library.recents.value
+        val recents = all.associateBy { it.url }
+        // Vidéos d'un site : la carte d'ici se retrouve par sa page (la clé commune), pas par l'adresse de la vidéo.
+        val pages = all.filter { it.isWeb && !it.live }.sortedByDescending { it.time }.associateBy { it.pageUrl!! }
         val inventory = Videotheque.items.value.associateBy { it.url }
-        val out = org.json.JSONArray()
-        for ((url, w) in mine) {
-            val key = PcShare.key(url, id, authority, smb) ?: continue
+        // Ce qui a une clé commune, et chaque carte de « Reprendre » (site, lien direct) même sans relevé.
+        val out = PcShare.outgoing(mine, all, Profiles.kid, key = { PcShare.key(it, id, authority, smb) }) { url ->
             val r = recents[url]; val i = inventory[url]
-            out.put(PcShare.entry(key, w, i?.let { it.seriesTitle ?: it.title } ?: r?.title, i?.poster ?: r?.poster))
+            (i?.let { it.seriesTitle ?: it.title } ?: r?.title) to (i?.poster ?: r?.poster)
         }
         val back = ask(id, "POST", "/v1/history", JSONObject().put("entries", out).put("profile", profile), wait = 30_000).optJSONArray("entries")
         if (Profiles.current.value != profile) return
@@ -827,7 +829,7 @@ object Pc {
             // la clé est l'adresse de sa page, qu'on rouvre pour reprendre, comme une vidéo du navigateur d'ici.
             val title = inventory[url]?.let { it.seriesTitle ?: it.title } ?: e.optString("title")
             val web = e.optBoolean("web") && url.startsWith("http")
-            if (web && !e.optBoolean("started") && recents[url] == null) continue
+            if (web && !e.optBoolean("started") && recents[url] == null && pages[url] == null) continue
             if (!web && w.resumeAt <= 0 && recents[url] == null || title.isEmpty()) continue
             val file = Uri.parse(url).lastPathSegment.orEmpty()
             val poster = inventory[url]?.poster ?: e.optString("poster")
@@ -840,8 +842,10 @@ object Pc {
                         put("page", url); remove("file")
                         put("season", e.optInt("season", 0).takeIf { it > 0 } ?: -1); put("ep", e.optInt("ep", 0).takeIf { it > 0 } ?: -1)
                     }
-                    // Déjà dans l'historique d'ici : on ne perd rien de ce qu'on savait d'elle.
-                    recents[url]?.let { r ->
+                    // Déjà dans l'historique d'ici (une vidéo d'un site : par sa page) : on ne perd rien de ce qu'on savait
+                    // d'elle, et c'est sa carte qui avance.
+                    (recents[url] ?: pages[url].takeIf { web })?.let { r ->
+                        put("url", r.url)
                         put("title", r.title); put("mime", r.mime.orEmpty()); put("page", r.pageUrl.orEmpty()); put("next", r.nextUrl.orEmpty()); put("headers", JSONObject(r.headers))
                         r.fileName?.let { put("file", it) }; r.poster?.let { put("poster", it) }; r.season?.let { put("season", it) }; r.episode?.let { put("ep", it) }
                     }

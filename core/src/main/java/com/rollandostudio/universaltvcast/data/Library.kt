@@ -6,6 +6,7 @@ import com.rollandostudio.universaltvcast.browser.Episodes
 import com.rollandostudio.universaltvcast.browser.PageTitle
 import com.rollandostudio.universaltvcast.cast.Media
 import com.rollandostudio.universaltvcast.lan.LanStore
+import com.rollandostudio.universaltvcast.pc.PcShare
 import com.rollandostudio.universaltvcast.subs.SubtitleFinder
 import com.rollandostudio.universaltvcast.util.DelayedWrite
 import com.rollandostudio.universaltvcast.util.objects
@@ -314,7 +315,7 @@ object Library {
         val gone = _recents.value.filter { it.key == key }
         _recents.update { l -> l.filter { it.key != key } }
         saveRecents()
-        if (tell) LanStore.removed(gone.filter { !it.live }.map { it.url })
+        if (tell) gone.filter { !it.live }.let { l -> LanStore.removed(l.map { it.url }, l.mapNotNull(PcShare::shareKey)) }
         _bookmarks.value.filter { b -> b.isSeries && (b.key == key || gone.any { b.sameSeries(it) }) }.forEach { removeBookmark(it) }
     }
     fun removeRecent(r: Recent) = removeRecent(r.key)
@@ -323,7 +324,10 @@ object Library {
     fun setProgress(url0: String, pos: Double, dur: Double) {
         val url = Downloads.sourceOf(url0) ?: url0
         ReviewPrompt.watched(url, pos, dur)
-        LanStore.progress(url, pos, dur)
+        // Carte à partager avec le PC relié (vidéo d'un site : par sa page ; lien direct) : notée elle aussi, datée.
+        val share = _recents.value.firstOrNull { it.url == url && !it.live }?.let(PcShare::shareKey)
+        LanStore.progress(url, pos, dur, track = share == url)
+        if (share != null && share != url) LanStore.progress(share, pos, dur, track = true)
         if (_recents.value.none { it.url == url }) return
         _recents.update { l -> l.map { if (it.url == url) it.copy(pos = pos, dur = dur) else it } }
         // Pendant la lecture : en mémoire tout de suite, sur le disque au plus 30 s après (pas toutes les 15 s).
@@ -339,15 +343,16 @@ object Library {
     fun markFinished(url: String) {
         _recents.value.firstOrNull { it.url == url }?.let { ReviewPrompt.watched(url, it.pos, it.dur, finished = true) }
         LanStore.finished(url)
+        _recents.value.firstOrNull { it.url == url && !it.live }?.let(PcShare::shareKey)?.takeIf { it != url }?.let(LanStore::finished)
         if (_recents.value.none { it.url == url }) return
         _recents.update { l -> l.map { if (it.url == url) it.copy(done = true) else it } }
         saveRecents()
     }
 
     fun clearRecents() {
-        val gone = _recents.value.filter { !it.live }.map { it.url }
+        val gone = _recents.value.filter { !it.live }
         _recents.value = emptyList(); saveRecents()
-        LanStore.removed(gone)
+        LanStore.removed(gone.map { it.url }, gone.mapNotNull(PcShare::shareKey))
     }
 
     /** Historique au format enregistré (JSON), pour la télé reliée (voir link/Snapshot). */
