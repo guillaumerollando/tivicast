@@ -784,7 +784,10 @@
   "style_photo_recrop": "Pangkas ulang",
   "crop_title": "Bingkai foto Anda",
   "crop_hint": "Geser dan cubit: bingkai menunjukkan yang akan tampil di TV.",
-  "backup_done_downloads": "Cadangan disimpan di Download"
+  "backup_done_downloads": "Cadangan disimpan di Download",
+  "browser_youtube_title": "YouTube tidak bisa dikirim dari sini",
+  "browser_youtube_body": "YouTube melindungi pemutarnya: videonya tidak bisa dikirim oleh aplikasi lain. Buka video di aplikasi YouTube lalu ketuk tombol Cast-nya, atau gunakan aplikasi YouTube di TV.",
+  "browser_youtube_open": "Buka di YouTube"
  },
  "plurals": {
   "browser_found": {

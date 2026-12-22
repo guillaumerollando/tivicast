@@ -537,6 +537,9 @@
     <string name="crop_title">裁剪相片</string>
     <string name="crop_hint">拖曳並雙指縮放：框內即電視顯示的內容。</string>
     <string name="backup_done_downloads">備份已儲存到「下載」</string>
+    <string name="browser_youtube_title">無法從這裡傳送 YouTube</string>
+    <string name="browser_youtube_body">YouTube 保護了它的播放器：其他應用程式無法傳送它的影片。請在 YouTube 應用程式中開啟影片並輕觸投放按鈕，或使用電視上的 YouTube 應用程式。</string>
+    <string name="browser_youtube_open">在 YouTube 中開啟</string>
     <plurals name="browser_found">
         <item quantity="other">%d 部影片</item>
     </plurals>

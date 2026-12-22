@@ -537,6 +537,9 @@
     <string name="crop_title">裁剪照片</string>
     <string name="crop_hint">拖动并双指缩放：框内即电视显示的内容。</string>
     <string name="backup_done_downloads">备份已保存到“下载”</string>
+    <string name="browser_youtube_title">无法从这里发送 YouTube</string>
+    <string name="browser_youtube_body">YouTube 保护了它的播放器：其他应用无法发送它的视频。请在 YouTube 应用中打开视频并点按投放按钮，或使用电视上的 YouTube 应用。</string>
+    <string name="browser_youtube_open">在 YouTube 中打开</string>
     <plurals name="browser_found">
         <item quantity="other">%d 个视频</item>
     </plurals>

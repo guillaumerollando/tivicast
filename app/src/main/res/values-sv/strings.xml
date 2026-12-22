@@ -537,6 +537,9 @@
     <string name="crop_title">Beskär ditt foto</string>
     <string name="crop_hint">Dra och nyp: ramen visar vad tv:n kommer att visa.</string>
     <string name="backup_done_downloads">Säkerhetskopian sparades i Hämtade filer</string>
+    <string name="browser_youtube_title">YouTube kan inte skickas härifrån</string>
+    <string name="browser_youtube_body">YouTube skyddar sin spelare: videorna kan inte skickas av en annan app. Öppna videon i YouTube-appen och tryck på dess cast-knapp, eller använd YouTube-appen på tv:n.</string>
+    <string name="browser_youtube_open">Öppna i YouTube</string>
     <plurals name="browser_found">
         <item quantity="one">%d video</item>
         <item quantity="other">%d videor</item>

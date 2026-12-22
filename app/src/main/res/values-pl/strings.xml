@@ -537,6 +537,9 @@
     <string name="crop_title">Wykadruj zdjęcie</string>
     <string name="crop_hint">Przeciągnij i uszczypnij: ramka pokazuje, co wyświetli telewizor.</string>
     <string name="backup_done_downloads">Kopię zapisano w Pobranych</string>
+    <string name="browser_youtube_title">YouTube nie da się stąd wysłać</string>
+    <string name="browser_youtube_body">YouTube chroni swój odtwarzacz: jego filmów nie może wysłać inna aplikacja. Otwórz film w aplikacji YouTube i dotknij jej przycisku przesyłania albo użyj aplikacji YouTube na telewizorze.</string>
+    <string name="browser_youtube_open">Otwórz w YouTube</string>
     <plurals name="browser_found">
         <item quantity="one">%d wideo</item>
         <item quantity="few">%d wideo</item>

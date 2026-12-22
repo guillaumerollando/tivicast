@@ -784,7 +784,10 @@
   "style_photo_recrop": "Yeniden kırp",
   "crop_title": "Fotoğrafını çerçevele",
   "crop_hint": "Sürükle ve iki parmakla yakınlaştır: çerçeve, TV'de görüneceği gösterir.",
-  "backup_done_downloads": "Yedek İndirilenler'e kaydedildi"
+  "backup_done_downloads": "Yedek İndirilenler'e kaydedildi",
+  "browser_youtube_title": "YouTube buradan gönderilemez",
+  "browser_youtube_body": "YouTube oynatıcısını korur: videoları başka bir uygulama tarafından gönderilemez. Videoyu YouTube uygulamasında açıp yayınlama düğmesine dokunun veya televizyondaki YouTube uygulamasını kullanın.",
+  "browser_youtube_open": "YouTube’da aç"
  },
  "plurals": {
   "browser_found": {

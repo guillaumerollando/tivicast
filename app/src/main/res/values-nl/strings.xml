@@ -498,6 +498,9 @@
     <string name="browser_miss_report">Site melden</string>
     <string name="browser_miss_drm_title">Beveiligde video</string>
     <string name="browser_miss_drm">Deze site vergrendelt zijn video’s (DRM): ze spelen alleen in de eigen speler of app. Gebruik de app van de site of van de tv.</string>
+    <string name="browser_youtube_title">YouTube kan niet van hieruit worden verstuurd</string>
+    <string name="browser_youtube_body">YouTube beveiligt zijn speler: de video’s kunnen niet door een andere app worden verstuurd. Open de video in de YouTube-app en tik op de cast-knop, of gebruik de YouTube-app van de tv.</string>
+    <string name="browser_youtube_open">Openen in YouTube</string>
     <string name="report_site_intro">De video op deze pagina is niet gevonden. (Voeg toe wat helpt: waar je op tikte, wat er gebeurde.)</string>
     <string name="start_arte">Films, documentaires, concerten</string>
     <string name="start_nasa">De ruimte op video</string>

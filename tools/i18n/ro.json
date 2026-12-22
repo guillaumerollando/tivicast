@@ -784,7 +784,10 @@
   "style_photo_recrop": "Reîncadrează",
   "crop_title": "Încadrează fotografia",
   "crop_hint": "Trage și apropie cu două degete: cadrul arată ce va afișa televizorul.",
-  "backup_done_downloads": "Copia de rezervă a fost salvată în Descărcări"
+  "backup_done_downloads": "Copia de rezervă a fost salvată în Descărcări",
+  "browser_youtube_title": "YouTube nu poate fi trimis de aici",
+  "browser_youtube_body": "YouTube își protejează playerul: videoclipurile sale nu pot fi trimise de altă aplicație. Deschide videoclipul în aplicația YouTube și atinge butonul ei de difuzare sau folosește aplicația YouTube a televizorului.",
+  "browser_youtube_open": "Deschide în YouTube"
  },
  "plurals": {
   "browser_found": {

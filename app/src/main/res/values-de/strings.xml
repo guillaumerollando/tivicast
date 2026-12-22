@@ -498,6 +498,9 @@
     <string name="browser_miss_report">Seite melden</string>
     <string name="browser_miss_drm_title">Geschütztes Video</string>
     <string name="browser_miss_drm">Diese Seite sperrt ihre Videos (DRM): Sie laufen nur in ihrem eigenen Player oder ihrer App. Nutze ihre App oder die des Fernsehers.</string>
+    <string name="browser_youtube_title">YouTube lässt sich von hier nicht senden</string>
+    <string name="browser_youtube_body">YouTube schützt seinen Player: Seine Videos lassen sich nicht von einer anderen App senden. Öffne das Video in der YouTube-App und tippe auf ihre Cast-Taste, oder nutze die YouTube-App des Fernsehers.</string>
+    <string name="browser_youtube_open">In YouTube öffnen</string>
     <string name="report_site_intro">Das Video dieser Seite wurde nicht gefunden. (Schreib dazu, was hilft: was du angetippt hast, was passiert ist.)</string>
     <string name="start_arte">Filme, Dokus, Konzerte</string>
     <string name="start_nasa">Der Weltraum im Video</string>

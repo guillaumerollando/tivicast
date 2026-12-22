@@ -498,6 +498,9 @@
     <string name="browser_miss_report">Avisar de este sitio</string>
     <string name="browser_miss_drm_title">Vídeo protegido</string>
     <string name="browser_miss_drm">Este sitio bloquea sus vídeos (DRM): solo se ven en su propio reproductor o app, nunca en otro sitio. Usa su app o la de la tele.</string>
+    <string name="browser_youtube_title">YouTube no se puede enviar desde aquí</string>
+    <string name="browser_youtube_body">YouTube protege su reproductor: sus vídeos no se pueden enviar desde otra app. Abre el vídeo en la app de YouTube y toca su botón de enviar, o usa la app de YouTube de la TV.</string>
+    <string name="browser_youtube_open">Abrir en YouTube</string>
     <string name="report_site_intro">No se encontró el vídeo de esta página. (Añade lo que ayude: qué tocaste, qué pasó.)</string>
     <string name="start_arte">Películas, documentales, conciertos</string>
     <string name="start_nasa">El espacio en vídeo</string>

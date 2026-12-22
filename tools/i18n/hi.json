@@ -784,7 +784,10 @@
   "style_photo_recrop": "फिर से फ़्रेम करें",
   "crop_title": "अपनी फ़ोटो फ़्रेम करें",
   "crop_hint": "खींचें और पिंच करें: फ़्रेम दिखाता है कि टीवी पर क्या दिखेगा।",
-  "backup_done_downloads": "बैकअप डाउनलोड में सहेजा गया"
+  "backup_done_downloads": "बैकअप डाउनलोड में सहेजा गया",
+  "browser_youtube_title": "YouTube यहाँ से नहीं भेजा जा सकता",
+  "browser_youtube_body": "YouTube अपने प्लेयर को सुरक्षित रखता है: उसके वीडियो कोई दूसरा ऐप नहीं भेज सकता। वीडियो को YouTube ऐप में खोलें और उसका कास्ट बटन दबाएँ, या टीवी के YouTube ऐप का इस्तेमाल करें।",
+  "browser_youtube_open": "YouTube में खोलें"
  },
  "plurals": {
   "browser_found": {

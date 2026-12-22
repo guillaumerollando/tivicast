@@ -537,6 +537,9 @@
     <string name="crop_title">Încadrează fotografia</string>
     <string name="crop_hint">Trage și apropie cu două degete: cadrul arată ce va afișa televizorul.</string>
     <string name="backup_done_downloads">Copia de rezervă a fost salvată în Descărcări</string>
+    <string name="browser_youtube_title">YouTube nu poate fi trimis de aici</string>
+    <string name="browser_youtube_body">YouTube își protejează playerul: videoclipurile sale nu pot fi trimise de altă aplicație. Deschide videoclipul în aplicația YouTube și atinge butonul ei de difuzare sau folosește aplicația YouTube a televizorului.</string>
+    <string name="browser_youtube_open">Deschide în YouTube</string>
     <plurals name="browser_found">
         <item quantity="one">%d videoclip</item>
         <item quantity="few">%d videoclipuri</item>

@@ -376,21 +376,29 @@ fun BrowserScreen(b: BrowserController, tabBar: androidx.compose.ui.unit.Dp = 0.
     if (b.notFound) {
         val ctx = LocalContext.current
         val drm = b.drm
+        val yt = b.isYouTube
         AlertDialog(
             onDismissRequest = { b.notFound = false },
             icon = { Icon(Icons.Rounded.Movie, null) },
-            title = { Text(stringResource(if (drm) R.string.browser_miss_drm_title else R.string.browser_miss_title)) },
-            text = { Text(stringResource(if (drm) R.string.browser_miss_drm else R.string.browser_miss_body)) },
-            // Protégée : rien à réessayer, seulement fermer. Sinon : chercher encore, ou nous signaler le site.
+            title = { Text(stringResource(when { yt -> R.string.browser_youtube_title; drm -> R.string.browser_miss_drm_title; else -> R.string.browser_miss_title })) },
+            text = { Text(stringResource(when { yt -> R.string.browser_youtube_body; drm -> R.string.browser_miss_drm; else -> R.string.browser_miss_body })) },
+            // YouTube : rien à chercher, on ouvre la vidéo dans l'appli YouTube (son bouton d'envoi marche avec la télé).
+            // Protégée : seulement fermer. Sinon : chercher encore, ou nous signaler le site.
             confirmButton = {
-                if (drm) TextButton(onClick = { b.notFound = false }) { Text(stringResource(android.R.string.ok)) }
-                else TextButton(onClick = { b.notFound = false; b.findVideoNow() }) { Text(stringResource(R.string.browser_miss_retry)) }
+                when {
+                    yt -> TextButton(onClick = { b.notFound = false; openInYouTube(ctx, b.url) }) { Text(stringResource(R.string.browser_youtube_open)) }
+                    drm -> TextButton(onClick = { b.notFound = false }) { Text(stringResource(android.R.string.ok)) }
+                    else -> TextButton(onClick = { b.notFound = false; b.findVideoNow() }) { Text(stringResource(R.string.browser_miss_retry)) }
+                }
             },
             dismissButton = {
-                if (!drm) TextButton(onClick = {
-                    b.notFound = false
-                    Report.site(ctx, b.url)
-                }) { Text(stringResource(R.string.browser_miss_report)) }
+                when {
+                    yt -> TextButton(onClick = { b.notFound = false }) { Text(stringResource(android.R.string.cancel)) }
+                    !drm -> TextButton(onClick = {
+                        b.notFound = false
+                        Report.site(ctx, b.url, b.reportDetails())
+                    }) { Text(stringResource(R.string.browser_miss_report)) }
+                }
             },
         )
     }
@@ -552,5 +560,15 @@ private fun ProblemPanel(p: WebProblem, b: BrowserController) {
                 })
         }
         TextButton(onClick = { b.goHome() }) { Text(stringResource(R.string.web_back_home)) }
+    }
+}
+
+/** Ouvre la page dans l'appli YouTube (sinon dans ce que le téléphone propose pour ce lien). */
+private fun openInYouTube(ctx: android.content.Context, url: String) {
+    val uri = Uri.parse(url)
+    val yt = android.content.Intent(android.content.Intent.ACTION_VIEW, uri).setPackage("com.google.android.youtube")
+        .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
+    runCatching { ctx.startActivity(yt) }.onFailure {
+        runCatching { ctx.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, uri).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)) }
     }
 }

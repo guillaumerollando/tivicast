@@ -784,7 +784,10 @@
   "style_photo_recrop": "Cắt lại",
   "crop_title": "Căn khung ảnh",
   "crop_hint": "Kéo và chụm: khung cho thấy nội dung TV sẽ hiển thị.",
-  "backup_done_downloads": "Đã lưu bản sao lưu vào Tải xuống"
+  "backup_done_downloads": "Đã lưu bản sao lưu vào Tải xuống",
+  "browser_youtube_title": "Không thể gửi YouTube từ đây",
+  "browser_youtube_body": "YouTube bảo vệ trình phát của mình: ứng dụng khác không thể gửi video của YouTube. Hãy mở video trong ứng dụng YouTube rồi nhấn nút truyền, hoặc dùng ứng dụng YouTube trên TV.",
+  "browser_youtube_open": "Mở trong YouTube"
  },
  "plurals": {
   "browser_found": {

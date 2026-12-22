@@ -784,7 +784,10 @@
   "style_photo_recrop": "Znovu oříznout",
   "crop_title": "Oříznout fotku",
   "crop_hint": "Táhněte a roztahujte prsty: rámeček ukazuje, co zobrazí televize.",
-  "backup_done_downloads": "Záloha uložena do Stažených souborů"
+  "backup_done_downloads": "Záloha uložena do Stažených souborů",
+  "browser_youtube_title": "YouTube odsud nelze poslat",
+  "browser_youtube_body": "YouTube chrání svůj přehrávač: jeho videa nemůže poslat jiná aplikace. Otevři video v aplikaci YouTube a klepni na její tlačítko odeslání, nebo použij aplikaci YouTube v televizi.",
+  "browser_youtube_open": "Otevřít v YouTube"
  },
  "plurals": {
   "browser_found": {

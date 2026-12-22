@@ -784,7 +784,10 @@
   "style_photo_recrop": "إعادة القص",
   "crop_title": "اضبط إطار صورتك",
   "crop_hint": "اسحب وقرّب بإصبعين: الإطار يُظهر ما سيعرضه التلفاز.",
-  "backup_done_downloads": "حُفظت النسخة الاحتياطية في التنزيلات"
+  "backup_done_downloads": "حُفظت النسخة الاحتياطية في التنزيلات",
+  "browser_youtube_title": "لا يمكن إرسال YouTube من هنا",
+  "browser_youtube_body": "يحمي YouTube مشغّله: لا يمكن لتطبيق آخر إرسال فيديوهاته. افتح الفيديو في تطبيق YouTube واضغط على زر البث فيه، أو استخدم تطبيق YouTube على التلفزيون.",
+  "browser_youtube_open": "فتح في YouTube"
  },
  "plurals": {
   "browser_found": {

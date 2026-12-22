@@ -537,6 +537,9 @@
     <string name="crop_title">Fotoğrafını çerçevele</string>
     <string name="crop_hint">Sürükle ve iki parmakla yakınlaştır: çerçeve, TV\'de görüneceği gösterir.</string>
     <string name="backup_done_downloads">Yedek İndirilenler\'e kaydedildi</string>
+    <string name="browser_youtube_title">YouTube buradan gönderilemez</string>
+    <string name="browser_youtube_body">YouTube oynatıcısını korur: videoları başka bir uygulama tarafından gönderilemez. Videoyu YouTube uygulamasında açıp yayınlama düğmesine dokunun veya televizyondaki YouTube uygulamasını kullanın.</string>
+    <string name="browser_youtube_open">YouTube’da aç</string>
     <plurals name="browser_found">
         <item quantity="one">%d video</item>
         <item quantity="other">%d video</item>

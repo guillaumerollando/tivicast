@@ -537,6 +537,9 @@
     <string name="crop_title">Кадрируйте фото</string>
     <string name="crop_hint">Перетаскивайте и масштабируйте: в рамке то, что покажет телевизор.</string>
     <string name="backup_done_downloads">Резервная копия сохранена в «Загрузки»</string>
+    <string name="browser_youtube_title">YouTube нельзя отправить отсюда</string>
+    <string name="browser_youtube_body">YouTube защищает свой плеер: его видео нельзя отправить из другого приложения. Откройте видео в приложении YouTube и нажмите кнопку трансляции или воспользуйтесь приложением YouTube на телевизоре.</string>
+    <string name="browser_youtube_open">Открыть в YouTube</string>
     <plurals name="browser_found">
         <item quantity="one">%d видео</item>
         <item quantity="few">%d видео</item>

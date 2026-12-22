@@ -537,6 +537,9 @@
     <string name="crop_title">จัดกรอบรูปภาพ</string>
     <string name="crop_hint">ลากและบีบนิ้ว: กรอบแสดงสิ่งที่ทีวีจะแสดง</string>
     <string name="backup_done_downloads">บันทึกข้อมูลสำรองไว้ในดาวน์โหลดแล้ว</string>
+    <string name="browser_youtube_title">ส่ง YouTube จากที่นี่ไม่ได้</string>
+    <string name="browser_youtube_body">YouTube ป้องกันเครื่องเล่นของตัวเอง แอปอื่นจึงส่งวิดีโอของ YouTube ไม่ได้ เปิดวิดีโอในแอป YouTube แล้วแตะปุ่มแคสต์ หรือใช้แอป YouTube บนทีวี</string>
+    <string name="browser_youtube_open">เปิดใน YouTube</string>
     <plurals name="browser_found">
         <item quantity="other">%d วิดีโอ</item>
     </plurals>

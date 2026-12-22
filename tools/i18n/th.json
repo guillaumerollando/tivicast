@@ -784,7 +784,10 @@
   "style_photo_recrop": "ครอปใหม่",
   "crop_title": "จัดกรอบรูปภาพ",
   "crop_hint": "ลากและบีบนิ้ว: กรอบแสดงสิ่งที่ทีวีจะแสดง",
-  "backup_done_downloads": "บันทึกข้อมูลสำรองไว้ในดาวน์โหลดแล้ว"
+  "backup_done_downloads": "บันทึกข้อมูลสำรองไว้ในดาวน์โหลดแล้ว",
+  "browser_youtube_title": "ส่ง YouTube จากที่นี่ไม่ได้",
+  "browser_youtube_body": "YouTube ป้องกันเครื่องเล่นของตัวเอง แอปอื่นจึงส่งวิดีโอของ YouTube ไม่ได้ เปิดวิดีโอในแอป YouTube แล้วแตะปุ่มแคสต์ หรือใช้แอป YouTube บนทีวี",
+  "browser_youtube_open": "เปิดใน YouTube"
  },
  "plurals": {
   "browser_found": {

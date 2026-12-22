@@ -537,6 +537,9 @@
     <string name="crop_title">写真をトリミング</string>
     <string name="crop_hint">ドラッグとピンチで調整：枠内がテレビに表示されます。</string>
     <string name="backup_done_downloads">バックアップをダウンロードに保存しました</string>
+    <string name="browser_youtube_title">YouTube はここから送信できません</string>
+    <string name="browser_youtube_body">YouTube はプレーヤーを保護しているため、ほかのアプリから動画を送信できません。YouTube アプリで動画を開いてキャストボタンをタップするか、テレビの YouTube アプリをお使いください。</string>
+    <string name="browser_youtube_open">YouTube で開く</string>
     <plurals name="browser_found">
         <item quantity="other">%d 本の動画</item>
     </plurals>
