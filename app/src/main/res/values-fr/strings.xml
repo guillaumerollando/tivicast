@@ -281,7 +281,7 @@
     <string name="pc_link_code">Code affiché sur l’ordinateur</string>
     <string name="pc_link_do">Relier</string>
     <string name="net_pc_title">Le plus simple : Tivicast sur ton ordinateur</string>
-    <string name="net_pc_body">Installe-le, choisis tes dossiers, et tes vidéos apparaissent ici. Pas de mot de passe, pas de partage à régler. Gratuit, pour Windows et Linux.</string>
+    <string name="net_pc_body">Installe-le, choisis tes dossiers, et tes vidéos apparaissent ici. Pas de mot de passe, pas de partage à régler. Gratuit, pour Windows, macOS et Linux.</string>
     <string name="net_pc_open">Sur ton ordinateur, ouvre :</string>
     <string name="net_pc_send">M’envoyer le lien</string>
     <string name="net_help_title">Regarder les vidéos de ton ordinateur</string>

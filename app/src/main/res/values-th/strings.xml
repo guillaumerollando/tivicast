@@ -299,7 +299,7 @@
     <string name="net_login_error">คอมพิวเตอร์ตอบกลับแล้ว แต่เชื่อมต่อไม่สำเร็จ: %1$s</string>
     <string name="amb_customize">ปรับแต่งเอง</string>
     <string name="net_pc_title">ง่ายที่สุด: Tivicast บนคอมพิวเตอร์</string>
-    <string name="net_pc_body">ติดตั้ง เลือกโฟลเดอร์ แล้ววิดีโอของคุณจะแสดงที่นี่ ไม่ต้องใช้รหัสผ่าน ไม่ต้องตั้งค่าการแชร์ ฟรี สำหรับ Windows และ Linux</string>
+    <string name="net_pc_body">ติดตั้ง เลือกโฟลเดอร์ แล้ววิดีโอของคุณจะแสดงที่นี่ ไม่ต้องใช้รหัสผ่าน ไม่ต้องตั้งค่าการแชร์ ฟรี สำหรับ Windows, macOS และ Linux</string>
     <string name="net_pc_open">เปิดบนคอมพิวเตอร์:</string>
     <string name="net_pc_send">ส่งลิงก์ให้ฉัน</string>
     <string name="net_login_denied">เข้าสู่ระบบแล้ว แต่บัญชีนี้ไม่มีสิทธิ์เปิดโฟลเดอร์นี้</string>

@@ -281,7 +281,7 @@
     <string name="pc_link_code">Código que muestra el ordenador</string>
     <string name="pc_link_do">Vincular</string>
     <string name="net_pc_title">Lo más fácil: Tivicast en tu ordenador</string>
-    <string name="net_pc_body">Instálalo, elige tus carpetas y tus vídeos aparecerán aquí. Sin contraseña ni carpetas compartidas que configurar. Gratis, para Windows y Linux.</string>
+    <string name="net_pc_body">Instálalo, elige tus carpetas y tus vídeos aparecerán aquí. Sin contraseña ni carpetas compartidas que configurar. Gratis, para Windows, macOS y Linux.</string>
     <string name="net_pc_open">En tu ordenador, abre:</string>
     <string name="net_pc_send">Enviarme el enlace</string>
     <string name="net_help_title">Ver aquí los vídeos de tu ordenador</string>

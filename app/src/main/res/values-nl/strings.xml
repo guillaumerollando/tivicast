@@ -281,7 +281,7 @@
     <string name="pc_link_code">Code op de computer</string>
     <string name="pc_link_do">Koppelen</string>
     <string name="net_pc_title">Het makkelijkst: Tivicast op je computer</string>
-    <string name="net_pc_body">Installeer het, kies je mappen en je video’s verschijnen hier. Geen wachtwoord, niets te delen of in te stellen. Gratis, voor Windows en Linux.</string>
+    <string name="net_pc_body">Installeer het, kies je mappen en je video’s verschijnen hier. Geen wachtwoord, niets te delen of in te stellen. Gratis, voor Windows, macOS en Linux.</string>
     <string name="net_pc_open">Open op je computer:</string>
     <string name="net_pc_send">Stuur mij de link</string>
     <string name="net_help_title">Bekijk hier de video’s van je computer</string>

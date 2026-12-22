@@ -299,7 +299,7 @@
     <string name="net_login_error">Komputer merespons, tetapi koneksi gagal: %1$s</string>
     <string name="amb_customize">Sesuaikan</string>
     <string name="net_pc_title">Paling mudah: Tivicast di komputermu</string>
-    <string name="net_pc_body">Pasang, pilih foldermu, dan videomu muncul di sini. Tanpa kata sandi, tanpa mengatur berbagi. Gratis, untuk Windows dan Linux.</string>
+    <string name="net_pc_body">Pasang, pilih foldermu, dan videomu muncul di sini. Tanpa kata sandi, tanpa mengatur berbagi. Gratis, untuk Windows, macOS dan Linux.</string>
     <string name="net_pc_open">Di komputermu, buka:</string>
     <string name="net_pc_send">Kirim tautan ke saya</string>
     <string name="net_login_denied">Akun diterima, tetapi tidak diizinkan membuka folder ini.</string>

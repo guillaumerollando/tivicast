@@ -299,7 +299,7 @@
     <string name="net_login_error">Počítač odpověděl, ale připojení se nezdařilo: %1$s</string>
     <string name="amb_customize">Přizpůsobit</string>
     <string name="net_pc_title">Nejjednodušší: Tivicast v počítači</string>
-    <string name="net_pc_body">Nainstaluj ho, vyber složky a tvá videa se objeví tady. Bez hesla, bez nastavování sdílení. Zdarma, pro Windows a Linux.</string>
+    <string name="net_pc_body">Nainstaluj ho, vyber složky a tvá videa se objeví tady. Bez hesla, bez nastavování sdílení. Zdarma, pro Windows, macOS a Linux.</string>
     <string name="net_pc_open">Na počítači otevři:</string>
     <string name="net_pc_send">Poslat si odkaz</string>
     <string name="net_login_denied">Přihlášeno, ale tento účet nemá oprávnění otevřít tuto složku.</string>

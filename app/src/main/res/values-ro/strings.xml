@@ -299,7 +299,7 @@
     <string name="net_login_error">Computerul a răspuns, dar conexiunea a eșuat: %1$s</string>
     <string name="amb_customize">Personalizează</string>
     <string name="net_pc_title">Cel mai simplu: Tivicast pe calculatorul tău</string>
-    <string name="net_pc_body">Instalează-l, alege dosarele și videoclipurile tale apar aici. Fără parolă, fără partajare de configurat. Gratuit, pentru Windows și Linux.</string>
+    <string name="net_pc_body">Instalează-l, alege dosarele și videoclipurile tale apar aici. Fără parolă, fără partajare de configurat. Gratuit, pentru Windows, macOS și Linux.</string>
     <string name="net_pc_open">Pe calculator, deschide:</string>
     <string name="net_pc_send">Trimite-mi linkul</string>
     <string name="net_login_denied">Cont acceptat, dar nu are permisiunea de a deschide acest dosar.</string>

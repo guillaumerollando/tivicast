@@ -281,7 +281,7 @@
     <string name="pc_link_code">Code auf dem Computer</string>
     <string name="pc_link_do">Verbinden</string>
     <string name="net_pc_title">Am einfachsten: Tivicast auf deinem Computer</string>
-    <string name="net_pc_body">Installieren, Ordner wählen, und deine Videos erscheinen hier. Kein Passwort, keine Freigabe einzurichten. Kostenlos, für Windows und Linux.</string>
+    <string name="net_pc_body">Installieren, Ordner wählen, und deine Videos erscheinen hier. Kein Passwort, keine Freigabe einzurichten. Kostenlos, für Windows, macOS und Linux.</string>
     <string name="net_pc_open">Öffne auf deinem Computer:</string>
     <string name="net_pc_send">Link an mich senden</string>
     <string name="net_help_title">Videos deines Computers hier ansehen</string>

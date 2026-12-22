@@ -281,7 +281,7 @@
     <string name="pc_link_code">Código exibido no computador</string>
     <string name="pc_link_do">Vincular</string>
     <string name="net_pc_title">O mais fácil: Tivicast no seu computador</string>
-    <string name="net_pc_body">Instale, escolha suas pastas e seus vídeos aparecem aqui. Sem senha, sem compartilhamento para configurar. Grátis, para Windows e Linux.</string>
+    <string name="net_pc_body">Instale, escolha suas pastas e seus vídeos aparecem aqui. Sem senha, sem compartilhamento para configurar. Grátis, para Windows, macOS e Linux.</string>
     <string name="net_pc_open">No seu computador, abra:</string>
     <string name="net_pc_send">Enviar o link para mim</string>
     <string name="net_help_title">Assista aqui aos vídeos do seu computador</string>

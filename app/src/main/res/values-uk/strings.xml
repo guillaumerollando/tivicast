@@ -299,7 +299,7 @@
     <string name="net_login_error">Комп’ютер відповів, але під’єднатися не вдалося: %1$s</string>
     <string name="amb_customize">Налаштувати під себе</string>
     <string name="net_pc_title">Найпростіше: Tivicast на комп’ютері</string>
-    <string name="net_pc_body">Встановіть, виберіть папки — і ваші відео з’являться тут. Без пароля й налаштування спільного доступу. Безкоштовно, для Windows і Linux.</string>
+    <string name="net_pc_body">Встановіть, виберіть папки — і ваші відео з’являться тут. Без пароля й налаштування спільного доступу. Безкоштовно, для Windows, macOS і Linux.</string>
     <string name="net_pc_open">На комп’ютері відкрийте:</string>
     <string name="net_pc_send">Надіслати собі посилання</string>
     <string name="net_login_denied">Вхід виконано, але цей обліковий запис не має права відкривати цю папку.</string>

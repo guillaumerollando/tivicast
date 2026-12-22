@@ -299,7 +299,7 @@
     <string name="net_login_error">パソコンは応答しましたが、接続できませんでした：%1$s</string>
     <string name="amb_customize">カスタマイズ</string>
     <string name="net_pc_title">いちばん簡単：パソコン版 Tivicast</string>
-    <string name="net_pc_body">インストールしてフォルダを選ぶだけで、動画がここに表示されます。パスワードも共有設定も不要。無料、Windows と Linux 対応。</string>
+    <string name="net_pc_body">インストールしてフォルダを選ぶだけで、動画がここに表示されます。パスワードも共有設定も不要。無料、Windows、macOS、Linux 対応。</string>
     <string name="net_pc_open">パソコンで開く：</string>
     <string name="net_pc_send">リンクを自分に送る</string>
     <string name="net_login_denied">サインインできましたが、このアカウントにはこのフォルダーを開く権限がありません。</string>

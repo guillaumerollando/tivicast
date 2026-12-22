@@ -299,7 +299,7 @@
     <string name="net_login_error">컴퓨터가 응답했지만 연결하지 못했어요: %1$s</string>
     <string name="amb_customize">맞춤 설정</string>
     <string name="net_pc_title">가장 쉬운 방법: 컴퓨터용 Tivicast</string>
-    <string name="net_pc_body">설치하고 폴더를 고르면 동영상이 여기에 나타납니다. 비밀번호도 공유 설정도 필요 없습니다. 무료, Windows 및 Linux용.</string>
+    <string name="net_pc_body">설치하고 폴더를 고르면 동영상이 여기에 나타납니다. 비밀번호도 공유 설정도 필요 없습니다. 무료, Windows, macOS 및 Linux용.</string>
     <string name="net_pc_open">컴퓨터에서 열기:</string>
     <string name="net_pc_send">나에게 링크 보내기</string>
     <string name="net_login_denied">로그인되었지만 이 계정에는 이 폴더를 열 권한이 없습니다.</string>

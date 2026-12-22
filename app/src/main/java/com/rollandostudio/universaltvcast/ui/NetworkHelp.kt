@@ -36,8 +36,8 @@ import com.rollandostudio.universaltvcast.R
 
 // L'aide de l'écran Réseau : comment partager un dossier depuis Windows, Mac, Linux ou un NAS.
 
-/** La page du programme pour ordinateur : courte, parce qu'on la tape sur le clavier de l'ordinateur. */
-private const val PC_PAGE = "rollandostudio.com/pc"
+/** La page du programme pour ordinateur (décidée le 2026-12-22) : courte, parce qu'on la tape sur le clavier de l'ordinateur ; elle passe toute seule dans la langue du navigateur. */
+private const val PC_PAGE = "rollandostudio.com/tivicast/pc"
 
 /**
  * La page et le programme sont-ils en ligne ? Tant que non, la carte ne se voit que dans la version de débogage. À passer à
