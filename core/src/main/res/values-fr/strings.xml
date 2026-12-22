@@ -141,4 +141,6 @@
     <string name="err_channel_denied">Cette chaîne ne répond pas (erreur %1$s) : son lien ne marche peut-être plus, ou elle n’est visible que dans son pays.</string>
     <string name="err_source_unreachable">La vidéo ne répond pas : le site ou la chaîne est peut-être hors ligne. Réessaie plus tard.</string>
     <string name="notice_tv_not_starting">La télé ne démarre pas la lecture. Est-elle allumée ? En veille, elle accepte la vidéo mais ne l’affiche pas.</string>
+    <string name="pc_profile_set">« %1$s » a mis ce téléphone sur le profil « %2$s »</string>
+    <string name="pc_profile_set_main">« %1$s » a mis ce téléphone sur le profil principal</string>
 </resources>

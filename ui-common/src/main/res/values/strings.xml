@@ -60,6 +60,7 @@
     <string name="fav_icon_series">Series</string>
     <string name="lan_hide_watched">Hide watched</string>
     <string name="lan_season">Season %1$d</string>
+    <string name="home_away">Not detected: %1$s. Films hidden for now.</string>
     <string name="net_unreachable">%1$s isn’t answering. Check that it’s on and on the same Wi-Fi.</string>
     <string name="genre_action">Action</string>
     <string name="genre_adventure">Adventure</string>
@@ -109,12 +110,11 @@
     <string name="search_sort_source">By source</string>
     <string name="search_src_services">My channel services</string>
     <string name="detail_play_ep">Play S%1$d E%2$d</string>
-    <string name="detail_resume_ep">Resume S%1$d E%2$d</string>
     <string name="detail_next_ep">Next: S%1$d E%2$d</string>
     <string name="detail_avg">≈ %1$d min</string>
     <string name="detail_ep_list">Episodes</string>
     <string name="detail_play">Play</string>
-    <string name="detail_resume">Resume at %1$d min</string>
+    <string name="detail_resume">Resume</string>
     <string name="profile_title">Profile</string>
     <string name="profile_main">Main</string>
     <string name="profile_explain">Each profile has its own “Continue” and watched list. A kids profile only shows films and series for its age.</string>
@@ -142,4 +142,7 @@
         <item quantity="one">%d available</item>
         <item quantity="other">%d available</item>
     </plurals>
+    <string name="profile_color">Colour</string>
+    <string name="profile_pc_same">The computer “%1$s” also files what this phone watches under this profile, and can change it.</string>
+    <string name="pc_profile_set_short">Chosen from “%1$s”</string>
 </resources>

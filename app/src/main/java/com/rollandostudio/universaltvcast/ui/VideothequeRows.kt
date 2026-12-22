@@ -1,6 +1,9 @@
 package com.rollandostudio.universaltvcast.ui
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.material.icons.rounded.CloudOff
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -58,6 +61,7 @@ import com.rollandostudio.universaltvcast.data.Xtream
 import com.rollandostudio.universaltvcast.lan.Catalog
 import com.rollandostudio.universaltvcast.lan.Lan
 import com.rollandostudio.universaltvcast.lan.LanStore
+import com.rollandostudio.universaltvcast.lan.Presence
 import com.rollandostudio.universaltvcast.lan.Videotheque
 
 /**
@@ -67,6 +71,8 @@ import com.rollandostudio.universaltvcast.lan.Videotheque
 @Composable
 internal fun FeedRows(vod: HomeFeed.VodData, web: List<OpenSources.Hit>, onVodSeries: (HomeFeed.Vod) -> Unit) {
     val all by Videotheque.items.collectAsState()
+    // Seulement ce qu'on peut lire : les films d'un appareil absent attendent son retour.
+    val here by Presence.here.collectAsState()
     val roots by Videotheque.roots.collectAsState()
     val scanning by Videotheque.scanning.collectAsState()
     val watched by LanStore.watched.collectAsState()
@@ -76,9 +82,9 @@ internal fun FeedRows(vod: HomeFeed.VodData, web: List<OpenSources.Hit>, onVodSe
     // Les rangées ne dépendent que de ce qui est vu ou pas (le « déjà vu » sort des récents), pas de la position de
     // lecture enregistrée toutes les 15 s : elles ne sont refaites que quand un film passe à « vu ».
     val seen = remember(watched) { watched.filterValues { it.finished }.keys }
-    val rows = remember(all, roots, seen, vod, web, profileNow) {
+    val rows = remember(here, roots, seen, vod, web, profileNow) {
         val name = { code: String -> Labels.genre(ctx, code) }
-        HomeFeed.rows(Videotheque.homeRows(all, roots, LanStore.watched.value), vod, name, web)
+        HomeFeed.rows(Videotheque.homeRows(here, roots, LanStore.watched.value), vod, name, web)
     }
     var full by remember { mutableStateOf<HomeFeed.Row?>(null) }
     // Un toucher ouvre la fiche (titre, résumé, grand bouton « Lire »), comme toutes les applis de films.
@@ -106,7 +112,7 @@ internal fun FeedRows(vod: HomeFeed.VodData, web: List<OpenSources.Hit>, onVodSe
         rows.forEach { row ->
             Column {
                 SectionTitle(rowTitle(row))
-                LazyRow(contentPadding = PaddingValues(horizontal = Tiles.edge), horizontalArrangement = Arrangement.spacedBy(Tiles.gap)) {
+                LazyRow(state = rememberRowState(row.items), contentPadding = PaddingValues(horizontal = Tiles.edge), horizontalArrangement = Arrangement.spacedBy(Tiles.gap)) {
                     items(row.items.take(ROW), key = { it.key }) { t -> Box(Modifier.width(CARD_WIDTH)) { FeedCard(t) { open(t) } } }
                     if (row.items.size > ROW) item(key = "all") {
                         SeeAllTile(stringResource(R.string.home_see_all), Modifier.width(CARD_WIDTH).aspectRatio(2f / 3f), Radius.tile) { seeAll(row) }
@@ -120,6 +126,22 @@ internal fun FeedRows(vod: HomeFeed.VodData, web: List<OpenSources.Hit>, onVodSe
 }
 
 private const val ROW = 20
+
+/**
+ * Une ligne discrète : pourquoi les films de cet appareil ne sont pas là. Un toucher ouvre les sources. Tout en haut de
+ * l'accueil (HomeScreen), pour laisser les rangées près du pouce.
+ */
+@Composable
+internal fun AwayNote(names: List<String>) {
+    // Profil enfant : la ligne reste, sans ouvrir les sources (des services).
+    val kid by Profiles.isKid.collectAsState()
+    Row(Modifier.fillMaxWidth().clickable(enabled = !kid) { Nav.sources.value = true }.padding(horizontal = Screen.edge, vertical = 6.dp),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        Icon(Icons.Rounded.CloudOff, null, Modifier.size(18.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(stringResource(R.string.home_away, names.joinToString(", ")), style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+}
 
 /**
  * « Téléchargés » : ce qui est gardé sur le téléphone (ou en train de l'être), en tête, pour le train. Un film, ou

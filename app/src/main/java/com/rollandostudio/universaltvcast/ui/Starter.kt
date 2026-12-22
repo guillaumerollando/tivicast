@@ -68,6 +68,7 @@ import com.rollandostudio.universaltvcast.data.Channels
 import com.rollandostudio.universaltvcast.data.IptvStore
 import com.rollandostudio.universaltvcast.data.Library
 import com.rollandostudio.universaltvcast.data.OpenSources
+import com.rollandostudio.universaltvcast.data.Profiles
 import com.rollandostudio.universaltvcast.data.Xtream
 import kotlinx.coroutines.launch
 
@@ -151,7 +152,10 @@ fun StarterSection(
     val freeOn by Xtream.freeOn.collectAsState()
     val openOn by OpenSources.on.collectAsState()
     val films = !freeOn && openOn.isEmpty() && FREE_FILMS !in dismissed
-    if (!channels && !films && !(showSites && sites.isNotEmpty())) return
+    // Profil enfant : rien (chaînes, films libres et sites sont des chaînes ou des services ; KidFilter).
+    val kid by Profiles.isKid.collectAsState()
+    val shown = KidFilter.starters(kid, channels, films, showSites && sites.isNotEmpty())
+    if (shown.isEmpty()) return
     var freeTv by remember { mutableStateOf(false) }
     if (freeTv) FreeChannelsDialog(onDismiss = { freeTv = false }, onPasteLink = { freeTv = false; onPasteLink() })
     Column {
@@ -160,20 +164,20 @@ fun StarterSection(
         // gratuites, puis des sites gratuits et légaux.
         LazyRow(contentPadding = PaddingValues(horizontal = Tiles.edge),
             horizontalArrangement = Arrangement.spacedBy(Tiles.gap)) {
-            if (channels) item(key = FREE_TV) {
+            if (KidFilter.Starter.FREE_TV in shown) item(key = FREE_TV) {
                 StarterCard(stringResource(R.string.start_tv_title), stringResource(R.string.start_tv_sub), ActionColors.LISTS,
                     dismissMenu(FREE_TV), onClick = { freeTv = true }) {
                     Icon(Icons.Rounded.LiveTv, null, tint = Color.White, modifier = Modifier.size(24.dp))
                 }
             }
-            if (films) item(key = FREE_FILMS) {
+            if (KidFilter.Starter.FREE_FILMS in shown) item(key = FREE_FILMS) {
                 // Les sources ouvertes (Films libres, PeerTube, Internet Archive) : on choisit lesquelles ajouter.
                 StarterCard(stringResource(R.string.sources_card), stringResource(R.string.sources_card_sub), ActionColors.MOVIES,
                     dismissMenu(FREE_FILMS), onClick = { Nav.sources.value = true }) {
                     Icon(Icons.Rounded.Movie, null, tint = Color.White, modifier = Modifier.size(24.dp))
                 }
             }
-            if (showSites) items(sites.size, key = { sites[it].host }) { i -> StarterSiteCard(sites[i], onBrowse) }
+            if (KidFilter.Starter.SITES in shown) items(sites.size, key = { sites[it].host }) { i -> StarterSiteCard(sites[i], onBrowse) }
         }
     }
 }

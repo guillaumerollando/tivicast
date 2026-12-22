@@ -115,7 +115,8 @@ internal fun CastStatus(state: CastState, color: Color) {
         else LiveDot(active = false)
         Spacer(Modifier.width(8.dp))
         Text(
-            phaseLabel(state) + (state.renderer?.takeIf { state.active }?.let { " · " + it.name } ?: ""),
+            // Lecture pilotée (PC relié) : le nom de sa télé, pas celle choisie sur le téléphone.
+            phaseLabel(state) + ((state.remote ?: state.renderer?.name)?.takeIf { state.active }?.let { " · $it" } ?: ""),
             style = MaterialTheme.typography.labelLarge, color = color, maxLines = 1, overflow = TextOverflow.Ellipsis,
         )
     }

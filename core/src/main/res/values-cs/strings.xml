@@ -141,4 +141,6 @@
     <string name="pc_err_expired">Tento kód už neplatí. Zobraz na počítači nový.</string>
     <string name="pc_err_update">Na tomto počítači je novější Tivicast. Aktualizuj aplikaci.</string>
     <string name="pc_err_other">Počítač odpověděl chybou (%1$s).</string>
+    <string name="pc_profile_set">„%1$s“ přepnul tento telefon na profil „%2$s“</string>
+    <string name="pc_profile_set_main">„%1$s“ přepnul tento telefon na hlavní profil</string>
 </resources>

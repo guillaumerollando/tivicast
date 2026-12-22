@@ -60,6 +60,7 @@
     <string name="fav_icon_series">Serie</string>
     <string name="lan_hide_watched">Nascondi visti</string>
     <string name="lan_season">Stagione %1$d</string>
+    <string name="home_away">Non rilevato: %1$s. Film nascosti per ora.</string>
     <string name="net_unreachable">%1$s non risponde. Controlla che sia acceso e sulla stessa rete Wi-Fi.</string>
     <string name="genre_action">Azione</string>
     <string name="genre_adventure">Avventura</string>
@@ -109,12 +110,11 @@
     <string name="search_sort_source">Per fonte</string>
     <string name="search_src_services">I miei servizi di canali</string>
     <string name="detail_play_ep">Guarda S%1$d E%2$d</string>
-    <string name="detail_resume_ep">Riprendi S%1$d E%2$d</string>
     <string name="detail_next_ep">Prossimo: S%1$d E%2$d</string>
     <string name="detail_avg">≈ %1$d min</string>
     <string name="detail_ep_list">Episodi</string>
     <string name="detail_play">Riproduci</string>
-    <string name="detail_resume">Riprendi dal min %1$d</string>
+    <string name="detail_resume">Riprendi</string>
     <string name="profile_title">Profilo</string>
     <string name="profile_main">Principale</string>
     <string name="profile_explain">Ogni profilo ha il suo «Riprendi» e i suoi visti. Un profilo bambino mostra solo film e serie adatti alla sua età.</string>
@@ -145,4 +145,7 @@
         <item quantity="many">%d disponibili</item>
         <item quantity="other">%d disponibili</item>
     </plurals>
+    <string name="profile_color">Colore</string>
+    <string name="profile_pc_same">Anche il computer «%1$s» registra ciò che guarda questo telefono in questo profilo, e può cambiarlo.</string>
+    <string name="pc_profile_set_short">Scelto da «%1$s»</string>
 </resources>

@@ -28,6 +28,7 @@
     <string name="lan_sort_year">Yıl</string>
     <string name="lan_hide_watched">İzlenenleri gizle</string>
     <string name="lan_season">Sezon %1$d</string>
+    <string name="home_away">Bulunamadı: %1$s. Filmler şimdilik gizli.</string>
     <string name="net_unreachable">%1$s yanıt vermiyor. Açık ve aynı Wi-Fi ağında olduğundan emin ol.</string>
     <string name="genre_action">Aksiyon</string>
     <string name="genre_adventure">Macera</string>
@@ -72,13 +73,12 @@
     <string name="search_hint">Film, dizi, video…</string>
     <string name="search_none">Hiçbir şey bulunamadı.</string>
     <string name="detail_play">Oynat</string>
-    <string name="detail_resume">%1$d. dakikadan devam et</string>
+    <string name="detail_resume">Devam et</string>
     <string name="detail_seen">İzlendi</string>
     <string name="detail_mark_seen">İzlendi olarak işaretle</string>
     <string name="detail_hm">%1$d sa %2$02d</string>
     <string name="detail_m">%1$d dk</string>
     <string name="detail_play_ep">Oynat S%1$d B%2$d</string>
-    <string name="detail_resume_ep">Devam et S%1$d B%2$d</string>
     <string name="detail_next_ep">Sonraki: S%1$d B%2$d</string>
     <string name="detail_avg">≈ %1$d dk</string>
     <string name="detail_ep_list">Bölümler</string>
@@ -142,4 +142,7 @@
         <item quantity="one">%d mevcut</item>
         <item quantity="other">%d mevcut</item>
     </plurals>
+    <string name="profile_color">Renk</string>
+    <string name="profile_pc_same">“%1$s” bilgisayarı da bu telefonun izlediklerini bu profile kaydeder ve profili değiştirebilir.</string>
+    <string name="pc_profile_set_short">“%1$s” üzerinden seçildi</string>
 </resources>

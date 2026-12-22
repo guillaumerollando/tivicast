@@ -73,7 +73,8 @@ fun BackgroundTip(s: CastState) {
     val context = LocalContext.current
     val dismissed by Library.dismissedTips.collectAsState()
     val media = s.media ?: return
-    if (s.onPhone || s.direct) return // rien n'est relayé vers la télé
+    // Rien n'est relayé vers la télé : lecture sur le téléphone, télé qui lit sur le PC, ou lecture pilotée (PC relié, télé avec l'appli).
+    if (s.onPhone || s.direct || s.remote != null) return
     val source = media.sourceApp?.takeIf { media.fromPhoneApp }
     val target: Pair<String, String>? = when {
         source != null && "src:$source" !in dismissed && Background.atRisk(context, source) -> "src:$source" to source

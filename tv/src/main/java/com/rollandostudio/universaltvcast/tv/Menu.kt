@@ -76,6 +76,8 @@ fun WithMenu(screen: Screen, content: @Composable () -> Unit) {
     val dim by animateFloatAsState(if (open) 1f else 0f, tween(260), label = "dim")
     val c = MaterialTheme.colorScheme
     Box(Modifier.fillMaxSize()) {
+        // La lueur verte du haut à gauche, sur tous les écrans à menu (la même que sur le PC).
+        Box(Modifier.fillMaxSize().background(TvColors.glow))
         Box(Modifier.fillMaxSize().padding(start = MENU_W.dp).focusRequester(content).focusGroup()) { content() }
         Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.55f * dim)).zIndex(1f))
         Column(

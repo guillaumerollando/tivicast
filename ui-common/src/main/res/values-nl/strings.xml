@@ -60,6 +60,7 @@
     <string name="fav_icon_series">Series</string>
     <string name="lan_hide_watched">Bekeken verbergen</string>
     <string name="lan_season">Seizoen %1$d</string>
+    <string name="home_away">Niet gevonden: %1$s. Films zolang verborgen.</string>
     <string name="net_unreachable">%1$s reageert niet. Controleer of het aanstaat en op hetzelfde wifi-netwerk zit.</string>
     <string name="genre_action">Actie</string>
     <string name="genre_adventure">Avontuur</string>
@@ -109,12 +110,11 @@
     <string name="search_sort_source">Per bron</string>
     <string name="search_src_services">Mijn zenderdiensten</string>
     <string name="detail_play_ep">S%1$d A%2$d afspelen</string>
-    <string name="detail_resume_ep">S%1$d A%2$d hervatten</string>
     <string name="detail_next_ep">Volgende: S%1$d A%2$d</string>
     <string name="detail_avg">≈ %1$d min</string>
     <string name="detail_ep_list">Afleveringen</string>
     <string name="detail_play">Afspelen</string>
-    <string name="detail_resume">Hervatten op %1$d min</string>
+    <string name="detail_resume">Hervatten</string>
     <string name="profile_title">Profiel</string>
     <string name="profile_main">Hoofdprofiel</string>
     <string name="profile_explain">Elk profiel heeft zijn eigen ‘Verder kijken’ en bekeken titels. Een kinderprofiel toont alleen films en series voor zijn leeftijd.</string>
@@ -142,4 +142,7 @@
         <item quantity="one">%d beschikbaar</item>
         <item quantity="other">%d beschikbaar</item>
     </plurals>
+    <string name="profile_color">Kleur</string>
+    <string name="profile_pc_same">De computer ‘%1$s’ zet wat deze telefoon kijkt ook in dit profiel, en kan het wijzigen.</string>
+    <string name="pc_profile_set_short">Gekozen vanaf ‘%1$s’</string>
 </resources>

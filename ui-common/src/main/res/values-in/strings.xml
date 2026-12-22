@@ -28,6 +28,7 @@
     <string name="lan_sort_year">Tahun</string>
     <string name="lan_hide_watched">Sembunyikan yang ditonton</string>
     <string name="lan_season">Musim %1$d</string>
+    <string name="home_away">Tidak terdeteksi: %1$s. Film disembunyikan sementara.</string>
     <string name="net_unreachable">%1$s tidak merespons. Pastikan perangkat menyala dan di Wi-Fi yang sama.</string>
     <string name="genre_action">Aksi</string>
     <string name="genre_adventure">Petualangan</string>
@@ -72,13 +73,12 @@
     <string name="search_hint">Film, serial, video…</string>
     <string name="search_none">Tidak ditemukan apa pun.</string>
     <string name="detail_play">Putar</string>
-    <string name="detail_resume">Lanjutkan di menit %1$d</string>
+    <string name="detail_resume">Lanjutkan</string>
     <string name="detail_seen">Sudah ditonton</string>
     <string name="detail_mark_seen">Tandai sudah ditonton</string>
     <string name="detail_hm">%1$d j %2$02d</string>
     <string name="detail_m">%1$d mnt</string>
     <string name="detail_play_ep">Putar S%1$d E%2$d</string>
-    <string name="detail_resume_ep">Lanjutkan S%1$d E%2$d</string>
     <string name="detail_next_ep">Berikutnya: S%1$d E%2$d</string>
     <string name="detail_avg">≈ %1$d mnt</string>
     <string name="detail_ep_list">Episode</string>
@@ -139,4 +139,7 @@
     <plurals name="detail_available">
         <item quantity="other">%d tersedia</item>
     </plurals>
+    <string name="profile_color">Warna</string>
+    <string name="profile_pc_same">Komputer “%1$s” juga menyimpan tontonan ponsel ini di profil ini, dan bisa mengubahnya.</string>
+    <string name="pc_profile_set_short">Dipilih dari “%1$s”</string>
 </resources>

@@ -28,6 +28,7 @@
     <string name="lan_sort_year">År</string>
     <string name="lan_hide_watched">Dölj sedda</string>
     <string name="lan_season">Säsong %1$d</string>
+    <string name="home_away">Hittades inte: %1$s. Filmerna är dolda så länge.</string>
     <string name="net_unreachable">%1$s svarar inte. Kontrollera att den är på och i samma wifi.</string>
     <string name="genre_action">Action</string>
     <string name="genre_adventure">Äventyr</string>
@@ -72,13 +73,12 @@
     <string name="search_hint">Film, serie, video…</string>
     <string name="search_none">Inget hittades.</string>
     <string name="detail_play">Spela</string>
-    <string name="detail_resume">Fortsätt vid %1$d min</string>
+    <string name="detail_resume">Fortsätt</string>
     <string name="detail_seen">Sedd</string>
     <string name="detail_mark_seen">Markera som sedd</string>
     <string name="detail_hm">%1$d h %2$02d</string>
     <string name="detail_m">%1$d min</string>
     <string name="detail_play_ep">Spela S%1$d A%2$d</string>
-    <string name="detail_resume_ep">Fortsätt S%1$d A%2$d</string>
     <string name="detail_next_ep">Nästa: S%1$d A%2$d</string>
     <string name="detail_avg">≈ %1$d min</string>
     <string name="detail_ep_list">Avsnitt</string>
@@ -142,4 +142,7 @@
         <item quantity="one">%d tillgänglig</item>
         <item quantity="other">%d tillgängliga</item>
     </plurals>
+    <string name="profile_color">Färg</string>
+    <string name="profile_pc_same">Datorn ”%1$s” sparar också det den här telefonen tittar på i den här profilen, och kan byta den.</string>
+    <string name="pc_profile_set_short">Vald från ”%1$s”</string>
 </resources>

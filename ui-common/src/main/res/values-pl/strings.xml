@@ -28,6 +28,7 @@
     <string name="lan_sort_year">Rok</string>
     <string name="lan_hide_watched">Ukryj obejrzane</string>
     <string name="lan_season">Sezon %1$d</string>
+    <string name="home_away">Nie wykryto: %1$s. Filmy są na razie ukryte.</string>
     <string name="net_unreachable">%1$s nie odpowiada. Sprawdź, czy jest włączone i w tej samej sieci Wi-Fi.</string>
     <string name="genre_action">Akcja</string>
     <string name="genre_adventure">Przygodowy</string>
@@ -72,13 +73,12 @@
     <string name="search_hint">Film, serial, wideo…</string>
     <string name="search_none">Nic nie znaleziono.</string>
     <string name="detail_play">Odtwórz</string>
-    <string name="detail_resume">Wznów od %1$d min</string>
+    <string name="detail_resume">Wznów</string>
     <string name="detail_seen">Obejrzane</string>
     <string name="detail_mark_seen">Oznacz jako obejrzane</string>
     <string name="detail_hm">%1$d godz. %2$02d</string>
     <string name="detail_m">%1$d min</string>
     <string name="detail_play_ep">Odtwórz S%1$d E%2$d</string>
-    <string name="detail_resume_ep">Wznów S%1$d E%2$d</string>
     <string name="detail_next_ep">Następny: S%1$d E%2$d</string>
     <string name="detail_avg">≈ %1$d min</string>
     <string name="detail_ep_list">Odcinki</string>
@@ -148,4 +148,7 @@
         <item quantity="many">%d dostępnych</item>
         <item quantity="other">%d dostępnych</item>
     </plurals>
+    <string name="profile_color">Kolor</string>
+    <string name="profile_pc_same">Komputer „%1$s” też zapisuje to, co ogląda ten telefon, w tym profilu i może go zmienić.</string>
+    <string name="pc_profile_set_short">Wybrany z „%1$s”</string>
 </resources>

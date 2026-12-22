@@ -60,6 +60,7 @@
     <string name="fav_icon_series">Serien</string>
     <string name="lan_hide_watched">Gesehene ausblenden</string>
     <string name="lan_season">Staffel %1$d</string>
+    <string name="home_away">Nicht gefunden: %1$s. Filme solange ausgeblendet.</string>
     <string name="net_unreachable">%1$s antwortet nicht. Prüfe, ob es eingeschaltet und im selben WLAN ist.</string>
     <string name="genre_action">Action</string>
     <string name="genre_adventure">Abenteuer</string>
@@ -109,12 +110,11 @@
     <string name="search_sort_source">Nach Quelle</string>
     <string name="search_src_services">Meine Senderdienste</string>
     <string name="detail_play_ep">S%1$d F%2$d abspielen</string>
-    <string name="detail_resume_ep">S%1$d F%2$d fortsetzen</string>
     <string name="detail_next_ep">Weiter: S%1$d F%2$d</string>
     <string name="detail_avg">≈ %1$d Min.</string>
     <string name="detail_ep_list">Folgen</string>
     <string name="detail_play">Abspielen</string>
-    <string name="detail_resume">Ab Min. %1$d fortsetzen</string>
+    <string name="detail_resume">Fortsetzen</string>
     <string name="profile_title">Profil</string>
     <string name="profile_main">Hauptprofil</string>
     <string name="profile_explain">Jedes Profil hat sein eigenes „Weiterschauen“ und seine gesehenen Titel. Ein Kinderprofil zeigt nur Filme und Serien für sein Alter.</string>
@@ -142,4 +142,7 @@
         <item quantity="one">%d verfügbar</item>
         <item quantity="other">%d verfügbar</item>
     </plurals>
+    <string name="profile_color">Farbe</string>
+    <string name="profile_pc_same">Der Computer „%1$s“ ordnet das, was dieses Telefon ansieht, ebenfalls diesem Profil zu und kann es ändern.</string>
+    <string name="pc_profile_set_short">Von „%1$s“ gewählt</string>
 </resources>

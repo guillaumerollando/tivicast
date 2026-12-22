@@ -75,9 +75,12 @@ import com.rollandostudio.universaltvcast.data.Recent
 import com.rollandostudio.universaltvcast.data.ResumeItem
 import com.rollandostudio.universaltvcast.data.Supporter
 import com.rollandostudio.universaltvcast.data.Xtream
+import com.rollandostudio.universaltvcast.data.OpenSources
+import kotlinx.coroutines.launch
 import com.rollandostudio.universaltvcast.data.orderedFavorites
 import com.rollandostudio.universaltvcast.data.resumeItems
 import com.rollandostudio.universaltvcast.lan.LanStore
+import com.rollandostudio.universaltvcast.lan.Presence
 import com.rollandostudio.universaltvcast.lan.Catalog
 import com.rollandostudio.universaltvcast.lan.Videotheque
 import com.rollandostudio.universaltvcast.ui.Labels
@@ -119,9 +122,18 @@ fun HomeScreen() {
     val order by Library.favOrder.collectAsState()
     val presetsAll by Ambiance.presets.collectAsState()
     val packOn by Supporter.unlocked.collectAsState()
-    val resume = remember(recents, bookmarks) { resumeItems(recents, bookmarks).filter { it.recent != null }.distinctBy { it.key } }
-    // Profil enfant : son « Reprendre » et la vidéothèque de son âge ; ni favoris, ni chaînes, ni services.
+    val away by Presence.away.collectAsState()
+    val missing by Presence.missing.collectAsState()
+    // Profil enfant : son « Reprendre » (sans pages de sites, comme sur le téléphone) et la vidéothèque de son âge ; ni
+    // favoris, ni chaînes, ni services.
     val kid = kidProfile()
+    val resume = remember(recents, bookmarks, away, kid) {
+        resumeItems(recents, bookmarks).filter { r -> r.recent?.let { !Presence.hides(it.url, away) } == true }
+            .filter { r -> !kid || r.recent?.isWeb != true }.distinctBy { it.key }
+    }
+    // Cartes « Reprendre » sans image : la même règle que le PC et le téléphone (fond TMDB, image du fichier, affiche).
+    val artCtx = LocalContext.current
+    LaunchedEffect(recents) { com.rollandostudio.universaltvcast.data.RecentArt.fill(artCtx, recents.filter { r -> resume.any { it.recent === r } }) }
     val channels = remember(recents, kid) { if (kid) emptyList() else recents.filter { it.live }.distinctBy { it.url } }
     // Pas de navigateur sur la télé : les sites en favori restent sur le téléphone.
     val favs = remember(folders, favChannels, order, presetsAll, packOn, kid) {
@@ -134,27 +146,44 @@ fun HomeScreen() {
 
     var hero by remember { mutableStateOf(TvNav.homeHero) }
     LaunchedEffect(hero) { TvNav.homeHero = hero }
+    // En revenant (lecteur, fiche), la sélection retourne sur la vignette qu'on avait quittée.
+    val spot = remember { TvNav.homeSpot }
+    val list = rememberLazyListState(initialFirstVisibleItemIndex = spot?.first ?: 0)
     // À l'arrivée sur l'accueil (ou quand le contenu apparaît), la sélection va sur la première vignette.
     val first = remember { androidx.compose.ui.focus.FocusRequester() }
     val hasContent = resume.isNotEmpty() || favs.isNotEmpty() || channels.isNotEmpty() || feed.isNotEmpty()
-    // En revenant (lecteur, fiche), la sélection retourne sur la vignette qu'on avait quittée.
-    val spot = remember { TvNav.homeSpot }
     val back = remember { androidx.compose.ui.focus.FocusRequester() }
     LaunchedEffect(hasContent) {
         if (!hasContent) return@LaunchedEffect
         kotlinx.coroutines.delay(150)
         if (spot == null || runCatching { back.requestFocus() }.isFailure) runCatching { first.requestFocus() }
     }
+    // L'élément sélectionné vient de disparaître (son PC s'est éteint) : le haut de l'écran ne reste pas sur lui, la
+    // sélection repart de la première vignette.
+    val titles = remember(resume, feed) {
+        resume.mapTo(HashSet()) { com.rollandostudio.universaltvcast.lan.Catalog.displayTitle(it.title) }.apply { feed.forEach { r -> r.items.forEach { add(it.hero().title) } } }
+    }
+    val before = remember { mutableStateOf(titles) }
+    LaunchedEffect(titles) {
+        val gone = hero?.title?.let { it in before.value && it !in titles } == true
+        before.value = titles
+        if (!gone) return@LaunchedEffect
+        hero = null
+        TvNav.homeSpot = null
+        runCatching { list.scrollToItem(0) }
+        kotlinx.coroutines.delay(150)
+        runCatching { first.requestFocus() }
+    }
     fun f(row: Int, k: Int): Modifier = Modifier
         .onFocusChanged { if (it.isFocused) TvNav.homeSpot = row to k }
         .then(if (spot == row to k) Modifier.focusRequester(back) else if (row == 0 && k == 0) Modifier.focusRequester(first) else Modifier)
     fun startAt(row: Int) = spot?.takeIf { it.first == row }?.second?.let { (it - 1).coerceAtLeast(0) } ?: 0
-    val list = rememberLazyListState(initialFirstVisibleItemIndex = spot?.first ?: 0)
 
     Box(Modifier.fillMaxSize()) {
         Cinema(hero)
         if (resume.isEmpty() && favs.isEmpty() && channels.isEmpty() && feed.isEmpty()) {
             Welcome()
+            AwayNote(missing)
             return@Box
         }
         // Les rangées défilent sous le haut de l'écran, qui reste à l'élément sélectionné.
@@ -206,7 +235,18 @@ fun HomeScreen() {
             }
         }
         }
+        AwayNote(missing)
     }
+}
+
+/** En bas de l'écran, discret : pourquoi les films de cet appareil ne sont pas là. */
+@Composable
+private fun androidx.compose.foundation.layout.BoxScope.AwayNote(names: List<String>) {
+    if (names.isEmpty()) return
+    Text(stringResource(R.string.home_away, names.joinToString(", ")), style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier.align(Alignment.BottomStart).padding(start = TvDims.edge - 12.dp, bottom = 16.dp).background(MaterialTheme.colorScheme.background.copy(alpha = 0.85f), RoundedCornerShape(10.dp))
+            .padding(horizontal = 12.dp, vertical = 6.dp))
 }
 
 /**
@@ -323,7 +363,6 @@ internal fun bannerBackdrop(title: String, year: Int?, series: Boolean): String?
 @Composable
 internal fun Banner(backdrop: String?) {
     val bg = MaterialTheme.colorScheme.background
-    Box(Modifier.fillMaxWidth().height(330.dp).background(Brush.verticalGradient(0f to TvColors.teal, 1f to bg)))
     androidx.compose.animation.Crossfade(backdrop, animationSpec = tween(450), label = "backdrop") { b ->
         if (b != null) Box(Modifier.fillMaxWidth().height(400.dp)) {
             NetImage(b, Modifier.align(Alignment.TopEnd).fillMaxHeight().aspectRatio(16f / 9f), maxSide = 1280)
@@ -507,14 +546,21 @@ private fun feedRows(kid: Boolean): List<HomeFeed.Row> {
     // Profil enfant : ni services ni films libres (pas d'âge conseillé fiable) ; la vidéothèque est filtrée par âge.
     val accounts = remember(iptvLists, freeFilms, kid) { if (kid) emptyList() else Xtream.accounts(iptvLists, freeFilms) }
     val vod by produceState(HomeFeed.VodData.EMPTY, accounts) { value = if (accounts.isEmpty()) HomeFeed.VodData.EMPTY else HomeFeed.vod(accounts) }
-    val all by Videotheque.items.collectAsState()
+    val all by Presence.here.collectAsState()
     val roots by Videotheque.roots.collectAsState()
     val watched by LanStore.watched.collectAsState()
     val ctx = LocalContext.current
     val profile by com.rollandostudio.universaltvcast.data.Profiles.current.collectAsState()
-    return remember(all, roots, watched, vod, profile) {
+    // Sources ouvertes choisies sur le téléphone (recopiées) : PeerTube et Internet Archive, dont la vidéo se lit ici.
+    // Pas les services (Arte, Plex, ARD, ZDF) : ils s'ouvrent dans un navigateur, que la télé n'a pas.
+    val openOn by OpenSources.on.collectAsState()
+    val web by produceState(emptyList<OpenSources.Hit>(), openOn, kid) {
+        value = if (kid || openOn.none { it.service == null }) emptyList()
+        else runCatching { OpenSources.catalog() }.getOrDefault(emptyList()).filter { tvPlayable(it) }
+    }
+    return remember(all, roots, watched, vod, profile, web) {
         val name = { code: String -> Labels.genre(ctx, code) }
-        HomeFeed.rows(Videotheque.homeRows(all, roots, watched), vod, name)
+        HomeFeed.rows(Videotheque.homeRows(all, roots, watched), vod, name, web)
     }
 }
 
@@ -554,7 +600,7 @@ internal fun HomeFeed.Item.hero(): Hero = when (this) {
         Hero(p.title.ifBlank { title }, backdrop = movie?.backdrop, rating = rating, year = y, durSec = movie?.durSec?.toDouble(),
             lookup = Details.lookup(this)?.let { (t, ly) -> Triple(t, ly ?: y, series != null) })
     }
-    // La télé n'a pas de navigateur : les sources ouvertes n'y sont pas montrées (voir le téléphone).
+    // Source ouverte dont la vidéo se lit ici (PeerTube, Internet Archive).
     is HomeFeed.Web -> Hero(title, backdrop = poster, rating = rating, year = hit.year)
 }
 
@@ -571,7 +617,17 @@ private fun openResume(r: ResumeItem, activity: android.app.Activity?) {
 }
 
 /** Un film ou une série : sa fiche (résumé, durée, note ; « Lire », « Reprendre », l'épisode suivant). */
-private fun openFeed(i: HomeFeed.Item) = TvNav.go(Screen.Detail(i))
+private fun openFeed(i: HomeFeed.Item) {
+    // Source ouverte : sa vidéo est cherchée puis lancée (pas de fiche pour elle sur la télé).
+    if (i is HomeFeed.Web) { openScope.launch { runCatching { i.hit.open() }.getOrNull()?.let { play(it) } }; return }
+    TvNav.go(Screen.Detail(i))
+}
+
+private val openScope = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob() + kotlinx.coroutines.Dispatchers.Main)
+
+/** Un titre de source ouverte que la télé sait lire : une vidéo à elle (PeerTube, Internet Archive), pas un site. */
+internal fun tvPlayable(h: OpenSources.Hit): Boolean =
+    h.places.isEmpty() && (h.source == OpenSources.Source.PEERTUBE || h.source == OpenSources.Source.ARCHIVE)
 
 /** Lire tout de suite (depuis la fiche) : un film, ou l'épisode où l'on en est d'une série (et les suivants). */
 internal fun playFeed(i: HomeFeed.Item) { com.rollandostudio.universaltvcast.data.Details.play(i)?.let { play(it.first) } }

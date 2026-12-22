@@ -19,33 +19,25 @@ import androidx.compose.ui.unit.Velocity
  * bas a commencé page tout en haut (ou par sa poignée), comme une fenêtre glissante Android classique.
  *
  * Sans ça, la fenêtre de Material 3 se ferme toute seule : l'élan d'un défilement qui arrive en haut de la page lui
- * est passé, et un glissement après un appui sur un bouton peut tirer la fenêtre au lieu de faire défiler la page.
+ * est passé. C'est la règle de défilement imbriqué ([SheetScrollRule]) qui l'en empêche.
+ *
+ * Ne JAMAIS « consommer » ici les mouvements du doigt (`change.consume()`) : la liste attend que le doigt ait
+ * parcouru son seuil À LA VERTICALE avant de prendre le geste, et elle abandonne le geste pour de bon si quelqu'un
+ * d'autre a consommé un mouvement avant. Une version précédente consommait dès que le doigt avait bougé du seuil
+ * en DIAGONALE : un pouce qui part un peu de biais (le cas de presque tous les gestes réels, surtout lents, sur les
+ * écrans qui relèvent le doigt 120 à 240 fois par seconde) franchissait ce seuil avant la liste, qui lâchait le
+ * geste : la page ne défilait plus « une fois sur deux » (vu sur plusieurs téléphones, voir SheetScrollTest).
+ * La liste prend d'elle-même tout glissement vertical avant la fenêtre (elle est dedans, elle passe en premier).
  */
 @Composable
 fun Modifier.sheetScroll(list: LazyListState): Modifier {
     val rule = remember(list) { SheetScrollRule() }
     return this
-        // Où en est la page quand le doigt se pose (avant que la liste ne bouge).
+        // Où en est la page quand le doigt se pose (avant que la liste ne bouge). Lecture seule : rien n'est consommé.
         .pointerInput(rule) {
             awaitEachGesture {
                 awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
                 rule.fromTop = !list.canScrollBackward
-            }
-        }
-        // La fenêtre se laisse aussi tirer directement au doigt : on garde pour la page tout glissement (au-delà du
-        // seuil, pour que les touchers restent des touchers), sauf celui qui part vers le bas depuis le haut.
-        .pointerInput(rule) {
-            awaitEachGesture {
-                val down = awaitFirstDown(requireUnconsumed = false)
-                var dragging = false
-                do {
-                    val e = awaitPointerEvent()
-                    e.changes.forEach { ch ->
-                        if (!dragging && (ch.position - down.position).getDistance() > viewConfiguration.touchSlop) dragging = true
-                        val dy = ch.position.y - ch.previousPosition.y
-                        if (dragging && ch.pressed && !(rule.fromTop && dy > 0f)) ch.consume()
-                    }
-                } while (e.changes.any { it.pressed })
             }
         }
         .nestedScroll(rule)

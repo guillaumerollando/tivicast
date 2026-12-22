@@ -28,6 +28,7 @@
     <string name="lan_sort_year">ปี</string>
     <string name="lan_hide_watched">ซ่อนที่ดูแล้ว</string>
     <string name="lan_season">ซีซัน %1$d</string>
+    <string name="home_away">ไม่พบ: %1$s ซ่อนภาพยนตร์ไว้ชั่วคราว</string>
     <string name="net_unreachable">%1$s ไม่ตอบสนอง ตรวจสอบว่าเปิดอยู่และอยู่ใน Wi-Fi เดียวกัน</string>
     <string name="genre_action">แอ็กชัน</string>
     <string name="genre_adventure">ผจญภัย</string>
@@ -72,13 +73,12 @@
     <string name="search_hint">ภาพยนตร์ ซีรีส์ วิดีโอ…</string>
     <string name="search_none">ไม่พบสิ่งใด</string>
     <string name="detail_play">เล่น</string>
-    <string name="detail_resume">เล่นต่อที่นาทีที่ %1$d</string>
+    <string name="detail_resume">เล่นต่อ</string>
     <string name="detail_seen">ดูแล้ว</string>
     <string name="detail_mark_seen">ทำเครื่องหมายว่าดูแล้ว</string>
     <string name="detail_hm">%1$d ชม. %2$02d</string>
     <string name="detail_m">%1$d นาที</string>
     <string name="detail_play_ep">เล่น S%1$d E%2$d</string>
-    <string name="detail_resume_ep">เล่นต่อ S%1$d E%2$d</string>
     <string name="detail_next_ep">ถัดไป: S%1$d E%2$d</string>
     <string name="detail_avg">≈ %1$d นาที</string>
     <string name="detail_ep_list">ตอน</string>
@@ -139,4 +139,7 @@
     <plurals name="detail_available">
         <item quantity="other">ดูได้ %d ตอน</item>
     </plurals>
+    <string name="profile_color">สี</string>
+    <string name="profile_pc_same">คอมพิวเตอร์ “%1$s” ก็บันทึกสิ่งที่โทรศัพท์เครื่องนี้ดูไว้ในโปรไฟล์นี้ด้วย และเปลี่ยนโปรไฟล์ได้</string>
+    <string name="pc_profile_set_short">เลือกจาก “%1$s”</string>
 </resources>

@@ -28,6 +28,7 @@
     <string name="lan_sort_year">An</string>
     <string name="lan_hide_watched">Ascunde vizionatele</string>
     <string name="lan_season">Sezonul %1$d</string>
+    <string name="home_away">Nedetectat: %1$s. Filmele sunt ascunse deocamdată.</string>
     <string name="net_unreachable">%1$s nu răspunde. Verifică dacă e pornit și în aceeași rețea Wi-Fi.</string>
     <string name="genre_action">Acțiune</string>
     <string name="genre_adventure">Aventură</string>
@@ -72,13 +73,12 @@
     <string name="search_hint">Film, serial, video…</string>
     <string name="search_none">Nu s-a găsit nimic.</string>
     <string name="detail_play">Redă</string>
-    <string name="detail_resume">Reia de la minutul %1$d</string>
+    <string name="detail_resume">Reia</string>
     <string name="detail_seen">Văzut</string>
     <string name="detail_mark_seen">Marchează ca văzut</string>
     <string name="detail_hm">%1$d h %2$02d</string>
     <string name="detail_m">%1$d min</string>
     <string name="detail_play_ep">Redă S%1$d E%2$d</string>
-    <string name="detail_resume_ep">Reia S%1$d E%2$d</string>
     <string name="detail_next_ep">Următorul: S%1$d E%2$d</string>
     <string name="detail_avg">≈ %1$d min</string>
     <string name="detail_ep_list">Episoade</string>
@@ -145,4 +145,7 @@
         <item quantity="few">%d disponibile</item>
         <item quantity="other">%d disponibile</item>
     </plurals>
+    <string name="profile_color">Culoare</string>
+    <string name="profile_pc_same">Computerul „%1$s” salvează și el ce urmărește acest telefon în acest profil și îl poate schimba.</string>
+    <string name="pc_profile_set_short">Ales de pe „%1$s”</string>
 </resources>

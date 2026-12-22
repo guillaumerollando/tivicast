@@ -39,6 +39,7 @@ object Engine {
             Localized.init(app)
             Tmdb.init(app)
             Available.init(app) // avant la vidéothèque, qui la nourrit
+            com.rollandostudio.universaltvcast.lan.Presence.init(app)
             Videotheque.init(app)
             Downloads.init(app)
             started = true

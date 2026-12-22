@@ -107,30 +107,30 @@ object Images {
         }
         // Erreur passagère (serveur occupé, réseau lent) : on réessaiera plus tard ; seule une vraie absence est retenue.
         var transient = false
-        val bmp = runCatching {
+        var bmp = runCatching {
             // Image rangée sur le NAS à côté du film (« poster.jpg ») : lue par le partage, comme la vidéo.
             val bytes = if (url.startsWith("content:")) gate(url).withPermit {
                 app!!.contentResolver.openInputStream(android.net.Uri.parse(url))!!.use { it.readBytes() }
             } else {
-                val f = gate(url).withPermit { Http.fetch(url, emptyMap(), connectTimeout = 8000) }
+                val f = gate(url).withPermit { direct(url) }
                 // Image supprimée chez Imgur : il renvoie une image « n'existe plus » à la place ; on la traite comme absente.
                 if (f.finalUrl.contains("imgur.com/removed")) return@runCatching null
                 f.bytes
             }
-            val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-            BitmapFactory.decodeByteArray(bytes, 0, bytes.size, bounds)
-            var sample = 1
-            while (maxOf(bounds.outWidth, bounds.outHeight) / (sample * 2) >= maxSide) sample *= 2
-            val raw = BitmapFactory.decodeByteArray(bytes, 0, bytes.size, BitmapFactory.Options().apply { inSampleSize = sample })
-            // Réduite à la taille utile (un logo de 2000 px n'occupe pas 16 Mo pour une tuile de 96 dp).
-            val big = maxOf(raw.width, raw.height)
-            if (big > maxSide) Bitmap.createScaledBitmap(raw, raw.width * maxSide / big, raw.height * maxSide / big, true) else raw
+            decode(bytes, maxSide)
         }.onFailure { e ->
             // 404 & co : absente pour de bon ; 429 (trop de demandes), 5xx, coupure réseau : passager.
             transient = e is java.io.IOException && !(e is HttpError && e.code in 400..499 && e.code != 429)
         }.getOrNull()
-        if (bmp == null) { if (!transient) synchronized(missing) { missing += url } } else {
-            remember(url, maxSide, bmp)
+        // Refusée au téléphone (site qui bloque son navigateur, page « vérification » à la place de l'image) : celle que le
+        // PC relié a chargée, la même que dans sa fenêtre.
+        if (bmp == null && url.startsWith("http")) fallback?.let { f ->
+            bmp = runCatching { f(url)?.let { decode(it, maxSide) } }.getOrNull()
+            if (bmp != null) transient = false
+        }
+        val got = bmp
+        if (got == null) { if (!transient) synchronized(missing) { missing += url } } else {
+            remember(url, maxSide, got)
             if (file != null) runCatching {
                 @Suppress("DEPRECATION")
                 // Logos : sans perte (traits nets) ; affiches et fonds : compressées.
@@ -140,10 +140,42 @@ object Images {
                     else -> Bitmap.CompressFormat.WEBP_LOSSY
                 }
                 val tmp = java.io.File(file.path + ".tmp")
-                tmp.outputStream().use { bmp.compress(fmt, if (maxSide <= 400) 100 else 85, it) }
+                tmp.outputStream().use { got.compress(fmt, if (maxSide <= 400) 100 else 85, it) }
                 tmp.renameTo(file)
             }
         }
-        return bmp
+        return got
+    }
+
+    /**
+     * Image distante. Refusée (401, 403, 406, 451) avec le nom d'un navigateur : redemandée comme le PC la demande (nom de
+     * VLC), que les protections anti-robots laissent souvent passer quand le navigateur annoncé n'en est pas un.
+     */
+    internal fun direct(url: String): Http.Fetched = try {
+        Http.fetch(url, emptyMap(), connectTimeout = 8000)
+    } catch (e: HttpError) {
+        if (e.code !in setOf(401, 403, 406, 451)) throw e
+        Http.fetch(url, mapOf("User-Agent" to PC_UA), connectTimeout = 8000)
+    }
+
+    /** Le nom sous lequel le PC charge les images (tivicast-desktop, internal/online). */
+    internal const val PC_UA = "VLC/3.0.21 LibVLC/3.0.21"
+
+    /**
+     * Dernier recours pour une image http introuvable ici : ses octets chargés par un autre appareil (le PC relié, voir
+     * Pc.pcImage). Rien : pas d'autre appareil.
+     */
+    @Volatile var fallback: (suspend (String) -> ByteArray?)? = null
+
+    /** Réduite à la taille utile (un logo de 2000 px n'occupe pas 16 Mo pour une tuile de 96 dp) ; rien si illisible. */
+    private fun decode(bytes: ByteArray, maxSide: Int): Bitmap? {
+        val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        BitmapFactory.decodeByteArray(bytes, 0, bytes.size, bounds)
+        if (bounds.outWidth <= 0 || bounds.outHeight <= 0) return null
+        var sample = 1
+        while (maxOf(bounds.outWidth, bounds.outHeight) / (sample * 2) >= maxSide) sample *= 2
+        val raw = BitmapFactory.decodeByteArray(bytes, 0, bytes.size, BitmapFactory.Options().apply { inSampleSize = sample }) ?: return null
+        val big = maxOf(raw.width, raw.height)
+        return if (big > maxSide) Bitmap.createScaledBitmap(raw, raw.width * maxSide / big, raw.height * maxSide / big, true) else raw
     }
 }

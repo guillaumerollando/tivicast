@@ -141,4 +141,6 @@
     <string name="pc_err_expired">यह कोड अब काम नहीं करता। कंप्यूटर पर नया कोड दिखाएँ।</string>
     <string name="pc_err_update">इस कंप्यूटर पर Tivicast का नया संस्करण है। इस्तेमाल के लिए ऐप अपडेट करें।</string>
     <string name="pc_err_other">कंप्यूटर ने त्रुटि भेजी (%1$s)।</string>
+    <string name="pc_profile_set">“%1$s” ने इस फ़ोन को “%2$s” प्रोफ़ाइल पर कर दिया</string>
+    <string name="pc_profile_set_main">“%1$s” ने इस फ़ोन को मुख्य प्रोफ़ाइल पर कर दिया</string>
 </resources>

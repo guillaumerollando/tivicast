@@ -67,15 +67,21 @@ private data class TabSpec(val tab: Tab, val icon: ImageVector, val label: Strin
  * et un indicateur ambré qui glisse d'un onglet à l'autre (≈ 0,2 s, sans rebond). Rien ne change de taille.
  */
 @Composable
-fun PillTabBar(tab: Tab, casting: Boolean, haze: dev.chrisbanes.haze.HazeState, search: Boolean = false, solid: Boolean = false, onSelect: (Tab) -> Unit) {
+fun PillTabBar(
+    tab: Tab, casting: Boolean, haze: dev.chrisbanes.haze.HazeState,
+    /** Les onglets montrés (KidFilter.tabs) : « Rechercher » s'il y a des films à chercher, pas de « Navigateur » pour un enfant. */
+    shown: List<Tab> = Tab.entries.filter { it != Tab.SEARCH },
+    solid: Boolean = false, onSelect: (Tab) -> Unit,
+) {
     val c = MaterialTheme.colorScheme
-    val tabs = listOfNotNull(
-        TabSpec(Tab.HOME, Icons.Rounded.Home, stringResource(R.string.tab_home)),
-        // Abonnement IPTV ou catalogue libre : chercher un film, une série (sinon le navigateur suffit).
-        if (search) TabSpec(Tab.SEARCH, Icons.Rounded.Search, stringResource(R.string.tab_search)) else null,
-        TabSpec(Tab.BROWSER, Icons.Rounded.Public, stringResource(R.string.tab_browser)),
-        TabSpec(Tab.PLAYER, if (casting) Icons.Rounded.CastConnected else Icons.Rounded.Cast, stringResource(R.string.tab_player), dot = casting),
-    )
+    val tabs = shown.map { t ->
+        when (t) {
+            Tab.HOME -> TabSpec(Tab.HOME, Icons.Rounded.Home, stringResource(R.string.tab_home))
+            Tab.SEARCH -> TabSpec(Tab.SEARCH, Icons.Rounded.Search, stringResource(R.string.tab_search))
+            Tab.BROWSER -> TabSpec(Tab.BROWSER, Icons.Rounded.Public, stringResource(R.string.tab_browser))
+            Tab.PLAYER -> TabSpec(Tab.PLAYER, if (casting) Icons.Rounded.CastConnected else Icons.Rounded.Cast, stringResource(R.string.tab_player), dot = casting)
+        }
+    }
     val index = tabs.indexOfFirst { it.tab == tab }.coerceAtLeast(0)
     // Économie d'énergie : pas de flou (recalculé à chaque image), un fond plein à la place.
     val saving by Power.saving.collectAsState()

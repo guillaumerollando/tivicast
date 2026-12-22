@@ -141,4 +141,6 @@
     <string name="pc_err_expired">このコードは無効になりました。パソコンで新しいコードを表示してください。</string>
     <string name="pc_err_update">このパソコンの Tivicast の方が新しいバージョンです。アプリを更新してください。</string>
     <string name="pc_err_other">パソコンがエラーを返しました（%1$s）。</string>
+    <string name="pc_profile_set">「%1$s」がこのスマホをプロフィール「%2$s」に切り替えました</string>
+    <string name="pc_profile_set_main">「%1$s」がこのスマホをメインのプロフィールに切り替えました</string>
 </resources>

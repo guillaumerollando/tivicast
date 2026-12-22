@@ -28,6 +28,7 @@
     <string name="lan_sort_year">السنة</string>
     <string name="lan_hide_watched">إخفاء ما تمت مشاهدته</string>
     <string name="lan_season">الموسم %1$d</string>
+    <string name="home_away">لم يتم العثور على: %1$s. الأفلام مخفية مؤقتًا.</string>
     <string name="net_unreachable">%1$s لا يستجيب. تأكد من أنه يعمل وعلى شبكة Wi-Fi نفسها.</string>
     <string name="genre_action">أكشن</string>
     <string name="genre_adventure">مغامرة</string>
@@ -72,13 +73,12 @@
     <string name="search_hint">فيلم، مسلسل، فيديو…</string>
     <string name="search_none">لم يُعثر على شيء.</string>
     <string name="detail_play">تشغيل</string>
-    <string name="detail_resume">استئناف عند الدقيقة %1$d</string>
+    <string name="detail_resume">استئناف</string>
     <string name="detail_seen">تمت المشاهدة</string>
     <string name="detail_mark_seen">تعليم كمُشاهَد</string>
     <string name="detail_hm">%1$d س %2$02d</string>
     <string name="detail_m">%1$d د</string>
     <string name="detail_play_ep">تشغيل م%1$d ح%2$d</string>
-    <string name="detail_resume_ep">استئناف م%1$d ح%2$d</string>
     <string name="detail_next_ep">التالي: م%1$d ح%2$d</string>
     <string name="detail_avg">≈ %1$d د</string>
     <string name="detail_ep_list">الحلقات</string>
@@ -154,4 +154,7 @@
         <item quantity="many">%d متاحة</item>
         <item quantity="other">%d متاحة</item>
     </plurals>
+    <string name="profile_color">اللون</string>
+    <string name="profile_pc_same">يحفظ الحاسوب «%1$s» أيضًا ما يشاهده هذا الهاتف في هذا الملف الشخصي، ويمكنه تغييره.</string>
+    <string name="pc_profile_set_short">اختير من «%1$s»</string>
 </resources>

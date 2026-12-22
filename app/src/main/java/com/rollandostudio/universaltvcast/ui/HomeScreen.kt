@@ -57,6 +57,7 @@ import com.rollandostudio.universaltvcast.data.orderedFavorites
 import com.rollandostudio.universaltvcast.data.resumeItems
 import com.rollandostudio.universaltvcast.data.siteItems
 import com.rollandostudio.universaltvcast.lan.LanStore
+import com.rollandostudio.universaltvcast.lan.Presence
 import com.rollandostudio.universaltvcast.lan.Videotheque
 import kotlinx.coroutines.launch
 
@@ -76,7 +77,12 @@ fun HomeScreen(
     val profileNow by Profiles.current.collectAsState()
     val kid by Profiles.isKid.collectAsState()
 
-    val resume = remember(recents, bookmarks) { resumeItems(recents, bookmarks) }
+    // Une vidéo d'un NAS ou d'un ordinateur absent ne pourrait pas reprendre : elle revient avec lui.
+    val away by Presence.away.collectAsState()
+    // Enfant : sans les pages de sites (KidFilter).
+    val resume = remember(recents, bookmarks, away, kid) {
+        KidFilter.resume(resumeItems(recents, bookmarks), kid).filter { r -> r.recent?.let { Presence.hides(it.url, away) } != true }
+    }
     // Cartes « Reprendre » sans image : TMDB (titre exact) ou une image tirée de la vidéo.
     val artCtx = LocalContext.current
     LaunchedEffect(recents) { com.rollandostudio.universaltvcast.data.RecentArt.fill(artCtx, recents.filter { r -> resume.any { it.recent === r } }) }
@@ -155,6 +161,7 @@ fun HomeScreen(
     val web by produceState(emptyList<OpenSources.Hit>(), openOn) {
         value = if (openOn.isEmpty()) emptyList() else runCatching { OpenSources.catalog() }.getOrDefault(emptyList())
     }
+    val missing by com.rollandostudio.universaltvcast.lan.Presence.missing.collectAsState()
     var vodSeries by remember { mutableStateOf<VodItem?>(null) }
     vodSeries?.series?.let { sr -> SeriesSheet(vodSeries!!.account, sr, onDismiss = { vodSeries = null }, onPlayed = { vodSeries = null }) }
 
@@ -175,13 +182,15 @@ fun HomeScreen(
             contentPadding = PaddingValues(top = 2.dp, bottom = 16.dp + LocalBottomInset.current),
             verticalArrangement = Arrangement.spacedBy(Gaps.section),
         ) {
+            // Un appareil absent (PC éteint…) : dit tout en haut, en une ligne, avant les rangées.
+            if (missing.isNotEmpty()) item(key = "away") { AwayNote(missing) }
             // Chaque rubrique : son titre collé à son contenu ; l'espace entre rubriques marque la hiérarchie.
             // Chaque rangée : 8 éléments au plus, puis une tuile « Tout voir » à leur format (comme Netflix, Canal+).
             if (resume.isNotEmpty()) item {
                 Column {
                     SectionTitle(stringResource(R.string.home_resume))
                     // Même écart entre cartes que toutes les autres rangées.
-                    LazyRow(contentPadding = PaddingValues(horizontal = Tiles.edge), horizontalArrangement = Arrangement.spacedBy(Tiles.gap)) {
+                    LazyRow(state = rememberRowState(resume), contentPadding = PaddingValues(horizontal = Tiles.edge), horizontalArrangement = Arrangement.spacedBy(Tiles.gap)) {
                         items(resume.take(ROW_MAX), key = { "r" + it.key }) { r -> ResumeCard(r, resuming, onBrowse) }
                         if (resume.size > ROW_MAX) item(key = "r-all") {
                             SeeAllTile(stringResource(R.string.home_see_all), Modifier.width(RESUME_WIDTH), Radius.row, captioned = true) { showAll = 1 }
@@ -197,7 +206,7 @@ fun HomeScreen(
                     LazyRow(contentPadding = PaddingValues(horizontal = Tiles.edge), horizontalArrangement = Arrangement.spacedBy(Tiles.gap)) {
                         items(minOf(favs.size, ROW_MAX), key = { favs[it].first }) { i -> Box(Modifier.animateItem()) { favTile(i) } }
                         if (favs.size > ROW_MAX) item(key = "f-all") {
-                            SeeAllTile(stringResource(R.string.home_see_all), Modifier.width(ChannelTiles.width).aspectRatio(16f / 10f), ChannelTiles.corner) { showAll = 2 }
+                            SeeAllTile(stringResource(R.string.home_see_all), Modifier.width(ChannelTiles.width).aspectRatio(16f / 10f), ChannelTiles.corner, low = true) { showAll = 2 }
                         }
                     }
                 }
@@ -209,7 +218,7 @@ fun HomeScreen(
                         items(channels.take(ROW_MAX), key = { "c" + it.key }) { ch -> ChannelTile(ch, favChannels, onBrowse) }
                         // Toujours au bout : toutes les chaînes des listes importées (bien plus que les récentes).
                         item(key = "c-all") {
-                            SeeAllTile(stringResource(R.string.home_see_all), Modifier.width(ChannelTiles.width).aspectRatio(16f / 10f), ChannelTiles.corner) {
+                            SeeAllTile(stringResource(R.string.home_see_all), Modifier.width(ChannelTiles.width).aspectRatio(16f / 10f), ChannelTiles.corner, low = true) {
                                 Nav.iptv.value = ""
                             }
                         }
@@ -222,7 +231,8 @@ fun HomeScreen(
                 FeedRows(if (kid) HomeFeed.VodData.EMPTY else vodData, if (kid) emptyList() else web) { v -> vodSeries = VodItem(v.account, null, v.series) }
             }
             // Sous le contenu : de quoi choisir ses sources (vidéothèque, films libres, services…), toujours à portée.
-            if (hasLib || vodAccounts.isNotEmpty() || openOn.isNotEmpty()) item {
+            // Pas pour un enfant : les sources sont des services.
+            if (!kid && (hasLib || vodAccounts.isNotEmpty() || openOn.isNotEmpty())) item {
                 TextButton(onClick = { Nav.sources.value = true }, modifier = Modifier.padding(start = 8.dp)) {
                     Icon(Icons.Rounded.Tune, null, Modifier.size(Buttons.icon))
                     Spacer(Modifier.width(Buttons.iconGap))
@@ -232,7 +242,7 @@ fun HomeScreen(
             item { Column(Modifier.bringIntoViewRequester(linkSpot)) {
                 SectionTitle(stringResource(R.string.home_cast_more))
                 CastActionsRow(onBrowse = { onBrowse(null) }, onPickPhotos = onPickPhotos, onNetwork = onNetwork,
-                    onPasteLink = { showLink = false; onPasteLink() }, onPickFile = onPickFile, showLists = channels.isEmpty(), highlightLink = showLink)
+                    onPasteLink = { showLink = false; onPasteLink() }, onPickFile = onPickFile, shown = KidFilter.actions(kid, lists = channels.isEmpty()), highlightLink = showLink)
             } }
             // La découverte continue pas à pas : ce qui n'a pas encore été essayé reste proposé (une liste de chaînes,
             // un site), et disparaît une fois fait. Toujours en bas, même avec des sources : du contenu en plus.

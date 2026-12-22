@@ -28,6 +28,7 @@
     <string name="lan_sort_year">年</string>
     <string name="lan_hide_watched">視聴済みを隠す</string>
     <string name="lan_season">シーズン%1$d</string>
+    <string name="home_away">見つかりません：%1$s。映画は一時的に非表示です。</string>
     <string name="net_unreachable">%1$s が応答しません。電源が入っていて、同じWi-Fiにつながっているか確認してください。</string>
     <string name="genre_action">アクション</string>
     <string name="genre_adventure">アドベンチャー</string>
@@ -72,13 +73,12 @@
     <string name="search_hint">映画・シリーズ・動画…</string>
     <string name="search_none">見つかりませんでした。</string>
     <string name="detail_play">再生</string>
-    <string name="detail_resume">%1$d分から再開</string>
+    <string name="detail_resume">再開</string>
     <string name="detail_seen">視聴済み</string>
     <string name="detail_mark_seen">視聴済みにする</string>
     <string name="detail_hm">%1$d時間%2$02d分</string>
     <string name="detail_m">%1$d分</string>
     <string name="detail_play_ep">S%1$d E%2$dを再生</string>
-    <string name="detail_resume_ep">S%1$d E%2$dを再開</string>
     <string name="detail_next_ep">次へ: S%1$d E%2$d</string>
     <string name="detail_avg">約%1$d分</string>
     <string name="detail_ep_list">エピソード</string>
@@ -139,4 +139,7 @@
     <plurals name="detail_available">
         <item quantity="other">視聴可能 %d話</item>
     </plurals>
+    <string name="profile_color">色</string>
+    <string name="profile_pc_same">パソコン「%1$s」も、このスマホで見たものをこのプロフィールに記録し、変更することもできます。</string>
+    <string name="pc_profile_set_short">「%1$s」で選択</string>
 </resources>

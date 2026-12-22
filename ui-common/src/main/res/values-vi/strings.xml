@@ -28,6 +28,7 @@
     <string name="lan_sort_year">Năm</string>
     <string name="lan_hide_watched">Ẩn phim đã xem</string>
     <string name="lan_season">Mùa %1$d</string>
+    <string name="home_away">Không tìm thấy: %1$s. Tạm ẩn phim.</string>
     <string name="net_unreachable">%1$s không phản hồi. Hãy kiểm tra thiết bị đang bật và cùng mạng Wi-Fi.</string>
     <string name="genre_action">Hành động</string>
     <string name="genre_adventure">Phiêu lưu</string>
@@ -72,13 +73,12 @@
     <string name="search_hint">Phim, loạt phim, video…</string>
     <string name="search_none">Không tìm thấy gì.</string>
     <string name="detail_play">Phát</string>
-    <string name="detail_resume">Tiếp tục ở phút %1$d</string>
+    <string name="detail_resume">Tiếp tục</string>
     <string name="detail_seen">Đã xem</string>
     <string name="detail_mark_seen">Đánh dấu đã xem</string>
     <string name="detail_hm">%1$d giờ %2$02d</string>
     <string name="detail_m">%1$d phút</string>
     <string name="detail_play_ep">Phát M%1$d T%2$d</string>
-    <string name="detail_resume_ep">Tiếp tục M%1$d T%2$d</string>
     <string name="detail_next_ep">Tiếp theo: M%1$d T%2$d</string>
     <string name="detail_avg">≈ %1$d phút</string>
     <string name="detail_ep_list">Các tập</string>
@@ -139,4 +139,7 @@
     <plurals name="detail_available">
         <item quantity="other">%d tập có sẵn</item>
     </plurals>
+    <string name="profile_color">Màu</string>
+    <string name="profile_pc_same">Máy tính “%1$s” cũng lưu những gì điện thoại này xem vào hồ sơ này, và có thể đổi hồ sơ.</string>
+    <string name="pc_profile_set_short">Đã chọn từ “%1$s”</string>
 </resources>

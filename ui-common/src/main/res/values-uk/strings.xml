@@ -28,6 +28,7 @@
     <string name="lan_sort_year">Рік</string>
     <string name="lan_hide_watched">Сховати переглянуті</string>
     <string name="lan_season">Сезон %1$d</string>
+    <string name="home_away">Не знайдено: %1$s. Фільми поки приховано.</string>
     <string name="net_unreachable">%1$s не відповідає. Перевірте, що пристрій увімкнено й він у тій самій мережі Wi-Fi.</string>
     <string name="genre_action">Бойовик</string>
     <string name="genre_adventure">Пригоди</string>
@@ -72,13 +73,12 @@
     <string name="search_hint">Фільм, серіал, відео…</string>
     <string name="search_none">Нічого не знайдено.</string>
     <string name="detail_play">Дивитися</string>
-    <string name="detail_resume">Продовжити з %1$d хв</string>
+    <string name="detail_resume">Продовжити</string>
     <string name="detail_seen">Переглянуто</string>
     <string name="detail_mark_seen">Позначити переглянутим</string>
     <string name="detail_hm">%1$d год %2$02d</string>
     <string name="detail_m">%1$d хв</string>
     <string name="detail_play_ep">Дивитися S%1$d E%2$d</string>
-    <string name="detail_resume_ep">Продовжити S%1$d E%2$d</string>
     <string name="detail_next_ep">Далі: S%1$d E%2$d</string>
     <string name="detail_avg">≈ %1$d хв</string>
     <string name="detail_ep_list">Серії</string>
@@ -148,4 +148,7 @@
         <item quantity="many">%d доступно</item>
         <item quantity="other">%d доступно</item>
     </plurals>
+    <string name="profile_color">Колір</string>
+    <string name="profile_pc_same">Комп’ютер «%1$s» теж зберігає те, що дивиться цей телефон, у цьому профілі й може його змінити.</string>
+    <string name="pc_profile_set_short">Вибрано на «%1$s»</string>
 </resources>

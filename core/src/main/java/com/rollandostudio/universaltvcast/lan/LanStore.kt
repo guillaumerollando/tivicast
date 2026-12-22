@@ -107,7 +107,11 @@ object LanStore {
 
     /** Où l'on en est d'une vidéo du réseau (pour la mosaïque : barre d'avancement, « vu »). */
     /** [at] : quand (ms), pour fusionner avec l'autre appareil (téléphone ↔ télé) ; 0 : avant qu'on le note. */
-    data class Watch(val pos: Double, val dur: Double, val done: Boolean, val at: Long = 0L) {
+    /**
+     * [removed] : retirée de « Reprendre » à la date [at] (ici ou sur un PC relié) ; elle repart alors du début, « vu »
+     * gardé. Passe à l'autre appareil comme un relevé : le plus récent gagne, et une lecture plus récente la remet.
+     */
+    data class Watch(val pos: Double, val dur: Double, val done: Boolean, val at: Long = 0L, val removed: Boolean = false) {
         val finished: Boolean get() = Resume.finished(pos, dur, done)
         val progress: Float? get() = if (dur > 0 && pos >= Resume.MIN && !finished) (pos / dur).toFloat() else null
         /** Où reprendre (la règle commune, [Resume]). */
@@ -207,12 +211,13 @@ object LanStore {
     }.getOrDefault(false)
 
     @Synchronized
-    fun progress(url0: String, pos: Double, dur: Double, done: Boolean = false, force: Boolean = false) {
+    fun progress(url0: String, pos: Double, dur: Double, done: Boolean = false, force: Boolean = false, track: Boolean = false) {
         // Lu depuis sa copie sur le téléphone : noté pour l'original (même reprise, même « vu »).
         val url = Downloads.sourceOf(url0) ?: url0
-        // Ce qu'on suit : les vidéos du réseau, les films et épisodes des services et des films libres, et ce qu'on
-        // a marqué « vu » à la main ; pas chaque vidéo d'un site.
-        val tracked = isLan(url) || url != url0 || force || watched.value.containsKey(url) ||
+        // Ce qu'on suit : les vidéos du réseau, les films et épisodes des services et des films libres, ce qu'on
+        // a marqué « vu » à la main, et ([track]) les cartes de « Reprendre » à partager avec le PC (page d'une vidéo
+        // d'un site, lien direct) ; pas chaque vidéo d'un site.
+        val tracked = isLan(url) || url != url0 || force || track || watched.value.containsKey(url) ||
             Xtream.knows(url)
         if (!tracked) return
         val cur = watched.value
@@ -238,12 +243,12 @@ object LanStore {
 
     private fun parseWatched(json: String): Map<String, Watch> = runCatching {
         val o = JSONObject(json)
-        o.keys().asSequence().associateWith { k -> o.getJSONArray(k).let { Watch(it.getDouble(0), it.getDouble(1), it.getBoolean(2), it.optLong(3)) } }
+        o.keys().asSequence().associateWith { k -> o.getJSONArray(k).let { Watch(it.getDouble(0), it.getDouble(1), it.getBoolean(2), it.optLong(3), it.optBoolean(4)) } }
     }.getOrDefault(emptyMap())
 
     private fun watchedJson(m: Map<String, Watch>): String {
         val o = JSONObject()
-        m.forEach { (k, v) -> o.put(k, org.json.JSONArray().put(v.pos).put(v.dur).put(v.done).put(v.at)) }
+        m.forEach { (k, v) -> o.put(k, org.json.JSONArray().put(v.pos).put(v.dur).put(v.done).put(v.at).apply { if (v.removed) put(true) }) }
         return o.toString()
     }
 
@@ -305,6 +310,24 @@ object LanStore {
         storeWatched((cur - url) + (url to Watch(0.0, w.dur, false, System.currentTimeMillis())))
     }
 
+    /**
+     * Retirées de « Reprendre » ici : le retrait est noté, daté de maintenant, pour que les PC reliés les retirent aussi
+     * (un PC d'avant ce champ la voit revenue au début). Seulement ce qui y est suivi : le reste, le PC ne l'a pas.
+     */
+    @Synchronized
+    fun removed(urls: Collection<String>, shared: Collection<String> = emptyList()) {
+        val cur = watched.value
+        val now = System.currentTimeMillis()
+        val gone = urls.mapNotNull { u -> cur[u]?.let { u to tombstone(it, now) } } +
+            // Clés communes des cartes (page d'un site, lien direct) : notées même sans relevé, le PC les a peut-être.
+            shared.distinct().map { u -> u to (cur[u]?.let { tombstone(it, now) } ?: Watch(0.0, 0.0, false, now, removed = true)) }
+        if (gone.isNotEmpty()) storeWatched(cur + gone)
+    }
+
+    /** Le relevé d'une vidéo retirée de « Reprendre » : au début, « vu » gardé. */
+    fun tombstone(w: Watch, now: Long): Watch =
+        if (w.finished) Watch(w.pos, w.dur, true, now, removed = true) else Watch(0.0, w.dur, false, now, removed = true)
+
     // ------------------------------------------------------------------ dossiers favoris
 
     /** Un dossier du réseau mis en favori (★) : il ressort sur l'accueil, ouvert d'un appui. */
@@ -343,6 +366,13 @@ object LanStore {
         val cur = folders.value
         val f = Folder(d.kind, d.host, d.port, d.name, ref, title, d.share, d.location)
         saveFolders(if (cur.any { it.key == f.key }) cur.filter { it.key != f.key } else (cur + f).takeLast(MAX_FOLDERS))
+    }
+
+    /** Ajoute [f] aux favoris (mis en favori sur le PC relié), s'il n'y est pas déjà. */
+    @Synchronized
+    fun addFolder(f: Folder) {
+        val cur = folders.value
+        if (cur.none { it.key == f.key }) saveFolders((cur + f).takeLast(MAX_FOLDERS))
     }
 
     /** Nom, icône et couleur d'un favori (vides : ceux d'origine). */

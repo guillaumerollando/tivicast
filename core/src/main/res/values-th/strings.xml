@@ -141,4 +141,6 @@
     <string name="pc_err_expired">รหัสนี้ใช้ไม่ได้แล้ว แสดงรหัสใหม่บนคอมพิวเตอร์</string>
     <string name="pc_err_update">คอมพิวเตอร์นี้ใช้ Tivicast รุ่นใหม่กว่า อัปเดตแอปเพื่อใช้งาน</string>
     <string name="pc_err_other">คอมพิวเตอร์ตอบกลับด้วยข้อผิดพลาด (%1$s)</string>
+    <string name="pc_profile_set">“%1$s” เปลี่ยนโทรศัพท์เครื่องนี้ไปใช้โปรไฟล์ “%2$s”</string>
+    <string name="pc_profile_set_main">“%1$s” เปลี่ยนโทรศัพท์เครื่องนี้ไปใช้โปรไฟล์หลัก</string>
 </resources>

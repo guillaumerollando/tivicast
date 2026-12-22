@@ -134,12 +134,75 @@ object TvCast {
                 else if (seen || System.currentTimeMillis() - remoteSince > 15_000) break else continue
                 val hold = System.currentTimeMillis() < holdPositionUntil
                 _state.update { it.copy(phase = if (st.playing) Phase.PLAYING else Phase.PAUSED, live = st.live,
-                    position = if (hold) it.position else st.position, duration = st.duration.takeIf { d -> d > 0 } ?: it.duration) }
+                    position = if (hold) it.position else st.position, duration = st.duration.takeIf { d -> d > 0 } ?: it.duration,
+                    volume = if (st.volume >= 0 && !volumeSending) st.volume else it.volume) }
             }
-            if (remoteOn === r) { remoteOn = null; _state.update { it.copy(phase = Phase.STOPPED, remote = null) } }
+            // Une lecture du PC que le téléphone ne sait pas lire lui-même : rien à relancer ensuite, l'écran se vide.
+            if (remoteOn === r) { remoteOn = null; _state.update { it.copy(phase = Phase.STOPPED, remote = null,
+                media = it.media?.takeUnless { m -> m.url.startsWith(com.rollandostudio.universaltvcast.pc.PcRemote.PREFIX) }) } }
         }
     }
     @Volatile private var remoteSince = 0L
+
+    /**
+     * Une vidéo lancée ailleurs sur une télé (par l'ordinateur relié) : l'écran de lecture et la mini-barre la montrent et
+     * la pilotent par [r], sans rien envoyer à la télé. Rien si ce téléphone lit déjà quelque chose lui-même : on ne coupe
+     * pas sa lecture, et on n'envoie pas « Arrêter » à une télé qui lit peut-être celle du PC.
+     */
+    /** « Regarder sur ce téléphone » possible : faux pendant une lecture du PC que le téléphone ne sait pas lire lui-même. */
+    fun canHandOff(): Boolean = remoteOn?.canHandOff ?: true
+
+    /** Le volume de la lecture en cours se règle par l'appli qui la pilote (PC relié) : les touches du téléphone passent par elle. */
+    fun remoteHasVolume(): Boolean = remoteOn?.hasVolume == true
+
+    fun showRemote(r: AppRemote, media: Media, offer: RemoteOffer? = null) = exec {
+        val s = _state.value
+        val mine = remoteOn
+        if (mine == r) {
+            if (s.media?.title != media.title || s.media?.url != media.url) _state.update { it.copy(media = media, position = media.startSec, duration = 0.0, remote = r.name) }
+            if (s.offer != null) _state.update { it.copy(offer = null) }
+            return@exec
+        }
+        if (mine != null || s.active || sending() || thisDevice) {
+            // Le téléphone garde sa lecture ; le bandeau propose de rejoindre celle du PC (pas celle déjà écartée).
+            if (offer != null && offer.id !in dismissedOffers && s.offer != offer) _state.update { it.copy(offer = offer) }
+            return@exec
+        }
+        _state.update { it.copy(media = media, onPhone = false, phase = Phase.SENDING, position = media.startSec, duration = 0.0,
+            notice = null, remote = r.name, offer = null) }
+        remoteOn = r; remoteSince = System.currentTimeMillis()
+        followRemote(r)
+    }
+
+    /** Lectures proposées puis écartées (bandeau fermé) : elles ne reviennent pas, le temps de la session. */
+    private val dismissedOffers: MutableSet<String> = java.util.concurrent.ConcurrentHashMap.newKeySet()
+
+    /** La lecture proposée par [r] s'est arrêtée (ou le PC n'est plus suivi) : le bandeau disparaît. */
+    fun dropOffer(r: AppRemote) = _state.update { if (it.offer?.remote == r) it.copy(offer = null) else it }
+
+    /** Bandeau fermé : cette lecture-là n'est plus proposée. */
+    fun dismissOffer() = _state.update { s -> s.offer?.let { dismissedOffers += it.id }; s.copy(offer = null) }
+
+    /**
+     * « Rejoindre la lecture » : le téléphone laisse la sienne (sans rien envoyer à la télé, qui passe peut-être déjà
+     * celle du PC ; où il en était reste dans l'historique) et montre celle du PC, pilotée par lui.
+     */
+    fun joinOffer() = exec {
+        val o = _state.value.offer ?: return@exec
+        remoteOn?.let { if (it != o.remote) { remoteOn = null; remoteJob?.cancel() } }
+        if (_state.value.onPhone) PhoneEngine.stop()
+        pendingCast = false
+        proxy.stopLive()
+        Album.slideJob?.cancel(); seekJob?.cancel(); pollJob?.cancel()
+        Album.stopStream()
+        CastService.stop(app)
+        _state.update { it.copy(media = o.media, onPhone = false, phase = Phase.SENDING, position = o.media.startSec, duration = 0.0,
+            notice = null, remote = o.remote.name, offer = null, slides = null, idle = false, live = false, liveBehind = 0.0,
+            liveWindow = 0.0, isHls = false, splitAudio = false, subIndex = -1, subDelay = 0.0, embeddedSubs = emptyList(),
+            skips = emptyList(), audioTracks = emptyList(), audioIndex = -1) }
+        remoteOn = o.remote; remoteSince = System.currentTimeMillis()
+        followRemote(o.remote)
+    }
 
     fun init(ctx: Context) {
         if (::app.isInitialized) return
@@ -491,7 +554,9 @@ object TvCast {
             followRemote(remote)
             return@exec
         }
-        if (remoteOn != null) { remoteOn = null; _state.update { it.copy(remote = null) } }
+        // La lecture du PC montrée ici n'est pas la nôtre : en la quittant, l'écran ne doit pas, même un instant, passer pour
+        // une lecture de ce téléphone (elle serait annoncée au PC, qui lâcherait la télé avant qu'on sache qu'il la tenait).
+        if (remoteOn != null) { remoteOn = null; remoteJob?.cancel(); _state.update { it.copy(remote = null, phase = Phase.LOADING) } }
         if (toTv) { playOnTv = true; if (_state.value.onPhone) { PhoneEngine.stop(); _state.update { it.copy(onPhone = false) } } }
         pollJob?.cancel()
         Album.slideJob?.cancel()
@@ -638,6 +703,7 @@ object TvCast {
         val m = s.media ?: return
         // Lecture sur la télé reliée : elle s'arrête, le téléphone reprend au même endroit.
         remoteOn?.let { r ->
+            if (!r.canHandOff) return
             remoteOn = null; remoteJob?.cancel()
             scope.launch { r.control("stop") }
             playOnTv = false
@@ -924,6 +990,10 @@ object TvCast {
     @Volatile private var liveRetried = false
     /** La vidéo a déjà été renvoyée parce que la télé n'avait pas démarré. */
     @Volatile private var startRetried = false
+    /** La télé, restée coincée sans jamais lire, a déjà été arrêtée puis relancée pour ce cast. */
+    @Volatile private var stuckRetried = false
+    /** Le dernier envoi attend en pause (réglage des sous-titres) : une télé en pause n'est pas coincée. */
+    @Volatile private var castPaused = false
     /** Position demandée au dernier envoi (pour le renvoyer à l'identique). */
     @Volatile private var lastCastStart = 0.0
 
@@ -938,7 +1008,8 @@ object TvCast {
             _state.update { st -> st.copy(notice = Notice(R.string.stream_phone_only)) }
             return
         }
-        if (!keepRetry) { liveRetried = false; startRetried = false }
+        if (!keepRetry) { liveRetried = false; startRetried = false; stuckRetried = false }
+        castPaused = paused
         pcDirect = false
         lastCastStart = start
         val chosen = _state.value.renderer ?: throw NoTv()
@@ -960,6 +1031,10 @@ object TvCast {
         // Direct : « start » est le retard voulu sur le direct.
         _state.update { it.copy(phase = Phase.SENDING, notice = null, idle = false, liveBehind = if (it.live) start else it.liveBehind) }
         if (_state.value.live) liveClock.start(start)
+        // Le dernier qui lance gagne. La télé passe peut-être la vidéo du PC relié : il l'apprend avant tout envoi, cesse de
+        // la suivre et ne l'interroge plus pendant qu'elle change de vidéo.
+        val foreign = !chosen.cast && com.rollandostudio.universaltvcast.pc.PcRemote.castingOn(chosen)
+        com.rollandostudio.universaltvcast.pc.PcAnnounce.taking(chosen, m, _state.value.live)
         SourceCheck.verify(m, _state.value.isHls)
         val base = proxy.baseUrl()
         var r = chosen
@@ -1008,6 +1083,13 @@ object TvCast {
         // N'arrêter que si la télé lit déjà quelque chose : sur certaines télés (Philips Titan OS),
         // un « Stop » à vide ferme le lecteur et renvoie sur la dernière source (HDMI…).
         // Description minimale : une affiche (albumArtURI) faisait clignoter la Philips à chaque déplacement.
+        // La télé tient la lecture d'un autre appareil (le PC) : changer de vidéo par-dessus la laissait coincée (la Philips
+        // venait voir la nouvelle d'un seul HEAD, puis plus rien). Comme on le ferait à la main : arrêter d'abord.
+        if (foreign) {
+            Log.i("TvCast", "${r.name} passe la vidéo du PC : arrêt avant d'envoyer la nôtre")
+            runCatching { Dlna.stop(r) }
+            delay(1500)
+        }
         TvSteps.replaceMedia(r, url, Dlna.didl(m.title, url, mime, subUrl,
             seekable = !continuous && !Streams.multicast(m.url)))
         TvSteps.playWhenReady(r)
@@ -1273,6 +1355,21 @@ object TvCast {
                     if (!r.cast && !_state.value.live && t == "PLAYING" && total > 5 && lastPlaying >= total - 2.5 && !busy &&
                         System.currentTimeMillis() >= holdPositionUntil
                     ) { onMediaEnded(); break }
+                    // La télé a pris la vidéo mais reste coincée sans jamais la lire : en chargement, ou en pause sur la
+                    // vidéo d'avant (celle d'un autre appareil). Seul un arrêt la débloque : arrêt, puis nouvel envoi, une fois.
+                    val sinceCast = System.currentTimeMillis() - castTime
+                    if (!sawPlaying && !busy && !r.cast && !stuckRetried && !castPaused && !pendingPause &&
+                        (t == "TRANSITIONING" && sinceCast > 12_000 || t == "PAUSED_PLAYBACK" && sinceCast > 6_000)) {
+                        stuckRetried = true
+                        Log.w("TvCast", "la télé reste coincée ($t) sans lire la vidéo : arrêt puis nouvel envoi")
+                        val again = lastCastStart
+                        exec {
+                            runCatching { Dlna.stop(r) }
+                            delay(1500)
+                            castAt(again, keepRetry = true)
+                        }
+                        break
+                    }
                     // La télé a abandonné sans jamais lire (la Philips rate parfois le premier envoi, surtout en
                     // passant de l'écran d'attente au lecteur vidéo) : on renvoie une fois, comme on le ferait à la main.
                     if (stopped && !sawPlaying && !busy && !grace && !startRetried && !r.cast) {
@@ -1591,6 +1688,26 @@ object TvCast {
         CastService.stop(app)
     }
 
+    /**
+     * Le dernier qui lance gagne : un autre appareil (le PC relié) vient de lancer sa vidéo sur la télé [tv] (à [host]), celle où
+     * ce téléphone passe la sienne. Il la lâche aussitôt, sans rien envoyer à la télé (ni arrêt, ni relance, ni écran
+     * d'attente) ; l'écran de lecture montre ensuite celle du PC.
+     */
+    fun takenBack(host: String, tv: String, why: String) = exec {
+        val s = _state.value
+        val r = _state.value.renderer ?: return@exec
+        if (!com.rollandostudio.universaltvcast.pc.PcRemote.sameTv(r, host, tv) && via?.let { com.rollandostudio.universaltvcast.pc.PcRemote.sameTv(it, host, tv) } != true) return@exec
+        if (s.onPhone || remoteOn != null || !(s.active || sending())) return@exec
+        Log.i("TvCast", "télé reprise par un autre appareil : $why")
+        AmbLog.add("télé reprise par un autre appareil : $why")
+        pendingCast = false
+        proxy.stopLive()
+        Album.slideJob?.cancel(); seekJob?.cancel(); pollJob?.cancel()
+        Album.stopStream()
+        _state.update { it.copy(phase = Phase.STOPPED, notice = null, idle = false, slides = it.slides?.copy(auto = false)) }
+        CastService.stop(app)
+    }
+
     fun stop(keepRecording: Boolean = false) = exec {
         remoteOn?.let { r ->
             remoteOn = null; remoteJob?.cancel()
@@ -1619,6 +1736,8 @@ object TvCast {
     }
 
     fun changeVolume(delta: Int) = exec {
+        // Lecture pilotée par une autre appli (PC relié) : le volume passe par elle.
+        if (remoteOn?.hasVolume == true) { _state.value.volume?.let { setVolume(it + delta) }; return@exec }
         val r = target() ?: throw NoTv()
         val current = _state.value.volume ?: if (r.cast) CastControl.volume() else Dlna.getVolume(r)
         val v = (current + delta).coerceIn(0, 100)
@@ -1637,6 +1756,16 @@ object TvCast {
         _state.update { it.copy(volume = x) }
         wantedVolume = x
         if (volumeSending) return
+        remoteOn?.takeIf { it.hasVolume }?.let { remote ->
+            volumeSending = true
+            scope.launch {
+                try {
+                    var sent = -1
+                    while (wantedVolume != sent) { sent = wantedVolume; remote.control("volume", sent.toDouble()) }
+                } finally { volumeSending = false }
+            }
+            return
+        }
         val r = target() ?: return
         volumeSending = true
         scope.launch {

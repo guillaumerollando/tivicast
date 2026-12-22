@@ -1,5 +1,6 @@
 package com.rollandostudio.universaltvcast.ui
 
+import com.rollandostudio.universaltvcast.data.Profiles
 import android.content.Intent
 import android.net.Uri
 import androidx.compose.foundation.background
@@ -207,7 +208,8 @@ fun PlayerScreen(state: CastState, onChooseTv: () -> Unit) {
         Progress(state)
         Controls(state)
         // Un seul écran pour les deux : sur la télé, ou sur ce téléphone (finir l'épisode dans son lit), au même endroit.
-        if (tvAvailable || (state.active && !state.onPhone)) BigButton(
+        // Lecture du PC que le téléphone ne sait pas lire lui-même (abonnement, site) : pas de bouton qui ne ferait rien.
+        if ((tvAvailable || (state.active && !state.onPhone)) && (state.onPhone || TvCast.canHandOff())) BigButton(
             stringResource(if (state.onPhone) R.string.phone_watch_tv else R.string.phone_watch),
             icon = if (state.onPhone) Icons.Rounded.Cast else Icons.Rounded.Smartphone, kind = ButtonKind.Outlined,
             enabled = state.phase != Phase.LOADING,
@@ -231,7 +233,8 @@ fun PlayerScreen(state: CastState, onChooseTv: () -> Unit) {
         // Direct : pas de sous-titres à régler ; à la place, de quoi zapper. Le mode de lecture des listes HLS
         // (flux continu ou non) se règle seulement dans les Réglages.
         // Langue et sous-titres : deux réglages de même nature, rapprochés.
-        if (channel) ZapSection(media) else Column(verticalArrangement = Arrangement.spacedBy(8.dp)) { AudioCard(state); SubtitlesCard(state) }
+        // Profil enfant : pas d'autres chaînes à proposer.
+        if (channel && !Profiles.isKid.collectAsState().value) ZapSection(media) else Column(verticalArrangement = Arrangement.spacedBy(8.dp)) { AudioCard(state); SubtitlesCard(state) }
         Spacer(Modifier.height(8.dp + LocalBottomInset.current))
     }
     }

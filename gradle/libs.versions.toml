@@ -20,6 +20,7 @@ review = "2.0.2"
 tvprovider = "1.1.0"
 zxing = "3.5.3"
 junit = "4.13.2"
+robolectric = "4.15.1"
 json = "20240303"
 
 [libraries]
@@ -53,6 +54,9 @@ haze = { module = "dev.chrisbanes.haze:haze", version.ref = "haze" }
 tvprovider = { module = "androidx.tvprovider:tvprovider", version.ref = "tvprovider" }
 zxing-core = { module = "com.google.zxing:core", version.ref = "zxing" }
 junit = { module = "junit:junit", version.ref = "junit" }
+robolectric = { module = "org.robolectric:robolectric", version.ref = "robolectric" }
+compose-ui-test-junit4 = { module = "androidx.compose.ui:ui-test-junit4" }
+compose-ui-test-manifest = { module = "androidx.compose.ui:ui-test-manifest" }
 org-json = { module = "org.json:json", version.ref = "json" }
 
 [plugins]

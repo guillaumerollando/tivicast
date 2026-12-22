@@ -75,6 +75,7 @@ import com.rollandostudio.universaltvcast.data.OpenSources
 import com.rollandostudio.universaltvcast.data.Profiles
 import com.rollandostudio.universaltvcast.data.Xtream
 import com.rollandostudio.universaltvcast.lan.LanStore
+import com.rollandostudio.universaltvcast.lan.Presence
 import com.rollandostudio.universaltvcast.lan.Videotheque
 import com.rollandostudio.universaltvcast.util.Text.fold
 import kotlinx.coroutines.launch
@@ -211,7 +212,7 @@ internal fun SearchScreen(accounts: List<Xtream.Account>) {
             fun on(k: String) = (picked.isEmpty() || k in picked) && (!kid || k == "videos")
             val browseLib = libOn && on("videos")
             val vodAccs = accounts.filter { if (it == Xtream.FREE) on("free") else on("services") }
-            val libItems by Videotheque.items.collectAsState()
+            val libItems by Presence.here.collectAsState()
             val libRoots by Videotheque.roots.collectAsState()
             val lib = remember(libItems, libRoots, browseLib) {
                 if (!browseLib) emptyList()
@@ -346,7 +347,7 @@ internal fun MixedResults(q: String, accounts: List<Xtream.Account>, open: Set<O
     var series by remember { mutableStateOf<VodItem?>(null) }
     series?.series?.let { sr -> SeriesSheet(series!!.account, sr, onDismiss = { series = null }, onPlayed = { series = null }) }
     // Vidéothèque du réseau (inventaire gardé sur le téléphone) : tout de suite, avec les affiches, et la fiche au toucher.
-    val libItems by Videotheque.items.collectAsState()
+    val libItems by Presence.here.collectAsState()
     val libRoots by Videotheque.roots.collectAsState()
     val libHits = remember(q, libItems, libRoots, picked) {
         if (!on("videos")) emptyList() else Videotheque.search(q, libItems, libRoots).map { HomeFeed.Lib(it) }

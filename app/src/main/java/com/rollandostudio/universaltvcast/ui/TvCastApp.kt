@@ -1,5 +1,6 @@
 package com.rollandostudio.universaltvcast.ui
 
+import com.rollandostudio.universaltvcast.data.Profiles
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.SpanStyle
@@ -206,8 +207,10 @@ fun TvCastApp() {
     val openSources by OpenSources.on.collectAsState()
     val lanFolders by LanStore.folders.collectAsState()
     val hasLan = remember(tab, lanFolders) { OpenSources.hasLan() }
-    val showSearch = vodAccounts.isNotEmpty() || openSources.isNotEmpty() || hasLan
-    LaunchedEffect(showSearch) { if (!showSearch && Nav.tab.value == Tab.SEARCH) Nav.tab.value = Tab.HOME }
+    // Profil enfant : ni « Navigateur » (les sites sont des services), et « Rechercher » seulement pour la vidéothèque.
+    val kid by Profiles.isKid.collectAsState()
+    val tabs = KidFilter.tabs(kid, services = vodAccounts.isNotEmpty() || openSources.isNotEmpty(), lan = hasLan)
+    LaunchedEffect(tabs) { if (Nav.tab.value !in tabs) Nav.tab.value = Tab.HOME }
     // Part visible des barres du navigateur (adresse en haut, onglets en bas), qui suivent le doigt ensemble.
     val browserBars = browser.barShown
     Scaffold(
@@ -224,7 +227,7 @@ fun TvCastApp() {
             Box(Modifier.graphicsLayer {
                 val f = if (tab == Tab.BROWSER) browserBars else 1f - bars.tabBar
                 translationY = size.height * (1f - f); alpha = f
-            }) { PillTabBar(tab, top.active, haze, search = showSearch, solid = tab == Tab.BROWSER) { Nav.iptv.value = null; Nav.tab.value = it } }
+            }) { PillTabBar(tab, top.active, haze, shown = tabs, solid = tab == Tab.BROWSER) { Nav.iptv.value = null; Nav.tab.value = it } }
         },
     ) { padding ->
         // Les écrans défilent sous la barre d'onglets (sauf le navigateur) et finissent au-dessus d'elle.
@@ -386,7 +389,10 @@ private fun AppOverlays(top: AppTop, tab: Tab, iptvOpen: String?) {
     val pipNow by Nav.pip.collectAsState()
     if (pipNow) PipVideo()
     // Page de détail « Chaînes » : plein écran, sans l'en-tête ni la barre d'onglets de l'appli.
-    if (iptvOpen != null) IptvScreen(onClose = { Nav.iptv.value = null })
+    // Pas pour un profil enfant (sans chaînes) : la page se ferme si l'on passe à un profil enfant.
+    val kid by Profiles.isKid.collectAsState()
+    LaunchedEffect(kid) { if (kid) Nav.iptv.value = null }
+    if (iptvOpen != null && !kid) IptvScreen(onClose = { Nav.iptv.value = null })
     val networkOpen by Nav.network.collectAsState()
     val networkFolder by Nav.networkFolder.collectAsState()
     if (networkOpen) NetworkScreen(onClose = { Nav.network.value = false; Nav.networkFolder.value = null }, start = networkFolder)
@@ -397,6 +403,17 @@ private fun AppOverlays(top: AppTop, tab: Tab, iptvOpen: String?) {
         val videoButton by Nav.browserVideoButton.collectAsState()
         val bottomBar = if (iptvOpen != null) 0.dp else if (tab == Tab.BROWSER && videoButton) 88.dp + 72.dp else 88.dp
         WithCastState { MiniPlayer(it, bottom = bottomBar + 12.dp + WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()) }
+    }
+    // L'ordinateur relié passe une vidéo pendant que le téléphone a la sienne : « Rejoindre la lecture » (comme YouTube),
+    // au-dessus de la barre d'onglets (et de la vignette, quand elle est là) ; sur l'écran de lecture, en haut, sur l'image,
+    // pour ne pas cacher les commandes.
+    if (!(top.onPhone && landscape && tab == Tab.PLAYER)) {
+        val offer by remember { TvCast.state.map { it.offer }.distinctUntilChanged() }.collectAsState(null)
+        val above = (if (iptvOpen != null) 0.dp else 88.dp) + (if (playingOnPhone && (tab != Tab.PLAYER || iptvOpen != null)) 120.dp else 0.dp)
+        val onPlayer = tab == Tab.PLAYER && iptvOpen == null
+        PcJoinBanner(offer, bottom = above + 12.dp + WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding(),
+            onJoin = { TvCast.joinOffer(); Nav.iptv.value = null; Nav.tab.value = Tab.PLAYER }, onDismiss = TvCast::dismissOffer,
+            top = if (onPlayer) WindowInsets.statusBars.asPaddingValues().calculateTopPadding() + Screen.headerHeight + 8.dp else null)
     }
     val ambianceOpen by Nav.ambiance.collectAsState()
     if (ambianceOpen) AmbianceSheet(onDismiss = { Nav.ambiance.value = false })
@@ -418,7 +435,7 @@ private data class AppTop(
     val rendererName: String?, val searching: Boolean,
 ) {
     constructor(s: CastState) : this(s.active, s.onPhone, s.phase == Phase.SENDING, s.media?.backdropUrl, s.slides != null,
-        s.renderer?.name, s.searching)
+        s.remote ?: s.renderer?.name, s.searching) // lecture lancée par le PC relié : le nom de sa télé
 }
 
 /** L'état de lecture complet, lu ici seulement : seuls les écrans qui en ont besoin se redessinent à chaque seconde. */

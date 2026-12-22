@@ -28,6 +28,7 @@
     <string name="lan_sort_year">연도</string>
     <string name="lan_hide_watched">시청한 항목 숨기기</string>
     <string name="lan_season">시즌 %1$d</string>
+    <string name="home_away">찾을 수 없음: %1$s. 영화를 잠시 숨겼습니다.</string>
     <string name="net_unreachable">%1$s이(가) 응답하지 않습니다. 켜져 있고 같은 Wi-Fi에 연결되어 있는지 확인하세요.</string>
     <string name="genre_action">액션</string>
     <string name="genre_adventure">모험</string>
@@ -72,13 +73,12 @@
     <string name="search_hint">영화, 시리즈, 동영상…</string>
     <string name="search_none">찾은 항목이 없습니다.</string>
     <string name="detail_play">재생</string>
-    <string name="detail_resume">%1$d분부터 이어 보기</string>
+    <string name="detail_resume">이어 보기</string>
     <string name="detail_seen">시청함</string>
     <string name="detail_mark_seen">시청함으로 표시</string>
     <string name="detail_hm">%1$d시간 %2$02d분</string>
     <string name="detail_m">%1$d분</string>
     <string name="detail_play_ep">S%1$d E%2$d 재생</string>
-    <string name="detail_resume_ep">S%1$d E%2$d 이어 보기</string>
     <string name="detail_next_ep">다음: S%1$d E%2$d</string>
     <string name="detail_avg">약 %1$d분</string>
     <string name="detail_ep_list">에피소드</string>
@@ -139,4 +139,7 @@
     <plurals name="detail_available">
         <item quantity="other">%d개 시청 가능</item>
     </plurals>
+    <string name="profile_color">색상</string>
+    <string name="profile_pc_same">컴퓨터 ‘%1$s’도 이 휴대폰에서 본 내용을 이 프로필에 기록하며, 프로필을 바꿀 수 있습니다.</string>
+    <string name="pc_profile_set_short">‘%1$s’에서 선택함</string>
 </resources>

@@ -274,12 +274,19 @@ object Smb {
         .appendPath(d.address).apply { ref.split('/').filter { it.isNotEmpty() }.forEach { appendPath(it) } }.build()
 
     /** Nom de [SmbProvider] : propre à chaque appli (téléphone, télé), donné au démarrage par [init]. */
-    private var authority = ""
+    internal var authority = ""
+        private set
 
     fun init(ctx: android.content.Context) { authority = ctx.packageName + ".smb" }
 
     /** Le fichier d'une adresse de [contentUri], à lire d'un bout à l'autre par gros blocs (téléchargement). */
     fun openForCopy(uri: Uri): jcifs.smb.SmbRandomAccessFile = jcifs.smb.SmbRandomAccessFile(open(uri), "r")
+
+    /** Ce dossier est-il là ? (Un mot de passe refusé répond aussi : l'appareil est bien celui-là, mais on ne peut pas lire.) */
+    fun exists(d: LanDevice, ref: String): Boolean {
+        val parts = ref.split('/').filter { it.isNotEmpty() }
+        return file(contextFor(d.host, d.port), d.host, d.port, parts.first(), parts.drop(1), dir = true).exists()
+    }
 
     /** Ouvre le fichier désigné par une adresse de [contentUri] (pour [SmbProvider]). */
     internal fun open(uri: Uri): SmbFile {

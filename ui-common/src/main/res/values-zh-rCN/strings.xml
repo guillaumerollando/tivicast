@@ -28,6 +28,7 @@
     <string name="lan_sort_year">年份</string>
     <string name="lan_hide_watched">隐藏已看</string>
     <string name="lan_season">第 %1$d 季</string>
+    <string name="home_away">未检测到：%1$s。影片已暂时隐藏。</string>
     <string name="net_unreachable">%1$s 没有响应。请确认它已开机，并连接在同一个 Wi-Fi。</string>
     <string name="genre_action">动作</string>
     <string name="genre_adventure">冒险</string>
@@ -72,13 +73,12 @@
     <string name="search_hint">电影、剧集、视频…</string>
     <string name="search_none">没有找到任何内容。</string>
     <string name="detail_play">播放</string>
-    <string name="detail_resume">从第 %1$d 分钟继续</string>
+    <string name="detail_resume">继续</string>
     <string name="detail_seen">已看</string>
     <string name="detail_mark_seen">标记为已看</string>
     <string name="detail_hm">%1$d 小时 %2$02d 分</string>
     <string name="detail_m">%1$d 分钟</string>
     <string name="detail_play_ep">播放 S%1$d E%2$d</string>
-    <string name="detail_resume_ep">继续 S%1$d E%2$d</string>
     <string name="detail_next_ep">下一集:S%1$d E%2$d</string>
     <string name="detail_avg">约 %1$d 分钟</string>
     <string name="detail_ep_list">剧集</string>
@@ -139,4 +139,7 @@
     <plurals name="detail_available">
         <item quantity="other">可看 %d 集</item>
     </plurals>
+    <string name="profile_color">颜色</string>
+    <string name="profile_pc_same">电脑“%1$s”也会把这部手机观看的内容记入此档案，并且可以更改。</string>
+    <string name="pc_profile_set_short">在“%1$s”上选择</string>
 </resources>

@@ -141,4 +141,6 @@
     <string name="pc_err_expired">Kode ini sudah tidak berlaku. Tampilkan yang baru di komputer.</string>
     <string name="pc_err_update">Komputer ini memakai Tivicast yang lebih baru. Perbarui aplikasi untuk memakainya.</string>
     <string name="pc_err_other">Komputer menjawab dengan kesalahan (%1$s).</string>
+    <string name="pc_profile_set">“%1$s” memindahkan ponsel ini ke profil “%2$s”</string>
+    <string name="pc_profile_set_main">“%1$s” memindahkan ponsel ini ke profil utama</string>
 </resources>

@@ -141,4 +141,6 @@
     <string name="pc_err_expired">Acest cod nu mai este valabil. Afișează unul nou pe computer.</string>
     <string name="pc_err_update">Acest computer are un Tivicast mai nou. Actualizează aplicația pentru a-l folosi.</string>
     <string name="pc_err_other">Computerul a răspuns cu o eroare (%1$s).</string>
+    <string name="pc_profile_set">„%1$s” a trecut acest telefon pe profilul „%2$s”</string>
+    <string name="pc_profile_set_main">„%1$s” a trecut acest telefon pe profilul principal</string>
 </resources>

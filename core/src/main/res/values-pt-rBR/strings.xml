@@ -141,4 +141,6 @@
     <string name="err_channel_denied">Este canal não responde (erro %1$s): o link pode não funcionar mais ou ele só é visível no próprio país.</string>
     <string name="err_source_unreachable">O vídeo não responde: o site ou o canal pode estar fora do ar. Tente de novo mais tarde.</string>
     <string name="notice_tv_not_starting">A TV não inicia a reprodução. Ela está ligada? Em modo de espera, aceita o vídeo mas não o mostra.</string>
+    <string name="pc_profile_set">“%1$s” colocou este celular no perfil “%2$s”</string>
+    <string name="pc_profile_set_main">“%1$s” colocou este celular no perfil principal</string>
 </resources>
