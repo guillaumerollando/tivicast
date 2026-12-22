@@ -345,6 +345,13 @@ object LanStore {
         saveFolders(if (cur.any { it.key == f.key }) cur.filter { it.key != f.key } else (cur + f).takeLast(MAX_FOLDERS))
     }
 
+    /** Ajoute [f] aux favoris (mis en favori sur le PC relié), s'il n'y est pas déjà. */
+    @Synchronized
+    fun addFolder(f: Folder) {
+        val cur = folders.value
+        if (cur.none { it.key == f.key }) saveFolders((cur + f).takeLast(MAX_FOLDERS))
+    }
+
     /** Nom, icône et couleur d'un favori (vides : ceux d'origine). */
     @Synchronized
     fun customizeFolder(key: String, label: String?, icon: String?, color: Long?) {

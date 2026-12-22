@@ -7,6 +7,7 @@ import org.json.JSONObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class PcHomeTest {
@@ -65,5 +66,35 @@ class PcHomeTest {
         assertEquals("Paysages", st.getJSONObject("a:x1").getString("name"))
         assertEquals("x1", r.getJSONArray("ambiances").getString(0))
         assertEquals("france.tv", r.getJSONArray("sites").getJSONObject(0).getString("key"))
+    }
+
+    @Test fun dossierMisEnFavoriSurLePc() {
+        // Étoile de l'écran Réseau du PC (internal/home, FolderFav) : ni mot de passe ni identifiant.
+        val o = PcHome.parse(JSONObject("""{"items":[
+            {"at":1,"kind":"folder","key":"f:SHARE:192.168.1.40:-1:Films/Action","name":"Action",
+             "folder":{"key":"SHARE:192.168.1.40:-1:Films/Action","kind":"SHARE","host":"192.168.1.40","port":-1,"device":"NAS","ref":"/Films/Action/","title":"Action"}},
+            {"at":2,"kind":"folder","key":"f:x","folder":{"kind":"MEDIA_SERVER","host":"h","ref":"0"}},
+            {"at":3,"kind":"folder","key":"f:y"}]}"""))
+        assertEquals(1, o.size)
+        val f = o[0].folder!!
+        assertEquals(PcHome.Folder("192.168.1.40", -1, "NAS", "Films/Action", "Action"), f)
+
+        // Le NAS tel que le téléphone l'a retenu (port 445 écrit à la main, partage donné, identifiant) : c'est lui qui sert.
+        val saved = LanStore.Saved(LanDevice.Kind.SHARE, "Mon NAS", "192.168.1.40", 445, user = "guillaume", share = "\\\\NAS\\Films")
+        val add = PcHome.folderToAdd(o[0], saved, emptyList())!!
+        assertEquals(listOf<Any?>(LanDevice.Kind.SHARE, "192.168.1.40", 445, "Mon NAS", "Films/Action", "Action", saved.share),
+            listOf(add.kind, add.host, add.port, add.deviceName, add.ref, add.title, add.share))
+        // Pas de doublon, même au port habituel près.
+        assertNull(PcHome.folderToAdd(o[0], saved, listOf(add)))
+        assertNull(PcHome.folderToAdd(o[0], saved, listOf(add.copy(port = -1))))
+        // NAS inconnu du téléphone, ou autre appareil : rien.
+        assertNull(PcHome.folderToAdd(o[0], null, emptyList()))
+        assertNull(PcHome.folderToAdd(o[0], saved.copy(host = "192.168.1.41"), emptyList()))
+
+        // L'ordre « remove » du PC retrouve ce favori.
+        assertTrue(PcHome.sameFolder("f:SHARE:192.168.1.40:-1:Films/Action", add))
+        assertTrue(PcHome.sameFolder("f:" + add.key, add))
+        assertFalse(PcHome.sameFolder("f:SHARE:192.168.1.40:-1:Films", add))
+        assertFalse(PcHome.sameFolder("f:SHARE:192.168.1.40:4450:Films/Action", add))
     }
 }

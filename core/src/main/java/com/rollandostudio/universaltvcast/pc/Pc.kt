@@ -12,9 +12,11 @@ import com.rollandostudio.universaltvcast.data.Profiles
 import com.rollandostudio.universaltvcast.data.Supporter
 import com.rollandostudio.universaltvcast.data.orderedFavorites
 import com.rollandostudio.universaltvcast.data.siteItems
+import com.rollandostudio.universaltvcast.lan.LanBrowser
 import com.rollandostudio.universaltvcast.lan.LanDevice
 import com.rollandostudio.universaltvcast.lan.LanEntry
 import com.rollandostudio.universaltvcast.lan.LanStore
+import com.rollandostudio.universaltvcast.lan.Smb
 import com.rollandostudio.universaltvcast.lan.Videotheque
 import com.rollandostudio.universaltvcast.net.Http
 import com.rollandostudio.universaltvcast.net.NsdWatch
@@ -603,7 +605,7 @@ object Pc {
         val first = homeSeen(id) == 0L
         var seen = homeSeen(id)
         for (o in orders.filter { it.at > seen }) {
-            try { applyHome(o, first) } catch (e: kotlinx.coroutines.CancellationException) {
+            try { if (o.kind == "folder") applyFolder(o) else applyHome(o, first) } catch (e: kotlinx.coroutines.CancellationException) {
                 throw e
             } catch (e: Exception) {
                 Log.i(TAG, "favori du PC non repris (${o.kind}) : ${e.javaClass.simpleName}")
@@ -612,6 +614,25 @@ object Pc {
             sourcePrefs.edit().putLong("home:$id", seen).apply()
         }
         homeApplied.update { it + 1 }
+    }
+
+    /**
+     * Ordre « folder » : dossier d'un NAS mis en favori sur le PC, ajouté aux favoris d'ici (pas de doublon). Le PC ne
+     * donne pas de mot de passe : le dossier s'ouvre avec l'identifiant que le téléphone a déjà pour ce NAS. Un NAS que
+     * le téléphone ne connaît pas est essayé sans identifiant (et alors retenu) ; s'il en demande un, l'ordre est laissé.
+     */
+    private suspend fun applyFolder(o: PcHome.Order) {
+        val f = o.folder ?: return
+        var saved = LanStore.find(LanDevice.Kind.SHARE, f.host, f.port)
+        if (saved == null) {
+            val d = LanDevice(LanDevice.Kind.SHARE, f.device ?: f.host, f.host, f.port)
+            try { LanBrowser.list(d, null) } catch (e: Smb.NeedLogin) {
+                Log.i(TAG, "favori du PC non repris : le NAS demande un identifiant que ce téléphone n'a pas")
+                return
+            }
+            saved = LanStore.find(LanDevice.Kind.SHARE, f.host, f.port)
+        }
+        PcHome.folderToAdd(o, saved, LanStore.folders.value)?.let { LanStore.addFolder(it) }
     }
 
     /** Un ordre du PC. [first] : premier passage, ses retraits d'avant la liaison ne concernent pas ce téléphone. */
@@ -634,7 +655,7 @@ object Pc {
                 }
             }
             "remove" -> if (!first) when (key.substringBefore(':')) {
-                "f" -> LanStore.folders.value.firstOrNull { "f:" + it.key == key }?.let { LanStore.toggleFolder(it.device(), it.ref, it.title) }
+                "f" -> LanStore.folders.value.firstOrNull { PcHome.sameFolder(key, it) }?.let { LanStore.toggleFolder(it.device(), it.ref, it.title) }
                 "c" -> Library.favChannels.value.firstOrNull { "c:" + it.url == key }?.let { Library.toggleFavChannel(it) }
                 "s" -> site()?.let { Library.removeBookmark(it) }
                 "a" -> Ambiance.presets.value.firstOrNull { "a:" + it.id == key }?.let { Ambiance.deletePreset(it) }
