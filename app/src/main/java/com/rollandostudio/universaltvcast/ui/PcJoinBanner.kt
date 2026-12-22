@@ -51,12 +51,16 @@ import com.rollandostudio.universaltvcast.cast.RemoteOffer
  * montre et pilote alors celle du PC) ou la croix (cette lecture n'est plus proposée). Il s'en va quand elle s'arrête.
  */
 @Composable
-internal fun PcJoinBanner(offer: RemoteOffer?, bottom: Dp, onJoin: () -> Unit, onDismiss: () -> Unit) {
-    // Gardé pendant qu'il redescend, une fois la proposition retirée.
+internal fun PcJoinBanner(offer: RemoteOffer?, bottom: Dp, onJoin: () -> Unit, onDismiss: () -> Unit, top: Dp? = null) {
+    // Gardé pendant qu'il s'en va, une fois la proposition retirée.
     var last by remember { mutableStateOf(offer) }
     if (offer != null) last = offer
-    Box(Modifier.fillMaxSize().padding(start = 12.dp, end = 12.dp, bottom = bottom), contentAlignment = Alignment.BottomCenter) {
-        AnimatedVisibility(offer != null, enter = slideInVertically { it } + fadeIn(), exit = slideOutVertically { it } + fadeOut()) {
+    // [top] : sur l'écran de lecture, il se pose en haut, sur l'image (en bas, il cacherait les commandes de lecture).
+    val down = top != null
+    Box(Modifier.fillMaxSize().padding(start = 12.dp, end = 12.dp, bottom = if (down) 0.dp else bottom, top = top ?: 0.dp),
+        contentAlignment = if (down) Alignment.TopCenter else Alignment.BottomCenter) {
+        AnimatedVisibility(offer != null, enter = slideInVertically { if (down) -it else it } + fadeIn(),
+            exit = slideOutVertically { if (down) -it else it } + fadeOut()) {
             last?.let { PcJoinCard(it, onJoin, onDismiss) }
         }
     }

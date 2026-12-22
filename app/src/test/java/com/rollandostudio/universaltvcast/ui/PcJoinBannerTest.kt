@@ -7,6 +7,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
@@ -17,6 +18,7 @@ import com.rollandostudio.universaltvcast.cast.Media
 import com.rollandostudio.universaltvcast.cast.RemoteOffer
 import com.rollandostudio.universaltvcast.cast.RemoteStatus
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -56,5 +58,15 @@ class PcJoinBannerTest {
         rule.mainClock.advanceTimeBy(1000)
         rule.waitForIdle()
         rule.onNodeWithText("Rejoindre la lecture").assertDoesNotExist()
+    }
+
+    /** Sur l'écran de lecture, il se pose en haut (en bas, il cacherait les commandes de lecture). */
+    @Test fun enHautSurLEcranDeLecture() {
+        val offer = RemoteOffer(Pc, Media(url = "tivicast-pc://pc1/cast", title = "Dune"), "Salon", "pc1|Salon|1")
+        rule.setContent {
+            Box(Modifier.size(400.dp, 700.dp)) { PcJoinBanner(offer, bottom = 100.dp, onJoin = {}, onDismiss = {}, top = 80.dp) }
+        }
+        val b = rule.onNodeWithText("Ton PC diffuse sur Salon").getUnclippedBoundsInRoot()
+        assertTrue("en haut : ${b.top}", b.top < 160.dp && b.top > 80.dp)
     }
 }

@@ -398,12 +398,15 @@ private fun AppOverlays(top: AppTop, tab: Tab, iptvOpen: String?) {
         WithCastState { MiniPlayer(it, bottom = bottomBar + 12.dp + WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()) }
     }
     // L'ordinateur relié passe une vidéo pendant que le téléphone a la sienne : « Rejoindre la lecture » (comme YouTube),
-    // au-dessus de la barre d'onglets (et de la vignette, quand elle est là).
+    // au-dessus de la barre d'onglets (et de la vignette, quand elle est là) ; sur l'écran de lecture, en haut, sur l'image,
+    // pour ne pas cacher les commandes.
     if (!(top.onPhone && landscape && tab == Tab.PLAYER)) {
         val offer by remember { TvCast.state.map { it.offer }.distinctUntilChanged() }.collectAsState(null)
         val above = (if (iptvOpen != null) 0.dp else 88.dp) + (if (playingOnPhone && (tab != Tab.PLAYER || iptvOpen != null)) 120.dp else 0.dp)
+        val onPlayer = tab == Tab.PLAYER && iptvOpen == null
         PcJoinBanner(offer, bottom = above + 12.dp + WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding(),
-            onJoin = { TvCast.joinOffer(); Nav.iptv.value = null; Nav.tab.value = Tab.PLAYER }, onDismiss = TvCast::dismissOffer)
+            onJoin = { TvCast.joinOffer(); Nav.iptv.value = null; Nav.tab.value = Tab.PLAYER }, onDismiss = TvCast::dismissOffer,
+            top = if (onPlayer) WindowInsets.statusBars.asPaddingValues().calculateTopPadding() + Screen.headerHeight + 8.dp else null)
     }
     val ambianceOpen by Nav.ambiance.collectAsState()
     if (ambianceOpen) AmbianceSheet(onDismiss = { Nav.ambiance.value = false })

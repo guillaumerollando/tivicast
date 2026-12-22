@@ -52,12 +52,15 @@ internal class PcRemote(val id: String, override var name: String) : AppRemote {
         /**
          * Pendant le suivi du PC : à la liaison, à chaque changement annoncé, et quand la lecture du téléphone lui-même
          * s'arrête (le PC a pu lancer la sienne pendant ce temps : elle n'avait pas pris la place), une lecture en cours
-         * sur la télé passe à l'écran de lecture du téléphone. Sa fin, c'est [TvCast] qui la voit en interrogeant [status].
+         * sur la télé passe à l'écran de lecture du téléphone. Quand le téléphone commence la sienne, celle du PC est
+         * proposée par le bandeau (« Rejoindre la lecture »). Sa fin, c'est [TvCast] qui la voit en interrogeant [status].
          */
         suspend fun watch(id: String) = coroutineScope {
             val tick = Channel<Unit>(Channel.CONFLATED).also { ticks[id] = it }
             val ended = launch {
-                TvCast.state.map { it.active }.distinctUntilChanged().drop(1).collect { active -> if (!active) tick.trySend(Unit) }
+                // Arrêtée : la lecture du PC peut prendre la place. Commencée : le PC diffuse peut-être déjà, le bandeau
+                // « Rejoindre la lecture » le dit tout de suite.
+                TvCast.state.map { it.active }.distinctUntilChanged().drop(1).collect { tick.trySend(Unit) }
             }
             try {
                 tick.trySend(Unit)
