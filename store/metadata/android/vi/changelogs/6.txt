@@ -1,0 +1,5 @@
+Mới: Tivicast cho máy tính (Windows, macOS, Linux). Video trên PC của bạn lên TV, không cần cài đặt: rollandostudio.com/tivicast/pc
+• Một danh mục: Arte, Plex, ARD, ZDF, PeerTube và Internet Archive cùng video của bạn
+• Trình duyệt: phát hiện nhiều video hơn; YouTube mở trong ứng dụng của nó
+• Đã sửa thư mục chia sẻ của Windows
+• Có ảnh cho mỗi video xem tiếp

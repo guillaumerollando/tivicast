@@ -1,0 +1,5 @@
+ใหม่: Tivicast สำหรับคอมพิวเตอร์ (Windows, macOS, Linux) ดูวิดีโอจาก PC บนทีวีโดยไม่ต้องตั้งค่า: rollandostudio.com/tivicast/pc
+• แคตตาล็อกเดียว: Arte, Plex, ARD, ZDF, PeerTube และ Internet Archive รวมกับวิดีโอของคุณ
+• เบราว์เซอร์: ตรวจพบวิดีโอมากขึ้น YouTube เปิดในแอปของตัวเอง
+• แก้ไขโฟลเดอร์ที่แชร์ของ Windows
+• มีภาพสำหรับทุกวิดีโอที่ดูต่อ

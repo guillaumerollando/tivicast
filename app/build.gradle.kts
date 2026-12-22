@@ -12,10 +12,10 @@ android {
         applicationId = "com.rollandostudio.universaltvcast"
         minSdk = 26
         targetSdk = 36
-        versionCode = 5
+        versionCode = 6
         // Version de test (-PtestUnlock) : l'heure de construction en plus, visible dans les réglages (« À propos »),
         // pour savoir sur le téléphone quelle version on essaie.
-        versionName = "1.2.0" + if (project.findProperty("testUnlock") == "true")
+        versionName = "1.2.1" + if (project.findProperty("testUnlock") == "true")
             "-test-" + String.format("%1\$td.%1\$tm-%1\$tHh%1\$tM", System.currentTimeMillis()) else ""
     }
 

@@ -1,0 +1,5 @@
+Baru: Tivicast untuk komputer (Windows, macOS, Linux). Video dari PC-mu di TV, tanpa pengaturan: rollandostudio.com/tivicast/pc
+• Satu katalog: Arte, Plex, ARD, ZDF, PeerTube, dan Internet Archive bersama videomu
+• Browser: lebih banyak video terdeteksi; YouTube terbuka di aplikasinya
+• Folder bersama Windows diperbaiki
+• Gambar untuk setiap video yang dilanjutkan

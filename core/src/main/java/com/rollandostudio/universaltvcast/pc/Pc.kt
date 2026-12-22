@@ -829,11 +829,40 @@ object Pc {
 
     @Volatile private var sent: Map<String, LanStore.Watch>? = null
 
+    /**
+     * Une seule fois par PC et par profil : « Reprendre » de ce téléphone fait foi. Les retraits faits avant qu'ils ne
+     * soient partagés (versions d'avant le 23/12) n'étaient connus que d'ici : ce que le PC montre encore et que ce
+     * téléphone n'a plus est retiré là-bas, pour que les deux listes soient les mêmes. Ensuite, retraits et lectures
+     * passent dans les deux sens à chaque échange. Une liste vide envoyée : le PC rend tout son relevé, sans rien changer.
+     */
+    private suspend fun alignOnce(id: String, pc: LanDevice, smb: String, profile: String) {
+        val prefs = app.getSharedPreferences("link_pc", Context.MODE_PRIVATE)
+        val flag = "aligned:$id:$profile"
+        if (prefs.getBoolean(flag, false)) return
+        val reply = ask(id, "POST", "/v1/history", JSONObject().put("entries", org.json.JSONArray()).put("profile", profile), wait = 30_000)
+        if (Profiles.current.value != profile) return
+        val cards = Library.recents.value.filter { !it.live }
+        val here = cards.map { it.url }.toSet() + cards.mapNotNull { it.pageUrl }
+        val gone = ArrayList<String>()
+        val all = reply.optJSONArray("entries") ?: org.json.JSONArray()
+        for (n in 0 until all.length()) {
+            val e = all.getJSONObject(n)
+            if (e.optBoolean("removed") || e.optBoolean("done")) continue
+            if (!e.optBoolean("started") && e.optDouble("pos", 0.0) <= 0.0) continue
+            val url = PcShare.url(e.getString("key"), pc, known(id), smb) ?: continue
+            if (url !in here) gone += url
+        }
+        if (gone.isNotEmpty()) LanStore.removed(emptyList(), gone)
+        prefs.edit().putBoolean(flag, true).apply()
+        Log.i(TAG, "Reprendre aligné sur ce téléphone : ${gone.size} retirée(s) du PC")
+    }
+
     private suspend fun exchange(id: String) {
         val pc = device(saved(id) ?: return)
         val smb = app.packageName + ".smb"
         // Le profil de ces relevés : ce que le PC rend n'ira que dans celui-là (changé entre-temps : rien n'est repris).
         val profile = Profiles.current.value
+        alignOnce(id, pc, smb, profile)
         val mine = LanStore.watched.value
         val all = Library.recents.value
         val recents = all.associateBy { it.url }
