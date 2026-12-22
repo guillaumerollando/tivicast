@@ -29,6 +29,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -82,6 +83,9 @@ fun HomeScreen(
     val resume = remember(recents, bookmarks, away, kid) {
         KidFilter.resume(resumeItems(recents, bookmarks), kid).filter { r -> r.recent?.let { Presence.hides(it.url, away) } != true }
     }
+    // Cartes « Reprendre » sans image : TMDB (titre exact) ou une image tirée de la vidéo.
+    val artCtx = LocalContext.current
+    LaunchedEffect(recents) { com.rollandostudio.universaltvcast.data.RecentArt.fill(artCtx, recents.filter { r -> resume.any { it.recent === r } }) }
     val sites = remember(bookmarks) { siteItems(bookmarks) }
     val channels = remember(recents) { recents.filter { it.live } }
     // Carte « Reprendre » en cours de réouverture (sa roue) : lu une fois ici, pas dans chaque carte.
