@@ -9,6 +9,7 @@ import com.rollandostudio.universaltvcast.cast.SubSource
 import com.rollandostudio.universaltvcast.data.IptvStore
 import com.rollandostudio.universaltvcast.data.Library
 import com.rollandostudio.universaltvcast.data.Look
+import com.rollandostudio.universaltvcast.data.OpenSources
 import com.rollandostudio.universaltvcast.data.Profiles
 import com.rollandostudio.universaltvcast.data.Supporter
 import com.rollandostudio.universaltvcast.data.orderedFavorites
@@ -473,7 +474,9 @@ object Pc {
         // Les favoris de l'accueil partent avec : un changement de l'un d'eux suffit à renvoyer.
         val favs = combine(LanStore.folders, Library.favChannels, Library.bookmarks, Ambiance.presets, Library.favOrder) { a, b, c, d, e -> listOf(a, b, c, d, e) }
         // Le pack soutien part avec : acheté (ou remboursé) ici, il s'ouvre (ou se referme) aussi sur le PC.
-        val applied = combine(sourcesApplied, homeApplied, favs, Supporter.unlocked) { a, b, c, d -> listOf(a, b, c, d) }
+        // Les sources ouvertes et les films libres aussi : ajoutés ou retirés ici, ils le sont sur le PC.
+        val applied = combine(sourcesApplied, homeApplied, favs, Supporter.unlocked,
+            combine(OpenSources.on, com.rollandostudio.universaltvcast.data.Xtream.freeOn) { a, b -> a to b }) { a, b, c, d, e -> listOf(a, b, c, d, e) }
         combine(IptvStore.lists, Videotheque.items, Videotheque.roots, Profiles.isKid, applied) { lists, items, roots, kid, _ -> if (kid) null else Triple(lists, items, roots) }
             .collectLatest { now ->
                 val (lists, items, roots) = now ?: return@collectLatest
@@ -482,7 +485,8 @@ object Pc {
                     val o = PcShare.library(com.rollandostudio.universaltvcast.data.Xtream.accounts(lists, false), Videotheque.visible(items, roots), roots,
                         lists, pcIds(id), sourcesSeen(id), LanStore.folders.value,
                         homeReport(id).takeIf { Profiles.key("") == "" }, // seulement le profil principal, comme l'historique
-                        pack = Supporter.unlocked.value)
+                        pack = Supporter.unlocked.value,
+                        open = PcSources.open(OpenSources.on.value, com.rollandostudio.universaltvcast.data.Xtream.freeOn.value))
                     if (ask(id, "GET", "/v1/library").optString("hash") == o.getString("hash")) return@collectLatest
                     ask(id, "PUT", "/v1/library", o, wait = 60_000)
                     Log.i(TAG, "sources données au PC : ${o.getJSONArray("files").length()} vidéos")
@@ -528,7 +532,8 @@ object Pc {
         var seen = sourcesSeen(id)
         val ids = pcIds(id).toMutableMap()
         val dir = File(app.filesDir, "pc-lists")
-        for ((o, steps) in PcSources.plan(orders, seen, IptvStore.lists.value, ids, Videotheque.roots.value)) {
+        for ((o, steps) in PcSources.plan(orders, seen, IptvStore.lists.value, ids, Videotheque.roots.value,
+                OpenSources.on.value, com.rollandostudio.universaltvcast.data.Xtream.freeOn.value)) {
             try {
                 for (st in steps) when (st) {
                     is PcSources.Step.Import -> {
@@ -560,6 +565,8 @@ object Pc {
                         if (!Videotheque.isRoot(d, ref)) Videotheque.toggle(d, ref, o.name ?: ref.substringAfterLast('/'))
                     }
                     is PcSources.Step.RemoveShare -> Videotheque.remove(st.root)
+                    is PcSources.Step.Open -> st.source?.let { OpenSources.set(it, st.on) }
+                        ?: com.rollandostudio.universaltvcast.data.Xtream.setFree(st.on)
                 }
             } catch (e: PcError) {
                 throw e

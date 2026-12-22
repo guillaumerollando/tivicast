@@ -1,6 +1,7 @@
 package com.rollandostudio.universaltvcast.pc
 
 import com.rollandostudio.universaltvcast.data.IptvStore
+import com.rollandostudio.universaltvcast.data.OpenSources.Source
 import com.rollandostudio.universaltvcast.lan.LanDevice
 import com.rollandostudio.universaltvcast.lan.Videotheque
 import com.rollandostudio.universaltvcast.pc.PcSources.Step
@@ -85,5 +86,68 @@ class PcSourcesTest {
         assertEquals(1, roots.length())
         val r = roots.getJSONObject(0)
         assertEquals(listOf(0, "Films", "Films"), listOf(r.get("host"), r.get("ref"), r.get("title")))
+    }
+
+    // Ordres « open » tels que les donne le PC (internal/sources/open.go) : un par source, FREE pour les films libres.
+    private val open = JSONObject("""{"items":[
+        {"id":"open:ARTE","kind":"open","at":11,"source":"ARTE","on":true},
+        {"id":"open:PLEX","kind":"open","at":12,"source":"PLEX","on":false},
+        {"id":"open:FREE","kind":"open","at":13,"source":"FREE","on":true},
+        {"id":"open:ARCHIVE","kind":"open","at":14,"source":"ARCHIVE","on":true},
+        {"id":"open:NETFLIX","kind":"open","at":15,"source":"NETFLIX","on":true},
+        {"id":"open:ZDF","kind":"open","at":16,"source":"ZDF"}
+    ]}""")
+
+    @Test fun lectureDesOrdresOpen() {
+        val o = PcSources.parse(open)
+        assertEquals(6, o.size)
+        assertEquals(listOf("ARTE", "PLEX", "FREE", "ARCHIVE", "NETFLIX", "ZDF"), o.map { it.source })
+        assertEquals(listOf(true, false, true, true, true, null), o.map { it.on })
+        assertTrue(o.all { it.kind == "open" })
+    }
+
+    @Test fun applicationDesOrdresOpen() {
+        val o = PcSources.parse(open)
+        // Déjà suivi : Arte ajoutée, Plex retirée, films libres ouverts ; Internet Archive déjà là ; source inconnue
+        // et ordre sans « on » écartés.
+        val plan = PcSources.plan(o, 10, emptyList(), emptyMap(), emptyList(), setOf(Source.PLEX, Source.ARCHIVE), free = false)
+            .associate { it.first.source to it.second }
+        assertEquals(listOf(Step.Open(Source.ARTE, true)), plan["ARTE"])
+        assertEquals(listOf(Step.Open(Source.PLEX, false)), plan["PLEX"])
+        assertEquals(listOf(Step.Open(null, true)), plan["FREE"])
+        assertTrue(plan["ARCHIVE"]!!.isEmpty())
+        assertTrue(plan["NETFLIX"]!!.isEmpty())
+        assertTrue(plan["ZDF"]!!.isEmpty())
+        // Films libres déjà ouverts : rien à faire ; fermés sur le PC : fermés ici.
+        val off = PcSources.parse(JSONObject("""{"items":[{"id":"open:FREE","kind":"open","at":20,"source":"FREE","on":false}]}"""))
+        assertEquals(listOf(Step.Open(null, false)), PcSources.plan(off, 10, emptyList(), emptyMap(), emptyList(), free = true).single().second)
+        assertTrue(PcSources.plan(off, 10, emptyList(), emptyMap(), emptyList(), free = false).single().second.isEmpty())
+        // Déjà vus : rien.
+        assertTrue(PcSources.plan(o, 16, emptyList(), emptyMap(), emptyList()).isEmpty())
+    }
+
+    @Test fun premiereLiaisonOpen() {
+        // Un PC jamais suivi ajoute, mais ne retire rien d'ici.
+        val plan = PcSources.plan(PcSources.parse(open), 0, emptyList(), emptyMap(), emptyList(), setOf(Source.PLEX))
+            .associate { it.first.source to it.second }
+        assertEquals(listOf(Step.Open(Source.ARTE, true)), plan["ARTE"])
+        assertTrue(plan["PLEX"]!!.isEmpty())
+        assertEquals(listOf(Step.Open(null, true)), plan["FREE"])
+    }
+
+    @Test fun sourcesOuvertesDitesAuPc() {
+        val o = PcSources.open(setOf(Source.ZDF, Source.ARTE, Source.PEERTUBE), true)
+        val on = o.getJSONArray("on")
+        assertEquals(listOf("PEERTUBE", "ARTE", "ZDF"), (0 until on.length()).map { on.getString(it) }) // ordre des sources
+        assertTrue(o.getBoolean("free"))
+        val none = PcSources.open(emptySet(), false)
+        assertEquals(0, none.getJSONArray("on").length())
+        assertFalse(none.getBoolean("free"))
+        // Dans « /v1/library », et le changement change l'empreinte (le téléphone renvoie).
+        val a = PcShare.library(emptyList(), emptyList(), emptyList(), open = o)
+        val b = PcShare.library(emptyList(), emptyList(), emptyList(), open = none)
+        assertEquals(o.toString(), a.getJSONObject("open").toString())
+        assertFalse(a.getString("hash") == b.getString("hash"))
+        assertFalse(PcShare.library(emptyList(), emptyList(), emptyList()).has("open"))
     }
 }

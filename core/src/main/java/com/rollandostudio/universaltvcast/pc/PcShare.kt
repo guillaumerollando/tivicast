@@ -50,7 +50,8 @@ internal object PcShare {
      */
     fun library(accounts: List<Xtream.Account>, items: List<Videotheque.Item>, roots: List<Videotheque.Root>,
                 lists: List<IptvStore.Playlist> = emptyList(), pcIds: Map<String, String> = emptyMap(), seen: Long = 0,
-                folders: List<LanStore.Folder> = emptyList(), home: JSONObject? = null, pack: Boolean? = null): JSONObject {
+                folders: List<LanStore.Folder> = emptyList(), home: JSONObject? = null, pack: Boolean? = null,
+                open: JSONObject? = null): JSONObject {
         val by = roots.associateBy { it.key }
         val hosts = JSONArray()
         val rank = HashMap<String, Int>()
@@ -84,7 +85,7 @@ internal object PcShare {
             JSONObject().put("base", it.base).put("user", it.user).put("pass", it.pass)
         })).put("hosts", hosts).put("files", files)
             .put("lists", PcSources.lists(lists, pcIds)).put("roots", shared).put("seen", seen)
-            .apply { home?.let { put("home", it) }; pack?.let { put("pack", it) } }
+            .apply { home?.let { put("home", it) }; pack?.let { put("pack", it) }; open?.let { put("open", it) } }
         val hash = MessageDigest.getInstance("SHA-256").digest(("1" + o).toByteArray())
         return o.put("hash", PcCrypto.b64(hash))
     }

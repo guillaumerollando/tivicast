@@ -61,6 +61,13 @@ object OpenSources {
         prefs?.edit()?.putStringSet("on", _on.value.map { it.name }.toSet())?.apply()
     }
 
+    /** Toutes les sources d'un coup (liste venue de l'ordinateur relié). */
+    fun setAll(list: Set<Source>) {
+        if (list == _on.value) return
+        _on.value = list
+        prefs?.edit()?.putStringSet("on", list.map { it.name }.toSet())?.apply()
+    }
+
     /** Un résultat de recherche, d'où qu'il vienne : de quoi l'afficher, et de quoi le lancer (adresse trouvée au toucher). */
     /** [caption] : l'image n'est pas une affiche (vignette, image du film) : la carte y écrit le titre. */
     /** [places] : les services gratuits où le voir (leur site s'ouvre) ; vide : la vidéo se lance directement par [open]. */
