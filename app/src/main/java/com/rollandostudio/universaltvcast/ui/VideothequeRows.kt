@@ -71,7 +71,6 @@ internal fun FeedRows(vod: HomeFeed.VodData, onVodSeries: (HomeFeed.Vod) -> Unit
     val all by Videotheque.items.collectAsState()
     // Seulement ce qu'on peut lire : les films d'un appareil absent attendent son retour.
     val here by Presence.here.collectAsState()
-    val missing by Presence.missing.collectAsState()
     val roots by Videotheque.roots.collectAsState()
     val scanning by Videotheque.scanning.collectAsState()
     val watched by LanStore.watched.collectAsState()
@@ -92,7 +91,6 @@ internal fun FeedRows(vod: HomeFeed.VodData, onVodSeries: (HomeFeed.Vod) -> Unit
     detail?.let { d -> DetailSheet(d) { detail = null } }
     Column(verticalArrangement = Arrangement.spacedBy(Gaps.section)) {
         if (rows.isEmpty() && scanning && roots.any { it.on }) LoadingBlock(stringResource(R.string.home_lib_scanning))
-        if (missing.isNotEmpty()) AwayNote(missing)
         DownloadedRow(all, roots, open)
         rows.forEach { row ->
             Column {
@@ -111,9 +109,12 @@ internal fun FeedRows(vod: HomeFeed.VodData, onVodSeries: (HomeFeed.Vod) -> Unit
 
 private const val ROW = 20
 
-/** Une ligne discrète : pourquoi les films de cet appareil ne sont pas là. Un toucher ouvre les sources. */
+/**
+ * Une ligne discrète : pourquoi les films de cet appareil ne sont pas là. Un toucher ouvre les sources. Tout en haut de
+ * l'accueil (HomeScreen), pour laisser les rangées près du pouce.
+ */
 @Composable
-private fun AwayNote(names: List<String>) {
+internal fun AwayNote(names: List<String>) {
     Row(Modifier.fillMaxWidth().clickable { Nav.sources.value = true }.padding(horizontal = Screen.edge, vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         Icon(Icons.Rounded.CloudOff, null, Modifier.size(18.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)

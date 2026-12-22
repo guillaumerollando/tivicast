@@ -152,6 +152,7 @@ fun HomeScreen(
     val openRows by produceState(emptyList<OpenSources.Row>(), openOn) {
         value = if (openOn.isEmpty()) emptyList() else OpenSources.homeRows()
     }
+    val missing by com.rollandostudio.universaltvcast.lan.Presence.missing.collectAsState()
     var vodSeries by remember { mutableStateOf<VodItem?>(null) }
     vodSeries?.series?.let { sr -> SeriesSheet(vodSeries!!.account, sr, onDismiss = { vodSeries = null }, onPlayed = { vodSeries = null }) }
 
@@ -172,6 +173,8 @@ fun HomeScreen(
             contentPadding = PaddingValues(top = 2.dp, bottom = 16.dp + LocalBottomInset.current),
             verticalArrangement = Arrangement.spacedBy(Gaps.section),
         ) {
+            // Un appareil absent (PC éteint…) : dit tout en haut, en une ligne, avant les rangées.
+            if (missing.isNotEmpty()) item(key = "away") { AwayNote(missing) }
             // Chaque rubrique : son titre collé à son contenu ; l'espace entre rubriques marque la hiérarchie.
             // Chaque rangée : 8 éléments au plus, puis une tuile « Tout voir » à leur format (comme Netflix, Canal+).
             if (resume.isNotEmpty()) item {
