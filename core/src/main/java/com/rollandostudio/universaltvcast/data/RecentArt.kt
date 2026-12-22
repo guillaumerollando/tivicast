@@ -8,12 +8,16 @@ import com.rollandostudio.universaltvcast.lan.Tmdb
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
-import java.text.Normalizer
 
 /**
- * Une image pour les cartes « Reprendre » qui n'en ont pas (vidéo d'un site sans image, fichier non reconnu,
- * vidéo venue du PC) : celle de TMDB quand le titre y est exactement, sinon une image tirée de la vidéo elle-même,
- * là où l'on s'était arrêté. Chaque vidéo n'est essayée qu'une fois par lancement de l'appli.
+ * Une image pour les cartes « Reprendre » qui n'en ont pas, avec la même règle que le PC (`frontend/library.js`,
+ * `goingCard`) :
+ * - un fichier (NAS, PC, téléphone) : l'image de fond TMDB du titre reconnu dans son nom (comme la vidéothèque), sinon
+ *   une image tirée du fichier là où l'on s'était arrêté, sinon l'affiche TMDB ;
+ * - une vidéo de site ou un lien : l'image donnée par la page ou l'appareil qui l'a lancée ; à défaut, l'image de la
+ *   page (og:image), une image tirée de la vidéo si c'est un lien direct, enfin TMDB si le titre y est exactement.
+ * But : aucune carte sans image (retour du 22/12 : « sur le PC, il y a toujours une image »).
+ * Chaque vidéo n'est essayée qu'une fois par lancement de l'appli.
  */
 object RecentArt {
     private val tried = HashSet<String>()
@@ -22,21 +26,53 @@ object RecentArt {
         // Sans image, ou avec l'image vide que TMDB donnait parfois (« …/w1280null »).
         for (r in recents.filter { (it.poster == null || it.poster.endsWith("null")) && !it.live }.take(8)) {
             if (!tried.add(r.key)) continue
-            val image = fromTmdb(r) ?: runCatching { frame(ctx, r) }.onFailure { android.util.Log.i("RecentArt", "« ${r.title} » : ${it.message}") }.getOrNull()
-            if (image == null) continue
+            val file = isFile(r)
+            val meta = if (file) tmdb(r) else null
+            val image = meta?.backdrop?.takeIf(::real)
+                ?: (if (!file) r.pageUrl?.let { runCatching { pageImage(it, r.headers) }.onFailure { e -> android.util.Log.i("RecentArt", "page « ${r.title} » : $e") }.getOrNull() } else null)
+                ?: runCatching { frame(ctx, r) }.onFailure { android.util.Log.i("RecentArt", "« ${r.title} » : ${it.message}") }.getOrNull()
+                ?: meta?.poster?.takeIf(::real)
+                ?: (if (!file) exactTmdb(r) else null)
+                ?: continue
             Library.setRecentPoster(r.key, image)
         }
     }
 
-    /** TMDB, seulement si le titre trouvé est exactement celui de la vidéo (une vidéo de site au titre banal ne prend pas l'affiche d'un film). */
-    private suspend fun fromTmdb(r: Recent): String? {
+    private fun real(u: String) = !u.endsWith("null")
+
+    /** Un fichier : nom de fichier connu, ou vidéo du NAS ou du PC. */
+    private fun isFile(r: Recent) = r.fileName != null || r.url.startsWith("content:") || r.url.startsWith("/") ||
+        com.rollandostudio.universaltvcast.lan.LanStore.isLan(r.url)
+
+    /** L'image que la page annonce (og:image, twitter:image), lue dans les premiers 256 Ko de la page. */
+    private fun pageImage(page: String, headers: Map<String, String>): String? {
+        if (!page.startsWith("http")) return null
+        val html = String(com.rollandostudio.universaltvcast.net.Http.fetch(page, headers.filterKeys { it.equals("User-Agent", true) || it.equals("Cookie", true) },
+            connectTimeout = 8000, range = "bytes=0-262143").bytes)
+        val tag = Regex("""<meta[^>]+(?:property|name)=["'](?:og:image(?::secure_url)?|twitter:image)["'][^>]*>""", RegexOption.IGNORE_CASE).find(html)?.value
+            ?: return null
+        val u = Regex("""content=["']([^"']+)["']""", RegexOption.IGNORE_CASE).find(tag)?.groupValues?.get(1)
+            ?.let { var v = it; while ("&amp;" in v) v = v.replace("&amp;", "&"); v } ?: return null
+        return runCatching { java.net.URL(java.net.URL(page), u).toString() }.getOrNull()?.takeIf { it.startsWith("http") }
+    }
+
+    /** Une page : TMDB seulement si le titre y est exactement (et l'année, si elle est écrite). */
+    private suspend fun exactTmdb(r: Recent): String? {
         val info = Catalog.parse(r.seriesTitle)
         val name = info.title.ifBlank { return null }
-        val series = r.season != null || r.episodeNumber != null
-        val m = runCatching { Tmdb.find(name, info.year, series) }.getOrNull() ?: return null
-        // Même titre, et même année quand elle est écrite (« Vacances au ski 2024 » n'est pas le film de 1980).
+        val m = runCatching { Tmdb.find(name, info.year, r.season != null || r.episodeNumber != null) }.getOrNull() ?: return null
+        fun fold(s: String) = java.text.Normalizer.normalize(s, java.text.Normalizer.Form.NFD).replace(Regex("\\p{M}+"), "")
+            .lowercase().replace(Regex("[^a-z0-9]+"), "")
         if (fold(m.title) != fold(name) || info.year != null && m.year != info.year) return null
-        return (m.backdrop ?: m.poster)?.takeIf { !it.endsWith("null") }
+        return (m.backdrop ?: m.poster)?.takeIf(::real)
+    }
+
+    /** Le titre reconnu dans le nom du fichier, comme pour la vidéothèque (premier résultat de TMDB). */
+    private suspend fun tmdb(r: Recent): Tmdb.Meta? {
+        val info = Catalog.parse(r.fileName ?: r.title)
+        val name = info.title.ifBlank { return null }
+        val series = r.season != null || info.season != null || r.episodeNumber != null
+        return runCatching { Tmdb.find(name, info.year, series) }.getOrNull()
     }
 
     /** Une image de la vidéo (fichier, fichier du PC ou du NAS, adresse http directe ; pas les listes HLS/DASH, qu'Android ne sait pas lire ainsi). */
@@ -67,8 +103,6 @@ object RecentArt {
         } finally { runCatching { m.release() } }
     }
 
-    private fun fold(s: String) = Normalizer.normalize(s, Normalizer.Form.NFD).replace(Regex("\\p{M}+"), "")
-        .lowercase().replace(Regex("[^a-z0-9]+"), "")
 
     /** Une vidéo distante lue par plages (« Range »), par blocs de 256 Ko gardés en mémoire le temps de tirer l'image. */
     private class HttpSource(private val url: String, private val headers: Map<String, String>) : android.media.MediaDataSource() {
