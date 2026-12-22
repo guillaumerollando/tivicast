@@ -18,10 +18,11 @@ object Profiles {
     /**
      * [maxAge] : profil enfant, âge conseillé maximal (6, 10, 12, 16) ; null : profil adulte. [showUnknown] : profil
      * enfant, montrer aussi ce dont l'âge est inconnu (vidéos perso, fichiers non reconnus) ; caché par défaut.
-     * [gone] : supprimé (pour la recopie).
+     * [gone] : supprimé (pour la recopie). [at] : dernier changement, en millisecondes (0 : d'avant) ; entre le téléphone
+     * et un PC relié, qui changent tous deux la liste, le plus récent gagne.
      */
     data class Profile(val id: String, val name: String, val maxAge: Int? = null, val color: Long = 0xFFFFB74D, val gone: Boolean = false,
-                       val showUnknown: Boolean = false) {
+                       val showUnknown: Boolean = false, val at: Long = 0) {
         val kid: Boolean get() = maxAge != null
     }
 
@@ -94,19 +95,19 @@ object Profiles {
 
     fun add(name: String, maxAge: Int?, showUnknown: Boolean = false): Profile {
         val colors = listOf(0xFF4FC3F7, 0xFF81C784, 0xFFF06292, 0xFFBA68C8, 0xFFFFD54F, 0xFF4DB6AC)
-        val p = Profile(java.util.UUID.randomUUID().toString().take(8), name.trim().take(30), maxAge, colors[_all.value.size % colors.size], showUnknown = showUnknown && maxAge != null)
+        val p = Profile(java.util.UUID.randomUUID().toString().take(8), name.trim().take(30), maxAge, colors[_all.value.size % colors.size], showUnknown = showUnknown && maxAge != null, at = System.currentTimeMillis())
         save(raw() + p)
         return p
     }
 
     fun edit(id: String, name: String, maxAge: Int?, showUnknown: Boolean = false) = save(raw().map {
-        if (it.id == id) it.copy(name = name.trim().take(30), maxAge = maxAge, showUnknown = showUnknown && maxAge != null) else it
+        if (it.id == id) it.copy(name = name.trim().take(30), maxAge = maxAge, showUnknown = showUnknown && maxAge != null, at = System.currentTimeMillis()) else it
     })
 
     /** Supprime un profil (ses « vu » et son historique partent avec lui). */
     fun remove(id: String) {
         if (_current.value == id) switchTo(MAIN)
-        save(raw().map { if (it.id == id) it.copy(gone = true) else it })
+        save(raw().map { if (it.id == id) it.copy(gone = true, at = System.currentTimeMillis()) else it })
     }
 
     private fun raw() = read(shared.getString("list", "[]")!!)
@@ -119,30 +120,41 @@ object Profiles {
     /** La liste enregistrée (avec les profils supprimés), pour l'autre appareil. */
     fun listJson(): String = if (::shared.isInitialized) shared.getString("list", "[]")!! else "[]"
 
-    /** Téléphone : les profils créés sur la télé (ou supprimés) rejoignent la liste. */
+    /** Téléphone : les profils créés sur la télé ou sur un PC relié (ou supprimés) rejoignent la liste. */
     fun mergeFrom(json: String) {
         if (!::shared.isInitialized) return
         save(read(mergeJson(listJson(), json)))
         if (_current.value != MAIN && _all.value.none { it.id == _current.value }) switchTo(MAIN)
     }
 
-    /** Deux listes (téléphone et télé) en une : tous les profils, un supprimé l'est partout. */
+    /**
+     * Deux listes (téléphone et télé, ou PC) en une : tous les profils, un supprimé l'est partout ; sinon le changement le
+     * plus récent gagne, et à égalité (listes d'avant la date) celui de [b].
+     */
     fun mergeJson(a: String?, b: String?): String {
         val x = read(a ?: "[]"); val y = read(b ?: "[]")
         val out = LinkedHashMap<String, Profile>()
-        (x + y).forEach { p -> val o = out[p.id]; out[p.id] = if (o == null) p else if (p.gone || o.gone) o.copy(gone = true) else p }
+        (x + y).forEach { p ->
+            val o = out[p.id]
+            out[p.id] = when {
+                o == null -> p
+                p.gone || o.gone -> o.copy(gone = true, at = maxOf(o.at, p.at))
+                p.at >= o.at -> p
+                else -> o
+            }
+        }
         return write(out.values.toList())
     }
 
     private fun read(json: String): List<Profile> = runCatching {
         val a = JSONArray(json)
         a.objects().map { o ->
-            Profile(o.getString("id"), o.optString("name"), o.optInt("age", -1).takeIf { it >= 0 }, o.optLong("color", 0xFFFFB74D), o.optBoolean("gone"), o.optBoolean("unknown"))
+            Profile(o.getString("id"), o.optString("name"), o.optInt("age", -1).takeIf { it >= 0 }, o.optLong("color", 0xFFFFB74D), o.optBoolean("gone"), o.optBoolean("unknown"), o.optLong("at"))
         }
     }.getOrDefault(emptyList())
 
     private fun write(list: List<Profile>) = JSONArray(list.map { p ->
-        JSONObject().put("id", p.id).put("name", p.name).put("age", p.maxAge ?: -1).put("color", p.color).put("gone", p.gone).put("unknown", p.showUnknown)
+        JSONObject().put("id", p.id).put("name", p.name).put("age", p.maxAge ?: -1).put("color", p.color).put("gone", p.gone).put("unknown", p.showUnknown).put("at", p.at)
     }).toString()
 
     /**

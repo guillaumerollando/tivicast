@@ -187,7 +187,7 @@ object Pc {
     }
 
     private fun keep(id: String, r: JSONObject, at: PcAddress): LanDevice {
-        clients.remove(id); asked.remove(id)
+        clients.remove(id); asked.remove(id); withProfiles.remove(id)
         LanStore.save(LanStore.Saved(LanDevice.Kind.PC, r.optString("name").ifEmpty { "PC" }, id, -1, user = r.getString("device"),
             location = at.encode()), r.getString("key"))
         _status.update { it - id }
@@ -377,6 +377,7 @@ object Pc {
                             "sharing_paused" -> set(id, Status.PAUSED)
                             "sharing_resumed" -> { set(id, Status.ONLINE); refresh(id); feed?.cancel(); feed = launch { give(id) } }
                             "history_changed" -> history[id]?.trySend(Unit)
+                            "profiles_changed" -> profilesTick[id]?.trySend(Unit)
                             "sources_changed" -> sourcesTick[id]?.trySend(Unit)
                             "home_changed" -> homeTick[id]?.trySend(Unit)
                             "cast_changed" -> PcRemote.changed(id)
@@ -443,6 +444,7 @@ object Pc {
         launch { giveChannels(id) }
         launch { giveLibrary(id) }
         launch { shareHistory(id) }
+        launch { shareProfiles(id) }
         launch { takeSources(id) }
         launch { takeHome(id) }
         launch { PcRemote.watch(id) } // ce que le PC passe sur une télé
@@ -641,20 +643,48 @@ object Pc {
         }
     }
 
+    // ------------------------------------------------------------------ profils
+
+    private val profilesTick = ConcurrentHashMap<String, Channel<Unit>>()
+    /** PC qui connaissent les profils (un échange de /v1/profiles a réussi depuis la liaison). */
+    private val withProfiles = ConcurrentHashMap.newKeySet<String>()
+
+    /**
+     * La liste des profils en commun avec le PC ([PcProfiles]) : à la liaison, à chaque changement de la liste ou du profil
+     * choisi, et quand il prévient d'un changement. Aussi depuis un profil enfant : la liste est celle de la famille.
+     */
+    private suspend fun shareProfiles(id: String) = coroutineScope {
+        if (!isOwn(id)) return@coroutineScope
+        val tick = Channel<Unit>(Channel.CONFLATED).also { profilesTick[id] = it }
+        launch { combine(Profiles.all, Profiles.current) { a, b -> a to b }.collectLatest { delay(800); tick.trySend(Unit) } }
+        for (x in tick) {
+            try {
+                val r = ask(id, "POST", "/v1/profiles", PcProfiles.request(Profiles.listJson(), Profiles.current.value))
+                PcProfiles.merged(r)?.let { Profiles.mergeFrom(it) }
+                if (withProfiles.add(id)) history[id]?.trySend(Unit) // l'historique des autres profils peut partir
+            } catch (e: PcError) {
+                Log.i(TAG, "profils non partagés : ${e.code}")
+                if (e.code != PcError.UNREACHABLE) return@coroutineScope // programme du PC d'avant les profils
+            }
+        }
+    }
+
     private val history = ConcurrentHashMap<String, Channel<Unit>>()
 
     /**
-     * Où l'on en est de chaque vidéo, en commun avec le PC : à la liaison, quand il prévient d'un changement, et pendant une
-     * lecture ici au plus une fois par minute. Seulement le profil principal : le PC n'a pas de profils.
+     * Où l'on en est de chaque vidéo, en commun avec le PC : à la liaison, quand il prévient d'un changement, au changement
+     * de profil, et pendant une lecture ici au plus une fois par minute. Celui du profil choisi ici ; un autre que celui de
+     * départ seulement avec un PC qui connaît les profils ([PcProfiles.canShareHistory]).
      */
     private suspend fun shareHistory(id: String) = coroutineScope {
         if (!isOwn(id)) return@coroutineScope
         val tick = Channel<Unit>(Channel.CONFLATED).also { history[id] = it }
         tick.trySend(Unit)
         launch { LanStore.watched.collectLatest { delay(4000); tick.trySend(Unit) } }
+        launch { Profiles.current.collectLatest { tick.trySend(Unit) } }
         launch { while (isActive) { delay(60_000); if (LanStore.watched.value !== sent) tick.trySend(Unit) } }
         for (x in tick) {
-            if (Profiles.key("") != "") continue
+            if (!PcProfiles.canShareHistory(Profiles.current.value, id in withProfiles)) continue
             try { exchange(id) } catch (e: PcError) {
                 Log.i(TAG, "historique non partagé : ${e.code}")
                 if (e.code != PcError.UNREACHABLE) return@coroutineScope // programme du PC d'avant l'historique
@@ -668,6 +698,8 @@ object Pc {
     private suspend fun exchange(id: String) {
         val pc = device(saved(id) ?: return)
         val smb = app.packageName + ".smb"
+        // Le profil de ces relevés : ce que le PC rend n'ira que dans celui-là (changé entre-temps : rien n'est repris).
+        val profile = Profiles.current.value
         val mine = LanStore.watched.value
         val recents = Library.recents.value.associateBy { it.url }
         val inventory = Videotheque.items.value.associateBy { it.url }
@@ -677,7 +709,8 @@ object Pc {
             val r = recents[url]; val i = inventory[url]
             out.put(PcShare.entry(key, w, i?.let { it.seriesTitle ?: it.title } ?: r?.title, i?.poster ?: r?.poster))
         }
-        val back = ask(id, "POST", "/v1/history", JSONObject().put("entries", out), wait = 30_000).optJSONArray("entries")
+        val back = ask(id, "POST", "/v1/history", JSONObject().put("entries", out).put("profile", profile), wait = 30_000).optJSONArray("entries")
+        if (Profiles.current.value != profile) return
         sent = mine
         if (back == null || back.length() == 0) return
         val watched = JSONObject()
@@ -704,7 +737,7 @@ object Pc {
                     }
                 })
         }
-        if (watched.length() == 0) return
+        if (watched.length() == 0 || Profiles.current.value != profile) return
         LanStore.mergeWatched(watched.toString())
         sent = LanStore.watched.value
         if (resume.length() > 0) Library.mergeRecents(resume.toString())
