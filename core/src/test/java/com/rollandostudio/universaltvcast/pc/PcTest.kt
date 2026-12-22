@@ -127,5 +127,24 @@ class PcTest {
         val l = o.getJSONArray("channels")
         assertEquals("X", l.getJSONObject(0).getJSONObject("headers").getString("User-Agent"))
         assertEquals(setOf("name", "url", "fav"), l.getJSONObject(1).keys().asSequence().toSet())
+        assertFalse(o.has("hidden") || o.has("guides"))
+    }
+
+    /** Programme, nom donné, chaînes masquées et guides : tout ce que le PC montre comme le téléphone. */
+    @Test fun chainesAvecLeurProgramme() {
+        val a = com.rollandostudio.universaltvcast.data.Iptv.Channel("Arte", "https://x.test/a.m3u8", tvgId = "Arte.fr", country = "fr")
+        val m = com.rollandostudio.universaltvcast.data.Iptv.Channel("Masquée", "https://x.test/m.m3u8", "https://x.test/m.png")
+        val x = PcChannels.Extra(labels = mapOf(a.url to "Mon Arte"), hidden = listOf(m),
+            guides = listOf(com.rollandostudio.universaltvcast.data.IptvStore.Guide("https://g.test/g_FR1.xml.gz", true)))
+        val h = PcChannels.hash(listOf(a), emptySet(), x)
+        assertEquals(4, setOf(h, PcChannels.hash(listOf(a), emptySet()), PcChannels.hash(listOf(a), emptySet(), x.copy(hidden = emptyList())),
+            PcChannels.hash(listOf(a), emptySet(), x.copy(labels = emptyMap()))).size)
+        val o = PcChannels.json(listOf(a), emptySet(), h, x)
+        val c = o.getJSONArray("channels").getJSONObject(0)
+        assertEquals(listOf("Arte.fr", "fr", "Mon Arte"), listOf(c.getString("tvg"), c.getString("country"), c.getString("label")))
+        assertEquals("https://x.test/m.png", o.getJSONArray("hidden").getJSONObject(0).getString("logo"))
+        val g = o.getJSONArray("guides").getJSONObject(0)
+        assertTrue(g.getBoolean("byCountry"))
+        assertEquals("https://g.test/g_FR1.xml.gz", g.getString("url"))
     }
 }

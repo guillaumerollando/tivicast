@@ -38,9 +38,9 @@ class PcRemoteTest {
 
     @Test fun chainesRegardeesDansLEmpreinte() {
         val a = com.rollandostudio.universaltvcast.data.Iptv.Channel("Arte", "https://a/arte.m3u8")
-        val h = PcChannels.hash(listOf(a), emptySet(), mapOf(a.url to 5L))
-        assertNotEquals(h, PcChannels.hash(listOf(a), emptySet(), mapOf(a.url to 6L)))
-        val o = PcChannels.json(listOf(a), emptySet(), h, mapOf(a.url to 5L))
+        val h = PcChannels.hash(listOf(a), emptySet(), PcChannels.Extra(seen = mapOf(a.url to 5L)))
+        assertNotEquals(h, PcChannels.hash(listOf(a), emptySet(), PcChannels.Extra(seen = mapOf(a.url to 6L))))
+        val o = PcChannels.json(listOf(a), emptySet(), h, PcChannels.Extra(seen = mapOf(a.url to 5L)))
         assertEquals(5L, o.getJSONArray("channels").getJSONObject(0).getLong("seen"))
         assertFalse(PcChannels.json(listOf(a), emptySet(), h).getJSONArray("channels").getJSONObject(0).has("seen"))
     }

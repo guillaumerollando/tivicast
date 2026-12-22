@@ -429,10 +429,15 @@ object Pc {
                     // Une chaîne regardée qui est aussi dans une liste n'y figure qu'une fois : retrouvée par son adresse ou son nom.
                     val byUrl = recents.asReversed().associateBy { it.url } // la plus récente l'emporte
                     val byName = recents.asReversed().associateBy { IptvStore.channelKey(it.channelName) } - ""
-                    val watched = list.mapNotNull { c -> (byUrl[c.url] ?: byName[IptvStore.channelKey(c.name)])?.let { c.url to it.time } }.toMap()
-                    val hash = PcChannels.hash(list, fav, watched)
+                    val mine = list.mapNotNull { c -> (byUrl[c.url] ?: byName[IptvStore.channelKey(c.name)])?.let { c.url to it } }
+                    val watched = mine.associate { (u, r) -> u to r.time }
+                    // Le nom donné à une chaîne regardée (« Renommer »), et les chaînes masquées, pour les réafficher du PC.
+                    val labels = mine.mapNotNull { (u, r) -> r.channel?.takeIf { it.isNotBlank() }?.let { u to it } }.toMap()
+                    val masked = if (hidden.isEmpty()) emptyList() else IptvStore.allChannels().filter { it.url in hidden }.take(PcChannels.MAX)
+                    val extra = PcChannels.Extra(watched, labels, masked, IptvStore.guideUrls())
+                    val hash = PcChannels.hash(list, fav, extra)
                     if (ask(id, "GET", "/v1/channels").optString("hash") == hash) return@collectLatest
-                    ask(id, "PUT", "/v1/channels", PcChannels.json(list, fav, hash, watched), wait = 60_000)
+                    ask(id, "PUT", "/v1/channels", PcChannels.json(list, fav, hash, extra), wait = 60_000)
                     Log.i(TAG, "chaînes données au PC : ${list.size}")
                 } catch (e: PcError) {
                     Log.i(TAG, "chaînes non données : ${e.code}") // « introuvable » : programme du PC d'avant les chaînes
@@ -640,6 +645,16 @@ object Pc {
                 if (b == null) Library.toggleBookmark(o.name ?: url, url)
                 else if (!o.name.isNullOrBlank() && siteItems(listOf(b)).firstOrNull()?.title != o.name) Library.renameBookmark(b, o.name)
             }
+            // Chaînes : ce qui a été choisi sur le PC (favori, masquée, réaffichée, retirée des récentes, renommée).
+            "channel" -> {
+                val url = o.url ?: key.removePrefix("c:").takeIf { it.isNotEmpty() } ?: return
+                if (!Library.isFavChannel(url)) Library.toggleFavChannel(Library.FavChannel(url, o.name?.takeIf { it.isNotBlank() } ?: url,
+                    o.logo, o.headers, o.page))
+            }
+            "hide" -> o.url?.let { IptvStore.hide(it) }
+            "unhide" -> o.url?.let { IptvStore.unhide(it) }
+            "forget" -> o.url?.let { u -> Library.recents.value.filter { it.live && it.url == u }.map { it.key }.distinct().forEach { Library.removeRecent(it) } }
+            "rename" -> o.url?.let { u -> Library.recents.value.filter { it.live && it.url == u }.map { it.key }.distinct().forEach { Library.renameChannel(it, o.name.orEmpty()) } }
         }
     }
 

@@ -15,11 +15,18 @@ import org.json.JSONObject
  */
 internal object PcHome {
     data class Style(val name: String?, val icon: String?, val color: String?)
-    data class Order(val at: Long, val kind: String, val key: String?, val keys: List<String>, val style: Style?, val url: String?, val name: String?)
+    data class Order(val at: Long, val kind: String, val key: String?, val keys: List<String>, val style: Style?, val url: String?, val name: String?,
+                     val logo: String? = null, val headers: Map<String, String> = emptyMap(), val page: String? = null)
     /** Un site favori : [key] = Bookmark.key. */
     data class Site(val key: String, val url: String, val name: String)
     /** Une ambiance favorite (seulement ce que le PC en connaît). */
     data class Preset(val id: String, val name: String, val icon: String?, val color: Long?)
+
+    /**
+     * Ordres connus. Chaînes, par leur adresse : « channel » mise en favori, « hide » et « unhide » masquée et réaffichée,
+     * « forget » retirée des récentes, « rename » chaîne regardée renommée.
+     */
+    private val KINDS = setOf("order", "style", "remove", "site", "channel", "hide", "unhide", "forget", "rename")
 
     fun parse(o: JSONObject): List<Order> {
         val a = o.optJSONArray("items") ?: return emptyList()
@@ -27,10 +34,14 @@ internal object PcHome {
             val j = a.optJSONObject(n) ?: return@mapNotNull null
             fun s(k: String, from: JSONObject = j) = from.optString(k).ifEmpty { null }
             val kind = j.optString("kind")
-            if (kind !in setOf("order", "style", "remove", "site")) return@mapNotNull null
+            if (kind !in KINDS) return@mapNotNull null
             val keys = j.optJSONArray("keys")?.let { k -> (0 until k.length()).map { k.getString(it) } }.orEmpty()
             val style = j.optJSONObject("style")?.let { Style(s("name", it), s("icon", it), s("color", it)) }
-            Order(j.optLong("at"), kind, s("key"), keys, style, s("url"), s("name"))
+            // Une chaîne ne garde que ce qui sert à la lancer (comme les listes : User-Agent et Referer).
+            val headers = j.optJSONObject("headers")?.let { h -> h.keys().asSequence().filter { it in setOf("User-Agent", "Referer") }
+                .associateWith { h.optString(it) }.filterValues { it.isNotBlank() } }.orEmpty()
+            Order(j.optLong("at"), kind, s("key"), keys, style, s("url"), s("name"), s("logo")?.takeIf { it.startsWith("http") }, headers,
+                s("page")?.takeIf { it.startsWith("http") })
         }.sortedBy { it.at }
     }
 

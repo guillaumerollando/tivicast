@@ -24,6 +24,22 @@ class PcHomeTest {
         assertEquals("https://www.arte.tv/fr/", o[3].url)
     }
 
+    @Test fun ordresDesChaines() {
+        // Choix faits sur les chaînes du PC (internal/home, ChannelFav et ChannelOrder).
+        val o = PcHome.parse(JSONObject("""{"items":[
+            {"at":1,"kind":"channel","key":"c:http://tv.test/tf1.m3u8","url":"http://tv.test/tf1.m3u8","name":"TF1",
+             "logo":"http://tv.test/tf1.png","headers":{"Referer":"http://tv.test/","Cookie":"non"},"page":"javascript:x"},
+            {"at":2,"kind":"hide","url":"http://tv.test/m6.m3u8"},
+            {"at":3,"kind":"unhide","url":"http://tv.test/m6.m3u8"},
+            {"at":4,"kind":"forget","url":"http://tv.test/tf1.m3u8"},
+            {"at":5,"kind":"rename","url":"http://tv.test/tf1.m3u8","name":"La une"}]}"""))
+        assertEquals(listOf("channel", "hide", "unhide", "forget", "rename"), o.map { it.kind })
+        assertEquals(mapOf("Referer" to "http://tv.test/"), o[0].headers)
+        assertEquals("http://tv.test/tf1.png", o[0].logo)
+        assertNull(o[0].page)
+        assertEquals("La une", o[4].name)
+    }
+
     @Test fun couleursEtOrdre() {
         assertEquals("#FF7043", PcHome.hex(0xFFFF7043))
         assertNull(PcHome.hex(0L))
