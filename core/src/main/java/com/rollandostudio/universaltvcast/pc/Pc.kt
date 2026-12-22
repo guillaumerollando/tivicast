@@ -101,6 +101,22 @@ object Pc {
         return null
     }
 
+    /**
+     * L'image tirée d'une vidéo du PC par le PC lui-même (POST /v1/poster avec sa clé), celle de sa carte « Reprendre »
+     * quand TMDB n'a pas d'image de fond : la carte d'ici a la même. Null : PC éteint, ou PC d'avant (« introuvable »).
+     */
+    suspend fun still(url: String): ByteArray? {
+        if (!owns(url)) return null
+        val seg = Uri.parse(url).pathSegments
+        val id = seg.getOrNull(0) ?: return null
+        val video = seg.getOrNull(1) ?: return null
+        if (_status.value[id] != Status.ONLINE || !isOwn(id)) return null
+        val b64 = try {
+            ask(id, "POST", "/v1/poster", JSONObject().put("key", "pc:$video").put("profile", Profiles.current.value), wait = 30_000).optString("image")
+        } catch (e: PcError) { Log.i(TAG, "image du fichier non rendue par le PC : ${e.code}"); return null }
+        return runCatching { android.util.Base64.decode(b64, android.util.Base64.DEFAULT) }.getOrNull()?.takeIf { it.isNotEmpty() }
+    }
+
     /** Ce qu'il faut dire à l'écran pour cette erreur (texte sans argument, sauf [R.string.pc_err_other] : le code). */
     fun message(e: PcError): Int = when (e.code) {
         PcError.UNREACHABLE -> R.string.pc_err_off
@@ -840,7 +856,14 @@ object Pc {
             val url = PcShare.url(key, pc, known(id), smb) ?: return@forEach
             (recents[url] ?: pages[url])?.let { images[it.key] = img }
         }
-        if (back == null || back.length() == 0) { images.forEach { (key, img) -> Library.setRecentPoster(key, img) }; return }
+        // « art » : l'image de la carte du PC, qui remplace celle d'ici (même carte des deux côtés), par adresse ici.
+        val arts = HashMap<String, String>()
+        PcShare.arts(reply).forEach { (key, img) -> PcShare.url(key, pc, known(id), smb)?.let { arts[it] = img } }
+        fun applyArts() = arts.forEach { (url, img) ->
+            (Library.recents.value.firstOrNull { it.url == url } ?: Library.recents.value.firstOrNull { it.isWeb && it.pageUrl == url })
+                ?.let { Library.setRecentArt(it.key, img) }
+        }
+        if (back == null || back.length() == 0) { images.forEach { (key, img) -> Library.setRecentPoster(key, img) }; applyArts(); return }
         val watched = JSONObject()
         val resume = org.json.JSONArray()
         val removed = HashMap<String, Long>()
@@ -880,11 +903,12 @@ object Pc {
                     }
                 })
         }
-        if (watched.length() == 0 || Profiles.current.value != profile) { images.forEach { (key, img) -> Library.setRecentPoster(key, img) }; return }
+        if (watched.length() == 0 || Profiles.current.value != profile) { images.forEach { (key, img) -> Library.setRecentPoster(key, img) }; applyArts(); return }
         LanStore.mergeWatched(watched.toString())
         sent = LanStore.watched.value
         if (resume.length() > 0) Library.mergeRecents(resume.toString())
         images.forEach { (key, img) -> Library.setRecentPoster(key, img) }
+        applyArts()
         // Le retrait est déjà dans les relevés (venu du PC) : rien à lui renvoyer.
         PcShare.removedKeys(Library.recents.value, removed).forEach { Library.removeRecent(it, tell = false) }
         Log.i(TAG, "relevés repris du PC : ${watched.length()}")

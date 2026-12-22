@@ -175,6 +175,16 @@ internal object PcShare {
         return o.keys().asSequence().mapNotNull { k -> o.optString(k).takeIf { it.startsWith("http") && !it.endsWith("null") }?.let { k to it } }.toMap()
     }
 
+    /**
+     * « art » de la réponse de /v1/history : par clé, l'image de la carte « Reprendre » du PC (image de fond TMDB du
+     * titre reconnu, affiche de l'abonnement…), quand ce n'est pas celle que le téléphone a envoyée. La carte d'ici la
+     * prend à la place de la sienne : les deux cartes ont la même image. Vide avec un PC d'avant ce champ.
+     */
+    fun arts(reply: JSONObject): Map<String, String> {
+        val o = reply.optJSONObject("art") ?: return emptyMap()
+        return o.keys().asSequence().mapNotNull { k -> o.optString(k).takeIf { it.startsWith("http") && !it.endsWith("null") }?.let { k to it } }.toMap()
+    }
+
     /** Un relevé venu du PC. */
     fun watch(e: JSONObject): LanStore.Watch =
         LanStore.Watch(e.optDouble("pos", 0.0), e.optDouble("dur", 0.0), e.optBoolean("done"), e.optLong("at"), e.optBoolean("removed"))

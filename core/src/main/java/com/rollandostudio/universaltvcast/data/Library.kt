@@ -504,6 +504,22 @@ object Library {
         saveRecents()
     }
 
+    /**
+     * L'image de la carte « Reprendre » du PC relié (« art » de /v1/history) : elle remplace celle d'ici, pour que les
+     * deux cartes soient les mêmes (retour du 22/12 : l'affiche d'un film libre ici, son image de fond TMDB sur le PC).
+     */
+    fun setRecentArt(key: String, image: String) {
+        if (withArt(_recents.value, key, image) === _recents.value) return
+        _recents.update { l -> withArt(l, key, image) }
+        saveRecents()
+    }
+
+    /** [setRecentArt] sur une liste : la même liste si rien ne change. */
+    fun withArt(l: List<Recent>, key: String, image: String): List<Recent> {
+        fun other(r: Recent) = r.key == key && !r.live && r.poster != image
+        return if (l.none(::other)) l else l.map { if (other(it)) it.copy(poster = image) else it }
+    }
+
     fun setRecentImage(page: String, image: String) {
         if (_recents.value.none { it.pageUrl == page && it.poster == null }) return
         _recents.update { l -> l.map { if (it.pageUrl == page && it.poster == null) it.copy(poster = image) else it } }

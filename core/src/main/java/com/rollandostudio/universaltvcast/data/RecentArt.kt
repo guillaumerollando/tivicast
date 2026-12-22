@@ -12,6 +12,7 @@ import java.io.File
 /**
  * Une image pour les cartes « Reprendre » qui n'en ont pas, avec la même règle que le PC (`frontend/library.js`,
  * `goingCard`) :
+ * - une vidéo du PC relié : l'image que le PC tire du fichier (sa carte, quand il n'a pas d'image de fond TMDB) ;
  * - un fichier (NAS, PC, téléphone) : l'image de fond TMDB du titre reconnu dans son nom (comme la vidéothèque), sinon
  *   une image tirée du fichier là où l'on s'était arrêté, sinon l'affiche TMDB ;
  * - une vidéo de site ou un lien : l'image donnée par la page ou l'appareil qui l'a lancée ; à défaut, l'image de la
@@ -27,6 +28,11 @@ object RecentArt {
         for (r in recents.filter { (it.poster == null || it.poster.endsWith("null")) && !it.live }.take(8)) {
             if (!tried.add(r.key)) continue
             val file = isFile(r)
+            // Vidéo du PC relié : l'image que le PC tire lui-même du fichier, celle de sa carte (le PC a déjà donné son
+            // image de fond TMDB, « art » de /v1/history, s'il en a une).
+            if (com.rollandostudio.universaltvcast.pc.Pc.owns(r.url)) {
+                runCatching { pcStill(ctx, r) }.getOrNull()?.let { Library.setRecentPoster(r.key, it); continue }
+            }
             val meta = if (file) tmdb(r) else null
             val image = meta?.backdrop?.takeIf(::real)
                 ?: (if (!file) r.pageUrl?.let { runCatching { pageImage(it, r.headers) }.onFailure { e -> android.util.Log.i("RecentArt", "page « ${r.title} » : $e") }.getOrNull() } else null)
@@ -39,6 +45,16 @@ object RecentArt {
     }
 
     private fun real(u: String) = !u.endsWith("null")
+
+    /** L'image tirée du fichier par le PC relié, gardée ici. */
+    private suspend fun pcStill(ctx: Context, r: Recent): String? {
+        val out = File(ctx.cacheDir, "recent-art/pc-${r.url.hashCode().toUInt()}.jpg")
+        if (out.exists()) return out.absolutePath
+        val b = com.rollandostudio.universaltvcast.pc.Pc.still(r.url) ?: return null
+        out.parentFile?.mkdirs()
+        out.writeBytes(b)
+        return out.absolutePath
+    }
 
     /** Un fichier : nom de fichier connu, ou vidéo du NAS ou du PC. */
     private fun isFile(r: Recent) = r.fileName != null || r.url.startsWith("content:") || r.url.startsWith("/") ||
