@@ -30,7 +30,7 @@ final class NowPlaying {
             MPMediaItemPropertyTitle: cast.ambianceOn ? tr("amb_title") : (cast.media?.title ?? tr("app_name")),
             MPNowPlayingInfoPropertyPlaybackRate: cast.phase == .playing ? 1.0 : 0.0,
         ]
-        if let tv = cast.selected { info[MPMediaItemPropertyArtist] = tr("player_on_tv", tv.name) }
+        if let tv = cast.playingOn { info[MPMediaItemPropertyArtist] = tr("player_on_tv", tv) }
         if cast.duration > 0 {
             info[MPMediaItemPropertyPlaybackDuration] = cast.duration
             info[MPNowPlayingInfoPropertyElapsedPlaybackTime] = cast.position

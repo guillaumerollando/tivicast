@@ -65,6 +65,16 @@ struct MediaItem: Equatable {
 /// État de la lecture, avec les mêmes étapes qu'Android (`Phase`).
 enum Phase { case idle, loading, sending, buffering, playing, paused, stopped }
 
+/// Une lecture du PC relié que ce téléphone peut rejoindre : [id] la distingue d'une autre (une fois écartée, plus proposée).
+struct PcOffer: Equatable {
+    let pc: String
+    let id: String
+    let tv: String
+    let media: MediaItem
+    let handOff: Bool
+    static func == (a: PcOffer, b: PcOffer) -> Bool { a.id == b.id && a.media.title == b.media.title }
+}
+
 /// Le chef d'orchestre côté iPhone : télés trouvées, télé choisie, vidéo ouverte, lecture sur la télé ou le téléphone.
 /// Équivalent de `cast/TvCast.kt` d'Android : mêmes règles pour choisir la télé et pour le premier envoi.
 @MainActor
@@ -126,6 +136,9 @@ final class CastController: ObservableObject {
     /// Télés reconnues à leur service Google Cast (allumées ou éteintes : revérifiées toutes les 15 s).
     private var castHosts: Set<String> { didSet { store.set(Array(castHosts), forKey: "cast_hosts") } }
 
+    /// Le contrôleur de l'appli (un seul) : la liaison avec le PC lui passe ce que le PC diffuse.
+    private(set) static weak var shared: CastController?
+
     init() {
         lastTvId = store.string(forKey: "last_tv")
         knownLocations = store.stringArray(forKey: "known_tvs") ?? []
@@ -170,6 +183,7 @@ final class CastController: ObservableObject {
         }
         search()
         startWatching()
+        Self.shared = self
     }
 
     // MARK: - Sous-titres (mêmes règles que `TvCast.kt`)
@@ -256,7 +270,7 @@ final class CastController: ObservableObject {
 
     /// Boutons de volume du téléphone pendant la diffusion : ils règlent la télé (Google Cast s'en charge lui-même).
     func phoneVolumeMoved(steps: Int) {
-        guard active, !onPhone, !onLinked, steps != 0, let tv = selected, tv.kind == .dlna, let r = tv.renderer else { return }
+        guard active, !onPhone, !onLinked, remotePc == nil, steps != 0, let tv = selected, tv.kind == .dlna, let r = tv.renderer else { return }
         if volumeKnown { changeVolume(by: steps * 2); return }
         Task {
             guard let v = try? await Dlna.volume(r) else { return }
@@ -425,6 +439,8 @@ final class CastController: ObservableObject {
     func open(_ m: MediaItem, toTv: Bool = false) {
         if ambianceOn { AmbianceEngine.shared.stop(cast: self) }
         saveProgress()
+        // Une lecture du PC suivie d'ici : on la lâche sans rien dire à la télé (la nouvelle vidéo la remplace).
+        if remotePc != nil { endRemote(); active = false }
         if active && !onLinked { stopTv() }
         stopSlides()
         stopPhone()
@@ -583,12 +599,29 @@ final class CastController: ObservableObject {
         }
         pendingAuto = false
         lastTvId = tv.id
-        send(m, to: tv)
+        // Le dernier qui lance gagne : les PC reliés lâchent la télé avant qu'elle reçoive la vidéo (1,5 s au plus).
+        if PcCast.shared.reachable.isEmpty { send(m, to: tv); return }
+        let item = m
+        phase = .loading
+        Task {
+            await PcLink.shared.announceTaking(tv: tv, title: item.title, image: item.image, start: item.startAt)
+            guard media?.url == item.url, selected?.id == tv.id, phase == .loading, !active else { return }
+            send(item, to: tv)
+        }
     }
 
     /// « Regarder sur le téléphone » : la vidéo continue ici, au même moment.
     func toPhone() {
         guard var m = media else { return }
+        if let pc = remotePc {
+            // Lecture du PC : seulement une vidéo que le téléphone sait lire lui-même ; la télé s'arrête, il reprend ici.
+            guard remoteHandOff else { return }
+            m.startAt = position
+            media = m
+            endRemote()
+            active = false
+            Task { await PcLink.shared.castControl(pc, "stop") }
+        }
         if active {
             m.startAt = position
             stopTv()
@@ -921,6 +954,11 @@ final class CastController: ObservableObject {
     // MARK: - Télécommande
 
     func togglePause() {
+        if let pc = remotePc {
+            phase = phase == .playing ? .paused : .playing
+            Task { await PcLink.shared.castControl(pc, "toggle") }
+            return
+        }
         if onLinked {
             phase = phase == .playing ? .paused : .playing
             Task { try? await PhoneLink.shared.togglePause() }
@@ -950,6 +988,11 @@ final class CastController: ObservableObject {
 
     func seek(to seconds: Double) {
         position = seconds
+        if let pc = remotePc {
+            holdUntil = Date().addingTimeInterval(2.5)
+            Task { await PcLink.shared.castControl(pc, "seek", seconds) }
+            return
+        }
         if onPhone { phone.seek(to: CMTime(seconds: seconds, preferredTimescale: 600)); return }
         if onLinked { Task { try? await PhoneLink.shared.seek(to: seconds) }; return }
         guard let tv = selected, active else { return }
@@ -985,6 +1028,13 @@ final class CastController: ObservableObject {
 
     /// Arrêt : la télé s'arrête, la vidéo reste ouverte (on peut la relancer).
     func stop() {
+        if let pc = remotePc {
+            endRemote()
+            active = false
+            phase = .stopped
+            Task { await PcLink.shared.castControl(pc, "stop") }
+            return
+        }
         if onPhone { stopPhone(); phase = .stopped; return }
         if slides != nil { stopTv(); stopSlides(); phase = .idle; showIdle(); return }
         stopTv()
@@ -1015,6 +1065,12 @@ final class CastController: ObservableObject {
     }
 
     func changeVolume(by delta: Int) {
+        if let pc = remotePc {
+            let v = max(0, min(100, volume + delta))
+            volume = v
+            Task { await PcLink.shared.castControl(pc, "volume", Double(v)) }
+            return
+        }
         guard !onLinked, let tv = selected else { return }
         let v = max(0, min(100, volume + delta))
         volume = v
@@ -1024,6 +1080,12 @@ final class CastController: ObservableObject {
 
     private func stopTv() {
         saveProgress()
+        if let pc = remotePc {
+            endRemote()
+            active = false
+            Task { await PcLink.shared.castControl(pc, "stop") }
+            return
+        }
         if onLinked {
             onLinked = false
             linkFollow?.cancel()
@@ -1053,6 +1115,8 @@ final class CastController: ObservableObject {
     }
 
     private func saveProgress() {
+        // Lecture du PC : c'est lui qui la retient (et la partage par « Reprendre »).
+        if remotePc != nil { return }
         if let m = media, !m.isFile { History.shared.progress(url: m.url, position: position, duration: duration) }
         if let m = media { LanStore.shared.progress(url: m.url, pos: position, dur: duration) }
     }
@@ -1101,6 +1165,150 @@ final class CastController: ObservableObject {
                 try? await Task.sleep(nanoseconds: 1_000_000_000)
             }
         }
+    }
+
+    // MARK: - Lecture lancée par le PC relié (« /v1/cast »), montrée et pilotée d'ici (comme `PcRemote.kt`)
+
+    /// Le PC dont la lecture est suivie ici (nil : aucune) ; [remoteName] : sa télé, pour la ligne d'état.
+    @Published private(set) var remotePc: String?
+    @Published private(set) var remoteName: String?
+    /// Le téléphone sait lire lui-même la vidéo du PC (une de ses vidéos, un partage) : « Regarder sur le téléphone » possible.
+    @Published private(set) var remoteHandOff = false
+    /// Une lecture du PC proposée par le bandeau « Rejoindre la lecture », pendant que le téléphone a la sienne.
+    @Published private(set) var offer: PcOffer?
+    private var dismissedOffers: Set<String> = []
+    private var remoteFollow: Task<Void, Never>?
+    private var remoteSince = Date()
+    private var holdUntil = Date.distantPast
+
+    /// Adresse d'une lecture du PC que le téléphone ne sait pas lire lui-même (elle ne sert qu'à la reconnaître).
+    nonisolated static let pcCastScheme = "tivicast-pc-cast://"
+
+    /// « Regarder sur le téléphone » possible (faux pendant une lecture du PC que le téléphone ne sait pas lire).
+    var canHandOff: Bool { remotePc == nil || remoteHandOff }
+
+    /// Le nom de la télé où passe la lecture en cours.
+    var playingOn: String? { remoteName ?? selected?.name }
+
+    /// Le PC [pc] passe [m] sur sa télé [tv]. Rien ne passe ici : l'écran de lecture la montre et la pilote. Le téléphone
+    /// lit déjà quelque chose : le bandeau propose de la rejoindre (sauf si cette lecture-là a été écartée).
+    func showRemote(pc: String, tv: String, media m: MediaItem, handOff: Bool, offer o: PcOffer) {
+        if remotePc == pc {
+            if media?.title != m.title || media?.url != m.url { media = m; position = m.startAt; duration = 0 }
+            remoteName = tv
+            remoteHandOff = handOff
+            if offer != nil { offer = nil }
+            return
+        }
+        if remotePc != nil || active || onPhone || phase == .loading || phase == .sending || slides != nil || ambianceOn {
+            if !dismissedOffers.contains(o.id), offer?.id != o.id { offer = o }
+            return
+        }
+        takeRemote(pc: pc, tv: tv, media: m, handOff: handOff)
+    }
+
+    private func takeRemote(pc: String, tv: String, media m: MediaItem, handOff: Bool) {
+        identifyJob?.cancel()
+        media = m
+        error = nil
+        onPhone = false
+        phase = .buffering
+        position = m.startAt
+        duration = 0
+        isLive = false
+        audioTracks = []; audioIndex = -1
+        skips = []
+        idleShown = false
+        active = true
+        remotePc = pc
+        remoteName = tv
+        remoteHandOff = handOff
+        offer = nil
+        remoteSince = Date()
+        followRemote(pc)
+    }
+
+    /// L'état de la télé du PC, relu chaque seconde ; trois silences de suite, ou la fin de la lecture : fini.
+    private func followRemote(_ pc: String) {
+        remoteFollow?.cancel()
+        remoteFollow = Task { [weak self] in
+            var misses = 0
+            var seen = false
+            while !Task.isCancelled {
+                try? await Task.sleep(nanoseconds: 1_000_000_000)
+                guard let self, self.remotePc == pc, !Task.isCancelled else { return }
+                guard let st = await PcLink.shared.castStatus(pc) else {
+                    misses += 1
+                    if misses >= 3 { break } else { continue }
+                }
+                guard self.remotePc == pc else { return }
+                misses = 0
+                if st.active { seen = true } else if seen || Date().timeIntervalSince(self.remoteSince) > 15 { break } else { continue }
+                self.phase = st.playing ? .playing : .paused
+                self.isLive = st.live
+                if Date() >= self.holdUntil { self.position = st.position }
+                if st.duration > 0 { self.duration = st.duration }
+                if st.volume >= 0 { self.volume = st.volume }
+            }
+            guard let self, self.remotePc == pc else { return }
+            self.endRemote()
+            self.active = false
+            self.phase = .stopped
+            // Une vidéo que le téléphone ne sait pas lire : rien à relancer, l'écran se vide.
+            if self.media?.url.hasPrefix(Self.pcCastScheme) == true { self.media = nil }
+        }
+    }
+
+    /// Plus de suivi de la lecture du PC (sans rien lui envoyer).
+    private func endRemote() {
+        remoteFollow?.cancel()
+        remoteFollow = nil
+        remotePc = nil
+        remoteName = nil
+        remoteHandOff = false
+    }
+
+    /// La lecture proposée par [pc] s'est arrêtée (ou le PC n'est plus suivi) : le bandeau disparaît.
+    func dropOffer(pc: String) { if offer?.pc == pc { offer = nil } }
+
+    /// Bandeau fermé : cette lecture-là n'est plus proposée.
+    func dismissOffer() {
+        if let o = offer { dismissedOffers.insert(o.id) }
+        offer = nil
+    }
+
+    /// « Rejoindre la lecture » : le téléphone laisse la sienne, sans rien envoyer à la télé (elle passe peut-être déjà
+    /// celle du PC ; où il en était reste dans l'historique), et montre celle du PC, pilotée par lui.
+    func joinOffer() {
+        guard let o = offer else { return }
+        saveProgress()
+        if remotePc != nil { endRemote() }
+        stopPhone()
+        if onLinked { onLinked = false; linkFollow?.cancel() }
+        poll?.cancel()
+        stopSlides()
+        identifyJob?.cancel()
+        active = false
+        takeRemote(pc: o.pc, tv: o.tv, media: o.media, handOff: o.handOff)
+    }
+
+    /// Le PC a lancé une autre vidéo sur la télé de ce téléphone : il l'a reprise. Le téléphone la lâche, sans rien lui envoyer.
+    func takenBack(host: String, tv: String) {
+        guard let t = selected, PcLink.sameTv(t, host: host, name: tv) else { return }
+        guard !onPhone, remotePc == nil, !onLinked, active || phase == .sending else { return }
+        saveProgress()
+        poll?.cancel()
+        slideTask?.cancel()
+        active = false
+        phase = .stopped
+    }
+
+    /// Ce que ce téléphone passe lui-même sur une télé, tel que les PC reliés l'affichent (« PUT /v1/cast ») ; « rien » pendant
+    /// une lecture sur le téléphone, une lecture du PC pilotée d'ici ou une télé reliée.
+    func announcement() -> [String: Any] {
+        guard let tv = selected, let m = media, active, !onPhone, remotePc == nil, !onLinked, slides == nil else { return ["playing": false] }
+        let state = phase == .playing ? "playing" : phase == .paused ? "paused" : "loading"
+        return PcLink.castBody(tv: tv, title: m.title, image: m.image, state: state, pos: position, dur: duration, live: isLive)
     }
 
     private func fail(_ message: String) {

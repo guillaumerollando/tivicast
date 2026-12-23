@@ -96,7 +96,7 @@ struct CastStatusLine: View {
         HStack(spacing: 8) {
             if cast.active || cast.onPhone { EqualizerBars(active: cast.phase == .playing) }
             else { Circle().fill(Palette.muted).frame(width: 8, height: 8) }
-            Text(phaseLabel(cast) + (cast.active && !cast.onPhone ? cast.selected.map { " · " + $0.name } ?? "" : ""))
+            Text(phaseLabel(cast) + (cast.active && !cast.onPhone ? cast.playingOn.map { " · " + $0 } ?? "" : ""))
                 .font(AppFont.labelLarge).foregroundStyle(color).lineLimit(1)
         }
         .accessibilityElement(children: .combine)
@@ -224,7 +224,7 @@ struct Controls: View {
             BigButton(text: tr("action_cancel"), icon: "xmark", kind: .outlined) { cast.cancel() }
                 .frame(height: 80)
         } else {
-            let enabled = cast.selected != nil || cast.onPhone
+            let enabled = cast.selected != nil || cast.onPhone || cast.remotePc != nil
             let live = cast.active || cast.onPhone
             let playing = cast.phase == .playing || cast.phase == .buffering
             // Réparties à parts égales sur toute la largeur (« SpaceEvenly » d'Android).
@@ -308,7 +308,7 @@ struct WatchElsewhereButton: View {
         let tvAvailable = cast.selected != nil || !cast.tvs.isEmpty
         if tvAvailable || cast.active {
             BigButton(text: tr(cast.onPhone ? "phone_watch_tv" : "phone_watch"), icon: cast.onPhone ? "tv" : "iphone",
-                      kind: .outlined, enabled: cast.phase != .loading) {
+                      kind: .outlined, enabled: cast.phase != .loading && cast.canHandOff) {
                 if cast.onPhone {
                     if cast.selected == nil { cast.toTv(); nav.showTvs = true } else { cast.toTv() }
                 } else { cast.toPhone() }

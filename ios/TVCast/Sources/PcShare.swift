@@ -116,6 +116,7 @@ extension PcLink {
         case "sources_changed": poke(id, .sources)
         case "home_changed": poke(id, .home)
         case "watchlist_changed": poke(id, .watchlist)
+        case "cast_changed": PcCast.shared.changed(id)
         default: break
         }
     }

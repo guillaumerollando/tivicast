@@ -750,7 +750,9 @@ final class PcLink: ObservableObject {
                 try await refresh(id)
                 // Historique, profils, personnalisation, chaînes, sources et favoris en commun, tant que la liaison tient.
                 let feed = Task { @MainActor [weak self] in await self?.give(id) }
-                defer { feed.cancel() }
+                // Ce que le PC passe sur une télé, piloté d'ici ; ce que le téléphone y passe, annoncé au PC.
+                let casting = Task { @MainActor in await PcCast.shared.run(id) }
+                defer { feed.cancel(); casting.cancel() }
                 while !Task.isCancelled {
                     let msg = try await ws.receive()
                     guard case .string(let text) = msg,

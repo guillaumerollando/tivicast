@@ -64,6 +64,7 @@ struct RootView: View {
             if importing { ProgressView().controlSize(.large).padding(24).background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: Radius.card)) }
 
             PillTabBar(search: showSearch, solid: nav.tab == .browser)
+            PcJoinBanner()
             PcNotice()
         }
         .onChange(of: showSearch) { _, on in if !on && nav.tab == .search { nav.tab = .home } }
