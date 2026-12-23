@@ -539,6 +539,8 @@ class SlideStream private constructor(private val codec: MediaCodec, private val
     val alive: Boolean get() = running
     /** Télés branchées sur le flux continu (DLNA) en ce moment. */
     val clients: Int get() = subscribers.size
+    /** Dernière demande de la télé (liste ou morceau, en HLS) : une télé Google Cast éteinte n'en fait plus. */
+    @Volatile var lastPull = 0L
 }
 
 /**

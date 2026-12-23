@@ -162,11 +162,36 @@ final class AmbianceEngine: ObservableObject {
             }
             let ok = await cast.sendLive(m.live, title: tr("amb_title"), to: tv)
             starting = false
-            if !ok { stop(cast: cast) }
+            if !ok { stop(cast: cast) } else { watchTv(m.live, tv: tv, cast: cast) }
+        }
+    }
+
+    private var watch: Task<Void, Never>?
+
+    /// Télé éteinte (ou ambiance quittée à la télécommande) : l'ambiance s'arrête d'elle-même, au lieu de rester « en cours »
+    /// sur le téléphone (retour de Guillaume du 2026-12-23, sur Android). Une télé DLNA qui lit est branchée sur le flux ;
+    /// une télé Google Cast le redemande toutes les 2 s. 30 s sans rien (hors pause) : on arrête.
+    private func watchTv(_ live: LiveStream, tv: TvTarget, cast: CastController) {
+        watch?.cancel()
+        watch = Task { [weak self] in
+            var away: Date?
+            while !Task.isCancelled {
+                try? await Task.sleep(nanoseconds: 3_000_000_000)
+                guard let self, !Task.isCancelled, live.running, cast.ambianceOn else { return }
+                // Lecteur Cast fermé ou lecture arrêtée sur la télé : la télé l'a dit.
+                if !cast.active && cast.phase == .stopped { self.stop(cast: cast); return }
+                if cast.phase == .paused { away = nil; continue }
+                let here = tv.kind == .cast ? (live.lastPull.map { Date().timeIntervalSince($0) < 10 } ?? true) : live.clients > 0
+                if here { away = nil; continue }
+                if away == nil { away = Date() }
+                if let a = away, Date().timeIntervalSince(a) > 30 { self.stop(cast: cast); return }
+            }
         }
     }
 
     func stop(cast: CastController) {
+        watch?.cancel()
+        watch = nil
         stopEngine()
         now = nil
         starting = false

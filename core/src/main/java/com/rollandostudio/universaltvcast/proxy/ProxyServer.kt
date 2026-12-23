@@ -919,6 +919,7 @@ class ProxyServer(private val ctx: Context) {
 
     private fun serveSlides(req: Req, out: OutputStream) {
         val st = slides ?: return empty(out, 404, "Not Found")
+        st.lastPull = System.currentTimeMillis()
         val name = req.seg.getOrNull(1) ?: ""
         when {
             // Emballages B et C (MP4 fragmenté, son à part) : liste principale, listes des pistes, init, morceaux.

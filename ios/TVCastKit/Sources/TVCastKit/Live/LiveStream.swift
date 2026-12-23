@@ -138,6 +138,9 @@ public final class LiveStream: @unchecked Sendable {
 
     /// Télés branchées sur le flux continu en ce moment.
     public var clients: Int { lock.lock(); defer { lock.unlock() }; return subscribers.count }
+    private var pulled: Date?
+    /// Dernière demande de la télé en HLS (liste ou morceau) : une télé Google Cast éteinte n'en fait plus.
+    public var lastPull: Date? { lock.lock(); defer { lock.unlock() }; return pulled }
 
     /// Une image encodée (Annex-B, avec SPS/PPS devant les images clés), à l'instant [pts] (90 kHz).
     public func frame(_ annexB: Data, pts: Int64, key: Bool) {
@@ -214,6 +217,7 @@ public final class LiveStream: @unchecked Sendable {
 
     public func playlist() -> String {
         lock.lock(); defer { lock.unlock() }
+        pulled = Date()
         let longest = max(2, Int((durations.values.max() ?? 2).rounded()))
         var s = "#EXTM3U\n#EXT-X-VERSION:3\n#EXT-X-TARGETDURATION:\(longest)\n#EXT-X-INDEPENDENT-SEGMENTS\n#EXT-X-MEDIA-SEQUENCE:\(segments.first?.0 ?? 0)\n"
         for (n, _) in segments {
@@ -224,6 +228,7 @@ public final class LiveStream: @unchecked Sendable {
 
     public func segment(_ n: Int) -> Data? {
         lock.lock(); defer { lock.unlock() }
+        pulled = Date()
         return segments.first { $0.0 == n }?.1
     }
 

@@ -619,6 +619,14 @@ object Ambiance {
                     val t = runCatching { CastControl.snapshot().third }.getOrNull()
                     if (t == "PLAYING") played = true
                     if (played && (t == "CLOSED" || t == "QUIT")) { TvCast.stoppedOnTv("ambiance : ${if (t == "CLOSED") "lecteur Cast fermé" else "arrêtée sur la télé"}"); break }
+                    // Télé éteinte : la session Cast peut rester ouverte un moment et redire « PLAYING », mais la télé ne
+                    // vient plus chercher le flux (elle le redemande toutes les 2 s en lecture). 30 s sans rien : on s'arrête.
+                    val pull = st.lastPull
+                    if (played && pull > 0 && System.currentTimeMillis() - pull > 30_000 && t != "PAUSED_PLAYBACK") {
+                        AmbLog.add("la télé ne demande plus le flux depuis 30 s ($t) : éteinte, ambiance arrêtée")
+                        TvCast.stoppedOnTv("télé éteinte")
+                        break
+                    }
                 }
             }
             return
@@ -642,11 +650,12 @@ object Ambiance {
             var stops = 0
             val relaunches = ArrayDeque<Long>()
             var asked = 0L
+            var relaunchedAt = 0L // dernière relance pas encore venue chercher le flux
             while (isActive && st.alive && current === st) {
                 delay(3000)
                 val now = System.currentTimeMillis()
                 if (st.clients > 0) { // la télé lit le flux
-                    away = 0L; silentSince = 0L; stops = 0
+                    away = 0L; silentSince = 0L; stops = 0; relaunchedAt = 0L
                     if (played == 0L && now - asked > 8000) {
                         asked = now
                         if (runCatching { Dlna.transportState(r) }.getOrNull() == "PLAYING") played = now
@@ -671,12 +680,25 @@ object Ambiance {
                 // Elle lisait et se dit arrêtée, sans erreur : quelqu'un a quitté l'ambiance à la télécommande. On
                 // s'arrête aussi au lieu de la relancer. Au-delà de 30 min, c'est peut-être une télé qui coupe seule (vu
                 // sur une Philips) : une relance, après quoi un nouvel arrêt sera le bon.
+                // Télé éteinte (vu le 2026-12-23 sur la Philips : en veille, elle répond encore et se dit « STOPPED ») :
+                // une relance qu'elle ne vient pas chercher en 12 s veut dire qu'elle n'est plus là. On s'arrête tout
+                // de suite (avant : deux relances, 1 min 17 s pendant lesquelles le téléphone disait encore « en cours »).
+                if (relaunchedAt > 0 && now - relaunchedAt > 12_000) {
+                    AmbLog.add("la télé n'a pas repris le flux après la relance ($state) : éteinte, ambiance arrêtée")
+                    if (current === st) TvCast.stoppedOnTv("télé éteinte")
+                    break
+                }
+                if (relaunchedAt > 0) continue
                 val stopped = state == "STOPPED" || state == "NO_MEDIA_PRESENT"
-                stops = if (stopped && !error && played > 0 && now - played < 30 * 60_000L) stops + 1 else 0
-                if (stops >= 2) { if (current === st) TvCast.stoppedOnTv("ambiance arrêtée sur la télé"); break }
+                stops = if (stopped && !error && played > 0) stops + 1 else 0
+                if (stops >= 2) {
+                    // Arrêtée après moins de 30 min de lecture : quelqu'un l'a quittée à la télécommande.
+                    if (now - played < 30 * 60_000L) { if (current === st) TvCast.stoppedOnTv("ambiance arrêtée sur la télé"); break }
+                }
                 // « En lecture » sans être branchée : on lui laisse une minute (une télé peut relire par morceaux).
-                // Arrêtée ou coincée en « TRANSITIONING » (vu sur la Philips : l'adresse reçue, jamais lue) : 20 s.
-                if (now - away < (if (state == "PLAYING") 60_000 else 20_000)) continue
+                // Arrêtée après une longue lecture (télé qui coupe seule, ou éteinte) : une relance tout de suite, qui
+                // tranche. Coincée en « TRANSITIONING » (vu sur la Philips : l'adresse reçue, jamais lue) : 20 s.
+                if (now - away < (if (state == "PLAYING") 60_000 else if (stops >= 2) 0 else 20_000)) continue
                 if (state == "PLAYING" && played > 0) {
                     if (current === st) TvCast.stoppedOnTv("la télé ne lit plus l'ambiance depuis une minute")
                     break
@@ -695,6 +717,7 @@ object Ambiance {
                 runCatching { Album.sendStreamToTv(r, st, app.getString(R.string.amb_title)) }
                     .onFailure { AmbLog.add("relance refusée : ${it.message}") }
                 played = 0L; away = 0L; stops = 0
+                relaunchedAt = System.currentTimeMillis()
             }
         }
     }
