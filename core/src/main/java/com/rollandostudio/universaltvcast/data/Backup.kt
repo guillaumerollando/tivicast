@@ -13,7 +13,7 @@ import java.util.zip.ZipOutputStream
 
 /**
  * Sauvegarde des données de l'appli dans un seul fichier (ZIP), pour changer de téléphone sans compte ni serveur
- * (téléphones sans Google compris) : historique et « Reprendre », favoris, appareils du réseau et dossiers suivis,
+ * (téléphones sans Google compris) : historique et « Reprendre », « À voir », favoris, appareils du réseau et dossiers suivis,
  * vu / avancement, listes de chaînes, personnalisation et photos de l'écran d'attente, réglages.
  *
  * Pas dans le fichier : les caches (ils se refont seuls), l'achat du pack (Google le revérifie), et les mots de
@@ -47,6 +47,8 @@ object Backup {
         // Dossiers suivis ; la date du dernier inventaire reste celle de l'appareil (sinon le nouveau n'inventorie pas).
         PrefFile("videotheque", backup = true, toTv = true, skip = { it == "scannedAt" }),
         PrefFile("profiles", backup = true, toTv = true),
+        // « À voir » ([Watchlist]) : une liste par profil, fusionnée avec celle de la télé (pas remplacée).
+        PrefFile(Watchlist.PREFS, backup = true, toTv = true),
         PrefFile("review", backup = true, toTv = false),
         // Le réglage « Affiches des films » ; pas les réponses de l'annuaire gardées là avant (cache).
         PrefFile("catalog", backup = true, toTv = false, skip = { it.startsWith("found") || it.startsWith("infile") }),

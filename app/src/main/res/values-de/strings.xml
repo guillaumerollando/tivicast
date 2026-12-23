@@ -603,4 +603,7 @@
         <item quantity="one">%d Sender</item>
         <item quantity="other">%d Sender</item>
     </plurals>
+    <string name="watchlist_gone_body">Keine deiner Quellen hat diesen Titel noch. Such danach oder entferne ihn aus der Liste.</string>
+    <string name="watchlist_search">Suchen</string>
+    <string name="watchlist_contrechamp">Merkliste in Contrechamp</string>
 </resources>

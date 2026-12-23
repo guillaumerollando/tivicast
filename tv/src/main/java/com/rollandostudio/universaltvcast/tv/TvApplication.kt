@@ -16,6 +16,7 @@ class TvApplication : Application() {
         // relire, sinon un profil ou un dossier de NAS reçu du téléphone n'était vu qu'au lancement suivant.
         if (Snapshot.applyPending(this)) {
             com.rollandostudio.universaltvcast.data.Profiles.reload()
+            com.rollandostudio.universaltvcast.data.Watchlist.reload()
             com.rollandostudio.universaltvcast.lan.Videotheque.init(this)
         }
         TvCast.thisDevice = true

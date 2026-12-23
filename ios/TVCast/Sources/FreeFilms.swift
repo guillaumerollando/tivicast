@@ -69,6 +69,7 @@ struct FreeMovieSheet: View {
                             .font(AppFont.bodyMedium).foregroundStyle(Palette.muted)
                     }
                 }
+                WatchChip(tile: CatalogTile.of(movie))
                 BigButton(text: tr("detail_play"), icon: "play.fill") {
                     dismiss()
                     cast.playNow(MediaItem(url: movie.url, title: movie.title, image: movie.poster))

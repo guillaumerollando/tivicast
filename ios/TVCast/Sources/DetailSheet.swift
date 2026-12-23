@@ -21,6 +21,8 @@ struct LibDetail: Identifiable {
     var seriesInfo: SeriesInfo?
     /// Série : la liste des épisodes (bouton « Épisodes »).
     var onEpisodes: (() -> Void)?
+    /// La tuile du catalogue : la fiche montre « À voir » (nil : vidéo sans tuile, pas de bouton).
+    var tile: CatalogTile?
 }
 
 /// Une série vue de la fiche : ce qu'on en a, l'épisode à lancer, et le lancer.
@@ -64,7 +66,8 @@ extension LibDetail {
         } : nil
         return LibDetail(title: t.title, year: m?.year, image: f?.backdrop ?? f?.poster, logo: f?.logo, genres: m?.genres ?? [],
                          durationSec: m?.dur, rating: m?.rating, series: m == nil, watchUrl: m?.url, lookup: lookup,
-                         onPlay: { lib.start(t, cast: cast) }, seriesInfo: info, onEpisodes: openEpisodes)
+                         onPlay: { lib.start(t, cast: cast) }, seriesInfo: info, onEpisodes: openEpisodes,
+                         tile: CatalogTile.of(t))
     }
 }
 
@@ -96,6 +99,7 @@ struct DetailSheet: View {
             VStack(alignment: .leading, spacing: 8) {
                 let line = (Array(meta.dropFirst()) + (genres.isEmpty ? [] : [genres.joined(separator: ", ")])).joined(separator: "  ·  ")
                 if !line.isEmpty { Text(line).font(AppFont.labelLarge).foregroundStyle(Palette.muted) }
+                if let t = d.tile { WatchChip(tile: t) }
                 if let plot {
                     Text(plot).font(AppFont.bodyMedium).foregroundStyle(Palette.onSurface).lineLimit(open ? 30 : 4)
                         .onTapGesture { open.toggle() }

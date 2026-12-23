@@ -31,6 +31,8 @@ import kotlinx.coroutines.launch
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.rounded.Movie
+import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.Check
 import androidx.compose.foundation.border
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
@@ -180,6 +182,12 @@ fun DetailScreen(s: Screen.Detail) {
                 }
                 // Bande-annonce : dans l'appli YouTube de la télé (ou le navigateur, sinon).
                 more?.trailer?.takeIf { canOpenTrailer(ctx, it) }?.let { key -> Pill(Icons.Rounded.Movie, stringResource(R.string.tv_trailer)) { openTrailer(ctx, key) } }
+                // Mettre de côté pour plus tard, quelle que soit la source (même liste que le téléphone relié).
+                val toWatch by com.rollandostudio.universaltvcast.data.Watchlist.items.collectAsState()
+                val listed = remember(toWatch, i, tvId) { com.rollandostudio.universaltvcast.data.Watchlist.find(toWatch, i, tvId) != null }
+                Pill(if (listed) Icons.Rounded.Check else Icons.Rounded.Add, stringResource(R.string.watchlist_title), on = false) {
+                    com.rollandostudio.universaltvcast.data.Watchlist.toggle(i, tvId)
+                }
                 if (watchUrl != null) {
                     val seen = w?.finished == true
                     Pill(if (seen) Icons.Rounded.CheckCircle else Icons.Rounded.RadioButtonUnchecked,

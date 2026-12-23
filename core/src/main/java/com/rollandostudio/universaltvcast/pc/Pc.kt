@@ -11,6 +11,7 @@ import com.rollandostudio.universaltvcast.data.Library
 import com.rollandostudio.universaltvcast.data.Look
 import com.rollandostudio.universaltvcast.data.OpenSources
 import com.rollandostudio.universaltvcast.data.Profiles
+import com.rollandostudio.universaltvcast.data.Watchlist
 import com.rollandostudio.universaltvcast.data.Supporter
 import com.rollandostudio.universaltvcast.data.orderedFavorites
 import com.rollandostudio.universaltvcast.data.siteItems
@@ -420,6 +421,7 @@ object Pc {
                             "history_changed" -> history[id]?.trySend(Unit)
                             "profiles_changed" -> profilesTick[id]?.trySend(Unit)
                             "look_changed" -> lookTick[id]?.trySend(Unit)
+                            "watchlist_changed" -> watchTick[id]?.trySend(Unit)
                             "sources_changed" -> sourcesTick[id]?.trySend(Unit)
                             "home_changed" -> homeTick[id]?.trySend(Unit)
                             "cast_changed" -> PcRemote.changed(id)
@@ -493,6 +495,7 @@ object Pc {
         launch { shareHistory(id) }
         launch { shareProfiles(id) }
         launch { shareLook(id) }
+        launch { shareWatchlist(id) }
         launch { takeSources(id) }
         launch { takeHome(id) }
         launch { PcRemote.watch(id) } // ce que le PC passe sur une télé
@@ -776,6 +779,29 @@ object Pc {
             } catch (e: PcError) {
                 Log.i(TAG, "profils non partagés : ${e.code}")
                 if (e.code != PcError.UNREACHABLE) return@coroutineScope // programme du PC d'avant les profils
+            }
+        }
+    }
+
+    // ------------------------------------------------------------------ « À voir »
+
+    private val watchTick = ConcurrentHashMap<String, Channel<Unit>>()
+
+    /**
+     * « À voir » en commun avec le PC ([PcWatchlist]) : toutes les listes (une par profil), à la liaison, à chaque
+     * changement ici et quand il prévient d'un changement chez lui (ou sur un autre téléphone relié).
+     */
+    private suspend fun shareWatchlist(id: String) = coroutineScope {
+        if (!isOwn(id)) return@coroutineScope
+        val tick = Channel<Unit>(Channel.CONFLATED).also { watchTick[id] = it }
+        launch { Watchlist.changes.collectLatest { delay(800); tick.trySend(Unit) } }
+        for (x in tick) {
+            try {
+                val r = ask(id, "POST", "/v1/watchlist", PcWatchlist.request(Watchlist.allJson()), wait = 30_000)
+                Watchlist.mergeAll(PcWatchlist.merged(r))
+            } catch (e: PcError) {
+                Log.i(TAG, "« À voir » non partagé : ${e.code}")
+                if (e.code != PcError.UNREACHABLE) return@coroutineScope // programme du PC d'avant « À voir »
             }
         }
     }

@@ -154,6 +154,13 @@ struct SearchScreen: View {
             query = ""
             nav.searchFilter = nil
         }
+        // « Chercher » d'un titre « À voir » plus disponible : ses mots, sans filtre.
+        .onChange(of: nav.searchQuery, initial: true) { _, q in
+            guard let q else { return }
+            filter = CatalogFilter()
+            query = q
+            nav.searchQuery = nil
+        }
         // Le catalogue des sources en ligne, pour parcourir sans rien taper.
         .task(id: HomeCatalog.key(library)) { await catalog.refresh() }
         .task(id: "\(typed)|\(filter.source?.rawValue ?? "")|\(filter.kind?.rawValue ?? "")|\(filter.genre ?? "")") {

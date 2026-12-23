@@ -198,6 +198,7 @@ struct RegularHome: View {
             }
             // Mes vidéos (NAS, ordinateur) en tête ; puis toutes les sources mêlées, par Films, Séries et genres.
             CatalogRows(mineOnly: true)
+            WatchlistRow()
             HomeChannelsRow()
             CatalogRows()
             if library.anySource {

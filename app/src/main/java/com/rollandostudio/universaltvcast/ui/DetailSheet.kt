@@ -53,6 +53,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.rollandostudio.universaltvcast.R
 import com.rollandostudio.universaltvcast.data.Available
+import com.rollandostudio.universaltvcast.data.HomeFeed
 import com.rollandostudio.universaltvcast.lan.Catalog
 import com.rollandostudio.universaltvcast.lan.Tmdb
 import com.rollandostudio.universaltvcast.lan.LanStore
@@ -87,6 +88,8 @@ internal data class Detail(
     val dlTile: Videotheque.Tile? = null,
     /** Identifiant TMDB connu de la source (« Voir dans Contrechamp ») ; sinon celui trouvé par [lookup]. */
     val tmdb: Int? = null,
+    /** La tuile d'où vient la fiche, quelle que soit sa source : bouton « À voir ». */
+    val item: HomeFeed.Item? = null,
 )
 
 /** Une série vue de la fiche : ce qu'on en a, l'épisode à lancer ([Details], le même calcul que la télé), et le lancer. */
@@ -167,6 +170,8 @@ internal fun DetailSheet(d: Detail, onDismiss: () -> Unit) {
                 // Sous l'image : les épisodes de la série, puis les genres ; le reste est déjà sur l'image.
                 val meta = (seriesMeta.orEmpty().drop(1) + listOfNotNull(genres.joinToString(", ").ifEmpty { null })).joinToString("  ·  ")
                 if (meta.isNotEmpty()) Text(meta, style = MaterialTheme.typography.labelLarge, color = c.onSurfaceVariant)
+                // Mettre de côté pour plus tard (« À voir »), quelle que soit la source du titre.
+                d.item?.let { WatchChip(it, tmdb) }
                 // Résumé : quatre lignes, le reste d'un toucher.
                 if (plot != null) Text(plot, style = MaterialTheme.typography.bodyMedium, maxLines = if (open) 30 else 4,
                     overflow = TextOverflow.Ellipsis, modifier = Modifier.clickable { open = !open })

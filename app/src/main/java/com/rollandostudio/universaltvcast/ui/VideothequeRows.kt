@@ -106,9 +106,13 @@ internal fun FeedRows(vod: HomeFeed.VodData, web: List<OpenSources.Hit>, onVodSe
         if (f != null) { Nav.searchFilter.value = f; Nav.tab.value = Tab.SEARCH } else full = row
     }
     detail?.let { d -> DetailSheet(d) { detail = null } }
+    // Tout ce que les sources donnent aujourd'hui : de quoi retrouver les titres « À voir » (ceux d'ici, ceux de Contrechamp).
+    val pool = remember(rows) { rows.flatMap { it.items }.distinctBy { it.key } }
     Column(verticalArrangement = Arrangement.spacedBy(Gaps.section)) {
         if (rows.isEmpty() && scanning && roots.any { it.on }) LoadingBlock(stringResource(R.string.home_lib_scanning))
         DownloadedRow(all, roots, open)
+        WatchlistRow(pool, open)
+        ContrechampWatchRow(pool, open)
         rows.forEach { row ->
             Column {
                 SectionTitle(rowTitle(row))
@@ -266,7 +270,7 @@ internal fun detailOf(i: HomeFeed.Item, onHit: (OpenSources.Hit) -> Unit = {}, o
             seriesInfo = if (m == null) libSeries(i) else null,
             onEpisodes = if (m == null) ({ openTile(t) }) else null,
             dlItem = m, dlTile = t.takeIf { m == null },
-            tmdb = m?.tmdb ?: t.episodes?.firstNotNullOfOrNull { it.tmdb })
+            tmdb = m?.tmdb ?: t.episodes?.firstNotNullOfOrNull { it.tmdb }, item = i)
     }
     is HomeFeed.Vod -> {
         val mv = i.movie
@@ -281,13 +285,13 @@ internal fun detailOf(i: HomeFeed.Item, onHit: (OpenSources.Hit) -> Unit = {}, o
             // Série d'un service : ses épisodes sont demandés à l'ouverture de la fiche, pour lancer le premier.
             loadSeries = sr?.let { { vodSeries(i) } },
             onEpisodes = if (sr != null) ({ onVodSeries(i) }) else null,
-            tmdb = mv?.tmdb ?: sr?.tmdb)
+            tmdb = mv?.tmdb ?: sr?.tmdb, item = i)
     }
     // Titre d'Arte, de Plex, d'Internet Archive… : « Lire » l'ouvre chez sa source.
     is HomeFeed.Web -> {
         val h = i.hit
         Detail(title = Catalog.displayTitle(h.title), year = h.year, image = h.image, plot = h.plot, rating = h.rating,
-            genres = h.genres, onPlay = { onHit(h) }, tmdb = h.tmdb)
+            genres = h.genres, onPlay = { onHit(h) }, tmdb = h.tmdb, item = i)
     }
 }
 

@@ -316,6 +316,8 @@ struct CatalogCard: View {
         }
         .sheet(item: $detail) { d in DetailSheet(d: d) }
         .sheet(item: $chosen) { m in FreeMovieSheet(movie: m) }
+        // Toutes les sources : un appui long met le titre de côté (ou l'en retire).
+        .contextMenu { WatchMenuItem(tile: tile) }
     }
 }
 

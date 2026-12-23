@@ -603,4 +603,7 @@
         <item quantity="one">%d zender</item>
         <item quantity="other">%d zenders</item>
     </plurals>
+    <string name="watchlist_gone_body">Geen van je bronnen heeft deze titel nog. Zoek hem op of haal hem uit de lijst.</string>
+    <string name="watchlist_search">Zoeken</string>
+    <string name="watchlist_contrechamp">Kijklijst in Contrechamp</string>
 </resources>

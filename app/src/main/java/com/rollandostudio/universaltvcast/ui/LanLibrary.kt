@@ -210,7 +210,10 @@ internal fun LanFolderView(
         val i = info(v)
         DetailSheet(Detail(title = i.title, year = i.year, image = i.backdrop ?: i.poster ?: sidecar(v)?.let(::uriOf), logo = i.logo,
             genres = i.genres, durationSec = v.duration, rating = i.rating, watchUrl = lanUrl(v), lookup = if (i.poster != null) i.title to i.year else null,
-            onPlay = { play(v) })) { detailFor = null }
+            onPlay = { play(v) },
+            // Film déjà dans la vidéothèque : la même tuile que sur l'accueil (« À voir » le retrouve des deux côtés).
+            item = lanUrl(v).let { u -> com.rollandostudio.universaltvcast.lan.Videotheque.items.value.firstOrNull { it.url == u && it.series == null } }
+                ?.let { m -> com.rollandostudio.universaltvcast.data.HomeFeed.Lib(com.rollandostudio.universaltvcast.lan.Videotheque.Tile(m.url, m.title, m.poster, m.rating, m.date ?: 0L, m, null)) })) { detailFor = null }
     }
 
     LazyVerticalGrid(

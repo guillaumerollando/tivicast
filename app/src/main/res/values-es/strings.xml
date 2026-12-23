@@ -608,4 +608,7 @@
         <item quantity="many">%d canales</item>
         <item quantity="other">%d canales</item>
     </plurals>
+    <string name="watchlist_gone_body">Ninguna de tus fuentes tiene ya este título. Búscalo o quítalo de la lista.</string>
+    <string name="watchlist_search">Buscar</string>
+    <string name="watchlist_contrechamp">Por ver en Contrechamp</string>
 </resources>

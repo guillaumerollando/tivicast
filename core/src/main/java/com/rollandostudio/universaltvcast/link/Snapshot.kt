@@ -5,6 +5,7 @@ import com.rollandostudio.universaltvcast.Engine
 import com.rollandostudio.universaltvcast.data.Backup
 import com.rollandostudio.universaltvcast.data.Library
 import com.rollandostudio.universaltvcast.data.Profiles
+import com.rollandostudio.universaltvcast.data.Watchlist
 import com.rollandostudio.universaltvcast.lan.LanDevice
 import com.rollandostudio.universaltvcast.lan.LanStore
 import com.rollandostudio.universaltvcast.pc.Pc
@@ -76,7 +77,8 @@ object Snapshot {
             // a son historique et ses « vu ») : la télé garde ce qu'elle a vu elle-même.
             // Les retraits de « Reprendre » (« gone ») se fusionnent aussi : un retrait fait d'un côté vaut des deux.
             fun merged(k: String) = (name == "library" && (k == "recents" || k.startsWith("recents:") || k == "gone" || k.startsWith("gone:"))) ||
-                (name == "lan" && (k == "watched" || k.startsWith("watched:"))) || (name == "profiles" && k == "list")
+                (name == "lan" && (k == "watched" || k.startsWith("watched:"))) || (name == "profiles" && k == "list") ||
+                (name == Watchlist.PREFS && (k == Watchlist.KEY || k.startsWith(Watchlist.KEY + ":")))
             val tvOwn = ctx.getSharedPreferences(name, Context.MODE_PRIVATE).all.filter { (k, v) -> merged(k) && v is String }.mapValues { it.value as String }
             val phone = PrefsCodec.decodeAll(o)
             // Retraits des deux côtés, profil par profil (clé de l'historique → retraits fusionnés).
@@ -97,6 +99,7 @@ object Snapshot {
                             else -> Library.mergeRecentsJson(tv, p, goneFor(k))
                         }
                         "lan" -> LanStore.mergeWatchedJson(tv, p)
+                        Watchlist.PREFS -> Watchlist.mergeJson(tv, p)
                         else -> Profiles.mergeJson(tv, p)
                     })
                 }

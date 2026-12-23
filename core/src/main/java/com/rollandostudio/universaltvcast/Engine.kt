@@ -31,6 +31,7 @@ object Engine {
             Smb.init(app) // avant tout le reste : le réseau sert aux autres
             Pc.init(app)
             Profiles.init(app) // avant « vu » et l'historique, propres à chaque profil
+            com.rollandostudio.universaltvcast.data.Watchlist.init(app) // « À voir », une liste par profil
             LanStore.init(app)
             Catalog.init(app)
             ReviewPrompt.init(app)

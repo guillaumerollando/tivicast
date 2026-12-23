@@ -52,6 +52,7 @@ import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.focus.onFocusChanged
@@ -141,6 +142,13 @@ fun HomeScreen() {
         orderedFavorites(folders, favChannels, emptyList(), if (packOn) presetsAll else emptyList(), order).distinctBy { it.first }
     }
     val feed = feedRows(kid)
+    // « À voir » : les titres mis de côté (ici ou sur le téléphone relié), retrouvés dans les sources de la télé.
+    val toWatch by com.rollandostudio.universaltvcast.data.Watchlist.items.collectAsState()
+    val pool = remember(feed) { feed.flatMap { it.items }.distinctBy { it.key } }
+    val watchRow by produceState(emptyList<Pair<com.rollandostudio.universaltvcast.data.Watchlist.Entry, HomeFeed.Item?>>(), toWatch, pool) {
+        value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) { com.rollandostudio.universaltvcast.data.Watchlist.resolve(toWatch, pool) }
+    }
+    var gone by remember { mutableStateOf<com.rollandostudio.universaltvcast.data.Watchlist.Entry?>(null) }
     val activity = LocalContext.current as? android.app.Activity
     LaunchedEffect(feed) { prefetchHeroes(feed) }
 
@@ -209,6 +217,16 @@ fun HomeScreen() {
                     items(resume.take(ROW_MAX).size, key = { resume[it].key }) { k -> val r = resume[k]; ResumeCard(r, f(i, k), onFocus = { hero = it }) { openResume(r, activity) } }
                 }
             } }
+            if (watchRow.isNotEmpty()) { val i = idx++; item(key = "watchlist") {
+                val goneLabel = stringResource(R.string.watchlist_gone)
+                TvRow(stringResource(R.string.watchlist_title), startAt = startAt(i)) {
+                    items(watchRow.size, key = { "wl" + watchRow[it].first.id }) { k -> val (e, it0) = watchRow[k]
+                        if (it0 != null) PosterCard(it0.poster, it0.title, f(i, k), onFocus = { hero = it0.hero() }) { openFeed(it0) }
+                        // Plus dans aucune source de la télé : gardé, pâli ; OK propose de le retirer.
+                        else PosterCard(e.poster, e.title, f(i, k).alpha(0.55f), badge = goneLabel, onFocus = { hero = Hero(e.title, year = e.year) }) { gone = e }
+                    }
+                }
+            } }
             if (favs.isNotEmpty()) { val i = idx++; item(key = "favs") {
                 TvRow(stringResource(R.string.home_favorites), startAt = startAt(i)) {
                     items(favs.size, key = { favs[it].first }) { k -> FavTile(favs[k].second, f(i, k)) { hero = it } }
@@ -236,6 +254,27 @@ fun HomeScreen() {
         }
         }
         AwayNote(missing)
+        gone?.let { e -> GoneDialog(e) { gone = null } }
+    }
+}
+
+/** Un titre « À voir » qu'aucune source de la télé ne donne plus : le retirer, ou le garder (il peut revenir). */
+@Composable
+private fun GoneDialog(e: com.rollandostudio.universaltvcast.data.Watchlist.Entry, onDismiss: () -> Unit) {
+    val focus = remember { androidx.compose.ui.focus.FocusRequester() }
+    LaunchedEffect(Unit) { kotlinx.coroutines.delay(100); runCatching { focus.requestFocus() } }
+    androidx.compose.ui.window.Dialog(onDismissRequest = onDismiss) {
+        Column(Modifier.clip(RoundedCornerShape(TvDims.posterCorner)).background(MaterialTheme.colorScheme.surfaceContainerHigh).padding(28.dp).width(520.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp)) {
+            Text(e.title, style = MaterialTheme.typography.headlineSmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            Text(stringResource(R.string.watchlist_gone_body_tv), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                Pill(null, stringResource(R.string.watchlist_remove), Modifier.focusRequester(focus)) {
+                    com.rollandostudio.universaltvcast.data.Watchlist.remove(e.id); onDismiss()
+                }
+                Pill(null, stringResource(R.string.watchlist_keep)) { onDismiss() }
+            }
+        }
     }
 }
 

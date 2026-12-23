@@ -8,7 +8,7 @@ import UIKit
 // Ce que le téléphone met en commun avec un PC relié, tant qu'on le suit (`pc/Pc.kt`, `PcShare.kt`, `PcProfiles.kt`,
 // `PcLook.kt`, `PcChannels.kt`, `PcSources.kt`, `PcHome.kt` d'Android ; contrat : `openapi.yaml` de tivicast-desktop) :
 // - où l'on en est de chaque vidéo, retraits de « Reprendre » compris, et l'image de sa carte (`/v1/history`) ;
-// - les profils de la famille (`/v1/profiles`) et la personnalisation (`/v1/look`) ;
+// - les profils de la famille (`/v1/profiles`), la personnalisation (`/v1/look`) et « À voir » (`/v1/watchlist`) ;
 // - les chaînes (`/v1/channels`), les abonnements, disques réseau, listes, sources ouvertes et favoris de l'accueil
 //   (`/v1/library`), et ce qui a été ajouté, changé ou retiré sur le PC (`/v1/sources`, `/v1/home`).
 // Chaque partie s'arrête d'elle-même face à un programme du PC d'avant elle (réponse autre que « pc_injoignable »).
@@ -24,7 +24,7 @@ final class PcTicker: @unchecked Sendable {
 }
 
 extension PcLink {
-    enum Part: String, CaseIterable { case history, profiles, look, channels, library, sources, home }
+    enum Part: String, CaseIterable { case history, profiles, look, channels, library, sources, home, watchlist }
 
     /// Signale à la partie [part] de l'échange avec ce PC qu'il y a du nouveau.
     func poke(_ id: String, _ part: Part) { tickers["\(id):\(part.rawValue)"]?.poke() }
@@ -63,6 +63,7 @@ extension PcLink {
                 case .library: try await giveLibrary(id)
                 case .sources: try await takeSources(id)
                 case .home: try await takeHome(id)
+                case .watchlist: try await shareWatchlist(id)
                 }
             } catch let e as PcError {
                 if e.code != PcError.unreachable { return }
@@ -83,6 +84,7 @@ extension PcLink {
         on(Profiles.shared.$current.dropFirst(), 0.8, [.profiles, .history])
         on(Profiles.shared.$mainProfile.dropFirst(), 0.8, [.profiles])
         on(Look.shared.$lookAt.dropFirst(), 0.5, [.look])
+        on(Watchlist.shared.$rev.dropFirst(), 0.8, [.watchlist])
         let iptv = IptvStore.shared
         let lib = Library.shared
         for p in [iptv.$lists.map { _ in () }.eraseToAnyPublisher(), iptv.$favs.map { _ in () }.eraseToAnyPublisher(),
@@ -113,6 +115,7 @@ extension PcLink {
         case "look_changed": poke(id, .look)
         case "sources_changed": poke(id, .sources)
         case "home_changed": poke(id, .home)
+        case "watchlist_changed": poke(id, .watchlist)
         default: break
         }
     }
@@ -303,6 +306,14 @@ extension PcLink {
         let r = try await ask(id, "POST", "/v1/look", ["accent": l.accent.rawValue, "oled": l.oled, "at": l.lookAt])
         guard let at = (r["at"] as? NSNumber)?.int64Value, at > l.lookAt else { return }
         l.fromPc(accent: (r["accent"] as? String).flatMap { Look.Accent(rawValue: $0.lowercased()) }, oled: (r["oled"] as? Bool) == true, at: at)
+    }
+
+    /// « À voir » en commun avec le PC : toutes les listes (une par profil) partent, les deux côtés gardent leur
+    /// réunion (le changement le plus récent gagne pour chaque titre).
+    func shareWatchlist(_ id: String) async throws {
+        let w = Watchlist.shared
+        let r = try await ask(id, "POST", "/v1/watchlist", ["lists": w.allForPc()], timeout: 30)
+        if let l = r["lists"] as? [String: Any] { w.mergeFromPc(l) }
     }
 
     // MARK: - Chaînes

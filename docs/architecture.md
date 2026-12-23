@@ -64,7 +64,7 @@ chosen paired TV receives opened videos (`TvCast.appRoute`). Testing without a p
 |---|---|
 | `cast/` | The conductor `TvCast.kt` (TV or phone, sending, commands), phone player (`PhoneEngine`, ExoPlayer), album and slideshow, source check (`SourceCheck`), state (`CastState`), Ambiance |
 | `proxy/` | Relay server for the TV: HLS, DASH, live recording for pause, subtitles, MKV / MP4 handling |
-| `data/` | History and favourites (`Library`), channels and playlists (`Iptv`, `IptvStore`, `Channels`), programme guide (`Epg`), Xtream (`Xtream`), open sources (`OpenSources`), supporter pack (`Supporter`, purchase in `SupportStore`, one per flavor) |
+| `data/` | History and favourites (`Library`), channels and playlists (`Iptv`, `IptvStore`, `Channels`), programme guide (`Epg`), Xtream (`Xtream`), open sources (`OpenSources`), « À voir » list (`Watchlist`, one per profile, merged with the TV, the PC (`pc/PcWatchlist`) and the backup) and Contrechamp's own « À voir » read through its provider (`ContrechampList`, checked by package and certificate like `Callers`), supporter pack (`Supporter`, purchase in `SupportStore`, one per flavor) |
 | `lan/` | Home network: media servers (`MediaServers`), shared folders (`Smb`, read as `content://` through `SmbProvider`), devices, favourites, watched state (`LanStore`), titles and posters (`Catalog`), home library (`Videotheque`) |
 | `dlna/`, `net/`, `subs/` | DLNA protocol, HTTP and image loading (`Images`), subtitle search and conversion |
 | `browser/` | Title and episode helpers only (`PageTitle`, `Episodes`) |

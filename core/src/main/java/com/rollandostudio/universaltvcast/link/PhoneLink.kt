@@ -128,6 +128,8 @@ object PhoneLink {
         else r.optString("watched").takeIf { it.startsWith("{") }?.let { com.rollandostudio.universaltvcast.lan.LanStore.mergeWatched(it) }
         r.optJSONObject("recentsAll")?.let { com.rollandostudio.universaltvcast.data.Library.mergeAllRecents(it) }
         r.optString("profiles").takeIf { it.startsWith("[") }?.let { com.rollandostudio.universaltvcast.data.Profiles.mergeFrom(it) }
+        // « À voir » : ce qui a été mis de côté ou retiré sur la télé (télé d'avant la liste : rien).
+        com.rollandostudio.universaltvcast.data.Watchlist.mergeAll(r.optJSONObject("watchlistAll"))
         return r.optBoolean("ok")
     }
     /** Recopie maintenant vers les télés reliées en vue (un PC vient d'être relié : elles en reçoivent l'accès). */
