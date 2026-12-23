@@ -606,4 +606,12 @@
     <string name="watchlist_gone_body">Keine deiner Quellen hat diesen Titel noch. Such danach oder entferne ihn aus der Liste.</string>
     <string name="watchlist_search">Suchen</string>
     <string name="watchlist_contrechamp">Merkliste in Contrechamp</string>
+    <string name="link_pc_title">Computer verbinden</string>
+    <string name="link_pc_sub">Tivicast für Windows, macOS und Linux</string>
+    <string name="link_pc_intro">Tivicast gibt es auch für den Computer (Windows 10 und 11, macOS, Linux). Es teilt die Videos des Computers mit diesem Handy und dem Fernseher, im Heimnetz. Kostenlos, ohne Konto.</string>
+    <string name="link_pc_download">Für Computer herunterladen</string>
+    <string name="link_pc_url">https://rollandostudio.com/de/tivicast/pc/</string>
+    <string name="link_pc_steps">1. Installiere Tivicast auf dem Computer und öffne es.\n2. Wähle „Handy verbinden“: Ein QR-Code erscheint.\n3. Scanne ihn mit der Kamera des Handys oder tippe unten auf den Computer und gib den Code daneben ein.</string>
+    <string name="link_pc_searching">Suche nach Computern mit Tivicast…</string>
+    <string name="link_pc_linked">Verbundene Computer</string>
 </resources>

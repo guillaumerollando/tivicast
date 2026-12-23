@@ -606,4 +606,12 @@
     <string name="watchlist_gone_body">None of your sources has this title anymore. Search for it, or remove it from the list.</string>
     <string name="watchlist_search">Search</string>
     <string name="watchlist_contrechamp">To watch in Contrechamp</string>
+    <string name="link_pc_title">Link a computer</string>
+    <string name="link_pc_sub">Tivicast for Windows, macOS and Linux</string>
+    <string name="link_pc_intro">Tivicast also exists for computers (Windows 10 and 11, macOS, Linux). It shares the computer’s videos with this phone and your TV, over your home network. Free, no account.</string>
+    <string name="link_pc_download">Download for computer</string>
+    <string name="link_pc_url">https://rollandostudio.com/en/tivicast/pc/</string>
+    <string name="link_pc_steps">1. Install Tivicast on the computer and open it.\n2. Choose “Connect a phone”: a QR code appears.\n3. Scan it with this phone’s camera, or tap the computer below and type the code shown next to it.</string>
+    <string name="link_pc_searching">Looking for computers with Tivicast…</string>
+    <string name="link_pc_linked">Linked computers</string>
 </resources>

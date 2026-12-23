@@ -611,4 +611,12 @@
     <string name="watchlist_gone_body">Nessuna delle tue fonti ha più questo titolo. Cercalo o toglilo dalla lista.</string>
     <string name="watchlist_search">Cerca</string>
     <string name="watchlist_contrechamp">Da vedere in Contrechamp</string>
+    <string name="link_pc_title">Collega un computer</string>
+    <string name="link_pc_sub">Tivicast per Windows, macOS e Linux</string>
+    <string name="link_pc_intro">Tivicast esiste anche per computer (Windows 10 e 11, macOS, Linux). Condivide i video del computer con questo telefono e la TV, sulla rete di casa. Gratis, senza account.</string>
+    <string name="link_pc_download">Scarica per computer</string>
+    <string name="link_pc_url">https://rollandostudio.com/it/tivicast/pc/</string>
+    <string name="link_pc_steps">1. Installa Tivicast sul computer e aprilo.\n2. Scegli «Collega un telefono»: compare un codice QR.\n3. Inquadralo con la fotocamera del telefono, oppure tocca il computer qui sotto e scrivi il codice accanto.</string>
+    <string name="link_pc_searching">Ricerca dei computer con Tivicast…</string>
+    <string name="link_pc_linked">Computer collegati</string>
 </resources>

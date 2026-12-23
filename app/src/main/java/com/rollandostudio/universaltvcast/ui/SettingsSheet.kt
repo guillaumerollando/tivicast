@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Computer
 import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.Restore
 import androidx.compose.material.icons.rounded.Save
@@ -74,6 +75,8 @@ internal fun SettingsSheet(onDismiss: () -> Unit) {
     if (showStyle) StyleSheet(onDismiss = { showStyle = false })
     var showLink by remember { mutableStateOf(false) }
     if (showLink) LinkTvSheet(onDismiss = { showLink = false })
+    var showPc by remember { mutableStateOf(false) }
+    if (showPc) LinkPcSheet(onDismiss = { showPc = false })
     var showProfiles by remember { mutableStateOf(false) }
     if (showProfiles) ProfilesSheet(onDismiss = { showProfiles = false })
     val kid by Profiles.isKid.collectAsState()
@@ -91,6 +94,10 @@ internal fun SettingsSheet(onDismiss: () -> Unit) {
             item {
                 // Appli de la télé (Android TV / Google TV) : la relier pour qu'elle reçoive favoris, réseau et vidéos.
                 SettingRow(stringResource(R.string.link_tv_title), sub = stringResource(R.string.link_tv_sub), icon = Icons.Rounded.Tv) { showLink = true }
+            }
+            item {
+                // Tivicast pour ordinateur : le faire connaître (lien de téléchargement) et le relier.
+                SettingRow(stringResource(R.string.link_pc_title), sub = stringResource(R.string.link_pc_sub), icon = Icons.Rounded.Computer) { showPc = true }
             }
             item {
                 SwitchRow(stringResource(R.string.settings_adblock), stringResource(R.string.settings_adblock_sub), adBlock) {

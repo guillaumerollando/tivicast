@@ -611,4 +611,12 @@
     <string name="watchlist_gone_body">Aucune de tes sources n’a plus ce titre. Cherche-le, ou retire-le de la liste.</string>
     <string name="watchlist_search">Chercher</string>
     <string name="watchlist_contrechamp">À voir dans Contrechamp</string>
+    <string name="link_pc_title">Relier un ordinateur</string>
+    <string name="link_pc_sub">Tivicast pour Windows, macOS et Linux</string>
+    <string name="link_pc_intro">Tivicast existe aussi pour ordinateur (Windows 10 et 11, macOS, Linux). Il partage les vidéos de l’ordinateur avec ce téléphone et la télé, sur le réseau de la maison. Gratuit, sans compte.</string>
+    <string name="link_pc_download">Télécharger pour ordinateur</string>
+    <string name="link_pc_url">https://rollandostudio.com/tivicast/pc/</string>
+    <string name="link_pc_steps">1. Installe Tivicast sur l’ordinateur et ouvre-le.\n2. Choisis « Relier un téléphone » : un QR code s’affiche.\n3. Scanne-le avec l’appareil photo du téléphone, ou touche l’ordinateur ci-dessous et tape le code affiché à côté.</string>
+    <string name="link_pc_searching">Recherche des ordinateurs avec Tivicast…</string>
+    <string name="link_pc_linked">Ordinateurs reliés</string>
 </resources>

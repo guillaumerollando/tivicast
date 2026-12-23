@@ -611,4 +611,12 @@
     <string name="watchlist_gone_body">Ninguna de tus fuentes tiene ya este título. Búscalo o quítalo de la lista.</string>
     <string name="watchlist_search">Buscar</string>
     <string name="watchlist_contrechamp">Por ver en Contrechamp</string>
+    <string name="link_pc_title">Vincular un ordenador</string>
+    <string name="link_pc_sub">Tivicast para Windows, macOS y Linux</string>
+    <string name="link_pc_intro">Tivicast también existe para ordenador (Windows 10 y 11, macOS, Linux). Comparte los vídeos del ordenador con este teléfono y la tele, en la red de casa. Gratis, sin cuenta.</string>
+    <string name="link_pc_download">Descargar para ordenador</string>
+    <string name="link_pc_url">https://rollandostudio.com/es/tivicast/pc/</string>
+    <string name="link_pc_steps">1. Instala Tivicast en el ordenador y ábrelo.\n2. Elige «Vincular un móvil»: aparece un código QR.\n3. Escanéalo con la cámara del teléfono, o toca el ordenador abajo y escribe el código que aparece al lado.</string>
+    <string name="link_pc_searching">Buscando ordenadores con Tivicast…</string>
+    <string name="link_pc_linked">Ordenadores vinculados</string>
 </resources>

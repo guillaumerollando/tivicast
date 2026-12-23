@@ -606,4 +606,12 @@
     <string name="watchlist_gone_body">Geen van je bronnen heeft deze titel nog. Zoek hem op of haal hem uit de lijst.</string>
     <string name="watchlist_search">Zoeken</string>
     <string name="watchlist_contrechamp">Kijklijst in Contrechamp</string>
+    <string name="link_pc_title">Computer koppelen</string>
+    <string name="link_pc_sub">Tivicast voor Windows, macOS en Linux</string>
+    <string name="link_pc_intro">Tivicast bestaat ook voor de computer (Windows 10 en 11, macOS, Linux). Het deelt de video’s van de computer met deze telefoon en je tv, via je thuisnetwerk. Gratis, zonder account.</string>
+    <string name="link_pc_download">Downloaden voor computer</string>
+    <string name="link_pc_url">https://rollandostudio.com/nl/tivicast/pc/</string>
+    <string name="link_pc_steps">1. Installeer Tivicast op de computer en open het.\n2. Kies „Telefoon koppelen”: er verschijnt een QR-code.\n3. Scan die met de camera van je telefoon, of tik hieronder op de computer en typ de code die ernaast staat.</string>
+    <string name="link_pc_searching">Computers met Tivicast zoeken…</string>
+    <string name="link_pc_linked">Gekoppelde computers</string>
 </resources>
