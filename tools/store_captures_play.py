@@ -26,7 +26,7 @@ ICON = ROOT / "store" / "icon-512.png"
 
 # (capture brute, lueur, accroche « ligne 1|ligne 2 » par langue), dans l'ordre de la fiche.
 SHOTS = [
-    # Fiche refaite le 18/12/2026 après l'étude des concurrents et de leurs avis (Gestion de projet/Universal TV Cast/
+    # Fiche refaite le 18/12/2026 après l'étude des concurrents et de leurs avis (Gestion de projet/Tivicast/
     # etude-fiche-store-2026-12-18.md), validée par Guillaume : d'abord la polyvalence (tout au même endroit), puis les
     # vidéos des sites (1re attente du marché), puis toutes les télés ; la vidéothèque et l'Ambiance en bonus.
     ("05-bienvenue", AMBER, {

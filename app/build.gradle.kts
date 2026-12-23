@@ -71,7 +71,7 @@ android {
         create("libre") {
             dimension = "store"
             versionNameSuffix = "-libre"
-            buildConfigField("String", "SHARE_URL", "\"https://github.com/guillaumerollando/universal-tv-cast\"")
+            buildConfigField("String", "SHARE_URL", "\"https://github.com/guillaumerollando/tivicast\"")
         }
     }
     compileOptions {

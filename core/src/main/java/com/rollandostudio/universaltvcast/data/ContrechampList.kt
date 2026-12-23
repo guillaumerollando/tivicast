@@ -11,7 +11,7 @@ import kotlinx.coroutines.withContext
  * en copie sur le téléphone et donne par son fournisseur `com.rollandostudio.contrechamp.watchlist`. Sens unique :
  * Tivicast la lit, n'y écrit jamais (décision de Guillaume). L'écran ne montre que les titres lisibles ici.
  *
- * Contrat (« Gestion de projet/lien-contrechamp-universal-tv-cast.md », section 4) : `/info` (`api`, `count`,
+ * Contrat (« Gestion de projet/lien-contrechamp-tivicast.md », section 4) : `/info` (`api`, `count`,
  * `updated_at`) et `/titles` (`type` movie|show, `tmdb_id`, `added_at` ms), les derniers ajoutés d'abord. Contrechamp
  * ne répond qu'à Tivicast (nom du paquet et empreinte de son certificat) ; dans l'autre sens, on vérifie ici que le
  * fournisseur est bien Contrechamp, signé d'une clé connue ([Callers]) : une autre appli qui prendrait ce nom

@@ -13,7 +13,7 @@ import com.rollandostudio.universaltvcast.core.BuildConfig
 /**
  * Ce que Contrechamp (autre appli du studio) peut lire : la liste des films et séries disponibles ([Available]),
  * par identifiant TMDB, rien d'autre (ni titre, ni source, ni adresse). Lecture seule, toujours depuis la mémoire ou
- * le fichier, jamais de réseau. Contrat écrit dans « Gestion de projet/lien-contrechamp-universal-tv-cast.md »
+ * le fichier, jamais de réseau. Contrat écrit dans « Gestion de projet/lien-contrechamp-tivicast.md »
  * (version [API]) :
  * - `/info` : `api`, `count`, `updated_at` ;
  * - `/titles` (`?type=movie|show`) : `type`, `tmdb_id`, une ligne par titre ;
