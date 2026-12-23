@@ -6,6 +6,52 @@ import TVCastKit
 struct PlayerScreen: View {
     @EnvironmentObject var cast: CastController
     @EnvironmentObject var nav: Nav
+    @Environment(\.verticalSizeClass) private var vClass
+
+    private func isChannel(_ m: MediaItem) -> Bool { IptvStore.shared.isChannel(m) }
+    /// Un film sur la télé : son titre est déjà sur l'image (comme sur Android), pas de doublon dessous.
+    private func isFilm(_ m: MediaItem) -> Bool { !isChannel(m) && m.image != nil && !cast.onPhone }
+
+    /// Le titre, les commandes et les réglages. Couché (`wide`), la hauteur manque : la barre et les boutons de
+    /// lecture viennent juste sous le titre, un peu plus petits, et le reste suit.
+    @ViewBuilder private func details(_ media: MediaItem, wide: Bool) -> some View {
+        let channel = isChannel(media)
+        let film = isFilm(media)
+        if channel {
+            if cast.onPhone { ChannelRow(media: media) } else { NowNext(media: media) }
+        } else if !film {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(media.title).font(wide ? AppFont.titleMedium : AppFont.titleLarge).displayTracking(22).lineLimit(wide ? 1 : 2)
+                if let h = media.host { Text(h).font(AppFont.bodyMedium).foregroundStyle(Palette.muted) }
+            }
+        }
+        if cast.onPhone { CastStatusLine() }
+        if wide { transport(media, channel: channel, compact: true) }
+        if let e = cast.error {
+            InfoCard(title: nil, text: e, icon: "exclamationmark.circle", tone: .problem, onDismiss: { cast.error = nil }) {
+                Button(tr("action_help")) { nav.showHelp = true }.font(AppFont.labelLarge).padding(.top, 6)
+            }
+        }
+        Group {
+            MainButton()
+            if !wide { transport(media, channel: channel, compact: false) }
+            WatchElsewhereButton()
+            // Épisode suivant d'une série du réseau (NAS, ordinateur).
+            if let next = LanStore.shared.nextMedia(after: media.url) {
+                BigButton(text: tr("next_episode"), icon: "forward.end.fill", kind: .outlined) { cast.playNow(next.item) }
+            }
+            // Direct : de quoi zapper ; sinon la langue et les sous-titres, comme sur Android.
+            if channel { ZapSection(media: media).padding(.top, 8) }
+            else if !cast.isLive { AudioCard(); SubtitlesCard(media: media) }
+        }
+    }
+
+    /// « Passer l'intro », la barre d'avancement (ou du direct) et les boutons de lecture.
+    @ViewBuilder private func transport(_ media: MediaItem, channel: Bool, compact: Bool) -> some View {
+        if !channel && !cast.isLive && !cast.skips.isEmpty { SkipSegmentButton() }
+        if channel || cast.isLive { LiveBar(behind: cast.liveBehind, paused: cast.phase == .paused, active: cast.active || cast.onPhone, onGoLive: { cast.goLive() }) } else { ProgressBar() }
+        Controls(compact: compact)
+    }
 
     var body: some View {
         if cast.ambianceOn {
@@ -13,56 +59,34 @@ struct PlayerScreen: View {
         } else if cast.slides != nil {
             SlideshowScreen()
         } else if let media = cast.media {
-            VStack(spacing: 0) {
-                // Sur le téléphone, la vidéo reste en haut pendant qu'on fait défiler le reste.
-                if cast.onPhone {
+            if cast.onPhone && vClass == .compact {
+                // Lecture sur le téléphone, couché : la vidéo en plein écran (l'en-tête et les onglets s'effacent, voir RootView).
+                PhoneVideoView(player: cast.phone, caption: cast.caption)
+                    .background(Color.black)
+                    .ignoresSafeArea()
+            } else if cast.onPhone {
+                VStack(spacing: 0) {
+                    // Sur le téléphone, la vidéo reste en haut pendant qu'on fait défiler le reste.
                     PhoneVideoView(player: cast.phone, caption: cast.caption)
                         .aspectRatio(16 / 9, contentMode: .fit)
                         .clipShape(RoundedRectangle(cornerRadius: Radius.card))
                         .padding(.horizontal, Metrics.edge).padding(.top, 8)
-                }
-                ScrollView {
-                    VStack(alignment: .leading, spacing: 12) {
-                        let channel = IptvStore.shared.isChannel(media)
-                        // Un film sur la télé : son titre est déjà sur l'image (comme sur Android), pas de doublon dessous.
-                        let film = !channel && media.image != nil && !cast.onPhone
-                        if !cast.onPhone {
-                            if channel { ChannelHeader(media: media) }
-                            else if film { FilmHeader(media: media) } else { TvFrame() }
-                        }
-                        if channel {
-                            if cast.onPhone { ChannelRow(media: media) } else { NowNext(media: media) }
-                        } else if !film {
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text(media.title).font(AppFont.titleLarge).displayTracking(22).lineLimit(2)
-                                if let h = media.host { Text(h).font(AppFont.bodyMedium).foregroundStyle(Palette.muted) }
-                            }
-                        }
-                        if cast.onPhone { CastStatusLine() }
-                        if let e = cast.error {
-                            InfoCard(title: nil, text: e, icon: "exclamationmark.circle", tone: .problem, onDismiss: { cast.error = nil }) {
-                                Button(tr("action_help")) { nav.showHelp = true }.font(AppFont.labelLarge).padding(.top, 6)
-                            }
-                        }
-                        Group {
-                            MainButton()
-                            if !channel && !cast.isLive && !cast.skips.isEmpty { SkipSegmentButton() }
-                            if channel || cast.isLive { LiveBar(behind: cast.liveBehind, paused: cast.phase == .paused, active: cast.active || cast.onPhone, onGoLive: { cast.goLive() }) } else { ProgressBar() }
-                            Controls()
-                            WatchElsewhereButton()
-                            // Épisode suivant d'une série du réseau (NAS, ordinateur).
-                            if let next = LanStore.shared.nextMedia(after: media.url) {
-                                BigButton(text: tr("next_episode"), icon: "forward.end.fill", kind: .outlined) { cast.playNow(next.item) }
-                            }
-                            // Direct : de quoi zapper ; sinon la langue et les sous-titres, comme sur Android.
-                            if channel { ZapSection(media: media).padding(.top, 8) }
-                            else if !cast.isLive { AudioCard(); SubtitlesCard(media: media) }
-                        }
+                    ScrollView {
+                        VStack(alignment: .leading, spacing: 12) { details(media, wide: false) }
+                            .padding(.horizontal, Metrics.edge)
+                            .padding(.vertical, 8)
                     }
-                    .padding(.horizontal, Metrics.edge)
-                    .padding(.vertical, 8)
+                    .contentMargins(.bottom, Metrics.tabBarSpace, for: .scrollContent)
                 }
-                .contentMargins(.bottom, Metrics.tabBarSpace, for: .scrollContent)
+            } else {
+                // Sur la télé : l'image de ce qui passe, au-dessus des commandes (debout) ou à leur gauche (couché).
+                let wide = vClass == .compact
+                PlayerLayout(spacing: wide ? 8 : 12) {
+                    if isChannel(media) { ChannelHeader(media: media) }
+                    else if isFilm(media) { FilmHeader(media: media) } else { TvFrame() }
+                } controls: {
+                    details(media, wide: wide)
+                }
             }
         } else {
             EmptyState(icon: "tv", title: tr("player_empty_title"), text: tr("player_empty_body"))
@@ -218,11 +242,13 @@ struct ProgressBar: View {
 /// Commandes : −10 s, lecture / pause, +10 s, arrêt. Pendant la préparation ou l'envoi : un seul bouton, « Annuler ».
 struct Controls: View {
     @EnvironmentObject var cast: CastController
+    /// Téléphone couché : le bouton principal un peu plus petit, pour que tout tienne sans défiler.
+    var compact = false
 
     var body: some View {
         if cast.phase == .loading || cast.phase == .sending {
             BigButton(text: tr("action_cancel"), icon: "xmark", kind: .outlined) { cast.cancel() }
-                .frame(height: 80)
+                .frame(height: compact ? 64 : 80)
         } else {
             let enabled = cast.selected != nil || cast.onPhone || cast.remotePc != nil
             let live = cast.active || cast.onPhone
@@ -233,9 +259,9 @@ struct Controls: View {
                 SkipButton(forward: false, enabled: enabled && live) { cast.skip(-10) }
                 Spacer()
                 Button { cast.togglePause() } label: {
-                    Image(systemName: playing ? "pause.fill" : "play.fill").font(.system(size: 38, weight: .bold))
+                    Image(systemName: playing ? "pause.fill" : "play.fill").font(.system(size: compact ? 30 : 38, weight: .bold))
                         .foregroundStyle(Palette.onPrimary)
-                        .frame(width: 80, height: 80)
+                        .frame(width: compact ? 64 : 80, height: compact ? 64 : 80)
                         .background(Palette.amber, in: Circle())
                 }
                 .buttonStyle(PressStyle())
@@ -390,8 +416,8 @@ struct SlideshowScreen: View {
 
     var body: some View {
         let paths = cast.slides ?? []
-        ScrollView {
-            VStack(alignment: .leading, spacing: 12) {
+        // La photo à gauche quand le téléphone est couché (PlayerLayout), comme sur Android.
+        PlayerLayout {
                 ZStack {
                     Palette.surfaceHighest
                     if paths.indices.contains(cast.slideIndex), let img = UIImage(contentsOfFile: paths[cast.slideIndex]) {
@@ -400,6 +426,7 @@ struct SlideshowScreen: View {
                 }
                 .aspectRatio(16 / 9, contentMode: .fit)
                 .clipShape(RoundedRectangle(cornerRadius: Radius.hero))
+        } controls: {
                 Text(tr("photos_counter", cast.slideIndex + 1, paths.count)).font(AppFont.titleLarge)
                 if cast.selected == nil {
                     BigButton(text: tr("action_cast_pick"), icon: "tv") { nav.showTvs = true }
@@ -433,11 +460,7 @@ struct SlideshowScreen: View {
                         }
                     }
                 }
-            }
-            .padding(.horizontal, Metrics.edge)
-            .padding(.vertical, 8)
         }
-        .contentMargins(.bottom, Metrics.tabBarSpace, for: .scrollContent)
     }
 }
 

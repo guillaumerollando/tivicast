@@ -5,6 +5,8 @@ import TVCastKit
 
 @main
 struct TVCastApp: App {
+    /// Orientation permise écran par écran (debout, sauf l'onglet Lecture) : voir PlayerLayout.swift.
+    @UIApplicationDelegateAdaptor(OrientationDelegate.self) private var orientation
     @StateObject private var cast = CastController()
     @StateObject private var nav = Nav.shared
     @StateObject private var library = Library.shared
@@ -42,6 +44,12 @@ struct RootView: View {
     /// Onglet « Rechercher » : seulement avec une source active (comme sur Android).
     private var showSearch: Bool { library.anySource || LanSearch.hasLan }
     @Environment(\.scenePhase) private var phase
+    @Environment(\.verticalSizeClass) private var vClass
+
+    /// Vidéo lue sur le téléphone, téléphone couché sur l'onglet Lecture : plein écran, sans en-tête ni onglets.
+    private var phoneFull: Bool {
+        nav.tab == .player && vClass == .compact && cast.onPhone && cast.media != nil && !cast.ambianceOn && cast.slides == nil
+    }
 
     var body: some View {
         ZStack(alignment: .bottom) {
@@ -49,7 +57,7 @@ struct RootView: View {
 
             VStack(spacing: 0) {
                 // Navigateur : pas d'en-tête d'appli, toute la place pour le site.
-                if nav.tab != .browser { AppHeader() }
+                if nav.tab != .browser && !phoneFull { AppHeader() }
                 ZStack {
                     // L'accueil et le navigateur restent chargés : y revenir ne refait pas tout l'écran.
                     HomeScreen().shown(nav.tab == .home)
@@ -63,11 +71,13 @@ struct RootView: View {
             if cast.onPhone && nav.tab != .player { MiniPlayer().padding(.bottom, 92) }
             if importing { ProgressView().controlSize(.large).padding(24).background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: Radius.card)) }
 
-            PillTabBar(search: showSearch, solid: nav.tab == .browser)
+            if !phoneFull { PillTabBar(search: showSearch, solid: nav.tab == .browser) }
             PcJoinBanner()
             PcNotice()
         }
         .onChange(of: showSearch) { _, on in if !on && nav.tab == .search { nav.tab = .home } }
+        // Seul l'onglet Lecture se couche ; ailleurs, l'appli se remet debout.
+        .onChange(of: nav.tab, initial: true) { _, t in OrientationDelegate.allowLandscape(t == .player) }
         .sheet(isPresented: $nav.showTvs) { TvPicker() }
         .sheet(isPresented: $nav.showSettings) { SettingsSheet() }
         .sheet(isPresented: $nav.showHelp) { HelpSheet() }

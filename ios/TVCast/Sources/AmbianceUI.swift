@@ -379,8 +379,8 @@ struct AmbiancePlayer: View {
     @State private var pickRadio = false
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 12) {
+        // L'aperçu à gauche quand le téléphone est couché (PlayerLayout), comme sur Android.
+        PlayerLayout {
                 ZStack(alignment: .bottomLeading) {
                     if let p = amb.preview { Color.clear.overlay { Image(uiImage: p).resizable().scaledToFill() }.clipped() }
                     else { tileGradient(ActionColors.ambiance) }
@@ -395,7 +395,7 @@ struct AmbiancePlayer: View {
                 .aspectRatio(16 / 9, contentMode: .fit)
                 .frame(maxWidth: .infinity)
                 .clipShape(RoundedRectangle(cornerRadius: Radius.hero))
-
+        } controls: {
                 if let n = amb.now {
                     Text(tr("amb_title") + " · " + n.theme.label).font(AppFont.titleLarge).displayTracking(22)
                     if let st = n.station {
@@ -418,11 +418,7 @@ struct AmbiancePlayer: View {
                 }
                 BigButton(text: tr("amb_change"), icon: "slider.horizontal.3", kind: .outlined) { showSheet = true }
                 BigButton(text: tr("action_stop"), icon: "stop.fill") { amb.stop(cast: cast) }
-            }
-            .padding(.horizontal, Metrics.edge)
-            .padding(.vertical, 8)
         }
-        .contentMargins(.bottom, Metrics.tabBarSpace, for: .scrollContent)
         .sheet(isPresented: $showSheet) { AmbianceSheet() }
         .confirmationDialog(tr("amb_pick_radio"), isPresented: $pickRadio) {
             ForEach(amb.radioChoices, id: \.url) { st in Button(st.name) { amb.switchRadio(st) } }
