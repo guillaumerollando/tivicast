@@ -154,6 +154,13 @@ object Ambiance {
     data class Now(val theme: Theme, val mood: Mood, val station: String?, val credit: String?, val track: String? = null)
 
     private lateinit var app: Context
+
+    /** Nom d'une ambiance pour les autres appareils (écran « En cours » du PC) : « Ambiance · Paysages · la radio ». */
+    fun nameOf(now: Now): String {
+        if (!::app.isInitialized) return "Ambiance"
+        return listOfNotNull(app.getString(R.string.amb_title), app.getString(now.theme.label), now.station?.takeIf { it.isNotBlank() })
+            .joinToString(" · ")
+    }
     private val prefs get() = app.getSharedPreferences("ambiance", Context.MODE_PRIVATE)
 
     private val _theme = MutableStateFlow(Theme.LANDSCAPES)
@@ -536,6 +543,8 @@ object Ambiance {
             PhoneEngine.play(app, Media(url = url, title = app.getString(R.string.amb_title), mime = "application/x-mpegurl"), 0.0, null, true, null)
             TvCast._state.update { it.copy(onPhone = true) }
         } else try {
+            // Le dernier qui lance gagne : le PC relié qui passait quelque chose sur cette télé l'apprend avant l'envoi.
+            com.rollandostudio.universaltvcast.pc.PcAnnounce.taking(chosen, Now(th, md, null, null))
             val used = try {
                 Album.sendStreamToTv(chosen, st, app.getString(R.string.amb_title))
             } catch (e: kotlinx.coroutines.CancellationException) {
