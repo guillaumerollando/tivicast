@@ -7,6 +7,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
@@ -89,25 +90,12 @@ fun PlayerScreen(state: CastState, onChooseTv: () -> Unit) {
     val iptvOpen by Nav.iptv.collectAsState()
     // Lueur aux couleurs de l'image : dessinée par l'éclairage de fond de l'appli (voir TvCastApp), en-tête compris.
     LaunchedEffect(state.onPhone, media.url) { PhoneEngine.glow.value = null }
-    Box(Modifier.fillMaxSize()) {
-    Column(Modifier.fillMaxSize()) {
-    // Sur le téléphone, la vidéo reste en haut pendant qu'on fait défiler le reste.
-    if (state.onPhone) Box(Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp)) {
-        PhoneVideo(state, active = iptvOpen == null, onGlow = { PhoneEngine.glow.value = it.toArgb() })
-    }
-    Box(Modifier.fillMaxWidth().weight(1f)) {
-    // L'ambiance (image du film floutée) est dessinée derrière tout l'écran, en-tête compris : voir Ambient().
-    Column(
-        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 8.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        if (state.onPhone) Unit
-        else if (film) FilmHeader(state)
-        else if (channel) ChannelHeader(state)
-        // « Affiche » : grand cadre qui dit ce qui se passe sur la télé.
+    // L'image de ce qui passe sur la télé : un film, une chaîne, ou un grand cadre (vidéo, musique).
+    val header: @Composable (Modifier) -> Unit = { m ->
+        if (film) FilmHeader(state, m)
+        else if (channel) ChannelHeader(state, m)
         else Box(
-            Modifier
-                .fillMaxWidth()
+            m
                 .aspectRatio(16f / 9f)
                 .clip(RoundedCornerShape(Radius.hero))
                 .background(Brush.linearGradient(listOf(c.primaryContainer, c.surfaceContainerHighest, c.secondaryContainer))),
@@ -128,7 +116,10 @@ fun PlayerScreen(state: CastState, onChooseTv: () -> Unit) {
                 LinearProgressIndicator(Modifier.fillMaxWidth().align(Alignment.BottomCenter))
             }
         }
-
+    }
+    // Le titre, les commandes et les réglages : sous l'image debout, à sa droite couché.
+    val wide = isLandscape() && !state.onPhone
+    val controls: @Composable ColumnScope.() -> Unit = {
         // Sur le téléphone : la chaîne par son logo (comme partout ailleurs), un film par son titre.
         if (state.onPhone && channel) Row(verticalAlignment = Alignment.CenterVertically) {
             ChannelArt(
@@ -143,9 +134,11 @@ fun PlayerScreen(state: CastState, onChooseTv: () -> Unit) {
         else if (channel) NowNext(media)
         else if (state.onPhone && film) Text(media.title, style = MaterialTheme.typography.titleLarge, maxLines = 2, overflow = TextOverflow.Ellipsis)
         if (!film && !channel) Column {
-            Text(media.title, style = MaterialTheme.typography.titleLarge, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            Text(media.title, style = if (wide) MaterialTheme.typography.titleMedium else MaterialTheme.typography.titleLarge, maxLines = if (wide) 1 else 2, overflow = TextOverflow.Ellipsis)
             media.host?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = c.onSurfaceVariant) }
         }
+        // Couché, la hauteur manque : la barre et les boutons de lecture d'abord, juste sous le titre, sans défiler.
+        if (wide) { SkipSegmentButton(state, Modifier.align(Alignment.End)); Progress(state); Controls(state, compact = true) }
 
         // Une carte à la fois : la télécommande dans les notifications d'abord, puis le conseil batterie.
         if (needsNotificationTip(state)) NotificationTip() else BackgroundTip(state)
@@ -204,9 +197,11 @@ fun PlayerScreen(state: CastState, onChooseTv: () -> Unit) {
         }
 
         // « Passer l'intro / le récap / le générique » : juste au-dessus de la barre, à droite.
-        SkipSegmentButton(state, Modifier.align(Alignment.End))
-        Progress(state)
-        Controls(state)
+        if (!wide) {
+            SkipSegmentButton(state, Modifier.align(Alignment.End))
+            Progress(state)
+            Controls(state)
+        }
         // Un seul écran pour les deux : sur la télé, ou sur ce téléphone (finir l'épisode dans son lit), au même endroit.
         // Lecture du PC que le téléphone ne sait pas lire lui-même (abonnement, site) : pas de bouton qui ne ferait rien.
         if ((tvAvailable || (state.active && !state.onPhone)) && (state.onPhone || TvCast.canHandOff())) BigButton(
@@ -235,10 +230,24 @@ fun PlayerScreen(state: CastState, onChooseTv: () -> Unit) {
         // Langue et sous-titres : deux réglages de même nature, rapprochés.
         // Profil enfant : pas d'autres chaînes à proposer.
         if (channel && !Profiles.isKid.collectAsState().value) ZapSection(media) else Column(verticalArrangement = Arrangement.spacedBy(8.dp)) { AudioCard(state); SubtitlesCard(state) }
-        Spacer(Modifier.height(8.dp + LocalBottomInset.current))
     }
+    if (!state.onPhone) {
+        PlayerLayout(header, spacing = if (wide) 8.dp else 12.dp, controls = controls)
+        return
     }
-    }
+    Column(Modifier.fillMaxSize()) {
+        // Sur le téléphone, la vidéo reste en haut pendant qu'on fait défiler le reste (couché : plein écran, voir AppOverlays).
+        Box(Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp)) {
+            PhoneVideo(state, active = iptvOpen == null, onGlow = { PhoneEngine.glow.value = it.toArgb() })
+        }
+        // L'ambiance (image du film floutée) est dessinée derrière tout l'écran, en-tête compris : voir Ambient().
+        Column(
+            Modifier.fillMaxWidth().weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 8.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            controls()
+            Spacer(Modifier.height(8.dp + LocalBottomInset.current))
+        }
     }
 }
 

@@ -13,13 +13,11 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -65,7 +63,6 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -187,27 +184,7 @@ fun AmbiancePlayer(state: CastState) {
         if (settings) AmbianceSheet(onDismiss = { settings = false })
         TextButton(onClick = { settings = true }) { Text(stringResource(R.string.amb_change)) }
     }
-    val landscape = LocalConfiguration.current.orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE
-    if (landscape) {
-        // Téléphone couché : l'aperçu à gauche (à la hauteur de l'écran), les commandes à droite, qu'on peut faire défiler.
-        Row(Modifier.fillMaxSize().padding(bottom = LocalBottomInset.current).padding(horizontal = 16.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(16.dp),
-            verticalAlignment = Alignment.CenterVertically) {
-            BoxWithConstraints(Modifier.weight(1.15f).fillMaxHeight(), contentAlignment = Alignment.Center) {
-                // Le plus grand 16/9 qui tienne dans la place (ni sous l'en-tête, ni sous la barre d'onglets).
-                val w = minOf(maxWidth, maxHeight * 16f / 9f)
-                previewBox(Modifier.width(w))
-            }
-            Column(Modifier.weight(1f).fillMaxHeight().verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterVertically), content = controls)
-        }
-    } else {
-        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())
-            .padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 8.dp + LocalBottomInset.current),
-            verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            previewBox(Modifier.fillMaxWidth())
-            controls()
-        }
-    }
+    PlayerLayout(previewBox, controls = controls)
 }
 
 /** Durée de chaque photo (ou de chaque visualiseur) : un curseur, la valeur à droite du titre. */

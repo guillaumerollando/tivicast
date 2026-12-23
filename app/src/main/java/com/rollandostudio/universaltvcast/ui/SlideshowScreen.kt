@@ -66,12 +66,10 @@ fun SlideshowScreen(state: CastState) {
     val c = MaterialTheme.colorScheme
     val strip = rememberLazyListState()
     LaunchedEffect(sl.index) { strip.animateScrollToItem((sl.index - 2).coerceAtLeast(0)) }
-    Column(
-        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 8.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
-    ) {
+    // La photo à gauche quand le téléphone est couché, comme pour l'Ambiance (voir PlayerLayout).
+    PlayerLayout(ratio = 4f / 3f, spacing = 16.dp, preview = { m ->
         Box(
-            Modifier.fillMaxWidth().aspectRatio(4f / 3f).clip(RoundedCornerShape(Radius.hero)).background(c.surfaceContainerHighest),
+            m.aspectRatio(4f / 3f).clip(RoundedCornerShape(Radius.hero)).background(c.surfaceContainerHighest),
             contentAlignment = Alignment.Center,
         ) {
             Icon(Icons.Rounded.PhotoLibrary, null, Modifier.size(56.dp), tint = c.onSurfaceVariant)
@@ -81,6 +79,7 @@ fun SlideshowScreen(state: CastState) {
                 LinearProgressIndicator(Modifier.fillMaxWidth().align(Alignment.BottomCenter))
             }
         }
+    }) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
                 stringResource(R.string.photos_counter, sl.index + 1, sl.uris.size),
@@ -132,7 +131,6 @@ fun SlideshowScreen(state: CastState) {
                 }
             }
         }
-        Spacer(Modifier.height(8.dp + LocalBottomInset.current))
     }
 }
 

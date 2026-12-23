@@ -54,11 +54,11 @@ import com.rollandostudio.universaltvcast.cast.TvCast
 
 /** En-tête d'une chaîne en direct : à sa couleur, son nom en grand, l'état de la lecture. */
 @Composable
-internal fun ChannelHeader(s: CastState) {
+internal fun ChannelHeader(s: CastState, modifier: Modifier = Modifier.fillMaxWidth()) {
     val m = s.media ?: return
     val playing = s.phase == Phase.PLAYING && !s.onPhone
     Box(
-        Modifier.fillMaxWidth().aspectRatio(16f / 9f).clip(RoundedCornerShape(Radius.hero))
+        modifier.aspectRatio(16f / 9f).clip(RoundedCornerShape(Radius.hero))
             .semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite },
     ) {
         // Le logo de la chaîne (ou son nom) sur un fond assorti, comme sur l'accueil.
