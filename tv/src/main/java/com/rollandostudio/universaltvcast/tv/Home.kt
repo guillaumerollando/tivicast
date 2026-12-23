@@ -401,15 +401,23 @@ internal fun bannerBackdrop(title: String, year: Int?, series: Boolean): String?
  */
 @Composable
 internal fun Banner(backdrop: String?) {
-    val bg = MaterialTheme.colorScheme.background
     androidx.compose.animation.Crossfade(backdrop, animationSpec = tween(450), label = "backdrop") { b ->
-        if (b != null) Box(Modifier.fillMaxWidth().height(400.dp)) {
+        // Les bords s'effacent (masque) au lieu d'être peints de la couleur du fond : la lueur verte passe derrière, et une
+        // couleur unie y laissait une cassure nette sous l'image.
+        if (b != null) Box(Modifier.fillMaxWidth().height(400.dp)
+            .graphicsLayer { compositingStrategy = androidx.compose.ui.graphics.CompositingStrategy.Offscreen }
+            .drawWithContent {
+                drawContent()
+                drawRect(BANNER_SIDE, blendMode = androidx.compose.ui.graphics.BlendMode.DstIn)
+                drawRect(BANNER_BOTTOM, blendMode = androidx.compose.ui.graphics.BlendMode.DstIn)
+            }) {
             NetImage(b, Modifier.align(Alignment.TopEnd).fillMaxHeight().aspectRatio(16f / 9f), maxSide = 1280)
-            Box(Modifier.matchParentSize().background(Brush.horizontalGradient(0.32f to bg, 0.62f to bg.copy(alpha = 0.35f), 1f to Color.Transparent)))
-            Box(Modifier.matchParentSize().background(Brush.verticalGradient(0.55f to Color.Transparent, 1f to bg)))
         }
     }
 }
+
+private val BANNER_SIDE = Brush.horizontalGradient(0.32f to Color.Transparent, 0.62f to Color.Black.copy(alpha = 0.65f), 1f to Color.Black)
+private val BANNER_BOTTOM = Brush.verticalGradient(0.55f to Color.Black, 1f to Color.Transparent)
 
 /** La ligne d'infos du bandeau : la note dans son encadré, puis année · durée (ou saisons) · deux genres. */
 @Composable

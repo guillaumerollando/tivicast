@@ -17,7 +17,7 @@ android {
         targetSdk = 36
         // Numéros à part de ceux du téléphone (même fiche Play : chaque version envoyée doit avoir le sien).
         versionCode = 100001
-        versionName = "1.0.0-tv"
+        versionName = "1.2.1-tv"
     }
     androidResources {
         localeFilters += listOf(
