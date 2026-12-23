@@ -854,6 +854,8 @@ final class CastController: ObservableObject {
         let relay = RelayServer.shared
         relay.reset()
         let paths = relay.registerLive(live)
+        // Le dernier qui lance gagne : le PC relié qui passait quelque chose sur cette télé l'apprend avant l'envoi.
+        await PcLink.shared.announceTaking(tv: tv, title: AmbianceEngine.shared.announceName, image: nil, start: 0, live: true)
         active = true
         // L'écran peut s'éteindre : l'appli reste active pendant la diffusion (NowPlaying).
         do {
@@ -1306,9 +1308,14 @@ final class CastController: ObservableObject {
     /// Ce que ce téléphone passe lui-même sur une télé, tel que les PC reliés l'affichent (« PUT /v1/cast ») ; « rien » pendant
     /// une lecture sur le téléphone, une lecture du PC pilotée d'ici ou une télé reliée.
     func announcement() -> [String: Any] {
-        guard let tv = selected, let m = media, active, !onPhone, remotePc == nil, !onLinked, slides == nil else { return ["playing": false] }
+        guard let tv = selected, active, !onPhone, remotePc == nil, !onLinked, slides == nil else { return ["playing": false] }
         let state = phase == .playing ? "playing" : phase == .paused ? "paused" : "loading"
-        return PcLink.castBody(tv: tv, title: m.title, image: m.image, state: state, pos: position, dur: duration, live: isLive)
+        if let m = media {
+            return PcLink.castBody(tv: tv, title: m.title, image: m.image, state: state, pos: position, dur: duration, live: isLive)
+        }
+        // Une ambiance n'a pas de « media » : elle s'annonçait « rien » et le PC ne la voyait pas (2026-12-23). Comme un direct.
+        guard ambianceOn else { return ["playing": false] }
+        return PcLink.castBody(tv: tv, title: AmbianceEngine.shared.announceName, image: nil, state: state, pos: 0, dur: 0, live: true)
     }
 
     private func fail(_ message: String) {

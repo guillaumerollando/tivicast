@@ -147,10 +147,10 @@ final class PcCast {
 
     /// Ce téléphone va envoyer une vidéo à [tv] : chaque PC relié joignable l'apprend d'abord (1,5 s au plus, en même
     /// temps), pour lâcher la télé s'il y passait quelque chose.
-    func taking(tv: TvTarget, title: String, image: String?, start: Double) async {
+    func taking(tv: TvTarget, title: String, image: String?, start: Double, live: Bool = false) async {
         let ids = reachable
         if ids.isEmpty { return }
-        let o = PcLink.castBody(tv: tv, title: title, image: image, state: "loading", pos: start, dur: 0, live: false)
+        let o = PcLink.castBody(tv: tv, title: title, image: image, state: "loading", pos: start, dur: 0, live: live)
         await withTaskGroup(of: Void.self) { g in
             g.addTask { try? await Task.sleep(nanoseconds: 1_500_000_000) }
             g.addTask { @MainActor in
@@ -177,8 +177,8 @@ extension PcLink {
     }
 
     /// Voir [PcCast.taking].
-    func announceTaking(tv: TvTarget, title: String, image: String?, start: Double) async {
-        await PcCast.shared.taking(tv: tv, title: title, image: image, start: start)
+    func announceTaking(tv: TvTarget, title: String, image: String?, start: Double, live: Bool = false) async {
+        await PcCast.shared.taking(tv: tv, title: title, image: image, start: start, live: live)
     }
 
     /// La forme de « /v1/cast », pour une lecture de ce téléphone sur [tv].

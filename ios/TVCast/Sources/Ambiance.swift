@@ -101,6 +101,12 @@ final class AmbianceEngine: ObservableObject {
 
     var suggestedName: String { theme.label + " · " + mood.label }
 
+    /// Nom de l'ambiance en cours pour les autres appareils (écran « En cours » du PC) : « Ambiance · Paysages · la radio ».
+    var announceName: String {
+        let th = now?.theme ?? theme
+        return ([tr("amb_title"), th.label] + [now?.station].compactMap { $0 }.filter { !$0.isEmpty }).joined(separator: " · ")
+    }
+
     // MARK: Lancer, arrêter
 
     /// Lance l'ambiance sur la télé choisie (ou la relance avec les nouveaux réglages).
