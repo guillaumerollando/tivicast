@@ -145,4 +145,9 @@
     <string name="profile_color">Colour</string>
     <string name="profile_pc_same">The computer “%1$s” also files what this phone watches under this profile, and can change it.</string>
     <string name="pc_profile_set_short">Chosen from “%1$s”</string>
+    <string name="watchlist_title">To watch</string>
+    <string name="watchlist_gone">No longer available</string>
+    <string name="watchlist_remove">Remove</string>
+    <string name="watchlist_gone_body_tv">None of the TV’s sources has this title anymore. Keep it: it will come back if a source has it again.</string>
+    <string name="watchlist_keep">Keep</string>
 </resources>

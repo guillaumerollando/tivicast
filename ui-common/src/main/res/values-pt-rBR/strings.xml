@@ -148,4 +148,9 @@
     <string name="profile_color">Cor</string>
     <string name="profile_pc_same">O computador “%1$s” também guarda o que este celular assiste neste perfil, e pode mudá-lo.</string>
     <string name="pc_profile_set_short">Escolhido em “%1$s”</string>
+    <string name="watchlist_title">Para assistir</string>
+    <string name="watchlist_gone">Não disponível</string>
+    <string name="watchlist_remove">Remover</string>
+    <string name="watchlist_gone_body_tv">Nenhuma fonte da TV tem mais este título. Guarde-o: ele volta se uma fonte o oferecer de novo.</string>
+    <string name="watchlist_keep">Manter</string>
 </resources>

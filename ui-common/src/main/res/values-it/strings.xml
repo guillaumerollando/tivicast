@@ -148,4 +148,9 @@
     <string name="profile_color">Colore</string>
     <string name="profile_pc_same">Anche il computer «%1$s» registra ciò che guarda questo telefono in questo profilo, e può cambiarlo.</string>
     <string name="pc_profile_set_short">Scelto da «%1$s»</string>
+    <string name="watchlist_title">Da vedere</string>
+    <string name="watchlist_gone">Non più disponibile</string>
+    <string name="watchlist_remove">Rimuovi</string>
+    <string name="watchlist_gone_body_tv">Nessuna fonte della TV ha più questo titolo. Tienilo: tornerà se una fonte lo riproporrà.</string>
+    <string name="watchlist_keep">Tieni</string>
 </resources>

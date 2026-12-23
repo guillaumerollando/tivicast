@@ -145,4 +145,9 @@
     <string name="profile_color">Kleur</string>
     <string name="profile_pc_same">De computer ‘%1$s’ zet wat deze telefoon kijkt ook in dit profiel, en kan het wijzigen.</string>
     <string name="pc_profile_set_short">Gekozen vanaf ‘%1$s’</string>
+    <string name="watchlist_title">Kijklijst</string>
+    <string name="watchlist_gone">Niet meer beschikbaar</string>
+    <string name="watchlist_remove">Verwijderen</string>
+    <string name="watchlist_gone_body_tv">Geen bron van de tv heeft deze titel nog. Houd hem: hij komt terug als een bron hem weer aanbiedt.</string>
+    <string name="watchlist_keep">Houden</string>
 </resources>
