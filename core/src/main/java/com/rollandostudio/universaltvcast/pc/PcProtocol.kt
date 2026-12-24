@@ -14,8 +14,11 @@ import javax.crypto.Mac
 import javax.crypto.SecretKeyFactory
 import javax.crypto.spec.PBEKeySpec
 import javax.crypto.spec.SecretKeySpec
+import javax.net.ssl.HostnameVerifier
 import javax.net.ssl.HttpsURLConnection
 import javax.net.ssl.SSLContext
+import javax.net.ssl.SSLPeerUnverifiedException
+import javax.net.ssl.SSLSession
 import javax.net.ssl.SSLSocketFactory
 import javax.net.ssl.X509TrustManager
 
@@ -108,7 +111,7 @@ object PcCrypto {
  * (premier contact, avant le code) : l'empreinte reçue est notée dans [seen], et c'est la preuve du code qui dira si
  * c'est le bon PC ; aucune clé n'est envoyée avant.
  */
-internal class PinnedTrust(private val expected: ByteArray?) : X509TrustManager {
+internal class PinnedTrust(private val expected: ByteArray?) : X509TrustManager, HostnameVerifier {
     @Volatile var seen: ByteArray? = null
         private set
 
@@ -117,6 +120,13 @@ internal class PinnedTrust(private val expected: ByteArray?) : X509TrustManager 
         val print = MessageDigest.getInstance("SHA-256").digest(cert.encoded)
         if (expected != null && !MessageDigest.isEqual(print, expected)) throw CertificateException("ce n'est pas le bon PC")
         seen = print
+    }
+
+    /** La liaison ouverte est-elle bien avec le certificat attendu (ou, au premier contact, celui qui vient d'être noté) ? */
+    override fun verify(hostname: String?, session: SSLSession?): Boolean {
+        val wanted = expected ?: seen ?: return false
+        val cert = try { session?.peerCertificates?.firstOrNull() } catch (e: SSLPeerUnverifiedException) { null } ?: return false
+        return MessageDigest.isEqual(MessageDigest.getInstance("SHA-256").digest(cert.encoded), wanted)
     }
     override fun checkClientTrusted(chain: Array<out X509Certificate>?, authType: String?): Unit = throw CertificateException("jamais utilisé")
     override fun getAcceptedIssuers(): Array<X509Certificate> = emptyArray()
@@ -137,8 +147,8 @@ class PcClient(val host: String, val port: Int, print: String?, private val auth
         val c = URL("https", host, port, path).openConnection() as HttpsURLConnection
         try {
             c.sslSocketFactory = sockets
-            // Le nom ne veut rien dire ici : c'est l'empreinte exacte du certificat qui est vérifiée ([PinnedTrust]).
-            c.setHostnameVerifier { _, _ -> true }
+            // Le PC est joint par son adresse, que son certificat ne porte pas : c'est l'empreinte qui l'identifie.
+            c.hostnameVerifier = trust
             c.requestMethod = method
             c.instanceFollowRedirects = false
             c.connectTimeout = 5000; c.readTimeout = readTimeout

@@ -51,6 +51,53 @@ class PcTest {
 
     @Test fun accordDuDirect() = assertEquals("s3pPLMBiTxaQ9kYGzzhZRbK+xOo=", PcSocket.accept("dGhlIHNhbXBsZSBub25jZQ=="))
 
+    /** Un vrai serveur TLS au certificat fait par lui-même : seul celui dont l'empreinte est connue est accepté. */
+    @Test fun certificatDuPc() {
+        fun certified(): java.security.KeyStore {
+            val file = java.io.File.createTempFile("tivicast-pc", ".p12").also { it.delete() }
+            try {
+                val p = ProcessBuilder(System.getProperty("java.home") + "/bin/keytool", "-genkeypair", "-alias", "pc", "-keyalg", "EC", "-dname", "CN=PC",
+                    "-storetype", "PKCS12", "-storepass", "secret", "-keystore", file.path).redirectErrorStream(true).start()
+                val said = p.inputStream.bufferedReader().readText()
+                assertEquals(said, 0, p.waitFor())
+                return java.security.KeyStore.getInstance("PKCS12").apply { file.inputStream().use { load(it, "secret".toCharArray()) } }
+            } finally { file.delete() }
+        }
+        fun printOf(k: java.security.KeyStore) = java.security.MessageDigest.getInstance("SHA-256").digest(k.getCertificate("pc").encoded)
+        val right = certified(); val other = certified()
+        val keys = javax.net.ssl.KeyManagerFactory.getInstance(javax.net.ssl.KeyManagerFactory.getDefaultAlgorithm()).apply { init(right, "secret".toCharArray()) }
+        val tls = javax.net.ssl.SSLContext.getInstance("TLS").apply { init(keys.keyManagers, null, null) }
+        tls.serverSocketFactory.createServerSocket(0, 5, java.net.InetAddress.getByName("127.0.0.1")).use { srv ->
+            thread(isDaemon = true) {
+                while (true) {
+                    val s = try { srv.accept() } catch (_: IOException) { return@thread }
+                    runCatching { s.use {
+                        val r = s.getInputStream().bufferedReader()
+                        while (!r.readLine().isNullOrEmpty()) Unit
+                        s.getOutputStream().apply { write("HTTP/1.1 200 OK\r\nContent-Length: 11\r\nConnection: close\r\n\r\n{\"ok\":true}".toByteArray()); flush() }
+                    } }
+                }
+            }
+            val port = srv.localPort
+            // Relié : le bon PC répond, un autre est refusé.
+            assertTrue(PcClient("127.0.0.1", port, PcCrypto.b64(printOf(right))).call("GET", "/").getBoolean("ok"))
+            assertEquals(PcError.UNREACHABLE, assertThrows(PcError::class.java) { PcClient("127.0.0.1", port, PcCrypto.b64(printOf(other))).call("GET", "/") }.code)
+            // Premier contact : l'empreinte est notée, pour la preuve du code.
+            val first = PcClient("127.0.0.1", port, null)
+            assertTrue(first.call("GET", "/").getBoolean("ok"))
+            assertArrayEquals(printOf(right), first.seenPrint)
+            // La vérification du nom contrôle elle-même le certificat de la liaison, et refuse quand il n'y en a pas.
+            val s = first.sockets.createSocket("127.0.0.1", port) as javax.net.ssl.SSLSocket
+            s.use {
+                it.startHandshake()
+                assertTrue(PinnedTrust(printOf(right)).verify("127.0.0.1", it.session))
+                assertFalse(PinnedTrust(printOf(other)).verify("127.0.0.1", it.session))
+                assertFalse(PinnedTrust(null).verify("127.0.0.1", it.session))
+            }
+            assertFalse(PinnedTrust(printOf(right)).verify("127.0.0.1", null))
+        }
+    }
+
     private val pc = LanDevice(LanDevice.Kind.PC, "PC", "id")
     private fun item(id: String, path: String, folder: String = "F", kind: String = "video", at: Int = 1) =
         """{"id":"$id","folder":"$folder","path":"$path","kind":"$kind","mime":"video/x-matroska","size":10,"modified":$at,"subtitles":[{"path":"a.srt","lang":"fr"}],"seq":1}"""
