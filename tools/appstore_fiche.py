@@ -15,7 +15,7 @@ import json, os, sys, time, urllib.error, urllib.request
 import jwt  # PyJWT
 
 APP_ID = "6844310720"
-VERSION = "1.1.0"  # la 1.0.0 acceptée le 09/12 n'est jamais sortie : la 1.1.0 (build 8) la remplace
+VERSION = "1.2.2"  # même numéro qu'Android ; remplace la 1.0.0 acceptée le 09/12, jamais sortie
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 META = os.path.join(ROOT, "store", "metadata", "ios")
 SITE = "https://rollandostudio.com/universal-tv-cast/"

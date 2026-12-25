@@ -156,7 +156,9 @@ final class CastController: ObservableObject {
         }
         gcast.onStatus = { [weak self] state, pos, dur in
             guard let self, self.selected?.kind == .cast, self.active, self.slides == nil else { return }
-            if let state { self.applyTransport(state == "ERROR" ? "STOPPED" : state) }
+            // Liaison coupée un instant : aucune nouvelle de la télé, qui lit toujours. On garde la dernière position.
+            guard let state else { return }
+            self.applyTransport(state == "ERROR" ? "STOPPED" : state)
             if state == "ERROR" { self.error = tr("err_cast_format") }
             self.position = pos
             if dur > 0 { self.duration = dur }

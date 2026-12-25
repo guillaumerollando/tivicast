@@ -20,7 +20,7 @@ packages:
 settings:
   base:
     SWIFT_VERSION: "5.0"
-    MARKETING_VERSION: "1.1.0"
+    MARKETING_VERSION: "1.2.2"
     CURRENT_PROJECT_VERSION: "1"
     DEVELOPMENT_TEAM: UM3WBSP8H4
 targets:
