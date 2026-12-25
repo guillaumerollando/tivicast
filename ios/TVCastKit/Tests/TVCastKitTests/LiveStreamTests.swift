@@ -101,6 +101,7 @@ final class LiveStreamTests: XCTestCase {
         // HLS en direct : les segments terminés (deux secondes chacun) sont listés et servis.
         let list = try await Http.fetch(base + paths.hls).text
         XCTAssertTrue(list.contains("#EXT-X-TARGETDURATION:2"))
+        XCTAssertTrue(list.contains("#EXT-X-PLAYLIST-TYPE:EVENT")) // sinon Google Cast bloque toutes les 3 s au départ
         XCTAssertTrue(list.contains("seg0.ts") || list.contains("seg1.ts"))
         let segName = list.split(separator: "\n").first { $0.hasPrefix("seg") }.map(String.init) ?? "seg1.ts"
         let seg = try await Http.fetch(base + paths.hls.replacingOccurrences(of: "index.m3u8", with: segName)).body

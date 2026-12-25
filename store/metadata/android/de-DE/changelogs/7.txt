@@ -1,0 +1,3 @@
+• Ambiente: Auf Google-Cast-Fernsehern läuft das Bild von Anfang an flüssig (es stockte manchmal alle 3 Sekunden).
+• Wiedergabebildschirm jetzt auch im Querformat nutzbar.
+• Sicherere Verbindung mit dem Computer.

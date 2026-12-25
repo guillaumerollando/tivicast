@@ -1,0 +1,3 @@
+• Stämning: mjuk bild redan från start på tv-apparater med Google Cast (den kunde hacka var tredje sekund).
+• Uppspelningsskärmen fungerar nu i liggande läge.
+• Säkrare anslutning till datorn.

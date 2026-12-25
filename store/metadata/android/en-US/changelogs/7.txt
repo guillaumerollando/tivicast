@@ -1,0 +1,3 @@
+• Ambiance: smooth picture right from the start on Google Cast TVs (it could freeze every 3 seconds).
+• The playback screen now works in landscape.
+• Safer connection to your computer.

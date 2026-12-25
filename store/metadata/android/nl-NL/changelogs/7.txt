@@ -1,0 +1,3 @@
+• Sfeer: vloeiend beeld vanaf het begin op tv's met Google Cast (het kon elke 3 seconden haperen).
+• Het afspeelscherm werkt nu ook liggend.
+• Veiligere verbinding met de computer.

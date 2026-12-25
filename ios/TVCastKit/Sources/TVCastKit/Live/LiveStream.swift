@@ -215,11 +215,13 @@ public final class LiveStream: @unchecked Sendable {
         return segmentCount >= n
     }
 
+    /// Liste HLS, lue par Google Cast. « EVENT » : sans ça, son lecteur recommençait à charger toutes les 3 s tant qu'il
+    /// n'avait pas ~10 s d'avance (une image toutes les 3 s sur une LG, 25/12/2026 ; même correction que `SlideStream` d'Android).
     public func playlist() -> String {
         lock.lock(); defer { lock.unlock() }
         pulled = Date()
         let longest = max(2, Int((durations.values.max() ?? 2).rounded()))
-        var s = "#EXTM3U\n#EXT-X-VERSION:3\n#EXT-X-TARGETDURATION:\(longest)\n#EXT-X-INDEPENDENT-SEGMENTS\n#EXT-X-MEDIA-SEQUENCE:\(segments.first?.0 ?? 0)\n"
+        var s = "#EXTM3U\n#EXT-X-VERSION:3\n#EXT-X-TARGETDURATION:\(longest)\n#EXT-X-PLAYLIST-TYPE:EVENT\n#EXT-X-INDEPENDENT-SEGMENTS\n#EXT-X-MEDIA-SEQUENCE:\(segments.first?.0 ?? 0)\n"
         for (n, _) in segments {
             s += "#EXTINF:" + String(format: "%.3f", durations[n] ?? 1.0) + ",\nseg\(n).ts\n"
         }

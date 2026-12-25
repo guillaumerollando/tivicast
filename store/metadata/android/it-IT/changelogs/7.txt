@@ -1,0 +1,3 @@
+• Atmosfera: immagine fluida fin dall'inizio sulle TV con Google Cast (a volte si bloccava ogni 3 secondi).
+• La schermata di riproduzione ora si usa anche in orizzontale.
+• Collegamento al computer più sicuro.

@@ -61,13 +61,28 @@ object CastControl {
         override fun onRouteChanged(r: MediaRouter, route: MediaRouter.RouteInfo) = publish()
     }
 
+    /** Coupures de la liaison Cast, avec leur raison, dans le journal de l'ambiance (sinon rien ne dit pourquoi ça s'arrête). */
+    private val journal = object : SessionManagerListener<CastSession> {
+        override fun onSessionSuspended(s: CastSession, reason: Int) = AmbLog.add("Cast : liaison coupée un instant (raison $reason)")
+        override fun onSessionResumed(s: CastSession, wasSuspended: Boolean) = AmbLog.add("Cast : liaison revenue")
+        override fun onSessionResumeFailed(s: CastSession, err: Int) = AmbLog.add("Cast : liaison pas revenue (code $err)")
+        override fun onSessionEnded(s: CastSession, err: Int) = AmbLog.add("Cast : session finie (code $err)")
+        override fun onSessionStartFailed(s: CastSession, err: Int) {}
+        override fun onSessionStarted(s: CastSession, id: String) {}
+        override fun onSessionStarting(s: CastSession) {}
+        override fun onSessionEnding(s: CastSession) {}
+        override fun onSessionResuming(s: CastSession, id: String) {}
+    }
+
+    private val link = CastLink()
+
     fun init(app: Context) {
         main.post {
             if (router != null) return@post
             runCatching {
                 router = MediaRouter.getInstance(app)
                 CastContext.getSharedInstance(app, Executors.newSingleThreadExecutor())
-                    .addOnSuccessListener { context = it }
+                    .addOnSuccessListener { context = it; it.sessionManager.addSessionManagerListener(journal, CastSession::class.java) }
                     .addOnFailureListener { Log.i(TAG, "Cast indisponible : ${it.message}") }
             }.onFailure { Log.i(TAG, "Cast indisponible : ${it.message}") }
         }
@@ -248,7 +263,12 @@ object CastControl {
     suspend fun snapshot(): Triple<Double, Double, String?> = withContext(Dispatchers.Main) {
         // « CLOSED » : le lecteur Cast a été fermé sur la télé (session finie) ; « QUIT » : lecture arrêtée par
         // quelqu'un (télécommande, autre appli). Dans les deux cas, ce n'est pas une panne : on ne relance pas.
-        val c = session()?.remoteMediaClient ?: return@withContext Triple(0.0, 0.0, "CLOSED")
+        // Liaison coupée un instant (Wi-Fi) : la télé lit toujours et le téléphone se rebranche seul, ce n'est pas une fermeture.
+        val c = session()?.remoteMediaClient
+        if (c == null) {
+            val s = context?.sessionManager?.currentCastSession
+            return@withContext link.lost(s != null && (s.isSuspended || s.isResuming || s.isConnecting), System.currentTimeMillis())
+        }
         val reason = c.mediaStatus?.idleReason
         val quit = reason == MediaStatus.IDLE_REASON_CANCELED || reason == MediaStatus.IDLE_REASON_INTERRUPTED
         val st = when (c.playerState) {
@@ -258,7 +278,7 @@ object CastControl {
             MediaStatus.PLAYER_STATE_BUFFERING, MediaStatus.PLAYER_STATE_LOADING -> "TRANSITIONING"
             else -> null
         }
-        Triple(c.approximateStreamPosition / 1000.0, c.streamDuration.coerceAtLeast(0) / 1000.0, st)
+        link.seen(c.approximateStreamPosition / 1000.0, c.streamDuration.coerceAtLeast(0) / 1000.0, st)
     }
 
     /**

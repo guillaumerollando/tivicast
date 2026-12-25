@@ -1,0 +1,3 @@
+• Ambiente: imagen fluida desde el principio en las teles con Google Cast (a veces se paraba cada 3 segundos).
+• La pantalla de reproducción ya se puede usar en horizontal.
+• Conexión más segura con el ordenador.

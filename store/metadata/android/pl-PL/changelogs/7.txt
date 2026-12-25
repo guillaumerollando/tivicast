@@ -1,0 +1,3 @@
+• Nastrój: płynny obraz od samego początku na telewizorach z Google Cast (czasem zacinał się co 3 sekundy).
+• Ekran odtwarzania działa teraz także w poziomie.
+• Bezpieczniejsze połączenie z komputerem.

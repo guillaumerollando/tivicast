@@ -1,0 +1,3 @@
+• Ambiyans: Google Cast TV'lerde görüntü baştan itibaren akıcı (bazen 3 saniyede bir takılıyordu).
+• Oynatma ekranı artık yatay konumda da kullanılabiliyor.
+• Bilgisayarla daha güvenli bağlantı.
