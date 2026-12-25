@@ -64,6 +64,7 @@ internal object Album {
         // sur une LG il répondait trop lentement, l'appli croyait à un refus et perdait ~25 s avant de revenir au Cast,
         // avec un flux préparé pour le DLNA (1080p) que le lecteur Cast refusait.
         if (chosen.cast) {
+            st.castEvent = true
             // La connexion Cast (le lecteur s'ouvre sur la télé, plusieurs secondes la première fois) se fait pendant
             // que le flux se prépare, au lieu d'après.
             val ready = TvCast.scope.async { runCatching { CastControl.prepare(chosen) } }

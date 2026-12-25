@@ -46,6 +46,10 @@ class SlideStream private constructor(private val codec: MediaCodec, private val
         /** Durée visée d'un morceau HLS (90 kHz) : une image clé par seconde, un morceau toutes les deux. */
         private const val SEG_PTS = 2 * 90_000L - 4500
 
+        /** Début de la liste HLS ; [event] : voir [castEvent]. */
+        internal fun playlistHead(event: Boolean) = "#EXTM3U\n#EXT-X-VERSION:3\n#EXT-X-TARGETDURATION:2\n" +
+            (if (event) "#EXT-X-PLAYLIST-TYPE:EVENT\n" else "") + "#EXT-X-INDEPENDENT-SEGMENTS\n"
+
         /**
          * Démarre l'encodeur ; null si le téléphone ne sait pas encoder en H.264.
          * [hd720] (télés Google Cast) : image encodée en 1280 × 720, dessinée pareil puis réduite. Le lecteur Shaka
@@ -459,7 +463,7 @@ class SlideStream private constructor(private val codec: MediaCodec, private val
     }
 
     fun playlist(): String = synchronized(lock) {
-        val sb = StringBuilder("#EXTM3U\n#EXT-X-VERSION:3\n#EXT-X-TARGETDURATION:2\n#EXT-X-INDEPENDENT-SEGMENTS\n")
+        val sb = StringBuilder(playlistHead(castEvent))
         sb.append("#EXT-X-MEDIA-SEQUENCE:").append(segments.firstOrNull()?.first ?: 0).append('\n')
         for ((n, _) in segments) {
             sb.append("#EXTINF:").append(String.format(java.util.Locale.ROOT, "%.3f", durations[n] ?: 1.0)).append(",\n")
@@ -467,6 +471,13 @@ class SlideStream private constructor(private val codec: MediaCodec, private val
         }
         sb.toString()
     }
+
+    /**
+     * Flux envoyé à Google Cast : liste déclarée « EVENT ». Sans ça, le lecteur du récepteur Google (Shaka) recommençait à
+     * charger toutes les 3 s tant qu'il n'avait pas ~10 s d'avance, soit 20 s à plus d'une minute après le départ : une
+     * image toutes les 3 s (LG, 25/12/2026 ; reproduit avec castcheck.mjs, y compris dans le moteur webOS 23).
+     */
+    @Volatile var castEvent = false
 
     fun segment(n: Int): ByteArray? = synchronized(lock) { segments.firstOrNull { it.first == n }?.second }
 
