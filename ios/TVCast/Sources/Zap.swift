@@ -8,9 +8,15 @@ import SwiftUI
 struct ZapSection: View {
     @EnvironmentObject var cast: CastController
     @ObservedObject private var store = IptvStore.shared
+    @ObservedObject private var profiles = Profiles.shared
     let media: MediaItem
 
     var body: some View {
+        // Profil enfant : pas d'autres chaînes.
+        if !profiles.kid { section }
+    }
+
+    @ViewBuilder private var section: some View {
         let pool = store.all ?? []
         let suggestions = suggestionsFor(pool)
         VStack(alignment: .leading, spacing: 10) {

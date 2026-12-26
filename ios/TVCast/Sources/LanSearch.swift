@@ -92,12 +92,13 @@ struct LanSearchSection: View {
     @ObservedObject private var lib = Videotheque.shared
     @ObservedObject private var store = LanStore.shared
     @ObservedObject private var profiles = Profiles.shared
+    @ObservedObject private var presence = Presence.shared
     @State private var hits: [OpenSources.Hit] = []
     @State private var searching = false
     @State private var detail: LibDetail?
 
     var body: some View {
-        let tiles = lib.search(query).filter(keep)
+        let tiles = presence.here(lib.search(query)).filter(keep)
         // Profil enfant : seulement la vidéothèque de son âge (pas les fichiers non reconnus du réseau).
         let lan = profiles.kid ? [] : hits
         VStack(alignment: .leading, spacing: 0) {
@@ -123,9 +124,9 @@ struct LanSearchSection: View {
             if searching && lan.isEmpty { ProgressView().frame(maxWidth: .infinity).padding(.vertical, 8) }
         }
         .sheet(item: $detail) { d in DetailSheet(d: d) }
-        .task(id: query) {
+        .task(id: query + (profiles.kid ? "|kid" : "")) {
             let q = query.trimmingCharacters(in: .whitespaces)
-            guard q.count >= 2, LanSearch.hasLan else { hits = []; searching = false; return }
+            guard q.count >= 2, LanSearch.hasLan, !profiles.kid else { hits = []; searching = false; return }
             try? await Task.sleep(nanoseconds: 450_000_000)
             if Task.isCancelled { return }
             searching = true

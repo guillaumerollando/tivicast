@@ -22,6 +22,9 @@ enum OpenSources {
         /// Codes des genres (ceux de TMDB : « Comedy », « Animation »…), pour les rangées de l'accueil ; vide : inconnu.
         var genres: [String] = []
         var series = false
+        var year: Int?
+        /// Catégorie de la source, quand le genre est inconnu.
+        var category: String?
         let open: () async -> MediaItem?
     }
 
@@ -128,7 +131,8 @@ enum OpenSources {
             let yearRaw = d["year"].map { "\($0)" }.map { String($0.prefix(4)) }
             let year = yearRaw.flatMap { $0.allSatisfy(\.isNumber) ? $0 : nil }
             let full = title + (year.map { " (\($0))" } ?? "")
-            return Hit(id: "ia:\(id)", title: title, image: "https://archive.org/services/img/\(id)", sub: year, wide: false) {
+            return Hit(id: "ia:\(id)", title: title, image: "https://archive.org/services/img/\(id)", sub: year, wide: false,
+                       year: year.flatMap { Int($0) }) {
                 await archiveMedia(id: id, title: full)
             }
         }
@@ -178,13 +182,18 @@ enum OpenSources {
         }
     }
 
+    private static func named(_ hits: [Hit], _ category: String) -> [Hit] {
+        hits.map { var h = $0; h.category = category; return h }
+    }
+
     /// Les collections d'Internet Archive : dessins animés (« Animation »), longs métrages, muets et films Prelinger
-    /// (genre inconnu : rangée « Domaine public »).
+    /// (genre inconnu : une rangée par collection).
     static func archiveCatalog() async -> [Hit] {
         async let cartoons = load("ia-cartoons") { await archiveCollection("classic_cartoons").map { var h = $0; h.genres = ["Animation"]; return h } }
-        async let feature = load("ia-feature") { await archiveCollection("feature_films") }
-        async let silent = load("ia-silent") { await archiveCollection("silent_films") }
-        async let prelinger = load("ia-prelinger") { await archiveCollection("prelinger") }
+        // Genre inconnu : la collection sert de catégorie (« Films muets »).
+        async let feature = load("ia-feature") { named(await archiveCollection("feature_films"), tr("open_ia_feature")) }
+        async let silent = load("ia-silent") { named(await archiveCollection("silent_films"), tr("open_ia_silent")) }
+        async let prelinger = load("ia-prelinger") { named(await archiveCollection("prelinger"), tr("open_ia_prelinger")) }
         var seen = Set<String>()
         return (await cartoons + feature + silent + prelinger).filter { seen.insert($0.id).inserted }
     }
@@ -202,35 +211,18 @@ struct SourceMark: View {
     }
 }
 
-/// Carte d'une vidéo d'une source ouverte (vignette 16:9 ou affiche 2:3) : un toucher cherche l'adresse et lance.
+/// Carte d'une vidéo trouvée sur le réseau (vignette 16:9 ou affiche 2:3) : un toucher la lance. Les titres des sources en
+/// ligne ont leur fiche (`CatalogCard`).
 struct HitCard: View {
     @EnvironmentObject var cast: CastController
     let hit: OpenSources.Hit
-    /// Repère de la source (en haut à droite de l'image) ; nil : aucun.
-    var mark: String?
-    /// Dans une grille (Rechercher) : l'affiche prend la largeur de la colonne.
-    var fill = false
     @State private var busy = false
     @State private var failed = false
-    @State private var choose = false
-    /// Le service qui ne montre plus ce film gratuitement (message).
-    @State private var gone: String?
-
-    /// Service gratuit : son site s'ouvre dans le navigateur de l'appli, d'où la vidéo part sur la télé.
-    @MainActor private func visit(_ p: OpenSources.Place) {
-        busy = true
-        Task {
-            if let u = await p.url() { Nav.shared.browse(u) } else { gone = p.service.name }
-            busy = false
-        }
-    }
 
     var body: some View {
         let w: CGFloat = hit.wide ? 200 : 112
         Button {
             guard !busy else { return }
-            if hit.places.count > 1 { choose = true; return }
-            if let p = hit.places.first { visit(p); return }
             busy = true
             Task {
                 if let m = await hit.open() { cast.playNow(m) } else { failed = true }
@@ -242,27 +234,17 @@ struct HitCard: View {
                     RemoteImage(url: hit.image)
                     if busy { Color.black.opacity(0.55); ProgressView().tint(.white) }
                 }
-                .frame(width: fill ? nil : w, height: fill ? nil : (hit.wide ? w * 9 / 16 : w * 3 / 2))
-                .frame(maxWidth: fill ? .infinity : nil)
-                .aspectRatio(fill ? (hit.wide ? 16.0 / 9.0 : 2.0 / 3.0) : nil, contentMode: .fit)
+                .frame(width: w, height: hit.wide ? w * 9 / 16 : w * 3 / 2)
                 .clipShape(RoundedRectangle(cornerRadius: Radius.tile))
-                .overlay(alignment: .topTrailing) { if let mark { SourceMark(text: mark) } }
-                if hit.wide || hit.caption {
+                if hit.wide || hit.caption || hit.image == nil {
                     Text(hit.title).font(AppFont.labelMedium).foregroundStyle(Palette.onSurface).lineLimit(2)
                         .multilineTextAlignment(.leading)
                 }
             }
-            .frame(width: fill ? nil : w, alignment: .leading)
-            .frame(maxWidth: fill ? .infinity : nil, alignment: .leading)
+            .frame(width: w, alignment: .leading)
         }
         .buttonStyle(PressStyle())
         .accessibilityLabel(hit.title)
         .alert(tr("search_unavailable"), isPresented: $failed) { Button(tr("action_close")) {} }
-        .alert(tr("no_longer_free", gone ?? ""), isPresented: Binding(get: { gone != nil }, set: { if !$0 { gone = nil } })) {
-            Button(tr("action_close")) {}
-        }
-        .confirmationDialog(tr("where_to_watch"), isPresented: $choose, titleVisibility: .visible) {
-            ForEach(hit.places) { p in Button(p.service.name) { visit(p) } }
-        }
     }
 }

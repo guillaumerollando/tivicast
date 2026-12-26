@@ -239,6 +239,8 @@ struct ChannelTile: View {
     var onPlay: (() -> Void)?
     var onHide: (() -> Void)?
     var onForget: (() -> Void)?
+    @State private var renaming = false
+    @State private var newName = ""
 
     var body: some View {
         Button {
@@ -263,12 +265,17 @@ struct ChannelTile: View {
                 Label(tr(fav ? "cd_bookmark_remove" : "cd_bookmark_add"), systemImage: fav ? "star.slash" : "star")
             }
             if let onForget {
+                // Une chaîne regardée : le nom qu'on veut (celui d'un lien est souvent illisible).
+                Button { newName = channel.name; renaming = true } label: { Label(tr("channel_rename"), systemImage: "pencil") }
                 Button(action: onForget) { Label(tr("iptv_remove_recent"), systemImage: "clock.arrow.circlepath") }
             }
             Button(role: .destructive) {
                 if let onHide { onHide() } else { store.hide(channel.url) }
             } label: { Label(tr("iptv_hide"), systemImage: "eye.slash") }
         }
+        .modifier(RenameAlert(title: tr("channel_rename"), label: tr("channel_name"), shown: $renaming, name: $newName) {
+            store.renameRecent(channel.url, $0)
+        })
     }
 }
 
@@ -292,6 +299,8 @@ struct IptvFavTile: View {
     @EnvironmentObject var cast: CastController
     @ObservedObject private var store = IptvStore.shared
     let channel: Iptv.Channel
+    @State private var renaming = false
+    @State private var newName = ""
 
     var body: some View {
         Button {
@@ -304,8 +313,12 @@ struct IptvFavTile: View {
         .buttonStyle(PressStyle())
         .accessibilityLabel(channel.name)
         .contextMenu {
+            Button { newName = channel.name; renaming = true } label: { Label(tr("fav_rename"), systemImage: "pencil") }
             Button(role: .destructive) { store.toggleFav(channel) } label: { Label(tr("cd_bookmark_remove"), systemImage: "star.slash") }
         }
+        .modifier(RenameAlert(title: tr("fav_rename"), label: tr("channel_name"), shown: $renaming, name: $newName) {
+            store.renameFav(channel.url, $0)
+        })
     }
 }
 
@@ -313,7 +326,7 @@ struct IptvFavTile: View {
 /// l'écran plein « Chaînes ». Rien tant qu'aucune chaîne n'a été regardée (comme sur Android).
 struct HomeChannelsRow: View {
     @ObservedObject private var store = IptvStore.shared
-    var limit = 12
+    var limit = 8
 
     var body: some View {
         if !store.recents.isEmpty {

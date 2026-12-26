@@ -28,6 +28,18 @@ public final class AacTranscoder: @unchecked Sendable {
     public func push(_ frame: Data, pts: Int64) -> [(Data, Int64)] {
         lock.lock(); defer { lock.unlock() }
         guard let pcm = decode([UInt8](frame)) else { return [] }
+        return encodeAll(pcm, pts: pts)
+    }
+
+    /// Du son déjà décodé (« Ma musique » : un fichier lu par iOS), en virgule flottante, une piste par canal → trames AAC
+    /// ADTS prêtes, avec leur instant.
+    public func push(pcm: AVAudioPCMBuffer, pts: Int64) -> [(Data, Int64)] {
+        lock.lock(); defer { lock.unlock() }
+        guard pcm.frameLength > 0, pcm.floatChannelData != nil, !pcm.format.isInterleaved else { return [] }
+        return encodeAll(pcm, pts: pts)
+    }
+
+    private func encodeAll(_ pcm: AVAudioPCMBuffer, pts: Int64) -> [(Data, Int64)] {
         // Recalage sur l'heure de la radio si elle a sauté (reprise après coupure) : le son reste sur l'image.
         let expected = pendingPts + Int64(Double(left.count) * 90_000 / Self.outRate)
         if pendingPts < 0 || abs(pts - expected) > 18_000 {

@@ -139,7 +139,41 @@ public final class RelayServer: @unchecked Sendable {
     }
 
     /// Oublie tout ce qui a été inscrit (nouvelle vidéo), sauf les listes fabriquées dans une page.
-    public func reset() { lock.lock(); entries.removeAll(); lock.unlock() }
+    public func reset() {
+        lock.lock()
+        entries.removeAll()
+        let old = Array(liveBuffers.values)
+        liveBuffers.removeAll()
+        lock.unlock()
+        for b in old { b.close() }
+    }
+
+    /// Directs enregistrés au fil de l'eau (un par chaîne relayée).
+    private var liveBuffers: [String: LiveBuffer] = [:]
+
+    func liveBuffer(_ id: String, make: () -> LiveBuffer) -> LiveBuffer {
+        lock.lock(); defer { lock.unlock() }
+        if let b = liveBuffers[id] { return b }
+        let b = make()
+        liveBuffers[id] = b
+        b.start()
+        return b
+    }
+
+    /// Jusqu'où on peut remonter dans le direct relayé à l'adresse [url] (secondes) ; nil : pas d'enregistrement.
+    public func liveWindow(_ url: String) -> Double? {
+        let parts = (URLComponents(string: url)?.path ?? url).split(separator: "/")
+        guard parts.count >= 2, parts[0] == "ts" else { return nil }
+        lock.lock()
+        let b = liveBuffers[String(parts[1])]
+        lock.unlock()
+        return b?.window
+    }
+
+    private var lastSent = Date()
+    func touch() { lock.lock(); lastSent = Date(); lock.unlock() }
+    /// Secondes écoulées depuis le dernier octet donné à une télé.
+    public var idleFor: TimeInterval { lock.lock(); defer { lock.unlock() }; return Date().timeIntervalSince(lastSent) }
 
     func entry(_ id: String) -> Entry? { lock.lock(); defer { lock.unlock() }; return entries[id] ?? inline[id] }
     private func put(_ id: String, _ e: Entry) { lock.lock(); entries[id] = e; lock.unlock() }
@@ -172,7 +206,7 @@ final class RelayHandler: ChannelInboundHandler, @unchecked Sendable {
         case .end:
             guard let h = head else { return }
             head = nil
-            let writer = ResponseWriter(channel: context.channel)
+            let writer = ResponseWriter(channel: context.channel, onBody: { [server] in server.touch() })
             Task { await RelayRoutes.handle(h, server: server, out: writer) }
         }
     }
@@ -186,7 +220,9 @@ final class ResponseWriter: @unchecked Sendable {
     // Une réponse est traitée par une seule tâche, du début à la fin.
     private var started = false
     private var ended = false
-    init(channel: Channel) { self.channel = channel }
+    /// Prévenu à chaque envoi abouti.
+    private let onBody: (() -> Void)?
+    init(channel: Channel, onBody: (() -> Void)? = nil) { self.channel = channel; self.onBody = onBody }
 
     static let common: [(String, String)] = [
         ("Server", "iOS/1.0 UPnP/1.0 DLNADOC/1.50 UniversalTVCast/1.0"),
@@ -211,6 +247,7 @@ final class ResponseWriter: @unchecked Sendable {
         var buf = channel.allocator.buffer(capacity: data.count)
         buf.writeBytes(data)
         try await channel.writeAndFlush(HTTPServerResponsePart.body(.byteBuffer(buf))).get()
+        onBody?()
     }
 
     func end() async {

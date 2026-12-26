@@ -39,10 +39,14 @@ struct RootView: View {
     @EnvironmentObject var browser: BrowserModel
     @ObservedObject private var iptv = IptvStore.shared
     @State private var photoItems: [PhotosPickerItem] = []
+    // Surveillés : les onglets dépendent du profil (enfant), des appareils retenus et des dossiers.
+    @ObservedObject private var profiles = Profiles.shared
+    @ObservedObject private var lan = LanStore.shared
+    @ObservedObject private var videotheque = Videotheque.shared
     @State private var importing = false
 
     /// Onglet « Rechercher » : seulement avec une source active (comme sur Android).
-    private var showSearch: Bool { library.anySource || LanSearch.hasLan }
+    private var showSearch: Bool { nav.tabs.contains(.search) }
     @Environment(\.scenePhase) private var phase
     @Environment(\.verticalSizeClass) private var vClass
 
@@ -71,7 +75,7 @@ struct RootView: View {
             if cast.onPhone && nav.tab != .player { MiniPlayer().padding(.bottom, 92) }
             if importing { ProgressView().controlSize(.large).padding(24).background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: Radius.card)) }
 
-            if !phoneFull { PillTabBar(search: showSearch, solid: nav.tab == .browser) }
+            if !phoneFull { PillTabBar(tabs: nav.tabs, solid: nav.tab == .browser) }
             PcJoinBanner()
             PcNotice()
         }
@@ -105,6 +109,7 @@ struct RootView: View {
             Button(tr("sources_added_ok")) {}
         } message: { Text(tr("sources_added_body")) }
         .modifier(LinkDialog())
+        .modifier(AppWatch())
         .photosPicker(isPresented: $nav.pickPhotos, selection: $photoItems, maxSelectionCount: 100, matching: .any(of: [.images, .videos]))
         .onChange(of: photoItems) { _, picked in
             guard !picked.isEmpty else { return }
@@ -202,19 +207,23 @@ struct TvChip: View {
 struct PillTabBar: View {
     @EnvironmentObject var nav: Nav
     @EnvironmentObject var cast: CastController
-    var search: Bool
+    var tabs: [Tab]
     var solid: Bool
 
     private struct Item { let tab: Tab; let icon: String; let label: String; var dot = false }
 
+    private func item(_ t: Tab, casting: Bool) -> Item {
+        switch t {
+        case .home: return Item(tab: t, icon: "house.fill", label: tr("tab_home"))
+        case .search: return Item(tab: t, icon: "magnifyingglass", label: tr("tab_search"))
+        case .browser: return Item(tab: t, icon: "globe", label: tr("tab_browser"))
+        case .player: return Item(tab: t, icon: casting ? "tv.inset.filled" : "tv", label: tr("tab_player"), dot: casting)
+        }
+    }
+
     var body: some View {
         let casting = cast.active
-        let items = [
-            Item(tab: .home, icon: "house.fill", label: tr("tab_home")),
-            search ? Item(tab: .search, icon: "magnifyingglass", label: tr("tab_search")) : nil,
-            Item(tab: .browser, icon: "globe", label: tr("tab_browser")),
-            Item(tab: .player, icon: casting ? "tv.inset.filled" : "tv", label: tr("tab_player"), dot: casting),
-        ].compactMap { $0 }
+        let items = tabs.map { item($0, casting: casting) }
         let index = items.firstIndex { $0.tab == nav.tab } ?? 0
         let four = items.count >= 4
 

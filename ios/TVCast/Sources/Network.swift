@@ -300,8 +300,8 @@ struct NetworkScreen: View {
                     Label(tr("net_add"), systemImage: "plus").font(AppFont.labelLarge)
                 }
                 .padding(.vertical, 8)
-                // Le plus simple : le programme Tivicast sur l'ordinateur (seulement quand aucun n'est en vue).
-                if !devices.contains(where: { $0.kind == .pc }) { ComputerAppCard() }
+                // Le plus simple : le programme Tivicast sur l'ordinateur (toujours proposé, comme sur Android).
+                ComputerAppCard()
                 ShareHelp(startOpen: devices.isEmpty && !scanning)
             }
             .padding(.horizontal, Metrics.edge)
@@ -480,6 +480,14 @@ struct NetworkScreen: View {
                 if path.last == place { path.removeLast() }
                 if path.isEmpty { entries = nil }
                 loginFor = place.device
+            } catch LanSmb.Failure.denied {
+                guard path.last == place else { return }
+                loading = false
+                self.error = tr("net_login_denied")
+            } catch LanSmb.Failure.unreachable {
+                guard path.last == place else { return }
+                loading = false
+                self.error = tr("net_unreachable", place.device.name)
             } catch {
                 guard path.last == place else { return }
                 loading = false
@@ -567,7 +575,8 @@ struct LoginSheet: View {
     @State private var show = false
     @State private var remember = true
     @State private var busy = false
-    @State private var failed = false
+    /// Pourquoi l'accès a échoué (refusé, appareil qui ne répond pas, autre).
+    @State private var failed: String?
     @FocusState private var focus: Int?
 
     var body: some View {
@@ -594,7 +603,7 @@ struct LoginSheet: View {
                         }
                     }
                     Toggle(tr("net_remember"), isOn: $remember).tint(Palette.amber).font(AppFont.bodyMedium)
-                    if failed { Text(tr("net_login_failed")).font(AppFont.bodyMedium).foregroundStyle(Palette.error) }
+                    if let failed { Text(failed).font(AppFont.bodyMedium).foregroundStyle(Palette.error) }
                     BigButton(text: tr("net_login"), icon: "lock.open", enabled: !busy && !user.trimmingCharacters(in: .whitespaces).isEmpty,
                               loading: busy) { submit() }
                         .padding(.top, 6)
@@ -622,7 +631,7 @@ struct LoginSheet: View {
     private func submit() {
         guard !busy, !user.trimmingCharacters(in: .whitespaces).isEmpty else { return }
         busy = true
-        failed = false
+        failed = nil
         // « PC\nom » : le domaine est séparé de l'identifiant.
         let raw = user.trimmingCharacters(in: .whitespaces)
         var domain: String?
@@ -633,9 +642,25 @@ struct LoginSheet: View {
         }
         let pw = password, keep = remember, d = device
         Task {
-            let ok = (try? await LanSmb.login(d, user: name, password: pw, domain: domain, remember: keep)) != nil
-            busy = false
-            if ok { onDone() } else { failed = true }
+            do {
+                _ = try await LanSmb.login(d, user: name, password: pw, domain: domain, remember: keep)
+                busy = false
+                onDone()
+            } catch {
+                busy = false
+                failed = Self.reason(error, d)
+            }
+        }
+    }
+
+    /// La cause, dite simplement : mot de passe refusé, appareil qui ne répond pas, ou autre chose (avec le détail).
+    private static func reason(_ e: Error, _ d: LanDevice) -> String {
+        switch e {
+        case LanSmb.Failure.needLogin: return tr("net_login_failed")
+        case LanSmb.Failure.denied: return tr("net_login_denied")
+        case LanSmb.Failure.unreachable: return tr("net_unreachable", d.name)
+        case LanSmb.Failure.badPath: return tr("net_error")
+        default: return tr("net_login_error", e.localizedDescription)
         }
     }
 }

@@ -60,7 +60,8 @@ final class IptvStore: ObservableObject {
     }
 
     /// Ouvre l'écran plein « Chaînes ».
-    func open() { showScreen = true }
+    /// Jamais pour un profil enfant.
+    func open() { if !Profiles.shared.kid { showScreen = true } }
 
     private func save() {
         if let data = try? JSONEncoder().encode(lists) { d.set(data, forKey: "iptv_lists") }
@@ -137,7 +138,7 @@ final class IptvStore: ObservableObject {
     func openFromLink(_ url: String) async throws -> Bool {
         guard await Self.looksLikeList(url) else { return false }
         try await importList(url)
-        showScreen = true
+        open()
         // Un abonnement (films, séries) : la première fois, on dit où tout retrouver.
         if Xtream.accountOf(url) != nil && Library.shared.firstSourceAdded() { Nav.shared.sourceAdded = true }
         return true
@@ -270,8 +271,11 @@ final class IptvStore: ObservableObject {
     // MARK: - Chaînes regardées et favorites
 
     /// Une chaîne vient d'être lancée : elle passe en tête des « Regardées récemment ».
+    /// Le nom que l'utilisateur lui a donné est gardé.
     func noteWatched(_ ch: Iptv.Channel) {
-        recents = [ch] + recents.filter { $0.url != ch.url }
+        var c = ch
+        if let given = names[ch.url] { c.name = given }
+        recents = [c] + recents.filter { $0.url != ch.url }
         if recents.count > 40 { recents = Array(recents.prefix(40)) }
         saveRecents()
     }
@@ -282,6 +286,7 @@ final class IptvStore: ObservableObject {
     }
 
     func forgetRecent(_ url: String) {
+        names[url] = nil
         recents.removeAll { $0.url == url }
         saveRecents()
     }
@@ -291,15 +296,22 @@ final class IptvStore: ObservableObject {
         refreshAll()
     }
 
-    /// Une chaîne regardée renommée sur le PC relié (vide : le nom d'origine, qu'on ne connaît plus ici : rien ne change).
+    /// Les noms donnés par l'utilisateur, par adresse de chaîne.
+    private var names: [String: String] {
+        get { d.dictionary(forKey: "iptv_names") as? [String: String] ?? [:] }
+        set { d.set(newValue, forKey: "iptv_names") }
+    }
+
+    /// Une chaîne regardée renommée, ici ou sur le PC relié (vide : le nom d'origine, qu'on ne connaît plus ici : rien ne change).
     func renameRecent(_ url: String, _ name: String) {
         let n = name.trimmingCharacters(in: .whitespaces)
         guard !n.isEmpty, recents.contains(where: { $0.url == url && $0.name != n }) else { return }
+        names[url] = n
         recents = recents.map { c in var x = c; if x.url == url { x.name = n }; return x }
         saveRecents()
     }
 
-    /// Une chaîne favorite renommée (sur le PC relié).
+    /// Une chaîne favorite renommée (ici, ou sur le PC relié).
     func renameFav(_ url: String, _ name: String) {
         let n = name.trimmingCharacters(in: .whitespaces)
         guard !n.isEmpty, favs.contains(where: { $0.url == url && $0.name != n }) else { return }

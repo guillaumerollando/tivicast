@@ -27,7 +27,7 @@ enum RelayRoutes {
         do {
             switch segs[0] {
             case "r": try await serveRemote(e, range: range, isHead: isHead, server: server, out: out)
-            case "ts": try await serveHls(e, start: Double(query["start"] ?? "") ?? 0, isHead: isHead, server: server, out: out)
+            case "ts": try await serveHls(e, id: id, start: Double(query["start"] ?? "") ?? 0, isHead: isHead, server: server, out: out)
             case "l": try await serveLocal(e, range: range, isHead: isHead, out: out)
             case "p": try await serveProvider(e, range: range, isHead: isHead, out: out)
             case "live": try await serveLive(e, file: segs.count > 2 ? segs[2] : "stream.ts", isHead: isHead, out: out)
@@ -111,13 +111,13 @@ enum RelayRoutes {
 
     // MARK: - HLS recollé
 
-    static func serveHls(_ e: RelayServer.Entry, start: Double, isHead: Bool, server: RelayServer, out: ResponseWriter) async throws {
+    static func serveHls(_ e: RelayServer.Entry, id: String, start: Double, isHead: Bool, server: RelayServer, out: ResponseWriter) async throws {
         // Taille inconnue d'avance : envoi « par blocs » (chunked). Sans cela, certaines télés attendent indéfiniment.
         if isHead {
             try await out.head(.ok, [("Content-Type", e.mime), ("Cache-Control", "no-cache")] + dlna(seekable: false))
             return await out.end()
         }
-        var plan: Hls.Plan
+        let plan: Hls.Plan
         do { plan = try await Hls.load(e.url, headers: e.headers) } catch HttpError.status(let c) {
             server.onSourceError?(c)
             return await out.empty(HTTPResponseStatus(statusCode: c))
@@ -125,17 +125,13 @@ enum RelayRoutes {
         let type = plan.fmp4 ? "video/mp4" : e.mime
         try await out.head(.ok, [("Content-Type", type), ("Cache-Control", "no-cache")] + dlna(seekable: false))
 
+        guard plan.endList else { return try await serveRecorded(e, id: id, plan: plan, behind: start, server: server, out: out) }
+
         var idx = 0
-        if plan.endList {
-            var acc = 0.0
-            while idx < plan.segs.count - 1 && acc + plan.segs[idx].duration <= start { acc += plan.segs[idx].duration; idx += 1 }
-        } else {
-            // Direct : on part près du bord (trois morceaux avant la fin).
-            idx = max(0, plan.segs.count - 3)
-        }
+        var acc = 0.0
+        while idx < plan.segs.count - 1 && acc + plan.segs[idx].duration <= start { acc += plan.segs[idx].duration; idx += 1 }
         let keys = KeyCache()
         var queue: [(Hls.Seg, Task<Data?, Never>)] = []
-        var lastSeq = -1
         var currentMap: String?
         var failures = 0
         defer { queue.forEach { $0.1.cancel() } }
@@ -146,13 +142,7 @@ enum RelayRoutes {
                 let fmp4 = plan.fmp4, headers = e.headers
                 queue.append((s, Task { await fetchSegment(s, headers: headers, keys: keys, ts: !fmp4) }))
             }
-            if queue.isEmpty {
-                if plan.endList { break }
-                try await Task.sleep(nanoseconds: UInt64(min(5, max(1, plan.targetDuration / 2)) * 1e9))
-                plan = try await Hls.reload(plan, headers: e.headers)
-                idx = plan.segs.firstIndex { $0.seq > lastSeq } ?? plan.segs.count
-                continue
-            }
+            if queue.isEmpty { break }
             let (seg, task) = queue.removeFirst()
             guard let data = await task.value else {
                 failures += 1
@@ -167,7 +157,35 @@ enum RelayRoutes {
                 currentMap = seg.mapId
             }
             try await out.body(data)
-            lastSeq = seg.seq
+        }
+        await out.end()
+    }
+
+    /// Direct : servi depuis l'enregistrement du téléphone, [behind] secondes avant le direct.
+    static func serveRecorded(_ e: RelayServer.Entry, id: String, plan: Hls.Plan, behind: Double, server: RelayServer,
+                              out: ResponseWriter) async throws {
+        let headers = e.headers
+        let ts = !plan.fmp4
+        let buf = server.liveBuffer(id) {
+            let keys = KeyCache()
+            let dir = FileManager.default.temporaryDirectory.appendingPathComponent("direct-\(id)")
+            return LiveBuffer(headers: headers, first: plan, dir: dir) { s in
+                await fetchSegment(s, headers: headers, keys: keys, ts: ts)
+            }
+        }
+        var seq = buf.startFor(behind)
+        var currentMap: String?
+        while let piece = await buf.next(seq) {
+            seq = piece.seg.seq + 1
+            guard let f = piece.file, let data = try? Data(contentsOf: f) else { continue } // effacé entre-temps : suivant
+            if let map = piece.seg.map, piece.seg.mapId != currentMap {
+                var h = headers
+                if let r = piece.seg.mapRange { h["Range"] = r }
+                try await out.body(try await Http.fetch(map, headers: h).body)
+                currentMap = piece.seg.mapId
+            }
+            try await out.body(data)
+            buf.sent(piece)
         }
         await out.end()
     }

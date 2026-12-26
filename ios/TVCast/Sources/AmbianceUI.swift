@@ -12,7 +12,6 @@ struct AmbianceSheet: View {
     @Environment(\.dismiss) private var dismiss
     @State private var photoItems: [PhotosPickerItem] = []
     @State private var pickingPhotos = false
-    @State private var radioSearch = false
     @State private var saving = false
     @State private var presetName = ""
 
@@ -36,8 +35,9 @@ struct AmbianceSheet: View {
                     ScrollView(.horizontal, showsIndicators: false) {
                         HStack(spacing: 10) {
                             ForEach(amb.presets) { p in
-                                Button { amb.applyPreset(p); launch() } label: {
-                                    IdeaTile(title: p.name, sub: p.mood.label, icon: p.theme.icon, color: ActionColors.ambiance, selected: false)
+                                // Rien ne part sans « Lancer sur la télé » : on charge seulement ses réglages.
+                                Button { amb.applyPreset(p) } label: {
+                                    IdeaTile(title: p.name, sub: p.mood.label, icon: p.theme.icon, color: ActionColors.ambiance, selected: amb.matches(p))
                                 }
                                 .buttonStyle(PressStyle())
                                 .contextMenu { Button(role: .destructive) { amb.deletePreset(p) } label: { Label(tr("amb_radio_forget"), systemImage: "trash") } }
@@ -72,6 +72,9 @@ struct AmbianceSheet: View {
                 Text(tr("amb_idea_star_hint")).font(AppFont.bodySmall).foregroundStyle(Palette.muted)
             }
 
+            // Le reste est facultatif : dit comme tel, sous les idées.
+            Text(tr("amb_customize")).font(AppFont.section).displayTracking(20).padding(.top, 6).accessibilityAddTraits(.isHeader)
+
             AmbCard(icon: "photo.on.rectangle", title: tr("amb_photos"), locked: !unlocked) {
                 FlowLayout(spacing: 8) {
                     ForEach(AmbTheme.allCases, id: \.self) { t in
@@ -91,25 +94,7 @@ struct AmbianceSheet: View {
             }
             .disabled(!unlocked)
 
-            AmbCard(icon: "music.note", title: tr("amb_music"), locked: !unlocked) {
-                Text(tr("amb_my_radios")).font(AppFont.labelLarge).foregroundStyle(Palette.muted)
-                FlowLayout(spacing: 8) {
-                    ForEach(amb.myRadios, id: \.url) { st in
-                        Chip(label: st.name, icon: "radio", selected: amb.mood == .myRadio && amb.myRadio?.url == st.url) {
-                            amb.myRadio = st; amb.mood = .myRadio
-                        }
-                        .contextMenu { Button(role: .destructive) { amb.myRadios.removeAll { $0.url == st.url } } label: { Text(tr("amb_radio_forget")) } }
-                    }
-                    Chip(label: tr(amb.myRadios.isEmpty ? "amb_add_radio_first" : "amb_add_radio"), icon: "plus", selected: false) { radioSearch = true }
-                }
-                Text(tr("amb_styles")).font(AppFont.labelLarge).foregroundStyle(Palette.muted).padding(.top, 6)
-                FlowLayout(spacing: 8) {
-                    ForEach([AmbMood.none] + AmbMood.styles, id: \.self) { m in
-                        Chip(label: m.label, selected: amb.mood == m) { amb.mood = m }
-                    }
-                }
-            }
-            .disabled(!unlocked)
+            AmbMusicCard(locked: !unlocked).disabled(!unlocked)
 
             AmbCard(icon: "clock", title: tr("amb_display"), locked: !unlocked) {
                 Toggle(tr("amb_clock"), isOn: Binding(get: { amb.clock || !unlocked }, set: { amb.clock = $0 }))
@@ -150,17 +135,21 @@ struct AmbianceSheet: View {
             guard !items.isEmpty else { return }
             Task { await importPhotos(items); photoItems = [] }
         }
-        .sheet(isPresented: $radioSearch) { RadioSearchSheet() }
+        .onAppear { amb.limitToIdeas() }
         .alert(tr("amb_save_preset"), isPresented: $saving) {
             TextField(tr("amb_preset_name"), text: $presetName)
             Button(tr("action_cancel"), role: .cancel) {}
-            Button(tr("action_save")) { amb.savePreset(name: presetName.isEmpty ? amb.suggestedName : presetName) }
+            Button(tr("action_save")) { amb.savePreset(name: presetName) }
+        } message: {
+            Text(tr("amb_save_preset_sub"))
         }
     }
 
     private func launch() {
-        // Pas encore de télé choisie : on la choisit d'abord.
+        RadioPreview.shared.stop()
+        // Pas encore de télé choisie : on la choisit d'abord, et l'ambiance part aussitôt après.
         if cast.selected == nil {
+            amb.startWhenTvChosen(cast: cast)
             dismiss()
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { nav.showTvs = true }
             return
@@ -249,14 +238,18 @@ struct IdeaTile: View {
 /// Choix des visualiseurs : un seul reste affiché, plusieurs passent à tour de rôle.
 struct VizPicker: View {
     @ObservedObject var amb = AmbianceEngine.shared
+    /// Le dernier visualiseur touché : sa description s'affiche.
+    @State private var last: String?
 
     var body: some View {
+        let shown = last ?? amb.vizSet.first ?? Visualizer.allStyles[0]
         VStack(alignment: .leading, spacing: 8) {
             Text(tr("amb_viz_hint")).font(AppFont.bodySmall).foregroundStyle(Palette.muted)
             FlowLayout(spacing: 8) {
                 ForEach(Visualizer.allStyles, id: \.self) { s in
                     let on = amb.vizSet.contains(s)
                     Chip(label: tr(Visualizer.labelKey(s)), selected: on) {
+                        last = s
                         if on { if amb.vizSet.count > 1 { amb.vizSet.removeAll { $0 == s } } } else { amb.vizSet.append(s) }
                     }
                 }
@@ -264,8 +257,16 @@ struct VizPicker: View {
             HStack {
                 Button(tr("amb_viz_all")) { amb.vizSet = Visualizer.allStyles }.font(AppFont.labelLarge)
                 Spacer()
-                Button(tr("amb_viz_one")) { amb.vizSet = [amb.vizSet.first ?? Visualizer.allStyles[0]] }.font(AppFont.labelLarge)
+                Button(tr("amb_viz_one")) { amb.vizSet = [shown] }.font(AppFont.labelLarge)
             }
+            Text(tr(Visualizer.labelKey(shown)) + " · " + tr(Visualizer.descKey(shown))).font(AppFont.bodySmall).foregroundStyle(Palette.muted)
+            HStack(spacing: 10) {
+                Image(systemName: "battery.25percent").foregroundStyle(Palette.teal)
+                Text(tr("amb_viz_battery")).font(AppFont.bodySmall)
+            }
+            .padding(12)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(Palette.secondaryContainer.opacity(0.5), in: RoundedRectangle(cornerRadius: Radius.row))
             if amb.mood == .none { Text(tr("amb_viz_need_music")).font(AppFont.bodySmall).foregroundStyle(Palette.error) }
         }
     }
@@ -292,31 +293,45 @@ struct RadioSearchSheet: View {
                     add(Radio.Station(name: Bookmark.host(query), url: query))
                 }
             }
-            ForEach(results, id: \.url) { st in
-                Button { add(st) } label: {
-                    HStack(spacing: 12) {
-                        SiteIcon(host: Bookmark.host(st.url), size: 32, icon: st.logo)
-                        VStack(alignment: .leading) {
-                            Text(st.name).font(AppFont.bodyLarge).foregroundStyle(Palette.onSurface).lineLimit(1)
-                            if let c = st.country { Text(c).font(AppFont.bodySmall).foregroundStyle(Palette.muted) }
-                        }
-                        Spacer()
-                    }
-                    .padding(.vertical, 6)
-                }
-                .buttonStyle(.plain)
+            PreviewFailedNote()
+            if short && !amb.myRadios.isEmpty {
+                Text(tr("amb_my_radios")).font(AppFont.titleSmall).foregroundStyle(Palette.amber)
             }
+            ForEach(short ? amb.myRadios : results, id: \.url) { st in row(st) }
         }
+        .onDisappear { RadioPreview.shared.stop() }
         .task(id: query) {
             try? await Task.sleep(nanoseconds: 500_000_000)
             if !Task.isCancelled { search() }
         }
     }
 
+    /// Rien de tapé : on montre « Mes radios ».
+    private var short: Bool { query.trimmingCharacters(in: .whitespaces).count < 2 }
+
+    /// Une radio : la toucher la choisit ; ▶ la fait écouter sur le téléphone.
+    private func row(_ st: Radio.Station) -> some View {
+        HStack(spacing: 4) {
+            Button { add(st) } label: {
+                HStack(spacing: 12) {
+                    SiteIcon(host: Bookmark.host(st.url), size: 32, icon: st.logo)
+                    VStack(alignment: .leading) {
+                        Text(st.name).font(AppFont.bodyLarge).foregroundStyle(Palette.onSurface).lineLimit(1)
+                        if let c = st.country { Text(c).font(AppFont.bodySmall).foregroundStyle(Palette.muted) }
+                    }
+                    Spacer()
+                }
+                .padding(.vertical, 6)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            PreviewButton(url: st.url)
+            if short { ForgetRadioButton(station: st) }
+        }
+    }
+
     private func add(_ st: Radio.Station) {
-        if !amb.myRadios.contains(where: { $0.url == st.url }) { amb.myRadios.append(st) }
-        amb.myRadio = st
-        amb.mood = .myRadio
+        amb.pickRadio(st)
         dismiss()
     }
 

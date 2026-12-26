@@ -41,6 +41,96 @@ final class Look: ObservableObject {
         }
     }
 
+    // Écran d'attente de la télé (pack soutien) : disposition, puis les choix guidés du message.
+    enum Idle: String, CaseIterable {
+        case classic, photo, message
+        var label: String {
+            switch self {
+            case .classic: tr("style_idle_classic")
+            case .photo: tr("style_idle_photo")
+            case .message: tr("style_idle_message")
+            }
+        }
+    }
+    enum ClockBg: String, CaseIterable {
+        case glow, duo, gradient, black
+        var label: String {
+            switch self {
+            case .glow: tr("clock_bg_glow")
+            case .duo: tr("clock_bg_duo")
+            case .gradient: tr("clock_bg_gradient")
+            case .black: tr("clock_bg_black")
+            }
+        }
+    }
+    enum Script: String, CaseIterable {
+        case poster, elegant, handwritten
+        var label: String {
+            switch self {
+            case .poster: tr("script_poster")
+            case .elegant: tr("script_elegant")
+            case .handwritten: tr("script_hand")
+            }
+        }
+    }
+    enum Place: String, CaseIterable {
+        case center, corner
+        var label: String {
+            switch self {
+            case .center: tr("place_center")
+            case .corner: tr("place_corner")
+            }
+        }
+    }
+    enum Motif: String, CaseIterable {
+        case waves, dots, none
+        var label: String {
+            switch self {
+            case .waves: tr("motif_waves")
+            case .dots: tr("motif_dots")
+            case .none: tr("motif_none")
+            }
+        }
+    }
+    /// Deux couleurs qui vont ensemble ; « app » : la couleur d'accent et le turquoise.
+    enum IdleTheme: String, CaseIterable {
+        case app, sunset, ocean, forest, night, ember, silver
+        var colors: (UInt32, UInt32) {
+            switch self {
+            case .app: (Look.currentAccent.hex, 0x39A89A)
+            case .sunset: (0xFFA24C, 0xFF5E8A)
+            case .ocean: (0x3A8DFF, 0x2FD3C6)
+            case .forest: (0x46B873, 0xE3B341)
+            case .night: (0x8A5CFF, 0x3A6BFF)
+            case .ember: (0xFF7A2F, 0xE02D3C)
+            case .silver: (0xE8E8EE, 0x8C93A3)
+            }
+        }
+        var label: String {
+            switch self {
+            case .app: tr("theme_app")
+            case .sunset: tr("theme_sunset")
+            case .ocean: tr("theme_ocean")
+            case .forest: tr("theme_forest")
+            case .night: tr("theme_night")
+            case .ember: tr("theme_ember")
+            case .silver: tr("theme_silver")
+            }
+        }
+    }
+
+    @Published var idle: Idle { didSet { d.set(idle.rawValue, forKey: "look_idle") } }
+    @Published var clockBg: ClockBg { didSet { d.set(clockBg.rawValue, forKey: "look_clock_bg") } }
+    @Published var idleTheme: IdleTheme { didSet { d.set(idleTheme.rawValue, forKey: "look_theme") } }
+    @Published var script: Script { didSet { d.set(script.rawValue, forKey: "look_script") } }
+    @Published var place: Place { didSet { d.set(place.rawValue, forKey: "look_place") } }
+    @Published var motif: Motif { didSet { d.set(motif.rawValue, forKey: "look_motif") } }
+    /// Le message (60 caractères au plus) et la petite ligne (40).
+    @Published var message: String { didSet { d.set(message, forKey: "look_message") } }
+    @Published var subline: String { didSet { d.set(subline, forKey: "look_subline") } }
+    /// Monte quand la photo ou l'image ronde change (ce sont des fichiers).
+    @Published private(set) var idleFiles = 0
+
     @Published var accent: Accent { didSet { save() } }
     @Published var oled: Bool { didSet { save() } }
     @Published private(set) var icon: AppIcon
@@ -58,6 +148,14 @@ final class Look: ObservableObject {
         oled = d.bool(forKey: "look_oled")
         icon = AppIcon(rawValue: d.string(forKey: "look_icon") ?? "") ?? .night
         lookAt = (d.object(forKey: "look_at") as? NSNumber)?.int64Value ?? 0
+        idle = Idle(rawValue: d.string(forKey: "look_idle") ?? "") ?? .classic
+        clockBg = ClockBg(rawValue: d.string(forKey: "look_clock_bg") ?? "") ?? .duo
+        idleTheme = IdleTheme(rawValue: d.string(forKey: "look_theme") ?? "") ?? .app
+        script = Script(rawValue: d.string(forKey: "look_script") ?? "") ?? .poster
+        place = Place(rawValue: d.string(forKey: "look_place") ?? "") ?? .center
+        motif = Motif(rawValue: d.string(forKey: "look_motif") ?? "") ?? .waves
+        message = d.string(forKey: "look_message") ?? ""
+        subline = d.string(forKey: "look_subline") ?? ""
         Self.apply(accent: accent, oled: oled)
     }
 
@@ -95,6 +193,79 @@ final class Look: ObservableObject {
         }
         Self.apply(accent: accent, oled: oled)
         version += 1
+    }
+
+    // MARK: Écran d'attente (sans le pack : toujours le classique, sans texte)
+
+    var idleNow: Idle { Supporter.shared.unlocked ? idle : .classic }
+    var messageNow: String { Supporter.shared.unlocked ? message.trimmingCharacters(in: .whitespaces) : "" }
+    var sublineNow: String { Supporter.shared.unlocked ? subline.trimmingCharacters(in: .whitespaces) : "" }
+
+    /// La photo entière (pour la recadrer plus tard), la même recadrée en 16:9, et l'image ronde.
+    private static var idleFolder: URL {
+        FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0].appendingPathComponent("attente", isDirectory: true)
+    }
+    private static var originalFile: URL { idleFolder.appendingPathComponent("original.jpg") }
+    private static var screenFile: URL { idleFolder.appendingPathComponent("ecran.jpg") }
+    private static var emblemFile: URL { idleFolder.appendingPathComponent("embleme.png") }
+
+    private static func existing(_ u: URL) -> String? { FileManager.default.fileExists(atPath: u.path) ? u.path : nil }
+    var idlePhotoPath: String? { Self.existing(Self.screenFile) }
+    var idleOriginalPath: String? { Self.existing(Self.originalFile) }
+    var emblemPath: String? { Self.existing(Self.emblemFile) }
+
+    /// Garde la photo choisie (3000 px au plus, remise à l'endroit) ; elle sert une fois recadrée ([crop]).
+    func setIdleOriginal(_ img: UIImage) -> Bool {
+        let s = img.size
+        guard s.width > 0, s.height > 0 else { return false }
+        let k = min(1, 3000 / max(s.width, s.height))
+        let small = Self.drawn(CGSize(width: (s.width * k).rounded(), height: (s.height * k).rounded()), opaque: true) { r in img.draw(in: r) }
+        return Self.write(small.jpegData(compressionQuality: 0.9), to: Self.originalFile)
+    }
+
+    /// Le cadre choisi, en parts de la photo (0 à 1) : l'image 1920 × 1080 de l'écran d'attente.
+    func crop(_ part: CGRect) {
+        guard let p = idleOriginalPath, let img = UIImage(contentsOfFile: p) else { return }
+        let s = img.size
+        guard part.width > 0, part.height > 0 else { return }
+        let out = CGSize(width: 1920, height: 1080)
+        let kx = out.width / (part.width * s.width)
+        let ky = out.height / (part.height * s.height)
+        let whole = CGRect(x: -part.minX * s.width * kx, y: -part.minY * s.height * ky, width: s.width * kx, height: s.height * ky)
+        let screen = Self.drawn(out, opaque: true) { _ in img.draw(in: whole) }
+        guard Self.write(screen.jpegData(compressionQuality: 0.88), to: Self.screenFile) else { return }
+        idle = .photo
+        idleFiles += 1
+    }
+
+    /// L'image ronde : carré de 512 px pris au centre ; nil la retire.
+    func setEmblem(_ img: UIImage?) {
+        if let img, img.size.width > 0, img.size.height > 0 {
+            let side: CGFloat = 512
+            let k = side / min(img.size.width, img.size.height)
+            let iw = img.size.width * k
+            let ih = img.size.height * k
+            let square = Self.drawn(CGSize(width: side, height: side), opaque: false) { _ in
+                img.draw(in: CGRect(x: (side - iw) / 2, y: (side - ih) / 2, width: iw, height: ih))
+            }
+            _ = Self.write(square.pngData(), to: Self.emblemFile)
+        } else {
+            try? FileManager.default.removeItem(at: Self.emblemFile)
+        }
+        idleFiles += 1
+    }
+
+    private static func drawn(_ size: CGSize, opaque: Bool, _ draw: @escaping (CGRect) -> Void) -> UIImage {
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 1
+        format.opaque = opaque
+        return UIGraphicsImageRenderer(size: size, format: format).image { _ in draw(CGRect(origin: .zero, size: size)) }
+    }
+
+    private static func write(_ data: Data?, to file: URL) -> Bool {
+        guard let data else { return false }
+        try? FileManager.default.createDirectory(at: idleFolder, withIntermediateDirectories: true)
+        do { try data.write(to: file, options: .atomic); return true } catch { return false }
     }
 
     // MARK: Couleurs en cours (lues par Palette)
@@ -159,6 +330,9 @@ struct StyleSheet: View {
             .disabled(!enabled).opacity(enabled ? 1 : 0.45)
             SwitchRow(icon: nil, title: tr("style_oled"), sub: tr("style_oled_sub"), on: $look.oled)
                 .disabled(!enabled).opacity(enabled ? 1 : 0.45)
+            PcSharedNote()
+
+            IdleStyleSection()
 
             StyleSection(text: tr("style_icon"), locked: !enabled)
             HStack(spacing: 12) {
@@ -181,7 +355,7 @@ struct StyleSheet: View {
 }
 
 /// Titre d'une rubrique de la Personnalisation, avec un cadenas sans le pack.
-private struct StyleSection: View {
+struct StyleSection: View {
     let text: String
     var locked: Bool
     var body: some View {

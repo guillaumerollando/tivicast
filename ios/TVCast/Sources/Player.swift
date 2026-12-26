@@ -5,6 +5,7 @@ import TVCastKit
 /// L'onglet Lecture d'Android : ce qui passe (sur la télé ou le téléphone), son état, la télécommande.
 struct PlayerScreen: View {
     @EnvironmentObject var cast: CastController
+    @EnvironmentObject var browser: BrowserModel
     @EnvironmentObject var nav: Nav
     @Environment(\.verticalSizeClass) private var vClass
 
@@ -39,6 +40,10 @@ struct PlayerScreen: View {
             // Épisode suivant d'une série du réseau (NAS, ordinateur).
             if let next = LanStore.shared.nextMedia(after: media.url) {
                 BigButton(text: tr("next_episode"), icon: "forward.end.fill", kind: .outlined) { cast.playNow(next.item) }
+            } else if !channel, !cast.isLive, browser.hasNextEpisode(after: media) {
+                // Série d'un site : le navigateur ouvre la page de l'épisode suivant et y retrouve la vidéo.
+                BigButton(text: tr(browser.loadingNext ? "next_episode_loading" : "next_episode"), icon: "forward.end.fill",
+                          kind: .outlined, enabled: !browser.loadingNext) { browser.playNextEpisode(after: media) }
             }
             // Direct : de quoi zapper ; sinon la langue et les sous-titres, comme sur Android.
             if channel { ZapSection(media: media).padding(.top, 8) }
@@ -49,7 +54,10 @@ struct PlayerScreen: View {
     /// « Passer l'intro », la barre d'avancement (ou du direct) et les boutons de lecture.
     @ViewBuilder private func transport(_ media: MediaItem, channel: Bool, compact: Bool) -> some View {
         if !channel && !cast.isLive && !cast.skips.isEmpty { SkipSegmentButton() }
-        if channel || cast.isLive { LiveBar(behind: cast.liveBehind, paused: cast.phase == .paused, active: cast.active || cast.onPhone, onGoLive: { cast.goLive() }) } else { ProgressBar() }
+        if channel || cast.isLive { 
+            LiveBar(behind: cast.liveBehind, maxBack: cast.maxLiveBack, paused: cast.phase == .paused,
+                    active: cast.active || cast.onPhone, onSeek: { cast.seekLive($0) }, onGoLive: { cast.goLive() })
+        } else { ProgressBar() }
         Controls(compact: compact)
     }
 

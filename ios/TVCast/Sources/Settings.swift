@@ -19,6 +19,11 @@ struct SettingsSheet: View {
     @EnvironmentObject var library: Library
     @Environment(\.openURL) private var openURL
     @Environment(\.dismiss) private var dismiss
+    @ObservedObject private var profiles = Profiles.shared
+    // Mêmes clés et mêmes valeurs de départ que sur Android.
+    @AppStorage("embed_subs") private var embedSubs = true
+    @AppStorage("catalog_online") private var filmArt = true
+    @AppStorage("smooth_slides_v2") private var smoothSlides = false
     @State private var cleared = false
     @State private var showStyle = false
 
@@ -35,15 +40,8 @@ struct SettingsSheet: View {
             ProfileSettingsRow()
             LinkTvSettingsRow()
             LinkPcSettingsRow()
-            Button {
-                dismiss()
-                DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { nav.showSources = true }
-            } label: {
-                SettingRow(icon: "film.stack", title: tr("sources_title"), sub: tr("sources_settings_sub")) {
-                    Image(systemName: "chevron.right").foregroundStyle(Palette.muted)
-                }
-            }
-            .buttonStyle(.plain)
+            // Un profil enfant ne choisit pas les sources.
+            if !profiles.kid { sourcesRow }
             SwitchRow(icon: "hand.raised", title: tr("settings_adblock"), sub: tr("settings_adblock_sub"), on: $library.adblock)
             Button {
                 History.shared.clear()
@@ -55,7 +53,10 @@ struct SettingsSheet: View {
             }
             Divider().padding(.vertical, 8)
             Group {
+            SwitchRow(icon: "captions.bubble", title: tr("settings_embed"), sub: tr("settings_embed_sub"), on: $embedSubs)
+            SwitchRow(icon: "photo.on.rectangle", title: tr("settings_art"), sub: tr("ios_art_sub"), on: $filmArt)
             SwitchRow(icon: "leaf", title: tr("settings_power"), sub: tr("settings_power_sub"), on: $library.powerSaver)
+            SwitchRow(icon: "photo.stack", title: tr("settings_smooth_slides"), sub: tr("settings_smooth_slides_sub"), on: $smoothSlides)
             SwitchRow(icon: "iphone.radiowaves.left.and.right", title: tr("settings_shake"), sub: tr("settings_shake_sub"), on: $library.shakeHelp)
             }
             Divider().padding(.vertical, 8)
@@ -113,6 +114,20 @@ struct SettingsSheet: View {
     }
 }
 
+extension SettingsSheet {
+    private var sourcesRow: some View {
+        Button {
+            dismiss()
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { nav.showSources = true }
+        } label: {
+            SettingRow(icon: "film.stack", title: tr("sources_title"), sub: tr("sources_settings_sub")) {
+                Image(systemName: "chevron.right").foregroundStyle(Palette.muted)
+            }
+        }
+        .buttonStyle(.plain)
+    }
+}
+
 /// « Sources » : les catalogues gratuits et légaux à parcourir et à chercher (désactivés par défaut).
 struct SourcesSheet: View {
     @EnvironmentObject var nav: Nav
@@ -146,6 +161,17 @@ struct SourcesSheet: View {
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { nav.showNetwork = true }
             } label: {
                 SettingRow(icon: "externaldrive.connected.to.line.below", title: tr("home_network"), sub: tr("sources_lan_sub")) {
+                    Image(systemName: "arrow.right").foregroundStyle(Palette.muted)
+                }
+                .padding(.horizontal, 14)
+                .background(Palette.surface, in: RoundedRectangle(cornerRadius: Radius.card))
+            }
+            .buttonStyle(.plain)
+            Button {
+                dismiss()
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { IptvStore.shared.open() }
+            } label: {
+                SettingRow(icon: "antenna.radiowaves.left.and.right", title: tr("sources_iptv"), sub: tr("sources_iptv_sub")) {
                     Image(systemName: "arrow.right").foregroundStyle(Palette.muted)
                 }
                 .padding(.horizontal, 14)
@@ -267,21 +293,10 @@ struct HelpSheet: View {
         }
     }
 
-    /// Mail prérempli vers le support : version, système, modèle, langue, télé choisie, dernière erreur.
+    /// Mail prérempli vers le support : version, système, modèle, télé, site d'origine, état de la lecture, dernier message
+    /// et journal de l'Ambiance ([ProblemReport]).
     private func report() {
-        let d = UIDevice.current
-        var sys = utsname()
-        uname(&sys)
-        let model = withUnsafeBytes(of: &sys.machine) { String(decoding: $0.prefix { $0 != 0 }, as: UTF8.self) }
-        let info = [
-            "Tivicast \(AppLinks.version) (iOS)",
-            "\(d.systemName) \(d.systemVersion) · \(model)",
-            "Langue : \(Locale.current.identifier)",
-            cast.selected.map { "Télé : \($0.name) (\($0.kind.rawValue)\($0.manufacturer.map { ", " + $0 } ?? ""))" },
-            "Télés trouvées : \(cast.tvs.count)",
-            cast.error.map { "Dernière erreur : \($0)" },
-        ].compactMap { $0 }.joined(separator: "\n")
-        let body = "\(tr("report_intro"))\n\n\n\n————————\n\(info)"
+        let body = ProblemReport.body(cast: cast)
         var c = URLComponents()
         c.scheme = "mailto"
         c.path = AppLinks.support

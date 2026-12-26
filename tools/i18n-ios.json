@@ -304,6 +304,33 @@
       "vi": "Tham gia phát",
       "zh-rCN": "加入播放",
       "zh-rTW": "加入播放"
+    },
+    "style_pc_shared": {
+      "en": "Color and true black also apply to your linked PC.",
+      "fr": "La couleur et le noir intégral valent aussi pour le PC relié.",
+      "es": "El color y el negro puro también se aplican al PC vinculado.",
+      "de": "Farbe und echtes Schwarz gelten auch für den verbundenen PC.",
+      "it": "Il colore e il nero integrale valgono anche per il PC collegato.",
+      "nl": "Kleur en echt zwart gelden ook voor de gekoppelde pc.",
+      "pt-rBR": "A cor e o preto total também valem para o PC vinculado."
+    },
+    "ios_other_body": {
+      "en": "In your video app, tap “Share”, then Tivicast.",
+      "fr": "Dans ton appli vidéo, touche « Partager », puis Tivicast.",
+      "es": "En tu app de vídeo, toca «Compartir» y luego Tivicast.",
+      "de": "Tippe in deiner Video-App auf „Teilen“ und dann auf Tivicast.",
+      "it": "Nella tua app video tocca «Condividi», poi Tivicast.",
+      "nl": "Tik in je video-app op ‘Delen’ en daarna op Tivicast.",
+      "pt-rBR": "No seu app de vídeo, toque em “Compartilhar” e depois em Tivicast."
+    },
+    "ios_art_sub": {
+      "en": "Shows the poster and real title of videos on your NAS or computer. Only the cleaned-up title is looked up (TMDB), never the file.",
+      "fr": "Montre l’affiche et le vrai titre des vidéos de ton NAS ou de ton ordinateur. Seul le titre nettoyé est cherché (TMDB), jamais le fichier.",
+      "es": "Muestra el cartel y el título real de los vídeos de tu NAS u ordenador. Solo se busca el título limpio (TMDB), nunca el archivo.",
+      "de": "Zeigt Plakat und echten Titel der Videos auf deinem NAS oder Computer. Gesucht wird nur der bereinigte Titel (TMDB), nie die Datei.",
+      "it": "Mostra la locandina e il titolo vero dei video del NAS o del computer. Si cerca solo il titolo ripulito (TMDB), mai il file.",
+      "nl": "Toont de poster en echte titel van video’s op je NAS of computer. Alleen de opgeschoonde titel wordt opgezocht (TMDB), nooit het bestand.",
+      "pt-rBR": "Mostra o pôster e o título real dos vídeos do seu NAS ou computador. Só o título limpo é pesquisado (TMDB), nunca o arquivo."
     }
   },
   "infoplist": {

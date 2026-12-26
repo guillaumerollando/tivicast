@@ -12,9 +12,28 @@ struct Bookmark: Codable, Identifiable, Hashable {
     var host: String { Self.host(url) }
 
     /// Accueil d'un site (« / », « /home », « /accueil »…) : rangé dans « Mes sites ».
-    var isSite: Bool {
+    var isSite: Bool { Self.isHome(url) }
+
+    static func isHome(_ url: String) -> Bool {
         let path = (URL(string: url)?.path ?? "").trimmingCharacters(in: CharacterSet(charactersIn: "/")).lowercased()
         return ["", "home", "accueil", "index", "index.html", "index.php", "fr", "en"].contains(path)
+    }
+
+    // MARK: Série suivie (la page d'un épisode, ou d'un film) : sa carte est dans « Reprendre »
+
+    var isSeries: Bool { !isSite }
+    var key: String { Episodes.seriesKey(url) }
+    var episode: Int? { Episodes.find(url)?.number }
+    /// Épisode lu dans le titre, pour les sites dont l'adresse n'a pas de numéro.
+    var titleEpisode: Int? { PageTitle.episode(title) }
+    /// Nom de la série seule (« Mon Anime – Épisode 8 » → « Mon Anime »).
+    var seriesTitle: String { PageTitle.series(title) }
+
+    /// Même série qu'une vidéo regardée (même adresse de série, même page, ou même nom sur le même site).
+    func sameSeries(as r: HistoryItem) -> Bool {
+        if key == r.key || url == r.page { return true }
+        guard r.isWeb, host == Self.host(r.page ?? "") else { return false }
+        return seriesTitle.caseInsensitiveCompare(r.seriesTitle) == .orderedSame
     }
 
     static func host(_ url: String) -> String {
@@ -126,6 +145,19 @@ final class Library: ObservableObject {
         saveBookmarks()
     }
 
+    /// Le marque-page avance : on regarde un épisode d'une série suivie, son favori pointe alors sur cette page et
+    /// remonte en tête. Un favori de site ne bouge jamais ; une série n'avance que vers un épisode de la même série.
+    func advanceBookmark(_ url: String, image: String?) {
+        let k = Episodes.seriesKey(url)
+        guard Episodes.find(url) != nil, let i = bookmarks.firstIndex(where: { $0.isSeries && $0.key == k }) else { return }
+        var b = bookmarks[i]
+        if b.url != url { b.url = url; b.image = image ?? b.image }
+        b.date = Date()
+        bookmarks.remove(at: i)
+        bookmarks.insert(b, at: 0)
+        saveBookmarks()
+    }
+
     func setFavOrder(_ keys: [String]) {
         guard keys != favOrder else { return }
         favOrder = keys
@@ -134,6 +166,7 @@ final class Library: ObservableObject {
 
     private func saveBookmarks() {
         if let data = try? JSONEncoder().encode(bookmarks) { d.set(data, forKey: "bookmarks") }
+        AppGroup.publish()
     }
 
     // MARK: Suggestions et conseils

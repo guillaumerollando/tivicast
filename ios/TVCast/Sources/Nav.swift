@@ -30,13 +30,28 @@ final class Nav: ObservableObject {
     /// Mots à chercher dans Rechercher (« Chercher » d'un titre « À voir » plus disponible), lus puis remis à nil.
     @Published var searchQuery: String?
 
+    /// « Reprendre » une vidéo d'un site : la page à rouvrir et l'instant où reprendre (son lien vidéo a souvent expiré).
+    struct PageResume: Equatable {
+        let id = UUID()
+        let page: String
+        let at: Double
+    }
+    @Published var pageResume: PageResume?
+
+    /// Les onglets montrés, selon le profil et les sources (`KidFilter`).
+    var tabs: [Tab] {
+        let services = Library.shared.anySource || !Xtream.accounts(IptvStore.shared.lists).isEmpty
+        return KidFilter.tabs(kid: Profiles.shared.kid, services: services, lan: LanSearch.hasLan)
+    }
+
     init() {
         // Captures d'écran automatiques (build « verifier ») : « -tab 3 » ouvre directement l'onglet Lecture.
         if let t = Int(UserDefaults.standard.string(forKey: "tab") ?? ""), let tab = Tab(rawValue: t) { self.tab = tab }
     }
 
-    /// Ouvre une page dans le navigateur de l'appli.
+    /// Ouvre une page dans le navigateur de l'appli (pas pour un profil enfant : il n'a pas cet onglet).
     func browse(_ url: String?) {
+        guard !Profiles.shared.kid else { tab = .home; return }
         if let url { openUrl = url }
         tab = .browser
     }

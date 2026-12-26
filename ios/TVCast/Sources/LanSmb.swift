@@ -12,6 +12,8 @@ enum LanSmb {
     enum Failure: Error {
         /// Le partage demande un identifiant (ou refuse celui-ci).
         case needLogin
+        /// Compte accepté, mais sans droit sur ce dossier.
+        case denied
         /// L'appareil ne répond pas du tout (éteint, mauvaise adresse).
         case unreachable
         case badPath
@@ -56,13 +58,16 @@ enum LanSmb {
     }
 
     /// Refus d'accès (identifiant demandé ou refusé), par opposition à un appareil qui ne répond pas.
-    private static func classify(_ e: Error, host: String, port: Int) -> Error {
+    private static func classify(_ e: Error, host: String, port: Int, named: Bool? = nil) -> Error {
         if let f = e as? Failure { return f }
         if !Lan.portOpen(host, port > 0 ? port : 445, timeoutMs: 1500) { return Failure.unreachable }
         if let p = e as? POSIXError {
             switch p.code {
             // libsmb2 : « nom ou mot de passe refusé » arrive en ECONNREFUSED ; accès refusé en EACCES / EPERM.
-            case .EACCES, .EPERM, .ECONNREFUSED, .EAUTH, .ENEEDAUTH: return Failure.needLogin
+            case .EACCES, .EPERM:
+                // En invité, un accès refusé veut dire qu'il faut un identifiant ; avec un compte, qu'il n'a pas le droit.
+                return (named ?? hasAccount(host, port)) ? Failure.denied : Failure.needLogin
+            case .ECONNREFUSED, .EAUTH, .ENEEDAUTH: return Failure.needLogin
             default: return e
             }
         }
@@ -76,7 +81,7 @@ enum LanSmb {
         let u = user?.trimmingCharacters(in: .whitespaces)
         guard let m = manager(host: d.host, port: d.port, user: u, password: password, domain: domain, slot: "login") else { throw Failure.badPath }
         let shares: [LanFile]
-        do { shares = try await listShares(m, d) } catch { throw classify(error, host: d.host, port: d.port) }
+        do { shares = try await listShares(m, d) } catch { throw classify(error, host: d.host, port: d.port, named: u?.isEmpty == false) }
         let named = u?.isEmpty == false ? u : nil
         await MainActor.run {
             let store = LanStore.shared
@@ -97,6 +102,12 @@ enum LanSmb {
 
     /// Identifiants donnés sans « Retenir » : valables jusqu'à la fermeture de l'appli.
     private static var sessionCredentials: [String: (String?, String?, String?)] = [:]
+
+    /// Un identifiant (pas l'accès invité) sert déjà pour cet appareil.
+    private static func hasAccount(_ host: String, _ port: Int) -> Bool {
+        let u: String? = sessionCredentials[host + ":\(port)"]?.0 ?? LanStore.credentials(host: host, port: port)?.user
+        return u?.isEmpty == false
+    }
 
     private static func connection(_ host: String, _ port: Int, slot: String) -> SMB2Manager? {
         if let c = sessionCredentials[host + ":\(port)"] {

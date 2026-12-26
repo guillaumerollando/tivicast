@@ -360,7 +360,7 @@ struct ChannelBrowser: View {
                         PillDivider()
                         Chip(label: tr("iptv_all"), selected: group == nil) { group = nil }
                         ForEach(groups, id: \.self) { g in
-                            Chip(label: g, selected: group == g) { group = group == g ? nil : g }
+                            Chip(label: ChannelGroups.label(g), selected: group == g) { group = group == g ? nil : g }
                         }
                     }
                 }

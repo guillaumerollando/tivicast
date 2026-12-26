@@ -143,7 +143,9 @@ struct SkipSegmentButton: View {
 
     var body: some View {
         let url = cast.media?.url ?? ""
-        let hasNext = LanStore.shared.nextMedia(after: url) != nil
+        let onDisk: Bool = LanStore.shared.nextMedia(after: url) != nil
+        let onSite: Bool = BrowserModel.shared?.hasNextEpisode(after: cast.media) ?? false
+        let hasNext: Bool = onDisk || onSite
         let seg = (cast.active || cast.onPhone)
             ? Skips.current(cast.skips, position: cast.position, duration: cast.duration, live: cast.isLive, hasNext: hasNext) : nil
         HStack {

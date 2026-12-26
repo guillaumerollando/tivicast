@@ -12,6 +12,8 @@ final class GoogleCastControl: NSObject, GCKDiscoveryManagerListener, GCKSession
     /// État de la lecture : (état « PLAYING » / « PAUSED_PLAYBACK » / « STOPPED », position, durée).
     var onStatus: ((String?, Double, Double) -> Void)?
     var onError: ((String) -> Void)?
+    /// La session est finie (pas une coupure brève : le téléphone se rebranche alors tout seul).
+    var onEnded: (() -> Void)?
 
     private var pending: (() -> Void)?
     private var started = false
@@ -119,6 +121,13 @@ final class GoogleCastControl: NSObject, GCKDiscoveryManagerListener, GCKSession
         Task { @MainActor in
             self.pending = nil
             self.onError?(error.localizedDescription)
+        }
+    }
+
+    nonisolated func sessionManager(_ sessionManager: GCKSessionManager, didEnd session: GCKCastSession, withError error: Error?) {
+        Task { @MainActor in
+            // On change d'appareil : une autre session s'ouvre.
+            if self.pending == nil { self.onEnded?() }
         }
     }
 

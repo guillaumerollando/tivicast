@@ -9,18 +9,67 @@ enum AppGroup {
     static let id = "group.com.rollandostudio.universaltvcast"
     static var defaults: UserDefaults? { UserDefaults(suiteName: id) }
 
-    /// Les vidéos à reprendre, pour le widget « Reprendre ».
-    @MainActor private static var lastPublish = Date.distantPast
+    // MARK: Widgets
 
+    /// Une case d'un widget : [id] la retrouve dans l'appli (clé de « Reprendre », adresse de la chaîne ou du site).
+    private struct Cell: Codable { let id: String; let title: String; let sub: String; let progress: Double?; let image: String? }
+    private struct Feed: Codable { let resume: [Cell]; let channels: [Cell]; let sites: [Cell] }
+
+    @MainActor private static var lastPublish = Date.distantPast
+    @MainActor private static var pending: Task<Void, Never>?
+
+    /// Met les widgets à jour. L'avancement s'écrit souvent pendant la lecture : au plus toutes les 30 s, et le dernier
+    /// état part toujours (à la fin du délai, ou quand l'appli quitte l'écran).
     @MainActor
-    static func publishResume() {
-        // L'avancement s'écrit souvent pendant la lecture : le widget est mis à jour au plus toutes les 30 s.
-        guard Date().timeIntervalSince(lastPublish) > 30 else { return }
+    static func publish() {
+        guard pending == nil else { return }
+        let wait = max(1, 30 - Date().timeIntervalSince(lastPublish))
+        pending = Task {
+            try? await Task.sleep(nanoseconds: UInt64(wait * 1_000_000_000))
+            if Task.isCancelled { return }
+            publishNow()
+        }
+    }
+
+    /// Tout de suite : l'appli quitte l'écran, ou le profil change (les widgets d'un enfant n'ont ni chaînes ni sites).
+    @MainActor
+    static func publishNow() {
+        pending?.cancel()
+        pending = nil
         lastPublish = Date()
-        struct Item: Codable { let title: String; let url: String; let progress: Double; let host: String }
-        let items = History.shared.resumable.prefix(6).map { Item(title: $0.title, url: $0.url, progress: $0.progress, host: Bookmark.host($0.url)) }
-        if let data = try? JSONEncoder().encode(Array(items)) { defaults?.set(data, forKey: "widget_resume") }
-        WidgetCenter.shared.reloadTimelines(ofKind: "resume")
+        let kid = Profiles.shared.kid
+        let resume = History.shared.cards.prefix(12).map { r -> Cell in
+            let sub = [r.badge, r.host.isEmpty ? nil : r.host].compactMap { $0 }.joined(separator: " · ")
+            return Cell(id: r.key, title: r.title, sub: sub, progress: r.progress, image: shared(r.image))
+        }
+        let channels = kid ? [] : IptvStore.shared.recents.prefix(16).map { c in
+            Cell(id: c.url, title: c.name, sub: "", progress: nil, image: c.logo)
+        }
+        let sites = kid ? [] : Library.shared.sites.prefix(4).map { b in
+            Cell(id: b.url, title: b.shortTitle, sub: b.host, progress: nil, image: "https://" + b.host + "/apple-touch-icon.png")
+        }
+        let feed = Feed(resume: Array(resume), channels: Array(channels), sites: Array(sites))
+        let encoder = JSONEncoder()
+        encoder.outputFormatting = .sortedKeys
+        guard let data = try? encoder.encode(feed), data != defaults?.data(forKey: "widget_feed") else { return }
+        defaults?.set(data, forKey: "widget_feed")
+        defaults?.removeObject(forKey: "widget_resume")
+        WidgetCenter.shared.reloadAllTimelines()
+    }
+
+    /// L'image d'une carte, lisible par le widget : une image gardée par l'appli est copiée dans le dossier commun
+    /// (« group:nom.jpg ») ; une image du web reste une adresse.
+    private static func shared(_ image: String?) -> String? {
+        guard let image, let u = URL(string: image), u.isFileURL else { return image }
+        let fm = FileManager.default
+        guard let root = fm.containerURL(forSecurityApplicationGroupIdentifier: id) else { return nil }
+        let dir = root.appendingPathComponent("widget-art", isDirectory: true)
+        let out = dir.appendingPathComponent(u.lastPathComponent)
+        if !fm.fileExists(atPath: out.path) {
+            try? fm.createDirectory(at: dir, withIntermediateDirectories: true)
+            guard (try? fm.copyItem(at: u, to: out)) != nil else { return nil }
+        }
+        return "group:" + u.lastPathComponent
     }
 
     /// Lien ouvert par l'appli (extension de partage, widgets, Contrechamp) : « universaltvcast://… ».
@@ -32,9 +81,17 @@ enum AppGroup {
         case "share": takeShare(cast: cast, nav: nav)
         case "photos": nav.pickPhotos = true
         case "resume":
-            if let u = query.first(where: { $0.name == "url" })?.value, let it = History.shared.items.first(where: { $0.url == u }) {
-                cast.playNow(MediaItem(url: it.url, title: it.title, headers: it.headers, image: it.image, startAt: it.position))
+            // Même règle que la carte de l'accueil : la page d'un site est rouverte, son lien vidéo a souvent expiré.
+            let key = query.first { $0.name == "key" }?.value
+            if let key, let card = History.shared.cards.first(where: { $0.key == key }) { card.open(cast: cast) } else { nav.tab = .home }
+        case "channel":
+            let u = query.first { $0.name == "url" }?.value
+            if !Profiles.shared.kid, let u, let c = IptvStore.shared.recents.first(where: { $0.url == u }) {
+                IptvStore.shared.play(c, cast: cast)
             } else { nav.tab = .home }
+        case "site":
+            if let u = query.first(where: { $0.name == "url" })?.value { nav.browse(u) }
+        case "home": nav.tab = .home
         case "title":
             // Contrechamp : « universaltvcast://title/movie/603 » ou « …/show/1396 » (identifiant TMDB). La fiche s'ouvre
             // si le titre est dans la vidéothèque ; sinon on passe à Rechercher.
@@ -43,7 +100,7 @@ enum AppGroup {
                let tile = Videotheque.shared.browse().first(where: { $0.first?.tmdb == id && $0.isSeries == (parts[0] == "show") }) {
                 nav.openTitle = LibDetail.of(tile, cast: cast)
             } else {
-                nav.tab = Library.shared.anySource || LanSearch.hasLan ? .search : .home
+                nav.tab = nav.tabs.contains(.search) ? .search : .home
             }
         case "open":
             if let u = query.first(where: { $0.name == "url" })?.value { open(u, cast: cast, nav: nav) }

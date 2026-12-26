@@ -31,6 +31,25 @@ final class BrowserModel: NSObject, ObservableObject, WKScriptMessageHandler, WK
     @Published var notFound = false
     /// Fenêtres de pub refusées sur la page affichée (pour « Signaler ce site »).
     private var popupsBlocked = 0
+    /// Ce qui empêche la page de s'afficher (erreur, page restée vide), ou nil.
+    @Published private(set) var problem: WebProblem?
+    /// Appui long sur la vidéo de la page : « Lancer cette vidéo ».
+    @Published var videoPressed = false
+    /// Petit message en haut de la page (lien copié, série suivie, marque-page avancé), effacé tout seul.
+    @Published private(set) var notice: String?
+    private var noticeTask: Task<Void, Never>?
+
+    /// Le navigateur de l'appli (un seul), pour les écrans qui n'ont pas accès à l'environnement.
+    private(set) static weak var shared: BrowserModel?
+
+    func say(_ text: String) {
+        noticeTask?.cancel()
+        notice = text
+        noticeTask = Task { [weak self] in
+            try? await Task.sleep(for: .milliseconds(4500))
+            if !Task.isCancelled { self?.notice = nil }
+        }
+    }
 
     /// Page YouTube : son lecteur ne se laisse pas envoyer ailleurs (morceaux sans liste) ; on le dit tout de suite.
     var isYouTube: Bool { Self.isYouTube(webView.url?.host ?? URL(string: address)?.host) }
@@ -95,6 +114,9 @@ final class BrowserModel: NSObject, ObservableObject, WKScriptMessageHandler, WK
         inlineText = nil
         inlineDone.removeAll()
         videoHeaders.removeAll()
+        infos.removeAll()
+        inspected.removeAll()
+        hidden.removeAll()
         manualSearch = false
         pageGen += 1
     }
@@ -132,12 +154,44 @@ final class BrowserModel: NSObject, ObservableObject, WKScriptMessageHandler, WK
         }
     }
 
+    /// Ce que les listes HLS repérées disent d'elles-mêmes : direct, qualités, image sans le son.
+    @Published private(set) var infos: [String: VideoInfo] = [:]
+    private var inspected = Set<String>()
+    /// Listes à ne pas proposer : une seule qualité d'une liste déjà proposée, ou le son seul.
+    private var hidden = Set<String>()
+
+    /// Lit une liste HLS repérée (une fois par page) : durée, qualités, direct, son absent.
+    private func inspect(_ v: FoundVideo) {
+        guard v.hls, inspected.insert(v.url).inserted else { return }
+        let gen = pageGen
+        let url = v.url
+        Task { [weak self] in
+            guard let h = await self?.headers(for: url) else { return }
+            guard let info = await HlsInspector.inspect(url, headers: h) else { return }
+            guard let self, gen == self.pageGen else { return }
+            self.apply(info, to: url)
+        }
+    }
+
+    private func apply(_ info: VideoInfo, to url: String) {
+        hidden.formUnion(info.variants)
+        hidden.remove(url)
+        if info.audioOnly { hidden.insert(url) }
+        infos[url] = info
+        let skip = hidden
+        let kept = videos.filter { !skip.contains($0.url) }
+        if kept != videos { videos = kept }
+        if info.duration > 0, videos.contains(where: { $0.url == url }) { add(url, duration: info.duration, hls: true) }
+    }
+
     private func add(_ u: String, duration d: Double, hls isHls: Bool) {
+        guard !hidden.contains(u.components(separatedBy: "#").first ?? u) else { return }
         // Le même film en plusieurs qualités ne compte qu'une fois.
         let list = PageVideos.adding(.init(url: u, duration: d, hls: isHls),
                                      to: videos.map { .init(url: $0.url, duration: $0.duration, hls: $0.hls) }, page: address)
             .map { FoundVideo(url: $0.url, duration: $0.duration, hls: $0.hls) }
         if list != videos { videos = list }
+        for v in list where v.hls { inspect(v) }
     }
 
     /// Ce que l'appli a vu sur la page, joint à « Signaler ce site » (retour du 22/12 : sans ça, impossible de savoir
@@ -154,7 +208,8 @@ final class BrowserModel: NSObject, ObservableObject, WKScriptMessageHandler, WK
         return lines.joined(separator: "\n")
     }
     /// Une vidéo vient d'être lancée par l'utilisateur dans la page : elle part toute seule vers l'appli.
-    var onAutoCast: ((FoundVideo) -> Void)?
+    /// Le second argument : où la lancer (nil : là où l'historique de cette page s'était arrêté).
+    var onAutoCast: ((FoundVideo, Double?) -> Void)?
     private var waitTask: Task<Void, Never>?
     var pageImage: String?
     /// Pistes de sous-titres de la page (<track>) : adresse, nom, langue.
@@ -171,9 +226,11 @@ final class BrowserModel: NSObject, ObservableObject, WKScriptMessageHandler, WK
         if let u = Bundle.main.url(forResource: "sniffer", withExtension: "js"), let js = try? String(contentsOf: u, encoding: .utf8) {
             ucc.addUserScript(WKUserScript(source: js, injectionTime: .atDocumentStart, forMainFrameOnly: false))
         }
+        ucc.addUserScript(WKUserScript(source: BrowserModel.pressJs, injectionTime: .atDocumentStart, forMainFrameOnly: false))
         config.userContentController = ucc
         webView = WKWebView(frame: .zero, configuration: config)
         super.init()
+        Self.shared = self
         ucc.add(WeakHandler(self), name: "tvcast")
         webView.navigationDelegate = self
         webView.uiDelegate = self
@@ -188,17 +245,29 @@ final class BrowserModel: NSObject, ObservableObject, WKScriptMessageHandler, WK
     private var urlWatch: NSKeyValueObservation?
     private var lastPage = ""
     private func urlMoved() {
-        guard started, let u = webView.url?.absoluteString, u.hasPrefix("http") else { return }
-        // L'ancre et la position (?t=…), que certains lecteurs ajoutent en cours de lecture, ne font pas une nouvelle page.
-        let page = (u.components(separatedBy: "#").first ?? u)
-            .replacingOccurrences(of: "([?&])(t|time|start|pos|position)=[^&]*&?", with: "$1", options: .regularExpression)
-            .trimmingCharacters(in: CharacterSet(charactersIn: "?&"))
+        // Page en échec : l'adresse demandée reste affichée, WebKit revient de lui-même à la page d'avant.
+        guard started, problem == nil, let u = webView.url?.absoluteString, u.hasPrefix("http") else { return }
+        let page = Self.keyOf(u)
         guard page != lastPage else { return }
         lastPage = page
         // Un vrai chargement a déjà tout remis à zéro (didStartProvisionalNavigation).
         if !webView.isLoading { videos = []; tracks = []; drm = false; popupsBlocked = 0; nextUrl = nil; pageImage = nil; notFound = false; resetInline() }
         syncState()
         checkBottom()
+        // Série suivie : ouvrir un épisode plus loin fait avancer le marque-page.
+        if let m = Library.shared.nextMark(u, onlyForward: true) {
+            Library.shared.advanceBookmark(u, image: nil)
+            say(tr("bookmark_advanced", m.title, m.episode))
+        }
+    }
+
+    /// Adresse d'une page sans l'ancre ni la position (?t=…), que certains lecteurs ajoutent en cours de lecture : elles
+    /// ne font pas une nouvelle page.
+    nonisolated static func keyOf(_ u: String) -> String {
+        let bare: String = u.components(separatedBy: "#").first ?? u
+        return bare
+            .replacingOccurrences(of: "([?&])(t|time|start|pos|position)=[^&]*&?", with: "$1", options: .regularExpression)
+            .trimmingCharacters(in: CharacterSet(charactersIn: "?&"))
     }
 
     // MARK: Pubs
@@ -208,7 +277,7 @@ final class BrowserModel: NSObject, ObservableObject, WKScriptMessageHandler, WK
     /// sont laissées, Plex refuse même de lire sans elles), et sauf choix contraire pour ce site (« Bloquer les pubs sur
     /// ce site », menu du bouton Recharger). Les fenêtres surgissantes, elles, restent refusées.
     private func updateBlocking() {
-        let on = Library.shared.blocksAds(webView.url?.host)
+        let on = adsAllowedHost == nil && Library.shared.blocksAds(webView.url?.host)
         guard on != adSwitch.on else { return }
         adSwitch.on = on
         let ucc = webView.configuration.userContentController
@@ -229,7 +298,7 @@ final class BrowserModel: NSObject, ObservableObject, WKScriptMessageHandler, WK
             for wait in [700, 1300, 3000] {
                 try? await Task.sleep(for: .milliseconds(wait))
                 guard let self, !Task.isCancelled else { return }
-                guard self.started else { self.needsBottom = false; return }
+                guard self.started, self.problem == nil else { self.needsBottom = false; return }
                 let bar = Self.bar + (self.webView.window?.safeAreaInsets.bottom ?? 0)
                 let js = Self.bottomJs.replacingOccurrences(of: "TAKEN", with: "\(self.needsBottom ? bar : 0)")
                     .replacingOccurrences(of: "BAR", with: "\(bar)")
@@ -265,10 +334,11 @@ final class BrowserModel: NSObject, ObservableObject, WKScriptMessageHandler, WK
 
     /// Le site affiché, et si ses pubs y sont bloquées (case du menu).
     var host: String? { webView.url?.host }
-    var blocksAdsHere: Bool { Library.shared.blocksAds(host) }
+    var blocksAdsHere: Bool { adsAllowedHost == nil && Library.shared.blocksAds(host) }
     /// « Bloquer les pubs sur ce site » : retenu pour ce site, et la page est rechargée.
     func setBlocksAdsHere(_ on: Bool) {
         guard let host else { return }
+        adsAllowedHost = nil
         Library.shared.setBlocksAds(host, on)
         setAdblock(on)
     }
@@ -282,13 +352,18 @@ final class BrowserModel: NSObject, ObservableObject, WKScriptMessageHandler, WK
         else if !t.contains(" ") && t.contains(".") { url = "https://" + t }
         else { url = "https://duckduckgo.com/?q=" + (t.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? t) }
         guard let u = URL(string: url) else { return }
+        stopBackground()
         started = true
+        problem = nil
         webView.load(URLRequest(url: u))
     }
 
     /// Retour à l'accueil du navigateur (Mes sites, À découvrir).
     func goHome() {
+        stopBackground()
+        blankTask?.cancel()
         webView.stopLoading()
+        problem = nil
         started = false
         needsBottom = false
         lastPage = ""
@@ -323,6 +398,8 @@ final class BrowserModel: NSObject, ObservableObject, WKScriptMessageHandler, WK
     /// Vidéo lancée dans la page : la meilleure repérée part vers l'appli (après une seconde de patience : la liste
     /// complète des qualités arrive souvent juste après un petit fichier) ; rien après 8 s : on le dit.
     private func userPlayed() {
+        // Reprise ou épisode suivant en attente : la vidéo part déjà dès qu'elle est repérée.
+        if autoActive { return }
         waitTask?.cancel()
         notFound = false
         // YouTube : rien ne sera repéré ; on le dit une fois par vidéo, sans attendre pour rien.
@@ -334,13 +411,12 @@ final class BrowserModel: NSObject, ObservableObject, WKScriptMessageHandler, WK
             try? await Task.sleep(nanoseconds: 1_000_000_000)
             for _ in 0..<14 {
                 guard let self, !Task.isCancelled else { return }
-                if let best = self.sortedVideos.first {
+                if let best = self.bestVideo {
                     self.manualSearch = false
                     await self.webView.pauseAllMediaPlayback()
-                    self.onAutoCast?(best)
+                    self.onAutoCast?(best, nil)
                     return
                 }
-                if self.drm { self.manualSearch = false; return }
                 try? await Task.sleep(nanoseconds: 500_000_000)
             }
             self?.missed()
@@ -356,11 +432,284 @@ final class BrowserModel: NSObject, ObservableObject, WKScriptMessageHandler, WK
         userPlayed()
     }
 
+    /// « Lancer cette vidéo » (appui long sur la vidéo) : celle déjà repérée part tout de suite, sinon on la cherche.
+    func playVideoNow() {
+        guard let best = bestVideo else { searchAgain(); return }
+        Task {
+            await webView.pauseAllMediaPlayback()
+            onAutoCast?(best, nil)
+        }
+    }
+
+    /// Celle qui peut partir toute seule : ni une vidéo de moins d'une minute (pub, aperçu), ni une image sans le son.
+    private var bestVideo: FoundVideo? {
+        sortedVideos.first { !Self.short($0) && infos[$0.url]?.silent != true }
+    }
+    private static func short(_ v: FoundVideo) -> Bool { v.duration >= 0.5 && v.duration <= 60 }
+
+    // MARK: Reprise et épisode suivant, en arrière-plan
+
+    /// Page en cours de réouverture (« Reprendre ») : la carte de l'accueil montre l'attente.
+    @Published private(set) var resuming: String?
+    /// « Recherche de l'épisode suivant… »
+    @Published private(set) var loadingNext = false
+    /// La vidéo ne part pas toute seule : l'écran invite à la toucher.
+    @Published private(set) var tapToPlay = false
+    private var autoTask: Task<Void, Never>?
+    private var autoActive = false
+    /// La nouvelle page est là (les vidéos de la précédente ne comptent pas).
+    private var autoReady = false
+    private var autoStartAt: Double?
+    /// Page où l'on est arrivé : si l'utilisateur part ailleurs entre-temps, la position ne vaut plus.
+    private var autoLanding: String?
+
+    /// Rouvre la page d'un site sans quitter l'écran, retrouve sa vidéo et la lance à [startAt] (le lien de la vidéo a
+    /// souvent expiré). Pas retrouvée en quelques secondes : le navigateur s'affiche, et l'attente continue.
+    func resume(page: String, startAt: Double) {
+        guard resuming == nil else { return }
+        playInBackground(page, startAt: startAt)
+        if autoActive { resuming = page }
+    }
+
+    /// Adresse de l'épisode suivant d'une vidéo venue d'un site : lien repéré sur la page, sinon déduit de l'adresse.
+    func nextEpisodeUrl(after media: MediaItem?) -> String? {
+        guard !Profiles.shared.kid, let media, !media.isFile, let page = media.pageUrl, page.hasPrefix("http") else { return nil }
+        guard !IptvStore.shared.isChannel(media) else { return nil }
+        if Self.keyOf(page) == Self.keyOf(address), let n = nextUrl { return n }
+        if let n = History.shared.items.first(where: { $0.page == page })?.nextUrl { return n }
+        guard let n = Episodes.find(page)?.next, !n.isEmpty else { return nil }
+        return n
+    }
+
+    func hasNextEpisode(after media: MediaItem?) -> Bool { nextEpisodeUrl(after: media) != nil }
+
+    /// « Épisode suivant » : chargé en arrière-plan ; la vidéo en cours continue jusqu'à ce qu'il prenne le relais.
+    func playNextEpisode(after media: MediaItem?) {
+        guard !loadingNext, let next = nextEpisodeUrl(after: media) else { return }
+        playInBackground(next, startAt: nil)
+        loadingNext = autoActive
+    }
+
+    /// « Lancer la vidéo de ce lien » (appui long sur un lien) : comme l'épisode suivant.
+    func playLink(_ link: URL) {
+        let direct = ["mp4", "m4v", "mov", "mkv", "webm", "m3u8"].contains(link.pathExtension.lowercased())
+        if direct, let cast = CastController.shared {
+            let u = link.absoluteString
+            cast.playNow(MediaItem(url: u, title: Media.titleFromUrl(u), headers: ["Referer": address]))
+            return
+        }
+        playInBackground(link.absoluteString, startAt: nil)
+        if autoActive { Nav.shared.tab = .player }
+    }
+
+    private func playInBackground(_ page: String, startAt: Double?) {
+        stopBackground()
+        // Profil enfant : pas de sites web, et le repli montrerait le navigateur.
+        guard !Profiles.shared.kid, page.hasPrefix("http"), let u = URL(string: page) else { return }
+        waitTask?.cancel()
+        autoActive = true
+        autoStartAt = startAt
+        started = true
+        problem = nil
+        notFound = false
+        videos = []
+        tracks = []
+        drm = false
+        nextUrl = nil
+        pageImage = nil
+        resetInline()
+        // Même page que celle affichée : elle est rechargée (la rouvrir à une autre ancre ne chargerait rien).
+        let current = webView.url?.absoluteString ?? ""
+        if Self.keyOf(current) == Self.keyOf(page) { webView.reload() } else { webView.load(URLRequest(url: u)) }
+        autoTask = Task { [weak self] in await self?.waitForVideo() }
+    }
+
+    /// Fin de l'attente (vidéo lancée, abandon, ou l'utilisateur va ailleurs).
+    private func stopBackground() {
+        autoTask?.cancel()
+        autoTask = nil
+        autoActive = false
+        autoReady = false
+        autoStartAt = nil
+        autoLanding = nil
+        resuming = nil
+        loadingNext = false
+        tapToPlay = false
+    }
+
+    private func showPage() {
+        resuming = nil
+        loadingNext = false
+        Nav.shared.tab = .browser
+    }
+
+    private func waitForVideo() async {
+        let begin = Date()
+        // Beaucoup de lecteurs ne chargent la vidéo qu'à la lecture : on la lance dans la page (son coupé).
+        var nudges: [Double] = [2, 3.5, 5, 7, 10, 15, 20]
+        var seenAt: Date?
+        var shown = false
+        while autoActive {
+            try? await Task.sleep(for: .milliseconds(400))
+            if Task.isCancelled || !autoActive { return }
+            let now = Date()
+            let elapsed: Double = now.timeIntervalSince(begin)
+            // Page en échec : on montre ce qui se passe.
+            if problem != nil { showPage(); stopBackground(); return }
+            if autoReady, let best = bestVideo {
+                // Une seconde de patience : la liste complète des qualités arrive souvent juste après un petit fichier.
+                let since: Date = seenAt ?? now
+                seenAt = since
+                if now.timeIntervalSince(since) > 1 { await launch(best); return }
+                continue
+            }
+            seenAt = nil
+            if autoReady, let n = nudges.first, elapsed >= n {
+                nudges.removeFirst()
+                nudge()
+            }
+            if !shown, elapsed > 6 {
+                shown = true
+                showPage()
+                tapToPlay = true
+            }
+            if tapToPlay, elapsed > 14 { tapToPlay = false }
+            if elapsed > 25 {
+                let locked = drm
+                stopBackground()
+                if locked { notFound = true }
+                return
+            }
+        }
+    }
+
+    private func launch(_ video: FoundVideo) async {
+        let landed: Bool = autoLanding == nil || autoLanding == Self.keyOf(address)
+        let at: Double? = landed ? autoStartAt : nil
+        // La tâche en cours est celle-ci : on ne l'annule pas.
+        autoTask = nil
+        stopBackground()
+        await webView.pauseAllMediaPlayback()
+        Nav.shared.tab = .player
+        onAutoCast?(video, at)
+    }
+
+    // MARK: Page en échec ou vide
+
+    /// Site pour lequel on a demandé de réessayer sans bloqueur de pubs (jusqu'à ce qu'on le quitte).
+    private var adsAllowedHost: String?
+    /// Adresse demandée, et réponse du site (404…).
+    private var requested = ""
+    private var status = 0
+    private var blankTask: Task<Void, Never>?
+
+    private func report(_ p: WebProblem) {
+        problem = p
+        loading = false
+        address = p.url
+        if p.kind != .blank { title = "" }
+        needsBottom = false
+    }
+
+    /// Bouton « Recharger » : la page affichée, ou celle qui n'a pas pu s'ouvrir.
+    func reload() { if problem != nil { retry() } else { webView.reload() } }
+
+    /// La page demandée n'a pas pu s'ouvrir : celle d'avant est toujours chargée dessous, « Retour » la remontre.
+    private var pageUnder: Bool {
+        guard let p = problem, p.kind != .blank, let u = webView.url?.absoluteString else { return false }
+        return u.hasPrefix("http") && u != p.url
+    }
+    var canStepBack: Bool { canGoBack || pageUnder }
+    func stepBack() {
+        guard pageUnder else { webView.goBack(); return }
+        problem = nil
+        syncState()
+        checkBottom()
+    }
+
+    func retry(withoutAds: Bool = false) {
+        guard let p = problem, let u = URL(string: p.url) else { return }
+        if withoutAds { adsAllowedHost = Bookmark.host(p.url) }
+        problem = nil
+        updateBlocking()
+        if webView.url?.absoluteString == p.url { webView.reload() } else { webView.load(URLRequest(url: u)) }
+    }
+
+    /// Page chargée mais rien à l'écran (ni texte, ni image, ni lecteur) après quelques secondes : souvent un script
+    /// bloqué, ou un site qui refuse les navigateurs intégrés. On le dit, avec des solutions.
+    private func checkBlank(after wait: Double) {
+        blankTask?.cancel()
+        guard started, problem == nil, let u = webView.url?.absoluteString, u.hasPrefix("http") else { return }
+        blankTask = Task { [weak self] in
+            try? await Task.sleep(for: .seconds(wait))
+            guard let self, !Task.isCancelled, self.isBlankCandidate(u) else { return }
+            let n = try? await self.webView.evaluateJavaScript(Self.blankJs) as? Int
+            guard !Task.isCancelled, n == 0, self.isBlankCandidate(u) else { return }
+            self.report(WebProblem(kind: .blank, url: u, code: self.status))
+        }
+    }
+    private func isBlankCandidate(_ u: String) -> Bool {
+        started && problem == nil && !webView.isLoading && webView.url?.absoluteString == u
+    }
+
+    /// Retour sur l'onglet : la page affichée est-elle restée vide ?
+    func checkBlankNow() { if !webView.isLoading { checkBlank(after: 0.6) } }
+
+    /// Le même contrôle qu'Android, composants web compris ; un PDF ou une image, affichés par WebKit, ne sont pas vides.
+    private static let blankJs = "(function(){if(document.contentType&&document.contentType.indexOf('html')<0)return 1;" +
+        "var b=document.body;if(!b)return 0;" +
+        "var n=(b.innerText||'').trim().length+document.querySelectorAll('img,video,iframe,canvas,svg,embed,object').length;" +
+        "if(n)return n;var a=document.querySelectorAll('*');for(var i=0;i<a.length;i++){if(a[i].shadowRoot)return 1;}" +
+        "return 0;})()"
+
+    // MARK: Appui long
+
+    /// Appui long sur une vidéo : Safari n'envoie pas « contextmenu » à la page, on le reconnaît au doigt resté posé, dans
+    /// chaque cadre. Le relâchement n'est alors pas un toucher (il mettrait la vidéo en pause).
+    private static let pressJs = """
+    (function(){
+      if (window.__tvcastPress) return; window.__tvcastPress = true;
+      var timer = 0, x = 0, y = 0, held = false;
+      function look(root, depth){
+        var els = root.elementsFromPoint ? root.elementsFromPoint(x, y) : [];
+        for (var i = 0; i < els.length && i < 6; i++) {
+          if (els[i].tagName === 'VIDEO') return !(els[i].closest && els[i].closest('a[href]'));
+          if (els[i].tagName === 'A' && els[i].href) return false;
+          if (els[i].shadowRoot && depth < 3 && look(els[i].shadowRoot, depth + 1)) return true;
+        }
+        return false;
+      }
+      function stop(){ if (timer) clearTimeout(timer); timer = 0; }
+      document.addEventListener('touchstart', function(e){
+        stop(); held = false;
+        if (e.touches.length !== 1) return;
+        x = e.touches[0].clientX; y = e.touches[0].clientY;
+        timer = setTimeout(function(){ timer = 0;
+          try { if (look(document, 0)) { held = true; window.webkit.messageHandlers.tvcast.postMessage({t: 'press', a: []}); } } catch(err){}
+        }, 600);
+      }, {capture: true, passive: true});
+      document.addEventListener('touchmove', function(e){
+        var t = e.touches[0];
+        if (!t || Math.abs(t.clientX - x) > 10 || Math.abs(t.clientY - y) > 10) stop();
+      }, {capture: true, passive: true});
+      document.addEventListener('touchcancel', stop, true);
+      document.addEventListener('touchend', function(e){
+        stop();
+        if (held) { held = false; if (e.cancelable) e.preventDefault(); e.stopPropagation(); }
+      }, {capture: true, passive: false});
+    })();
+    """
+
     /// La vidéo la plus probable d'abord : liste HLS, puis la plus longue (les vidéos de moins d'une minute, souvent
     /// des pubs ou des bandes-annonces, sont mises de côté quand il y a mieux).
     var sortedVideos: [FoundVideo] {
         let long = videos.filter { $0.hls || $0.duration == 0 || $0.duration >= 60 }
+        let known = infos
         return (long.isEmpty ? videos : long).sorted { a, b in
+            // Une image sans le son passe après les vidéos complètes.
+            let sa: Bool = known[a.url]?.silent ?? false
+            let sb: Bool = known[b.url]?.silent ?? false
+            if sa != sb { return sb }
             if a.hls != b.hls { return a.hls }
             return a.duration > b.duration
         }
@@ -397,8 +746,13 @@ final class BrowserModel: NSObject, ObservableObject, WKScriptMessageHandler, WK
             guard let u = a.first as? String, !tracks.contains(where: { $0.url == u }) else { return }
             tracks.append((u, a.count > 1 ? a[1] as? String ?? "" : "", a.count > 2 ? a[2] as? String ?? "" : ""))
         case "drm": drm = true
-        case "next": nextUrl = (a.first as? String).flatMap { $0.hasPrefix("http") ? $0 : nil }
-        case "played", "press": userPlayed()
+        case "next":
+            guard let u = a.first as? String, u.hasPrefix("http"), u != address else { return }
+            nextUrl = u
+            // Repéré après le lancement de la vidéo : gardé avec sa carte « Reprendre ».
+            History.shared.setNext(page: address, u)
+        case "played": userPlayed()
+        case "press": videoPressed = true
         default: break
         }
     }
@@ -408,7 +762,14 @@ final class BrowserModel: NSObject, ObservableObject, WKScriptMessageHandler, WK
     func webView(_ webView: WKWebView, didStartProvisionalNavigation navigation: WKNavigation!) {
         nextUrl = nil
         notFound = false
+        problem = nil
+        videoPressed = false
         waitTask?.cancel()
+        blankTask?.cancel()
+        requested = webView.url?.absoluteString ?? ""
+        status = 0
+        // Site quitté : le bloqueur de pubs revient.
+        if let h = adsAllowedHost, h != Bookmark.host(requested) { adsAllowedHost = nil }
         loading = true
         videos = []
         drm = false
@@ -423,17 +784,61 @@ final class BrowserModel: NSObject, ObservableObject, WKScriptMessageHandler, WK
     func webView(_ webView: WKWebView, didCommit navigation: WKNavigation!) {
         // Après une redirection, le site n'est plus celui demandé.
         updateBlocking()
+        // Reprise : à partir d'ici, ce que le script repère vient de la nouvelle page.
+        if autoActive && !autoReady {
+            autoReady = true
+            videos = []
+        }
         syncState()
+        urlMoved()
     }
 
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
         loading = false
         syncState()
         checkBottom()
+        if autoActive && autoLanding == nil { autoLanding = Self.keyOf(address) }
+        checkBlank(after: 4)
     }
 
-    func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: Error) { loading = false; syncState() }
-    func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) { loading = false; syncState() }
+    /// Coupure en cours de route : ce qui est déjà affiché le reste ; rien d'affiché : la page est dite vide.
+    func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: Error) {
+        loading = false
+        syncState()
+        checkBlank(after: 1)
+    }
+
+    func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) {
+        loading = false
+        syncState()
+        if started, let p = WebProblem(error, requested: requested) { report(p) }
+    }
+
+    /// Le code de la réponse (404, 503…) est gardé, pour le dire si la page reste vide. La décision est celle de WebKit.
+    func webView(_ webView: WKWebView, decidePolicyFor navigationResponse: WKNavigationResponse,
+                 decisionHandler: @escaping @MainActor (WKNavigationResponsePolicy) -> Void) {
+        if navigationResponse.isForMainFrame, let r = navigationResponse.response as? HTTPURLResponse { status = r.statusCode }
+        decisionHandler(navigationResponse.canShowMIMEType ? .allow : .cancel)
+    }
+
+    /// Appui long sur un lien (épisode, miniature), quand la page n'a encore aucune vidéo repérée : « Lancer la vidéo de ce
+    /// lien », avant les choix habituels de l'iPhone (ouvrir, copier, partager…). Ailleurs : seulement ceux-ci.
+    func webView(_ webView: WKWebView, contextMenuConfigurationForElement elementInfo: WKContextMenuElementInfo,
+                 completionHandler: @escaping @MainActor (UIContextMenuConfiguration?) -> Void) {
+        let link: URL? = elementInfo.linkURL
+        let web: Bool = link?.scheme == "http" || link?.scheme == "https"
+        let offer: Bool = web && !videos.contains { !Self.short($0) }
+        let config = UIContextMenuConfiguration(identifier: nil, previewProvider: nil) { [weak self] suggested in
+            var items: [UIMenuElement] = []
+            if offer, let link {
+                let play = UIAction(title: tr("browser_lp_link"), image: UIImage(systemName: "tv")) { _ in self?.playLink(link) }
+                items.append(play)
+            }
+            items.append(contentsOf: suggested)
+            return UIMenu(title: "", children: items)
+        }
+        completionHandler(config)
+    }
 
     private func syncState() {
         address = webView.url?.absoluteString ?? address
@@ -499,62 +904,23 @@ struct BrowserView: View {
     @EnvironmentObject var library: Library
     @State private var typed = ""
     @State private var showVideos = false
+    @State private var sharing: SharedPage?
     @FocusState private var editing: Bool
 
     var body: some View {
         VStack(spacing: 0) {
-            // Barre d'adresse d'Android : accueil du navigateur, retour, adresse, favori, suivant, recharger.
-            HStack(spacing: 2) {
-                barButton("house", tr("cd_browser_home"), enabled: model.started) { model.goHome() }
-                barButton("chevron.left", tr("cd_back"), enabled: model.canGoBack) { model.webView.goBack() }
-                HStack(spacing: 6) {
-                    TextField(tr("browser_hint"), text: $typed)
-                        .textInputAutocapitalization(.never)
-                        .autocorrectionDisabled()
-                        .keyboardType(.webSearch)
-                        .submitLabel(.go)
-                        .focused($editing)
-                        .onSubmit { model.open(typed) }
-                        .font(AppFont.bodyMedium)
-                    if editing && !typed.isEmpty {
-                        Button { typed = "" } label: { Image(systemName: "xmark.circle.fill").foregroundStyle(Palette.muted) }
-                            .accessibilityLabel(tr("cd_clear"))
-                    } else if model.loading { ProgressView().controlSize(.small) }
-                }
-                .padding(.horizontal, 14).frame(height: 40)
-                .background(Palette.surfaceHigh, in: Capsule())
-                .padding(.horizontal, 4)
-                if model.started {
-                    let on = library.isBookmarked(model.address)
-                    barButton(on ? "star.fill" : "star", tr(on ? "cd_bookmark_remove" : "cd_bookmark_add"), tint: on ? Palette.amber : nil) {
-                        library.toggleBookmark(url: model.address, title: model.title, image: model.pageImage)
-                    }
-                }
-                barButton("chevron.right", tr("cd_forward"), enabled: model.canGoForward) { model.webView.goForward() }
-                // Un toucher recharge ; appui long : « Bloquer les pubs sur ce site ».
-                Menu {
-                    Button { model.webView.reload() } label: { Label(tr("cd_reload"), systemImage: "arrow.clockwise") }
-                    if library.adblock && model.host != nil { siteAdsToggle }
-                } label: {
-                    Image(systemName: "arrow.clockwise").font(.system(size: 18, weight: .medium)).frame(width: 38, height: 40)
-                        .foregroundStyle(Palette.onSurface)
-                } primaryAction: { model.webView.reload() }
-                .disabled(!model.started)
-                .opacity(model.started ? 1 : 0.38)
-                .accessibilityLabel(tr("cd_reload"))
-            }
-            .padding(.horizontal, 6).padding(.vertical, 6)
-            .background(Palette.tabGlass.opacity(0.96))
+            addressBar
 
             ZStack(alignment: .bottomTrailing) {
                 if model.started {
                     WebViewHost(webView: model.webView)
                         .padding(.bottom, model.needsBottom ? BrowserModel.bar : 0)
                         .ignoresSafeArea(edges: model.needsBottom ? [] : .bottom)
+                    if let p = model.problem { ProblemPanel(problem: p) }
                 } else {
                     BrowserHome()
                 }
-                if model.started {
+                if model.started && model.problem == nil {
                     VStack(alignment: .trailing, spacing: 10) {
                     if let next = model.nextUrl {
                         Button { model.open(next) } label: {
@@ -593,12 +959,18 @@ struct BrowserView: View {
         .onAppear {
             if let u = Demo.url, !model.started { model.open(u) }
             // Vidéo lancée dans la page : elle part toute seule vers l'appli (sauf si c'est déjà elle qui passe).
-            model.onAutoCast = { v in if cast.media?.url != v.url || !(cast.active || cast.onPhone) { send(v) } }
+            model.onAutoCast = { v, at in
+                if cast.media?.url != v.url || !(cast.active || cast.onPhone) { send(v, startAt: at) }
+            }
         }
         .alert(missTitle, isPresented: $model.notFound) {
             if model.isYouTube {
                 // L'appli YouTube a son propre bouton d'envoi, qui marche avec la télé.
                 Button(tr("browser_youtube_open")) { openInYouTube() }
+                Button(tr("action_close"), role: .cancel) {}
+            } else if model.drm {
+                // Vidéo protégée : rien à chercher ni à signaler.
+                Button(tr("browser_miss_mute")) { model.muteMisses() }
                 Button(tr("action_close"), role: .cancel) {}
             } else {
                 Button(tr("browser_miss_retry")) { model.searchAgain() }
@@ -628,12 +1000,101 @@ struct BrowserView: View {
                 .task { try? await Task.sleep(nanoseconds: 6_000_000_000); model.popupBlocked = false }
             }
         }
+        .modifier(BrowserNotices(model: model))
         .sheet(isPresented: $showVideos) { videoSheet }
+        .sheet(item: $sharing) { PageShareSheet(url: $0.url) }
         .onChange(of: library.adblock) { _, on in model.setAdblock(on) }
     }
 
-    private var missTitle: String { tr(model.isYouTube ? "browser_youtube_title" : "browser_miss_title") }
-    private var missBody: String { tr(model.isYouTube ? "browser_youtube_body" : "browser_miss_body") }
+    /// Barre d'adresse d'Android : accueil du navigateur, retour, adresse, favori, suivant, recharger.
+    private var addressBar: some View {
+        HStack(spacing: 2) {
+            barButton("house", tr("cd_browser_home"), enabled: model.started) { model.goHome() }
+            barButton("chevron.left", tr("cd_back"), enabled: model.canStepBack) { model.stepBack() }
+            HStack(spacing: 6) {
+                TextField(tr("browser_hint"), text: $typed)
+                    .textInputAutocapitalization(.never)
+                    .autocorrectionDisabled()
+                    .keyboardType(.webSearch)
+                    .submitLabel(.go)
+                    .focused($editing)
+                    .onSubmit { model.open(typed) }
+                    .font(AppFont.bodyMedium)
+                if editing && !typed.isEmpty {
+                    Button { typed = "" } label: { Image(systemName: "xmark.circle.fill").foregroundStyle(Palette.muted) }
+                        .accessibilityLabel(tr("cd_clear"))
+                } else if model.loading { ProgressView().controlSize(.small) }
+            }
+            .padding(.horizontal, 14).frame(height: 40)
+            .background(Palette.surfaceHigh, in: Capsule())
+            .padding(.horizontal, 4)
+            if editing && model.started && !model.address.isEmpty {
+                // Barre touchée : copier ou partager l'adresse de la page (pour la finir ailleurs, l'envoyer…).
+                barButton("doc.on.doc", tr("cd_copy_link")) { copyLink() }
+                barButton("square.and.arrow.up", tr("cd_share_link")) { shareLink() }
+            } else {
+                pageButtons
+            }
+        }
+        .padding(.horizontal, 6).padding(.vertical, 6)
+        .background(Palette.tabGlass.opacity(0.96))
+    }
+
+    /// Favori, page suivante, recharger (cachés pendant qu'on tape une adresse, comme sur Android).
+    @ViewBuilder private var pageButtons: some View {
+        if model.started {
+            // Étoile pleine aussi sur un autre épisode d'une série suivie.
+            let on = library.followed(model.address) != nil
+            barButton(on ? "star.fill" : "star", tr(on ? "cd_bookmark_remove" : "cd_bookmark_add"), tint: on ? Palette.amber : nil) {
+                toggleStar()
+            }
+        }
+        barButton("chevron.right", tr("cd_forward"), enabled: model.canGoForward) { model.webView.goForward() }
+        // Un toucher recharge ; appui long : « Bloquer les pubs sur ce site ».
+        Menu {
+            Button { model.reload() } label: { Label(tr("cd_reload"), systemImage: "arrow.clockwise") }
+            if library.adblock && model.host != nil { siteAdsToggle }
+        } label: {
+            Image(systemName: "arrow.clockwise").font(.system(size: 18, weight: .medium)).frame(width: 38, height: 40)
+                .foregroundStyle(Palette.onSurface)
+        } primaryAction: { model.reload() }
+        .disabled(!model.started)
+        .opacity(model.started ? 1 : 0.38)
+        .accessibilityLabel(tr("cd_reload"))
+    }
+
+    private var missTitle: String {
+        if model.isYouTube { return tr("browser_youtube_title") }
+        return model.drm ? tr("browser_miss_drm_title") : tr("browser_miss_title")
+    }
+    private var missBody: String {
+        if model.isYouTube { return tr("browser_youtube_body") }
+        return model.drm ? tr("browser_miss_drm") : tr("browser_miss_body")
+    }
+
+    /// Étoile : épisode d'une série, le favori porte le nom de la série et suivra les épisodes ; site ou film, le titre
+    /// tel quel.
+    private func toggleStar() {
+        let page = model.address
+        if let b = library.followed(page) { library.remove(b); return }
+        let clean = FreeTitles.clean(model.title, host: model.host ?? "")
+        let inUrl: Bool = Episodes.find(page) != nil
+        let name = inUrl || PageTitle.episode(clean) != nil ? PageTitle.series(clean) : clean
+        library.toggleBookmark(url: page, title: name, image: model.pageImage)
+        guard let b = library.followed(page) else { return }
+        model.say(!b.isSite && inUrl ? tr("bookmark_followed_series", b.title) : tr("bookmark_added", b.title))
+    }
+
+    private func copyLink() {
+        UIPasteboard.general.string = model.address
+        editing = false
+        model.say(tr("link_copied"))
+    }
+
+    private func shareLink() {
+        editing = false
+        if let u = URL(string: model.address) { sharing = SharedPage(url: u) }
+    }
 
     /// Ouvre la vidéo dans l'appli YouTube si elle est installée, sinon dans Safari.
     private func openInYouTube() {
@@ -683,13 +1144,8 @@ struct BrowserView: View {
                             showVideos = false
                             send(v)
                         } label: {
-                            VStack(alignment: .leading, spacing: 3) {
-                                Text(model.title.isEmpty ? Media.titleFromUrl(v.url) : model.title).lineLimit(1)
-                                    .foregroundStyle(Palette.onSurface)
-                                Text([i == 0 ? tr("browser_best") : nil, v.hls ? "HLS" : Media.ext(forMime: Media.guessMime(v.url)).uppercased(),
-                                      v.duration > 0 ? Dlna.hms(v.duration) : nil, URL(string: v.url)?.host].compactMap { $0 }.joined(separator: " · "))
-                                    .font(.footnote).foregroundStyle(Palette.muted).lineLimit(1)
-                            }
+                            FoundRow(video: v, title: model.title.isEmpty ? Media.titleFromUrl(v.url) : model.title,
+                                     info: model.infos[v.url], best: i == 0)
                         }
                     }
                 } footer: { Text(tr("browser_sheet_hint")) }
@@ -707,7 +1163,15 @@ struct BrowserView: View {
         .presentationDetents([.medium, .large])
     }
 
-    private func send(_ v: FoundVideo) {
+    /// [startAt] nil : là où l'historique de cette page s'était arrêté (l'adresse de la vidéo change d'une fois à l'autre).
+    private func send(_ v: FoundVideo, startAt: Double? = nil) {
+        let page = model.address
+        let next = model.nextUrl
+        let live: Bool = model.infos[v.url]?.live ?? false
+        let at: Double = live ? 0 : (startAt ?? History.shared.resumeAt(page: page))
+        let image = model.pageImage ?? library.followed(page)?.image
+        // Série suivie : l'historique fait avancer son marque-page au lancement ; ici, on le dit.
+        let mark = library.nextMark(page, onlyForward: false)
         let title = model.filmTitle.isEmpty ? Media.titleFromUrl(v.url) : model.filmTitle
         Task {
             let h = await model.headers(for: v.url)
@@ -720,8 +1184,10 @@ struct BrowserView: View {
                 SubTrack(uri: t.url, name: !t.label.isEmpty ? t.label
                     : Locale.current.localizedString(forLanguageCode: t.lang)?.capitalized ?? "\(tr("subs_title")) \(i + 1)")
             }
-            cast.playNow(MediaItem(url: url, title: title, headers: h, image: model.pageImage, subs: subs, subIndex: best,
-                                   pageUrl: model.address))
+            cast.playNow(MediaItem(url: url, title: title, headers: h, image: image, subs: subs, subIndex: best,
+                                   pageUrl: page, startAt: at))
+            if let next { History.shared.setNext(page: page, next) }
+            if let mark { model.say(tr("bookmark_advanced", mark.title, mark.episode)) }
         }
     }
 }

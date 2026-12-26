@@ -21,6 +21,8 @@ final class AmbianceEngine: ObservableObject {
     @Published var presets: [AmbPreset] { didSet { save(presets, "amb_presets") } }
     /// Photos choisies pour « Mes photos » (chemins JPEG gardés dans l'appli).
     @Published var myPhotos: [String] { didSet { d.set(myPhotos, forKey: "amb_photos") } }
+    /// Styles de musique retirés de la fenêtre (« Gérer »).
+    @Published var hiddenMoods: Set<AmbMood> { didSet { d.set(hiddenMoods.map(\.rawValue).sorted(), forKey: "amb_hidden_moods") } }
 
     // En cours.
     struct Now: Equatable {
@@ -37,6 +39,8 @@ final class AmbianceEngine: ObservableObject {
 
     private var maker: FrameMaker?
     private var feed: Radio.Feed?
+    /// « Ma musique » : les morceaux choisis, à la place d'une radio.
+    private var music: MusicFeed?
     private var feedTask: Task<Void, Never>?
     private var loop: Task<Void, Never>?
     private var overlayTask: Task<Void, Never>?
@@ -49,10 +53,20 @@ final class AmbianceEngine: ObservableObject {
         clock = d.object(forKey: "amb_clock") as? Bool ?? true
         seconds = d.object(forKey: "amb_seconds") as? Int ?? 60
         vizSet = d.stringArray(forKey: "amb_viz") ?? Visualizer.defaultSet
-        myPhotos = d.stringArray(forKey: "amb_photos") ?? []
+        myPhotos = Self.movedPhotos(d.stringArray(forKey: "amb_photos") ?? [])
+        hiddenMoods = Set((d.stringArray(forKey: "amb_hidden_moods") ?? []).compactMap { AmbMood(rawValue: $0) })
         myRadios = Self.load("amb_my_radios") ?? []
         myRadio = Self.load("amb_my_radio")
         presets = Self.load("amb_presets") ?? []
+    }
+
+    /// Les chemins des photos, dans le dossier actuel de l'appli : iOS le déplace à chaque mise à jour.
+    private static func movedPhotos(_ paths: [String]) -> [String] {
+        let support = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+        return paths.map { (p: String) -> String in
+            guard let r = p.range(of: "/Application Support/") else { return p }
+            return support.appendingPathComponent(String(p[r.upperBound...])).path
+        }
     }
 
     private static func load<T: Decodable>(_ key: String) -> T? {
@@ -74,9 +88,31 @@ final class AmbianceEngine: ObservableObject {
         seconds = idea.seconds
     }
 
-    func matches(_ idea: AmbIdea) -> Bool { idea.theme == theme && idea.mood == mood && (idea.viz == nil || idea.viz == vizSet) }
+    func matches(_ idea: AmbIdea) -> Bool {
+        guard idea.theme == theme, idea.mood == mood else { return false }
+        guard let v = idea.viz else { return true }
+        return Set(v) == Set(vizSet)
+    }
 
-    func savePreset(name: String) {
+    /// Les réglages du moment sont-ils ceux de cette ambiance gardée ?
+    func matches(_ p: AmbPreset) -> Bool {
+        guard p.theme == theme, p.mood == mood, p.clock == clock, p.seconds == seconds else { return false }
+        if p.mood == .myRadio, p.radio?.url != myRadio?.url { return false }
+        guard p.theme == .visualizer, let v = p.viz else { return true }
+        return Set(v) == Set(vizSet)
+    }
+
+    /// Sans le pack soutien, l'ambiance réglée est toujours une des idées, avec sa durée (sinon : la première).
+    func limitToIdeas() {
+        guard !packOn else { return }
+        apply(AmbIdea.all.first { matches($0) } ?? AmbIdea.all[0])
+    }
+
+    /// Garde l'ambiance réglée sous [name] (40 caractères au plus) ; le même nom remplace la précédente.
+    func savePreset(name raw: String) {
+        let trimmed = raw.trimmingCharacters(in: .whitespaces)
+        let name = String((trimmed.isEmpty ? suggestedName : trimmed).prefix(40))
+        presets.removeAll { $0.name == name }
         presets.insert(AmbPreset(name: name, theme: theme, mood: mood, radio: mood == .myRadio ? myRadio : nil, clock: clock,
                                  seconds: seconds, viz: theme == .visualizer ? vizSet : nil), at: 0)
     }
@@ -99,7 +135,35 @@ final class AmbianceEngine: ObservableObject {
                                  seconds: idea.seconds, viz: idea.viz, idea: idea.id), at: 0)
     }
 
-    var suggestedName: String { theme.label + " · " + mood.label }
+    var suggestedName: String {
+        let sound = mood == .myRadio ? (myRadio?.name ?? mood.label) : mood.label
+        return theme.label + " · " + sound
+    }
+
+    // MARK: Mes radios
+
+    /// Écoute une radio de « Mes radios » d'un toucher (sans la remonter en tête).
+    func useRadio(_ st: Radio.Station) {
+        myRadio = st
+        mood = .myRadio
+    }
+
+    /// Ajoute une radio à « Mes radios » (en tête, 20 au plus) et la choisit.
+    func pickRadio(_ st: Radio.Station) {
+        let others = myRadios.filter { $0.url != st.url }
+        myRadios = Array(([st] + others).prefix(20))
+        useRadio(st)
+    }
+
+    /// Retire une radio de « Mes radios » ; si c'était celle choisie, la première prend sa place.
+    func forgetRadio(_ st: Radio.Station) {
+        myRadios.removeAll { $0.url == st.url }
+        if myRadio?.url == st.url { myRadio = myRadios.first }
+    }
+
+    func setHidden(_ m: AmbMood, _ hidden: Bool) {
+        if hidden { hiddenMoods.insert(m) } else { hiddenMoods.remove(m) }
+    }
 
     /// Nom de l'ambiance en cours pour les autres appareils (écran « En cours » du PC) : « Ambiance · Paysages · la radio ».
     var announceName: String {
@@ -109,9 +173,31 @@ final class AmbianceEngine: ObservableObject {
 
     // MARK: Lancer, arrêter
 
+    private var waitTv: Task<Void, Never>?
+
+    /// Sans télé choisie : l'ambiance part dès qu'on en choisit une (deux minutes au plus). Autre chose lancé entre-temps :
+    /// on n'y touche pas.
+    func startWhenTvChosen(cast: CastController) {
+        waitTv?.cancel()
+        let url = cast.media?.url
+        let slides = cast.slides
+        waitTv = Task { [weak self] in
+            for _ in 0..<400 {
+                try? await Task.sleep(nanoseconds: 300_000_000)
+                guard let self, !Task.isCancelled else { return }
+                if cast.active || cast.ambianceOn || cast.media?.url != url || cast.slides != slides { return }
+                if cast.selected != nil { self.start(cast: cast); return }
+            }
+        }
+    }
+
     /// Lance l'ambiance sur la télé choisie (ou la relance avec les nouveaux réglages).
     func start(cast: CastController) {
         guard let tv = cast.selected else { error = tr("notice_pick_tv"); return }
+        waitTv?.cancel()
+        waitTv = nil
+        watch?.cancel()
+        watch = nil
         stopEngine()
         error = nil
         starting = true
@@ -122,33 +208,38 @@ final class AmbianceEngine: ObservableObject {
         guard let m = FrameMaker(hd720: tv.kind == .cast) else { fail(tr("amb_failed")); return }
         maker = m
         m.slideSeconds = TimeInterval(seconds)
+        // Après chaque attente : l'ambiance a pu être arrêtée ou relancée (maker !== m), on ne touche alors plus à rien.
         Task {
-            // La radio d'abord : le flux annonce sa piste son dès le départ.
+            // Le son d'abord : le flux annonce sa piste son dès le départ.
             let f = await openRadio(md)
             guard maker === m else { f?.stop(); return }
-            if let f {
-                // Son converti en AAC 48 kHz stéréo, le format des chaînes de télé, quelle que soit la radio.
-                m.live.mux.audioType = 0x0F
-                f.transcode = Self.toAac()
-                feed = f
-                now?.station = f.station.name
-                f.onTitle = { [weak self] t in Task { @MainActor in self?.setTrack(t, station: f.station.name) } }
-            }
+            var chosen: MusicFeed?
+            if md == .myMusic { chosen = await MyMusic.shared.feed() }
+            guard maker === m else { return }
+            let mine = chosen
+            if let f { useFeed(f, in: m) }
+            if let mine { useMusic(mine, in: m) }
+            if md != .none, f == nil, mine == nil { AmbLog.add("aucun son joignable (\(md.rawValue)) : sans musique") }
             if th == .visualizer {
-                guard f != nil else { fail(tr("amb_viz_need_music")); return }
-                let v = Visualizer(styles: vizSet, sampleRate: f?.sampleRate ?? 44100, seconds: TimeInterval(seconds))
+                guard f != nil || mine != nil else { fail(tr("amb_viz_need_music")); return }
+                let rate = mine != nil ? MusicFeed.rate : (f?.sampleRate ?? 44100)
+                let v = Visualizer(styles: vizSet, sampleRate: rate, seconds: TimeInterval(seconds))
                 visualizer = v
                 f?.onFrame = { frame, _ in v.feed(frame) }
+                mine?.onFrame = { frame in v.feed(frame) }
                 m.visual = { ctx, size, t in v.draw(ctx, size, t) }
             } else {
                 let imgs = CommonsImages(theme: th, mine: myPhotos)
                 images = imgs
-                guard let first = await imgs.next() else { fail(tr(th == .mine ? "amb_no_photos" : "amb_failed")); return }
+                let first = await imgs.next()
+                guard maker === m else { return }
+                guard let first else { fail(tr(th == .mine ? "amb_no_photos" : "amb_failed")); return }
                 show(first)
             }
             m.start()
             startOverlay()
             if let f { feedTask = Task.detached { await f.run(into: m.live, clock: { m.ptsNow }) } }
+            if let mine { feedTask = Task.detached { await mine.run(into: m.live, clock: { m.ptsNow }) } }
             // Photos suivantes, toutes les [seconds] secondes.
             if th != .visualizer {
                 let s = UInt64(max(10, seconds)) * 1_000_000_000
@@ -156,20 +247,53 @@ final class AmbianceEngine: ObservableObject {
                     while !Task.isCancelled {
                         try? await Task.sleep(nanoseconds: s)
                         guard let self, let imgs = self.images, !Task.isCancelled else { return }
-                        if let img = await imgs.next() { self.show(img) }
+                        let img = await imgs.next()
+                        guard self.maker === m, !Task.isCancelled else { return }
+                        if let img { self.show(img) }
                     }
                 }
             }
             let ok = await cast.sendLive(m.live, title: tr("amb_title"), to: tv)
+            guard maker === m else { return }
             starting = false
-            if !ok { stop(cast: cast) } else { watchTv(m.live, tv: tv, cast: cast) }
+            if ok {
+                AmbLog.add("départ sur \(tv.name) (\(tv.kind.rawValue)) : \(th.rawValue), son \(now?.station ?? "aucun")")
+                watchTv(m.live, tv: tv, cast: cast)
+            } else {
+                AmbLog.add("la télé \(tv.name) refuse le flux : \(cast.error ?? "sans message")")
+                stop(cast: cast)
+            }
+        }
+    }
+
+    /// Branche une radio : son converti en AAC 48 kHz stéréo, le format des chaînes de télé, quelle que soit la radio.
+    private func useFeed(_ f: Radio.Feed, in m: FrameMaker) {
+        m.live.mux.audioType = 0x0F
+        f.transcode = Self.toAac()
+        feed = f
+        let name = f.station.name
+        now?.station = name
+        f.onTitle = { [weak self] t in Task { @MainActor in self?.setTrack(t, station: name) } }
+    }
+
+    /// Branche « Ma musique » (déjà en AAC 48 kHz stéréo).
+    private func useMusic(_ mine: MusicFeed, in m: FrameMaker) {
+        m.live.mux.audioType = 0x0F
+        music = mine
+        now?.station = tr("amb_mood_mymusic")
+        mine.onTitle = { [weak self, weak mine] t in
+            Task { @MainActor in
+                guard let self, let mine, self.music === mine else { return }
+                self.now?.track = t
+                self.drawOverlay()
+            }
         }
     }
 
     private var watch: Task<Void, Never>?
 
     /// Télé éteinte (ou ambiance quittée à la télécommande) : l'ambiance s'arrête d'elle-même, au lieu de rester « en cours »
-    /// sur le téléphone (retour de Guillaume du 2026-12-23, sur Android). Une télé DLNA qui lit est branchée sur le flux ;
+    /// sur le téléphone (retour du 2026-12-23, sur Android). Une télé DLNA qui lit est branchée sur le flux ;
     /// une télé Google Cast le redemande toutes les 2 s. 30 s sans rien (hors pause) : on arrête.
     private func watchTv(_ live: LiveStream, tv: TvTarget, cast: CastController) {
         watch?.cancel()
@@ -179,29 +303,46 @@ final class AmbianceEngine: ObservableObject {
                 try? await Task.sleep(nanoseconds: 3_000_000_000)
                 guard let self, !Task.isCancelled, live.running, cast.ambianceOn else { return }
                 // Lecteur Cast fermé ou lecture arrêtée sur la télé : la télé l'a dit.
-                if !cast.active && cast.phase == .stopped { self.stop(cast: cast); return }
+                if !cast.active && cast.phase == .stopped {
+                    AmbLog.add("ambiance arrêtée sur la télé")
+                    self.stop(cast: cast, quiet: true)
+                    return
+                }
                 if cast.phase == .paused { away = nil; continue }
                 let here = tv.kind == .cast ? (live.lastPull.map { Date().timeIntervalSince($0) < 10 } ?? true) : live.clients > 0
                 if here { away = nil; continue }
-                if away == nil { away = Date() }
-                if let a = away, Date().timeIntervalSince(a) > 30 { self.stop(cast: cast); return }
+                guard let a = away else {
+                    away = Date()
+                    AmbLog.add("la télé ne lit plus le flux")
+                    continue
+                }
+                if Date().timeIntervalSince(a) > 30 {
+                    AmbLog.add("télé partie depuis 30 s : ambiance arrêtée")
+                    self.stop(cast: cast, quiet: true)
+                    return
+                }
             }
         }
     }
 
-    func stop(cast: CastController) {
+    /// Arrête l'ambiance ; [quiet] : la télé est éteinte ou déjà partie, on ne lui renvoie rien.
+    func stop(cast: CastController, quiet: Bool = false) {
+        if now != nil, !quiet { AmbLog.add("ambiance arrêtée") }
+        waitTv?.cancel()
+        waitTv = nil
         watch?.cancel()
         watch = nil
         stopEngine()
         now = nil
         starting = false
-        cast.ambianceStopped()
+        cast.ambianceStopped(quiet: quiet)
     }
 
     private func stopEngine() {
         loop?.cancel(); loop = nil
         overlayTask?.cancel(); overlayTask = nil
         feed?.stop(); feed = nil
+        music?.stop(); music = nil
         feedTask?.cancel(); feedTask = nil
         maker?.stop(); maker = nil
         images = nil
@@ -214,13 +355,19 @@ final class AmbianceEngine: ObservableObject {
         now = nil
         starting = false
         error = message
+        AmbLog.add("ambiance impossible : \(message)")
+        // [prepareForAmbiance] a mis l'écran Lecture en « préparation » : on l'en sort.
+        CastController.shared?.ambianceStopped()
     }
 
     /// Photo (ou visualiseur) suivant tout de suite.
     func skip() {
         if let v = visualizer { v.next(); return }
-        guard let imgs = images else { return }
-        Task { if let img = await imgs.next() { show(img) } }
+        guard let imgs = images, let m = maker else { return }
+        Task {
+            guard let img = await imgs.next(), maker === m else { return }
+            show(img)
+        }
     }
 
     private func show(_ img: CommonsImages.Image) {
@@ -245,20 +392,23 @@ final class AmbianceEngine: ObservableObject {
     /// Les radios proposées par « Choisir une radio » pendant l'ambiance.
     var radioChoices: [Radio.Station] {
         guard let n = now else { return [] }
-        return n.mood == .myRadio ? myRadios : n.mood.picks
+        if n.mood == .myRadio { return myRadios }
+        return n.mood.picks
     }
 
     /// Change de radio sans couper l'image (tous les formats : le son est converti).
     func switchRadio(_ st: Radio.Station) {
         guard let m = maker else { return }
         Task {
-            guard let f = await Radio.Feed.open(st) else { error = tr("amb_radio_failed"); return }
-            f.transcode = Self.toAac()
-            feed?.stop(); feedTask?.cancel()
-            feed = f
-            now?.station = st.name
+            let opened = await Radio.Feed.open(st)
+            // Ambiance arrêtée ou relancée pendant la connexion.
+            guard maker === m else { opened?.stop(); return }
+            guard let f = opened else { error = tr("amb_radio_failed"); return }
+            feed?.stop()
+            feedTask?.cancel()
+            useFeed(f, in: m)
             now?.track = nil
-            f.onTitle = { [weak self] t in Task { @MainActor in self?.setTrack(t, station: st.name) } }
+            AmbLog.add("radio choisie : \(st.name)")
             if let v = visualizer { f.onFrame = { frame, _ in v.feed(frame) } }
             feedTask = Task.detached { await f.run(into: m.live, clock: { m.ptsNow }) }
         }

@@ -471,7 +471,7 @@ extension PcLink {
             style("c:" + c.url, c.name, nil, nil)
             return ["url": c.url, "name": c.name]
         }
-        let sites = Library.shared.bookmarks.map { b -> [String: Any] in
+        let sites = Library.shared.bookmarks.filter(\.isSite).map { b -> [String: Any] in
             style("s:" + b.favKey, b.title, nil, nil)
             return ["key": b.favKey, "url": b.url, "name": b.title]
         }
@@ -689,10 +689,10 @@ enum FavItem: Identifiable {
 
 @MainActor
 enum FavOrder {
-    /// Les favoris dans l'ordre d'origine de l'accueil.
+    /// Les favoris dans l'ordre d'origine de l'accueil (une série en favori est dans « Reprendre », pas ici).
     static func natural() -> [FavItem] {
         LanStore.shared.folders.reversed().map(FavItem.folder) + IptvStore.shared.favs.map(FavItem.channel)
-            + AmbianceEngine.shared.presets.map(FavItem.preset) + Library.shared.bookmarks.map(FavItem.site)
+            + AmbianceEngine.shared.presets.map(FavItem.preset) + Library.shared.bookmarks.filter(\.isSite).map(FavItem.site)
     }
 
     /// Dans l'ordre choisi : ceux qui n'y sont pas encore (ajoutés depuis) d'abord, puis les autres dans l'ordre.
@@ -730,6 +730,19 @@ extension Bookmark {
 @MainActor
 enum RecentArt {
     private static var tried = Set<String>()
+
+    /// Le dossier des images tirées des vidéos.
+    static var dir: URL {
+        FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0].appendingPathComponent("recent-art", isDirectory: true)
+    }
+
+    /// L'adresse d'aujourd'hui d'une image gardée : le dossier de l'appli change à chaque mise à jour, et le système peut
+    /// vider ses caches. nil : elle n'est plus là, [fill] la refera. Une image du web reste telle quelle.
+    static func current(_ image: String?) -> String? {
+        guard let image, let u = URL(string: image), u.isFileURL, image.contains("/recent-art/") else { return image }
+        let here = dir.appendingPathComponent(u.lastPathComponent)
+        return FileManager.default.fileExists(atPath: here.path) ? here.absoluteString : nil
+    }
 
     static func fill(_ cards: [HistoryItem]) async {
         for c in cards.filter({ ($0.image == nil || $0.image!.hasSuffix("null")) }).prefix(8) {

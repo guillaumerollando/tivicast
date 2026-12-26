@@ -134,7 +134,7 @@ struct AmbIdea: Identifiable {
     var viz: [String]?
     var id: String { "\(theme.rawValue)-\(mood.rawValue)" }
 
-    /// Par ordre d'intérêt probable, en alternant visualiseur et photos (choix de Guillaume, 2026-12-03).
+    /// Par ordre d'intérêt probable, en alternant visualiseur et photos (choix du 2026-12-03).
     static let all: [AmbIdea] = [
         AmbIdea(theme: .visualizer, mood: .lofi, seconds: 90, color: Color(hex: 0x8E5BD6), viz: ["japan_sea", "cutouts", "lava", "jellyfish"]),
         AmbIdea(theme: .museum, mood: .classical, seconds: 180, color: Color(hex: 0xB8862F)),

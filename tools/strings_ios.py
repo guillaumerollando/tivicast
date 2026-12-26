@@ -68,6 +68,7 @@ for f in [f for f in glob.glob(os.path.join(ROOT, "ios", "**", "*.swift"), recur
 if missing:
     raise SystemExit("Clés utilisées par l'iPhone mais absentes des textes : " + ", ".join(missing))
 
+ALL = sorted({l for v in strings.values() for l in v})
 out = {"sourceLanguage": "en", "version": "1.0", "strings": {}}
 for k in sorted(used):
     locs = {}
@@ -75,7 +76,8 @@ for k in sorted(used):
         for lang, qs in plurals[k].items():
             locs[lang] = {"variations": {"plural": {q: {"stringUnit": {"state": "translated", "value": t}} for q, t in qs.items()}}}
     else:
-        for lang, t in strings[k].items():
+        # Langue sans traduction : l'anglais (sinon l'iPhone afficherait le nom de la clé).
+        for lang, t in {**{l: strings[k]["en"] for l in ALL}, **strings[k]}.items():
             locs[lang] = {"stringUnit": {"state": "translated", "value": t}}
     out["strings"][k] = {"extractionState": "manual", "localizations": locs}
 
