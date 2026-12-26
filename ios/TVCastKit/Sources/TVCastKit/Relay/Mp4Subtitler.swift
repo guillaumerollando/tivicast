@@ -36,9 +36,7 @@ public enum Mp4Subtitler {
     }
 
     static func remoteSource(_ url: String, _ headers: [String: String]) async -> ByteProvider? {
-        var probe = headers
-        probe["Range"] = "bytes=0-15"
-        guard let r = try? await Http.request(url, headers: probe, timeout: 15), r.code == 206,
+        guard let r = try? await Http.probe(url, headers: headers, bytes: 16, timeout: 15), r.code == 206,
               let total = r.header("Content-Range")?.split(separator: "/").last.flatMap({ Int($0) }), total > 0 else { return nil }
         return ByteProvider(size: total) { off, len in
             var h = headers

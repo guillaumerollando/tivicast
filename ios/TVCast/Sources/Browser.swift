@@ -1114,8 +1114,12 @@ struct BrowserView: View {
         c.scheme = "mailto"
         c.path = AppLinks.support
         c.queryItems = [URLQueryItem(name: "subject", value: "[Site] Tivicast \(AppLinks.version) iOS"),
-                        URLQueryItem(name: "body", value: "\(tr("report_intro"))\n\n\n————————\n\(model.address)\n\(model.reportDetails)")]
-        if let u = c.url { UIApplication.shared.open(u) }
+                        URLQueryItem(name: "body", value: "\(tr("report_intro"))\n\n\n————————\n\(ProblemReport.safeUrl(model.address))\n\(model.reportDetails)")]
+        guard let u = c.url else { return }
+        UIApplication.shared.open(u) { ok in
+            // Pas d'appli Mail : l'adresse du support est copiée.
+            if !ok { UIPasteboard.general.string = AppLinks.support }
+        }
     }
 
     private func barButton(_ icon: String, _ label: String, enabled: Bool = true, tint: Color? = nil, action: @escaping () -> Void) -> some View {

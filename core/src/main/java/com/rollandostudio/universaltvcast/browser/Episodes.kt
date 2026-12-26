@@ -16,13 +16,20 @@ object Episodes {
     fun seriesKey(url: String): String {
         val u = url.substringBefore('#')
         val ep = find(u)
-        val base = if (ep != null) u.substring(0, ep.at) + "#" + u.substring(ep.at + ep.len) else u.substringBefore('?')
+        val base = if (ep != null) u.substring(0, ep.at) + "#" + u.substring(ep.at + ep.len) else withoutQuery(u)
         // Identifiant qui porte aussi le numéro de partie (Arte : « 130430-003-A ») : sans lui, chaque épisode
         // aurait sa propre clé et « Reprendre » montrerait la série plusieurs fois.
         val noId = if (ep != null) PROGRAM_ID.replace(base) { m -> "/${m.groupValues[1]}-#-${m.groupValues[3]}/" } else base
         return noId.substringAfter("://").removePrefix("www.").trimEnd('/').lowercase()
     }
 
+    /** « watch?v=… » : ce qui désigne la vidéo reste dans la clé, le reste (jetons, suivi) non. */
+    private fun withoutQuery(u: String): String {
+        val ids = u.substringAfter('?', "").split('&').filter { it.substringBefore('=').lowercase() in VIDEO_IDS && '=' in it }
+        return u.substringBefore('?') + if (ids.isEmpty()) "" else "?" + ids.joinToString("&")
+    }
+
+    private val VIDEO_IDS = setOf("v", "id", "vid", "video", "video_id", "videoid", "watch")
     private val QUERY = Regex("(?i)([?&](?:ep|episode|e)=)(\\d{1,4})(?!\\d)")
     // Le mot doit commencer là (« prisonnier-e-951 » n'est pas « e951 ») : pas de lettre juste avant.
     private val NAMED = Regex("(?i)(?<![a-z])(?:episode|episodio|épisode|folge|ep|e)[-_ ./]?(\\d{1,4})(?!\\d)")

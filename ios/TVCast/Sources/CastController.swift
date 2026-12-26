@@ -175,6 +175,7 @@ final class CastController: ObservableObject {
             lastTvId = t.id
             if let loc = t.renderer?.location, !loc.isEmpty { knownLocations = [loc] }
         }
+        RelayServer.cleanLeftovers()
         try? RelayServer.shared.start()
         gcast.onDevices = { [weak self] devices in
             guard let self else { return }
@@ -494,6 +495,9 @@ final class CastController: ObservableObject {
         if active && !onLinked { stopTv() }
         stopSlides()
         stopPhone()
+        // La vidéo d'avant était peut-être une chaîne : celle-ci n'est un direct que si l'envoi le découvre.
+        isLive = false
+        liveBehind = 0
         media = m
         error = nil
         phase = .idle
@@ -851,6 +855,7 @@ final class CastController: ObservableObject {
         poll?.cancel()
         slideTask?.cancel()
         endSmooth()
+        RelayServer.shared.stopLive()
         active = false
         phase = .stopped
         UIApplication.shared.isIdleTimerDisabled = onPhone
@@ -898,7 +903,7 @@ final class CastController: ObservableObject {
                 if let r = try await LanPlayback.resolved(url, mime: m.mime) { url = r }
                 // Type réel annoncé par le site si l'adresse ne le dit pas (« /video?id=… »).
                 var mime = m.mime ?? Media.guessMime(url)
-                if mime == "video/mp4", let probe = try? await Http.request(url, headers: headers.merging(["Range": "bytes=0-1023"]) { a, _ in a }, timeout: 8),
+                if mime == "video/mp4", let probe = try? await Http.probe(url, headers: headers, bytes: 1024, timeout: 8),
                    Hls.isPlaylist(probe.body) || (probe.header("Content-Type") ?? "").lowercased().contains("mpegurl") {
                     mime = "application/vnd.apple.mpegurl"
                 }
@@ -1134,7 +1139,7 @@ final class CastController: ObservableObject {
                     do {
                         try await Dlna.setUri(r, url: u, meta: Dlna.didl(title: title, url: u, mime: "image/jpeg"), quick: true)
                         try? await Dlna.play(r, quick: true)
-                    } catch { self.show(error) }
+                    } catch { self.show(error); return }
                 }
                 if urls.count == 1 { return }
                 try? await Task.sleep(nanoseconds: 6_000_000_000)
@@ -1387,6 +1392,7 @@ final class CastController: ObservableObject {
         poll?.cancel()
         slideTask?.cancel()
         endSmooth()
+        RelayServer.shared.stopLive()
         let wasActive = active
         active = false
         UIApplication.shared.isIdleTimerDisabled = onPhone

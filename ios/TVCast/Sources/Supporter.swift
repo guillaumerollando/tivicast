@@ -50,6 +50,7 @@ final class Supporter: ObservableObject {
 
     /// Ouvre la fenêtre d'achat d'Apple.
     func buy() {
+        message = nil
         Task {
             await load()
             guard let product else { message = tr("pack_unavailable"); return }
@@ -60,7 +61,12 @@ final class Supporter: ObservableObject {
                 case .success(.verified(let t)):
                     await t.finish()
                     set(true)
-                case .success(.unverified), .pending, .userCancelled:
+                case .pending:
+                    // Accord d'un parent, banque : l'achat arrivera plus tard par Transaction.updates.
+                    message = tr("ios_pack_pending")
+                case .success(.unverified):
+                    message = tr("pack_unavailable")
+                case .userCancelled:
                     break
                 @unknown default:
                     break
@@ -73,13 +79,24 @@ final class Supporter: ObservableObject {
 
     /// « Restaurer l'achat » (exigé par Apple) : resynchronise avec l'App Store.
     func restore() {
+        message = nil
         Task {
-            try? await AppStore.sync()
+            do {
+                try await AppStore.sync()
+            } catch StoreKitError.userCancelled {
+                return
+            } catch {
+                await refresh()
+                if !unlocked { message = tr("pack_unavailable") }
+                return
+            }
             await refresh()
+            if !unlocked { message = tr("ios_pack_none") }
         }
     }
 
     private func set(_ on: Bool) {
+        guard on != unlocked else { return }
         unlocked = on
         UserDefaults.standard.set(on, forKey: "pack")
         Look.shared.packChanged()

@@ -53,6 +53,18 @@ public enum Http {
         return HttpResult(code: h?.statusCode ?? 0, body: data, finalUrl: resp.url?.absoluteString ?? url, headers: hs)
     }
 
+    /// Les premiers octets seulement. Un serveur qui ignore la plage demandée enverrait le film entier : on coupe après
+    /// [bytes], sans rien garder de plus.
+    public static func probe(_ url: String, headers: [String: String] = [:], bytes: Int, timeout: TimeInterval) async throws -> HttpResult {
+        var h = headers
+        h["Range"] = "bytes=0-\(bytes - 1)"
+        let (s, head) = try await HttpStream.open(url, headers: h, timeout: timeout)
+        defer { s.cancel() }
+        var body = Data()
+        while body.count < bytes, let d = try await s.next() { body.append(d) }
+        return HttpResult(code: head.code, body: Data(body.prefix(bytes)), finalUrl: head.finalUrl, headers: head.headers)
+    }
+
     /// GET qui échoue sur un code d'erreur.
     public static func fetch(_ url: String, headers: [String: String] = [:], timeout: TimeInterval = 10) async throws -> HttpResult {
         let r = try await request(url, headers: headers, timeout: timeout)

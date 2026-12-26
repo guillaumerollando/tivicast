@@ -25,6 +25,13 @@ class EpisodesTest {
         assertEquals("site.tv", Episodes.seriesKey("https://site.tv/"))
     }
 
+    @Test fun videoInTheQuery() {
+        val a = Episodes.seriesKey("https://site.tv/watch?v=abc&utm_source=x")
+        assertEquals(a, Episodes.seriesKey("https://www.site.tv/watch?v=abc"))
+        org.junit.Assert.assertNotEquals(a, Episodes.seriesKey("https://site.tv/watch?v=def"))
+        assertEquals("site.tv/film", Episodes.seriesKey("https://site.tv/film?token=1"))
+    }
+
     @Test fun notEpisodes() {
         assertNull(Episodes.find("https://site.tv/"))
         assertNull(Episodes.find("https://site.tv/films/dune-2021"))

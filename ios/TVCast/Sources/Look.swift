@@ -136,6 +136,8 @@ final class Look: ObservableObject {
     @Published private(set) var icon: AppIcon
     /// Change à chaque modification du style : l'appli se redessine avec les nouvelles couleurs.
     @Published private(set) var version = 0
+    /// La fenêtre Personnalisation est ouverte.
+    @Published var choosing = false
     /// Date du dernier choix de couleur ou de noir intégral (millisecondes, 0 : jamais choisi), pour garder le plus
     /// récent avec un PC relié (`/v1/look`).
     @Published private(set) var lookAt: Int64
@@ -282,6 +284,21 @@ final class Look: ObservableObject {
 
 /// Personnalisation (pack soutien) : couleur, noir OLED, icône de l'appli. Sans le pack, tout se voit mais reste grisé,
 /// avec l'invitation à soutenir.
+/// Changer de couleur redessine toute l'appli, donc ferme les fenêtres ouvertes : on attend qu'elles le soient.
+struct RedrawLater: ViewModifier {
+    @ObservedObject var look = Look.shared
+    @ObservedObject var nav: Nav
+    @Binding var drawn: Int
+
+    private var busy: Bool { look.choosing || nav.showSettings || nav.showStyle }
+
+    func body(content: Content) -> some View {
+        content
+            .onChange(of: look.version) { _, v in if !busy { drawn = v } }
+            .onChange(of: busy) { _, b in if !b { drawn = look.version } }
+    }
+}
+
 struct StyleSheet: View {
     @EnvironmentObject var nav: Nav
     @ObservedObject var look = Look.shared
@@ -292,6 +309,8 @@ struct StyleSheet: View {
         let enabled = pack.unlocked
         AppSheet(title: tr("style_title"), large: true) {
             PackCard()
+                .onAppear { look.choosing = true }
+                .onDisappear { look.choosing = false }
             // L'Ambiance, l'autre grande fonction du pack.
             Button {
                 dismiss()

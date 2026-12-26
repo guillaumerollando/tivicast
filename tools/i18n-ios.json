@@ -331,6 +331,24 @@
       "it": "Mostra la locandina e il titolo vero dei video del NAS o del computer. Si cerca solo il titolo ripulito (TMDB), mai il file.",
       "nl": "Toont de poster en echte titel van video’s op je NAS of computer. Alleen de opgeschoonde titel wordt opgezocht (TMDB), nooit het bestand.",
       "pt-rBR": "Mostra o pôster e o título real dos vídeos do seu NAS ou computador. Só o título limpo é pesquisado (TMDB), nunca o arquivo."
+    },
+    "ios_pack_none": {
+      "en": "No purchase to restore on this Apple account.",
+      "fr": "Aucun achat à restaurer sur ce compte Apple.",
+      "es": "No hay ninguna compra que restaurar en esta cuenta de Apple.",
+      "de": "Für diesen Apple Account gibt es keinen Kauf zum Wiederherstellen.",
+      "it": "Nessun acquisto da ripristinare su questo account Apple.",
+      "nl": "Geen aankoop om te herstellen op dit Apple-account.",
+      "pt-rBR": "Nenhuma compra para restaurar nesta conta Apple."
+    },
+    "ios_pack_pending": {
+      "en": "Your purchase is awaiting approval. The pack will open on its own.",
+      "fr": "Ton achat attend une validation. Le pack s’ouvrira tout seul.",
+      "es": "Tu compra está pendiente de aprobación. El paquete se abrirá solo.",
+      "de": "Dein Kauf wartet auf Bestätigung. Das Paket wird dann automatisch freigeschaltet.",
+      "it": "Il tuo acquisto è in attesa di approvazione. Il pacchetto si aprirà da solo.",
+      "nl": "Je aankoop wacht op goedkeuring. Het pakket gaat daarna vanzelf open.",
+      "pt-rBR": "Sua compra está aguardando aprovação. O pacote será liberado sozinho."
     }
   },
   "infoplist": {

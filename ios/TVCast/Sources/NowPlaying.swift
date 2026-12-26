@@ -14,6 +14,7 @@ final class NowPlaying {
     private var player: AVAudioPlayer?
     private var volumeWatch: NSKeyValueObservation?
     private var commandsReady = false
+    private var interruption: NSObjectProtocol?
     private weak var cast: CastController?
 
     /// Une diffusion commence (ou continue) : session audio active, télécommande à jour.
@@ -56,6 +57,7 @@ final class NowPlaying {
         p.volume = 0
         p.play()
         player = p
+        watchInterruptions()
         // Les boutons de volume règlent la télé, comme sur Android : on suit le volume du téléphone, sans y toucher.
         volumeWatch = s.observe(\.outputVolume, options: [.old, .new]) { [weak self] _, c in
             guard let a = c.oldValue, let b = c.newValue, a != b else { return }
@@ -63,6 +65,22 @@ final class NowPlaying {
             Task { @MainActor in self?.cast?.phoneVolumeMoved(steps: steps) }
         }
         UIApplication.shared.beginReceivingRemoteControlEvents()
+    }
+
+    /// Après un appel ou une alarme : iOS a coupé le son muet qui garde l'appli active, la télé perdrait le téléphone.
+    func wake() {
+        guard let p = player, !p.isPlaying else { return }
+        try? AVAudioSession.sharedInstance().setActive(true)
+        p.play()
+    }
+
+    private func watchInterruptions() {
+        guard interruption == nil else { return }
+        interruption = NotificationCenter.default.addObserver(forName: AVAudioSession.interruptionNotification, object: nil, queue: .main) { n in
+            let raw = n.userInfo?[AVAudioSessionInterruptionTypeKey] as? UInt
+            guard raw == AVAudioSession.InterruptionType.ended.rawValue else { return }
+            Task { @MainActor in NowPlaying.shared.wake() }
+        }
     }
 
     private func release() {

@@ -63,6 +63,9 @@ public final class RelayServer: @unchecked Sendable {
         try? g?.syncShutdownGracefully()
     }
 
+    /// Essais : ferme le port sans que le relais le sache, comme iOS le fait à une appli endormie.
+    func breakForTest() { try? channel?.close().wait() }
+
     /// Adresse du relais vue depuis la télé (« http://192.168.1.23:38211 »).
     public func baseUrl(host: String? = nil) -> String {
         "http://\(host ?? LocalNet.localIPv4() ?? "127.0.0.1"):\(port)"
@@ -146,6 +149,35 @@ public final class RelayServer: @unchecked Sendable {
         liveBuffers.removeAll()
         lock.unlock()
         for b in old { b.close() }
+    }
+
+    /// La télé ne lit plus : le téléphone arrête d'enregistrer le direct (sinon il télécharge la chaîne pour rien, et
+    /// occupe la seule connexion de certains abonnements). Son adresse n'est plus servie.
+    public func stopLive() {
+        lock.lock()
+        let old = liveBuffers
+        liveBuffers.removeAll()
+        for id in old.keys { entries.removeValue(forKey: id) }
+        lock.unlock()
+        for b in old.values { b.close() }
+    }
+
+    /// Enregistrements laissés par une appli fermée en plein direct : à appeler au lancement, avant toute lecture.
+    public static func cleanLeftovers() {
+        let fm = FileManager.default
+        let all = (try? fm.contentsOfDirectory(at: fm.temporaryDirectory, includingPropertiesForKeys: nil)) ?? []
+        for u in all where u.lastPathComponent.hasPrefix("direct-") { try? fm.removeItem(at: u) }
+    }
+
+    /// iOS peut reprendre le port d'une appli endormie : la télé ne joindrait plus le téléphone. On vérifie, et on rouvre
+    /// le relais (au même port si possible, les adresses déjà données restent bonnes). Bloquant : hors du fil principal.
+    public func revive() {
+        lock.lock()
+        let started = channel != nil, p = port
+        lock.unlock()
+        guard started, !LocalNet.portOpen("127.0.0.1", p, timeoutMs: 1500) else { return }
+        stop()
+        do { try start(preferredPort: p) } catch { try? start() }
     }
 
     /// Directs enregistrés au fil de l'eau (un par chaîne relayée).

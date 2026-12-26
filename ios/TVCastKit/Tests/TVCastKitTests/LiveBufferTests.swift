@@ -42,6 +42,30 @@ final class LiveBufferTests: XCTestCase {
         XCTAssertEqual(String(decoding: data, as: UTF8.self), "m1")
     }
 
+    /// Le relais fermé par iOS se rouvre au même port ; ouvert, on n'y touche pas.
+    func testRelayRevives() throws {
+        let r = RelayServer()
+        try r.start()
+        let p = r.port
+        r.revive()
+        XCTAssertEqual(r.port, p)
+        r.breakForTest()
+        XCTAssertFalse(LocalNet.portOpen("127.0.0.1", p, timeoutMs: 500))
+        r.revive()
+        XCTAssertTrue(LocalNet.portOpen("127.0.0.1", r.port, timeoutMs: 1000))
+        r.stop()
+    }
+
+    /// Serveur qui ignore la plage demandée : on ne garde que le début.
+    func testProbeStopsEarly() async throws {
+        let r = RelayServer()
+        try r.start()
+        defer { r.stop() }
+        let u = "http://127.0.0.1:\(r.port)" + r.registerBytes(Data(repeating: 7, count: 3_000_000), mime: "video/mp4", ext: "mp4")
+        let got = try await Http.probe(u, bytes: 1024, timeout: 5)
+        XCTAssertEqual(got.body, Data(repeating: 7, count: 1024))
+    }
+
     /// Un paquet TS avec un PTS (et un PCR), pour contrôler le recalage.
     private func packet(pts t: Int64) -> [UInt8] {
         var p = [UInt8](repeating: 0xFF, count: 188)

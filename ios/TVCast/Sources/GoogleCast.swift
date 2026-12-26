@@ -14,6 +14,8 @@ final class GoogleCastControl: NSObject, GCKDiscoveryManagerListener, GCKSession
     var onError: ((String) -> Void)?
     /// La session est finie (pas une coupure brève : le téléphone se rebranche alors tout seul).
     var onEnded: (() -> Void)?
+    /// Dernier envoi : la vidéo d'avant se dit alors « interrompue », ce n'est pas un arrêt.
+    private var loadedAt = Date.distantPast
 
     private var pending: (() -> Void)?
     private var started = false
@@ -68,6 +70,7 @@ final class GoogleCastControl: NSObject, GCKDiscoveryManagerListener, GCKSession
             opts.autoplay = true
             opts.playPosition = start
             if subtitle != nil { opts.activeTrackIDs = [1] }
+            self?.loadedAt = Date()
             c.loadMedia(info, with: opts)
         }
         let sm = GCKCastContext.sharedInstance().sessionManager
@@ -144,6 +147,10 @@ final class GoogleCastControl: NSObject, GCKDiscoveryManagerListener, GCKSession
         }
         let pos = mediaStatus?.streamPosition ?? 0
         let dur = mediaStatus?.mediaInformation?.streamDuration ?? 0
-        Task { @MainActor in self.onStatus?(state, pos, dur.isFinite ? dur : 0) }
+        let replaced = mediaStatus?.playerState == .idle && mediaStatus?.idleReason == .interrupted
+        Task { @MainActor in
+            if replaced, Date().timeIntervalSince(self.loadedAt) < 10 { return }
+            self.onStatus?(state, pos, dur.isFinite ? dur : 0)
+        }
     }
 }

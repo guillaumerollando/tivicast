@@ -13,12 +13,14 @@ struct TVCastApp: App {
     @StateObject private var browser = BrowserModel()
     /// Style (pack soutien) : toute l'appli se redessine quand la couleur ou le fond change.
     @StateObject private var look = Look.shared
+    @State private var drawn = 0
     @StateObject private var pack = Supporter.shared
 
     var body: some Scene {
         WindowGroup {
             RootView()
-                .id(look.version)
+                .id(drawn)
+                .modifier(RedrawLater(nav: nav, drawn: $drawn))
                 .environmentObject(cast)
                 .environmentObject(nav)
                 .environmentObject(library)
@@ -99,6 +101,10 @@ struct RootView: View {
             if url.scheme == "tivicast" { LanNav.shared.open(url) } else { AppGroup.handle(url, cast: cast, nav: nav) }
         }
         .onChange(of: phase) { _, p in
+            if p == .active {
+                Task.detached(priority: .userInitiated) { RelayServer.shared.revive() }
+                NowPlaying.shared.wake()
+            }
             if p == .active { Videotheque.shared.refresh(); PhoneLink.shared.rediscover(); AppGroup.takeShare(cast: cast, nav: nav) }
             // Ordinateurs reliés suivis en direct seulement quand l'appli est à l'écran.
             PcLink.shared.live(p == .active)

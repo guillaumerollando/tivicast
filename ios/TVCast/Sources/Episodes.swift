@@ -23,6 +23,8 @@ enum Episodes {
     /// Identifiant de programme qui porte aussi le numéro de partie (Arte : « 130430-001-A » → « 130430-002-A »).
     private static let programId = LanRx(#"/(\d{4,})-(\d{3})-([A-Z])/"#)
 
+    private static let videoIds: Set<String> = ["v", "id", "vid", "video", "video_id", "videoid", "watch"]
+
     /// Clé d'une série : l'adresse sans le numéro d'épisode (ni http, www, #ancre). Deux épisodes de la même série ont
     /// la même clé ; deux séries d'un même site, non.
     static func seriesKey(_ url: String) -> String {
@@ -34,7 +36,11 @@ enum Episodes {
             // Sans l'identifiant, chaque épisode aurait sa propre clé et « Reprendre » montrerait la série plusieurs fois.
             base = programId.replace(base, "/$1-#-$3/")
         } else {
-            base = u.components(separatedBy: "?").first ?? u
+            // « watch?v=… » : ce qui désigne la vidéo reste dans la clé, le reste (jetons, suivi) non.
+            let ids: [String] = (URLComponents(string: u)?.queryItems ?? [])
+                .filter { videoIds.contains($0.name.lowercased()) }
+                .map { "\($0.name)=\($0.value ?? "")" }
+            base = (u.components(separatedBy: "?").first ?? u) + (ids.isEmpty ? "" : "?" + ids.joined(separator: "&"))
         }
         if let r = base.range(of: "://") { base = String(base[r.upperBound...]) }
         if base.hasPrefix("www.") { base.removeFirst(4) }
