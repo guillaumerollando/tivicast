@@ -14,6 +14,10 @@ on:
         default: verifier
         type: choice
         options: [verifier, testflight, fiche]
+      langues:
+        description: Langues des captures (« fr » seul pour essayer la lecture sur la fausse télé)
+        type: string
+        default: en fr es de it nl pt-BR
       mac:
         description: Mac utilisé (Intel quand les Mac à puce Apple manquent chez GitHub)
         type: choice
@@ -111,6 +115,8 @@ jobs:
 
       - name: Captures de la fiche App Store
         if: inputs.mode == 'fiche'
+        env:
+          LANGUES: ${{ inputs.langues }}
         run: |
           DEVICE=$(xcrun simctl list devices available -j | python3 -c "
           import json, sys
@@ -159,7 +165,7 @@ jobs:
           shot en chauffe 5 -tab 0
           shot en chauffe 5 -tab 0
           rm -f build/fiche/en/chauffe.png
-          for L in en fr es de it nl pt-BR; do
+          for L in $LANGUES; do
             tele $L
             # Accorder d'avance l'accès au réseau local n'est pas possible : le premier lancement en anglais l'ouvre.
             # Onglets : 0 accueil, 1 recherche, 2 navigateur, 3 lecture (enum Tab de Nav.swift).
@@ -177,13 +183,13 @@ jobs:
           mkdir -p build/fiche/controle && mv build/fiche/fr/controle-* build/fiche/controle/
           # Le NAS à la fin : une fois son dossier sur l'accueil, l'accueil n'est plus celui d'un nouveau venu.
           DATA=$(xcrun simctl get_app_container "$DEVICE" $APP data)
-          for L in en fr es de it nl pt-BR; do
+          for L in $LANGUES; do
             tele $L
             shot $L 4-reseau 15 -tab 0 -demoScreen nas
             ls -l "$DATA/Library/Application Support/lan/" || true # l'inventaire est-il bien gardé ?
           done
           # La télécommande en dernier : la vidéo lancée ajoute « Reprendre » à l'accueil.
-          for L in en fr es de it nl pt-BR; do
+          for L in $LANGUES; do
             tele $L
             : > /tmp/faketv.log
             shot $L 1-telecommande 20 -demoScreen remote
