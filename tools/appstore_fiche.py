@@ -6,6 +6,8 @@
   python3 tools/appstore_fiche.py captures    # store/screenshots-ios/<locale>/ → captures iPhone 6,9"
   python3 tools/appstore_fiche.py build 8     # rattache ce build (déjà traité par Apple) à la version modifiable
   python3 tools/appstore_fiche.py revue       # store/metadata/ios/review_notes.txt → notes pour l'examinateur
+  python3 tools/appstore_fiche.py annule      # annule une version acceptée mais jamais sortie
+  python3 tools/appstore_fiche.py envoi       # version + achats prêts → examen d'Apple (sortie manuelle)
   python3 tools/appstore_fiche.py etat        # ce qui est rempli
 
 Les fichiers texte suivent le format de fastlane deliver : name, subtitle, promotional_text, description, keywords.
@@ -95,6 +97,8 @@ def textes():
     have_info = {l["attributes"]["locale"]: l["id"] for l in call("GET", f"/v1/appInfos/{info}/appInfoLocalizations")["data"]}
     have_ver = {l["attributes"]["locale"]: l["id"] for l in call("GET", f"/v1/appStoreVersions/{v['id']}/appStoreVersionLocalizations")["data"]}
     for loc in sorted(os.listdir(META)):
+        if not os.path.isdir(os.path.join(META, loc)):
+            continue  # review_notes.txt
         a = {"name": read(loc, "name.txt"), "subtitle": read(loc, "subtitle.txt"),
              "privacyPolicyUrl": PRIVACY.get(loc, SITE + "privacy")}
         if loc in have_info:
@@ -166,6 +170,38 @@ def captures():
         print("captures", loc, len(os.listdir(os.path.join(src, loc))))
 
 
+def annule():
+    """Annule une version acceptée mais jamais sortie (PENDING_DEVELOPER_RELEASE) ; elle redevient modifiable. Définitif."""
+    vs = call("GET", f"/v1/apps/{APP_ID}/appStoreVersions?filter[platform]=IOS")["data"]
+    v = next(v for v in vs if v["attributes"]["appStoreState"] == "PENDING_DEVELOPER_RELEASE")
+    call("DELETE", f"/v1/appStoreVersionSubmissions/{v['id']}")
+    print("annulée :", v["attributes"]["versionString"])
+
+
+def envoi():
+    """Version et achats prêts → examen d'Apple, en un seul envoi. La sortie reste manuelle."""
+    v = version()
+    if v["attributes"]["releaseType"] != "MANUAL":
+        raise SystemExit("la sortie n'est pas manuelle : à régler avant l'envoi")
+    items = [("appStoreVersion", "appStoreVersions", v["id"])]
+    for p in call("GET", f"/v1/apps/{APP_ID}/inAppPurchasesV2")["data"]:
+        if p["attributes"]["state"] == "READY_TO_SUBMIT":
+            for x in call("GET", f"/v2/inAppPurchases/{p['id']}/versions")["data"]:
+                if x["attributes"]["state"] == "PREPARE_FOR_SUBMISSION":
+                    items.append(("inAppPurchaseVersion", "inAppPurchaseVersions", x["id"]))
+    old = call("GET", f"/v1/reviewSubmissions?filter[app]={APP_ID}&filter[platform]=IOS&filter[state]=READY_FOR_REVIEW")["data"]
+    s = old[0] if old else call("POST", "/v1/reviewSubmissions", {"data": {"type": "reviewSubmissions",
+        "attributes": {"platform": "IOS"}, "relationships": {"app": {"data": {"type": "apps", "id": APP_ID}}}}})["data"]
+    if old and call("GET", f"/v1/reviewSubmissions/{s['id']}/items")["data"]:
+        raise SystemExit(f"un envoi déjà commencé contient des éléments : {s['id']}")
+    for rel, typ, i in items:
+        call("POST", "/v1/reviewSubmissionItems", {"data": {"type": "reviewSubmissionItems", "relationships": {
+            "reviewSubmission": {"data": {"type": "reviewSubmissions", "id": s["id"]}}, rel: {"data": {"type": typ, "id": i}}}}})
+        print("ajouté :", rel)
+    r = call("PATCH", f"/v1/reviewSubmissions/{s['id']}", {"data": {"type": "reviewSubmissions", "id": s["id"], "attributes": {"submitted": True}}})
+    print("envoyé :", r["data"]["attributes"]["state"])
+
+
 def etat():
     info = app_info()
     v = version()
@@ -179,5 +215,6 @@ def etat():
 
 
 if __name__ == "__main__":
-    {"textes": textes, "reglages": reglages, "captures": captures, "etat": etat, "build": build, "revue": revue}[
+    {"textes": textes, "reglages": reglages, "captures": captures, "etat": etat, "build": build, "revue": revue,
+     "annule": annule, "envoi": envoi}[
         sys.argv[1] if len(sys.argv) > 1 else "etat"](*sys.argv[2:])
