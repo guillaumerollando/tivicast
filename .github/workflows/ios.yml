@@ -40,7 +40,11 @@ jobs:
 
       - name: Outils
         run: |
-          brew install xcodegen
+          # Version publiée par le projet, empreinte vérifiée : sur un Mac Intel, brew recompile tout (près d'une heure).
+          curl -fsSL -o "$RUNNER_TEMP/xcodegen.zip" https://github.com/yonaskolb/XcodeGen/releases/download/2.49.1/xcodegen.zip
+          echo "85a9fc411a8d0c1679093b9cd56f6cc4d6b360758eb8a0819cc730e10730f63b  $RUNNER_TEMP/xcodegen.zip" | shasum -a 256 -c
+          unzip -q "$RUNNER_TEMP/xcodegen.zip" -d "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/xcodegen/bin" >> "$GITHUB_PATH"
           xcodebuild -version
           swift --version
 
@@ -48,13 +52,6 @@ jobs:
         run: |
           python3 ../tools/ios_resources.py
           xcodegen generate
-
-      - name: Tests du moteur
-        if: inputs.mode == 'verifier'
-        working-directory: ios/TVCastKit
-        run: |
-          brew install ffmpeg # relit les flux fabriqués par les tests (image, son converti en AAC)
-          swift test
 
       - name: Compilation pour le simulateur
         if: inputs.mode == 'verifier' || inputs.mode == 'fiche'
@@ -103,6 +100,14 @@ jobs:
         with:
           name: captures
           path: ios/build/captures
+
+      - name: Tests du moteur
+        if: inputs.mode == 'verifier'
+        working-directory: ios/TVCastKit
+        run: |
+          # Sur Intel, pas de ffmpeg tout prêt : les tests qui en ont besoin sont sautés (ils passent sous Linux).
+          [ "$(uname -m)" = arm64 ] && brew install ffmpeg || true # relit les flux fabriqués par les tests (image, son converti en AAC)
+          swift test
 
       - name: Captures de la fiche App Store
         if: inputs.mode == 'fiche'
