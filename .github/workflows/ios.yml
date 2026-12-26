@@ -14,6 +14,11 @@ on:
         default: verifier
         type: choice
         options: [verifier, testflight, fiche]
+      mac:
+        description: Mac utilisé (Intel quand les Mac à puce Apple manquent chez GitHub)
+        type: choice
+        options: [macos-26, macos-26-intel]
+        default: macos-26
 
 concurrency:
   group: ios
@@ -21,7 +26,7 @@ concurrency:
 
 jobs:
   ios:
-    runs-on: macos-26
+    runs-on: ${{ inputs.mac }}
     timeout-minutes: 60
     defaults:
       run:

@@ -1,29 +1,46 @@
-Your phone, your TV, nothing in between. Tivicast sends web videos, movies from your NAS, free films and your photos to your smart TV. No ads, no account, nothing to pay to cast.
+Take back control of your TV.
+
+A video on a website, a movie on your NAS or PC, free movies, your photos: Tivicast sends it all to your TV, from one app. Works with almost every TV, over DLNA as well as Google Cast. No subscription, no time limit, nothing to pay to cast.
+
+No ads. No account. No tracking. Open source.
 
 Web videos, straight to the TV
-Open a site in the built-in browser: the app spots the video and sends it to the TV. Ads and pop-ups are blocked. HLS streams that many TVs struggle with are stitched together on the fly, and the page's subtitles go along.
-
-Works with almost every TV
-DLNA / UPnP smart TVs (Samsung, LG, Sony, Philips, Panasonic, Hisense…) and Google Cast devices. The app finds the TVs that are on by itself, or you add one by its IP address.
+Open a site in the built-in browser: the app spots the video and sends it to the TV. Ads and pop-ups blocked. Streams many TVs struggle with (HLS) are stitched together on the fly.
 
 Truly ad-free
-No ad before each cast, no time limit, no subscription, no sign-up, no tracking. The code is open source (GPL-3.0) and public on GitHub: anyone can check what the app does.
+No pop-up before each cast, no time limit, no subscription, no sign-up. The code is open source (GPL-3.0) and public on GitHub: anyone can check what the app does. No analytics.
 
-Your NAS on the big screen
-Browse the folders of your NAS, router or computer (DLNA / UPnP media servers) and play their movies on the TV.
+Works with almost every TV
+DLNA / UPnP (most smart TVs) and Google Cast. The app finds the TVs that are on by itself. No TV nearby? The video plays on your iPhone, full screen or in a small window.
+
+Your library, cinema style
+Movies and series from a NAS, a router or a computer (Windows, Mac, Linux shared folders, DLNA servers) as a wall of posters. Series sorted by season, watched marks and progress bars, next episode ready. Nothing is copied to your iPhone.
 
 Movies to watch right now
-125 free movies ready to play: Blender Foundation open movies and public domain classics.
+A catalog of free movies (Blender Foundation, public domain classics), plus PeerTube and Internet Archive's open collections. One search covers it all: your movies, your network and these sources.
 
-Photos and videos
-Your iPhone's photos as a slideshow on the TV, or a video from your library.
+The whole family
+One profile per person: everyone has their own "Continue" and watched videos. Kids profile: only movies for their age.
 
 A real remote
-Play, pause, skip back and forward, seek bar, TV volume. "Continue" picks up where you left off. No TV nearby? Watch on your iPhone.
+Play, pause, ±10 s, seek bar, TV volume, controls on the lock screen. Subtitles (SRT, VTT, ASS) with delay, audio language, skippable intros.
+
+And also
+Your photos and videos as a slideshow, "Share" from other apps, favorites and home screen widgets.
+
+Free channels from your country
+Free channels from your country, or your own M3U list with its movies and series. Program guide, fast zapping, live pause. The app provides no channels and no paid movies.
+
+Ambiance: turn your TV into a living frame
+Beautiful free photos with the time and a radio in the background, or visualizers dancing to the music (northern lights, synthwave, kaleidoscope…).
+
+Supporter pack, if you like
+Nothing useful depends on it: the app stays complete. A one-time purchase unlocks the extras: your own Ambiance, accent colors, true black OLED, TV standby screens, app icons.
 
 Questions
-• Paid movie and series services? They protect their videos (DRM): no cast app can send them to a DLNA TV.
-• My TV doesn't show up? Check that it's on and on the same Wi-Fi as your iPhone, that the app may use the local network (Settings › Privacy › Local Network), or add it by its IP address.
-• Keep the app open while the TV plays: the iPhone relays some videos to the TV, and iOS pauses apps in the background.
+• Paid movie and series services? They protect their videos (DRM): no cast app can send them to a DLNA TV. The app tells you so honestly.
+• My TV doesn't show up? Check that it's on and on the same Wi-Fi as your iPhone, that the app can access the local network (Settings › Privacy & Security › Local Network), or add it by its IP address.
+• A video won't play on the TV? Some TVs don't play every format (HEVC, AV1, some audio). It then plays on your iPhone.
 
-Tivicast is an independent app, not affiliated with TV makers, Google or the sites you visit. You are responsible for the content you play.
+Made by Rollando Studio. Simple, efficient, quality.
+Tivicast is an independent app, not affiliated with TV makers or the sites you visit. You are responsible for the content you play.

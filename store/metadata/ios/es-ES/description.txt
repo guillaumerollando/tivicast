@@ -1,29 +1,46 @@
-Tu móvil, tu tele, nada en medio. Tivicast envía a tu tele los vídeos de la web, las películas de tu NAS, películas libres y tus fotos. Sin anuncios, sin cuenta, nada que pagar para enviar.
+Recupera el control de tu tele.
+
+Un vídeo en una web, una película de tu NAS o de tu PC, películas libres, tus fotos: Tivicast lo envía todo a tu tele, desde una sola app. Con casi todas las teles, por DLNA o por Google Cast. Sin suscripción, sin límite de tiempo, nada que pagar para enviar.
+
+Sin anuncios. Sin cuenta. Sin rastreo. Código abierto.
 
 Vídeos de la web, directos a la tele
-Abre un sitio en el navegador integrado: la app detecta el vídeo y lo envía a la tele. Anuncios y ventanas emergentes bloqueados. Los flujos HLS que muchas teles leen mal se unen al vuelo, y los subtítulos de la página van con el vídeo.
+Abre una web en el navegador integrado: la app detecta el vídeo y lo envía a la tele. Anuncios y ventanas emergentes bloqueados. Las emisiones que a muchas teles se les atragantan (HLS) se recomponen al vuelo.
 
-Funciona con casi todas las teles
-Smart TV DLNA / UPnP (Samsung, LG, Sony, Philips, Panasonic, Hisense…) y dispositivos Google Cast. La app encuentra sola las teles encendidas, o añades una por su dirección IP.
+Sin anuncios, de verdad
+Ninguna ventana antes de cada envío, sin límite de tiempo, sin suscripción, sin registro. El código es abierto (GPL-3.0) y público en GitHub: cualquiera puede comprobar lo que hace la app. Sin estadísticas.
 
-De verdad sin anuncios
-Sin anuncio antes de cada envío, sin límite de tiempo, sin suscripción, sin registro, sin rastreo. El código es libre (GPL-3.0) y público en GitHub: cualquiera puede comprobar lo que hace la app.
+Funciona con casi cualquier tele
+DLNA / UPnP (la mayoría de las smart TV) y Google Cast. La app encuentra sola las teles encendidas. ¿No hay ninguna tele cerca? El vídeo se reproduce en el iPhone, a pantalla completa o en una pequeña ventana.
 
-Tu NAS en pantalla grande
-Recorre las carpetas de tu NAS, router u ordenador (servidores multimedia DLNA / UPnP) y reproduce sus películas en la tele.
+Tu biblioteca, como en el cine
+Películas y series de un NAS, un router o un ordenador (carpetas compartidas de Windows, Mac, Linux, servidores DLNA) en un mural de carteles. Series ordenadas por temporada, marcas de «Visto» y barras de progreso, el siguiente episodio listo. No se copia nada en tu iPhone.
 
-Películas para ver ya
-125 películas libres listas: películas abiertas de la Blender Foundation y clásicos de dominio público.
+Películas para ver ya mismo
+Un catálogo de películas gratuitas (Blender Foundation, clásicos de dominio público), además de PeerTube y las colecciones abiertas de Internet Archive. Una sola búsqueda lo abarca todo: tus películas, tu red y estas fuentes.
 
-Fotos y vídeos
-Las fotos de tu iPhone en presentación en la tele, o un vídeo de tu fototeca.
+Toda la familia
+Un perfil por persona: cada uno tiene su «Continuar» y sus vídeos vistos. Perfil infantil: solo películas para su edad.
 
 Un mando de verdad
-Reproducir, pausa, retroceder y avanzar, barra de progreso, volumen de la tele. «Continuar» retoma donde lo dejaste. ¿Sin tele cerca? Míralo en tu iPhone.
+Reproducir, pausa, ±10 s, barra de avance, volumen de la tele, controles en la pantalla bloqueada. Subtítulos (SRT, VTT, ASS) con retardo, idioma del audio, intros que se pueden saltar.
+
+Y además
+Tus fotos y vídeos en presentación, «Compartir» desde otras apps, favoritos y widgets en la pantalla de inicio.
+
+Los canales gratuitos de tu país
+Canales gratuitos de tu país, o tu propia lista (M3U) con sus películas y series. Guía de programación, zapping rápido, pausa del directo. La app no ofrece canales ni películas de pago.
+
+Ambiente: convierte tu tele en un marco vivo
+Bonitas fotos gratuitas con la hora y una radio de fondo, o visualizaciones que bailan al ritmo de la música (aurora boreal, synthwave, caleidoscopio…).
+
+Paquete de apoyo, si te apetece
+No depende de él nada útil: la app sigue completa. Una compra única desbloquea los extras: tu propio Ambiente, colores de acento, negro puro OLED, pantallas de espera de la TV, iconos de la app.
 
 Preguntas
-• ¿Servicios de pago de películas y series? Protegen sus vídeos (DRM): ninguna app puede enviarlos a una tele DLNA.
-• ¿Mi tele no aparece? Comprueba que está encendida y en la misma Wi-Fi que tu iPhone, que la app puede usar la red local (Ajustes › Privacidad › Red local), o añádela por su dirección IP.
-• Deja la app abierta mientras la tele reproduce: el iPhone retransmite algunos vídeos a la tele, e iOS pausa las apps en segundo plano.
+• ¿Servicios de películas y series de pago? Protegen sus vídeos (DRM): ninguna app de envío puede mandarlos a una tele DLNA. La app te lo dice con honestidad.
+• ¿Mi tele no aparece? Comprueba que esté encendida y en la misma wifi que tu iPhone, que la app tenga acceso a la red local (Ajustes › Privacidad y seguridad › Red local), o añádela por su dirección IP.
+• ¿Un vídeo no se reproduce en la tele? Algunas teles no leen todos los formatos (HEVC, AV1, algunos audios). Entonces se reproduce en tu iPhone.
 
-Tivicast es una app independiente, sin relación con los fabricantes de teles, Google ni los sitios que visitas. Eres responsable de los contenidos que reproduces.
+Hecho por Rollando Studio. Sencillo, eficaz, de calidad.
+Tivicast es una app independiente, sin relación con los fabricantes de televisores ni con las webs que visitas. Eres responsable de los contenidos que reproduces.

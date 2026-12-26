@@ -1,29 +1,46 @@
-Je telefoon, je tv, niets ertussen. Tivicast stuurt webvideo's, films van je NAS, vrije films en je foto's naar je tv. Zonder reclame, zonder account, niets te betalen om te casten.
+Neem de controle over je tv terug.
 
-Webvideo's, recht naar de tv
-Open een site in de ingebouwde browser: de app vindt de video en stuurt hem naar de tv. Reclame en pop-ups geblokkeerd. HLS-streams waar veel tv's moeite mee hebben worden onderweg aan elkaar gezet, en de ondertitels van de pagina gaan mee.
+Een video op een site, een film van je NAS of pc, vrije films, je foto's: Tivicast stuurt alles naar je tv, vanuit één app. Met bijna elke tv, via DLNA of Google Cast. Geen abonnement, geen tijdslimiet, niets te betalen om te casten.
 
-Werkt met bijna elke tv
-DLNA / UPnP smart-tv's (Samsung, LG, Sony, Philips, Panasonic, Hisense…) en Google Cast-apparaten. De app vindt zelf de tv's die aan staan, of je voegt er een toe via het IP-adres.
+Geen reclame. Geen account. Geen tracking. Open source.
+
+Video's van het web, rechtstreeks op de tv
+Open een site in de ingebouwde browser: de app vindt de video en stuurt hem naar de tv. Advertenties en pop-ups geblokkeerd. Streams waar veel tv's moeite mee hebben (HLS) worden direct aan elkaar gezet.
 
 Echt zonder reclame
-Geen reclame voor elke cast, geen tijdslimiet, geen abonnement, geen registratie, geen tracking. De code is open source (GPL-3.0) en openbaar op GitHub: iedereen kan nagaan wat de app doet.
+Geen pop-up voor elke cast, geen tijdslimiet, geen abonnement, geen registratie. De code is open source (GPL-3.0) en openbaar op GitHub: iedereen kan nagaan wat de app doet. Geen statistieken.
 
-Je NAS op het grote scherm
-Blader door de mappen van je NAS, router of computer (DLNA / UPnP mediaservers) en speel hun films af op de tv.
+Werkt met bijna elke tv
+DLNA / UPnP (de meeste smart-tv's) en Google Cast. De app vindt zelf de tv's die aanstaan. Geen tv in de buurt? Dan speelt de video af op je iPhone, schermvullend of in een klein venster.
+
+Je bibliotheek, als in de bioscoop
+Films en series van een NAS, een router of een computer (gedeelde mappen op Windows, Mac, Linux, DLNA-servers) als een wand vol posters. Series per seizoen gesorteerd, 'Bekeken'-markeringen en voortgangsbalken, de volgende aflevering klaar. Er wordt niets naar je iPhone gekopieerd.
 
 Films om meteen te kijken
-125 vrije films klaar om te starten: open films van de Blender Foundation en klassiekers uit het publieke domein.
+Een catalogus met gratis films (Blender Foundation, klassiekers uit het publieke domein), plus PeerTube en de open collecties van Internet Archive. Eén zoekopdracht doorzoekt alles: je films, je netwerk en deze bronnen.
 
-Foto's en video's
-De foto's van je iPhone als diavoorstelling op de tv, of een video uit je bibliotheek.
+Het hele gezin
+Eén profiel per persoon: ieder heeft zijn eigen 'Verder kijken' en bekeken video's. Kinderprofiel: alleen films voor hun leeftijd.
 
 Een echte afstandsbediening
-Afspelen, pauze, terug- en vooruitspoelen, voortgangsbalk, volume van de tv. „Verder kijken" gaat verder waar je gebleven was. Geen tv in de buurt? Kijk op je iPhone.
+Afspelen, pauzeren, ±10 s, zoekbalk, tv-volume, bediening op het toegangsscherm. Ondertitels (SRT, VTT, ASS) met vertraging, audiotaal, intro's overslaan.
+
+En verder
+Je foto's en video's als diashow, 'Delen' vanuit andere apps, favorieten en widgets op het startscherm.
+
+Gratis zenders uit je land
+Gratis zenders uit je land, of je eigen lijst (M3U) met de bijbehorende films en series. Programmagids, snel zappen, live pauzeren. De app levert geen zenders en geen betaalde films.
+
+Sfeer: maak van je tv een levende fotolijst
+Mooie gratis foto's met de tijd en een radio op de achtergrond, of visualisaties die meedansen op de muziek (noorderlicht, synthwave, caleidoscoop…).
+
+Steunpakket, als je wilt
+Niets nuttigs hangt ervan af: de app blijft compleet. Een eenmalige aankoop ontgrendelt de extra's: je eigen Sfeer, accentkleuren, echt zwart voor OLED, wachtschermen voor de tv, app-pictogrammen.
 
 Vragen
-• Betaalde film- en seriediensten? Ze beschermen hun video's (DRM): geen enkele cast-app kan ze naar een DLNA-tv sturen.
-• Mijn tv verschijnt niet? Controleer of hij aan staat en op dezelfde wifi zit als je iPhone, of de app het lokale netwerk mag gebruiken (Instellingen › Privacy › Lokaal netwerk), of voeg hem toe via het IP-adres.
-• Houd de app open terwijl de tv afspeelt: de iPhone stuurt sommige video's door naar de tv, en iOS pauzeert apps op de achtergrond.
+• Betaalde film- en seriediensten? Die beveiligen hun video's (DRM): geen enkele cast-app kan ze naar een DLNA-tv sturen. De app zegt je dat eerlijk.
+• Mijn tv verschijnt niet? Controleer of hij aanstaat en op hetzelfde wifinetwerk zit als je iPhone, of de app toegang heeft tot het lokale netwerk (Instellingen › Privacy en beveiliging › Lokaal netwerk), of voeg hem toe via zijn IP-adres.
+• Een video speelt niet af op de tv? Sommige tv's spelen niet elk formaat af (HEVC, AV1, sommige audio). Hij speelt dan af op je iPhone.
 
-Tivicast is een onafhankelijke app, niet verbonden met tv-fabrikanten, Google of de sites die je bezoekt. Jij bent verantwoordelijk voor wat je afspeelt.
+Gemaakt door Rollando Studio. Eenvoudig, efficiënt, kwaliteit.
+Tivicast is een onafhankelijke app, niet verbonden aan tv-fabrikanten of de websites die je bezoekt. Je bent zelf verantwoordelijk voor de content die je afspeelt.

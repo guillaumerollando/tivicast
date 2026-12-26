@@ -1,29 +1,46 @@
-Dein Handy, dein Fernseher, nichts dazwischen. Tivicast schickt Webvideos, Filme von deinem NAS, freie Filme und deine Fotos auf deinen Fernseher. Ohne Werbung, ohne Konto, nichts zu bezahlen.
+Hol dir die Kontrolle über deinen Fernseher zurück.
 
-Webvideos direkt auf den Fernseher
-Öffne eine Seite im eingebauten Browser: Die App erkennt das Video und schickt es auf den Fernseher. Werbung und Pop-ups werden blockiert. HLS-Streams, mit denen viele Fernseher Mühe haben, werden unterwegs zusammengefügt, und die Untertitel der Seite kommen mit.
+Ein Video auf einer Website, ein Film von deinem NAS oder PC, freie Filme, deine Fotos: Tivicast schickt alles auf deinen Fernseher, aus einer einzigen App. Mit fast jedem Fernseher, per DLNA oder Google Cast. Kein Abo, keine Zeitbegrenzung, nichts zu bezahlen.
 
-Läuft mit fast jedem Fernseher
-DLNA / UPnP Smart-TVs (Samsung, LG, Sony, Philips, Panasonic, Hisense…) und Google-Cast-Geräte. Die App findet eingeschaltete Fernseher von selbst, oder du fügst einen über seine IP-Adresse hinzu.
+Ohne Werbung. Ohne Konto. Ohne Tracking. Open Source.
+
+Videos aus dem Web, direkt auf den Fernseher
+Öffne eine Seite im eingebauten Browser: Die App erkennt das Video und schickt es an den Fernseher. Werbung und Pop-ups werden blockiert. Streams, mit denen viele Fernseher Probleme haben (HLS), werden live zusammengesetzt.
 
 Wirklich werbefrei
-Keine Werbung vor jedem Senden, kein Zeitlimit, kein Abo, keine Anmeldung, kein Tracking. Der Code ist frei (GPL-3.0) und öffentlich auf GitHub: Jeder kann prüfen, was die App macht.
+Kein Pop-up vor jedem Streamen, keine Zeitbegrenzung, kein Abo, keine Anmeldung. Der Code ist Open Source (GPL-3.0) und öffentlich auf GitHub: Jeder kann nachprüfen, was die App macht. Keine Analyse.
 
-Dein NAS auf dem großen Bildschirm
-Durchsuche die Ordner deines NAS, Routers oder Computers (DLNA / UPnP Mediaserver) und spiele ihre Filme auf dem Fernseher ab.
+Läuft mit fast jedem Fernseher
+DLNA / UPnP (die meisten Smart-TVs) und Google Cast. Die App findet eingeschaltete Fernseher von selbst. Kein Fernseher in der Nähe? Dann läuft das Video auf dem iPhone, im Vollbild oder in einem kleinen Fenster.
 
-Filme zum Sofort-Schauen
-125 freie Filme startklar: offene Filme der Blender Foundation und gemeinfreie Klassiker.
+Deine Mediathek wie im Kino
+Filme und Serien von einem NAS, einem Router oder einem Computer (freigegebene Ordner unter Windows, Mac, Linux, DLNA-Server) als Wand aus Postern. Serien nach Staffeln sortiert, „Gesehen“-Markierungen und Fortschrittsbalken, die nächste Folge steht bereit. Nichts wird auf dein iPhone kopiert.
 
-Fotos und Videos
-Die Fotos deines iPhones als Diashow auf dem Fernseher, oder ein Video aus deiner Mediathek.
+Filme, die du sofort schauen kannst
+Ein Katalog kostenloser Filme (Blender Foundation, gemeinfreie Klassiker), dazu PeerTube und die offenen Sammlungen von Internet Archive. Eine einzige Suche deckt alles ab: deine Filme, dein Netzwerk und diese Quellen.
+
+Die ganze Familie
+Ein Profil pro Person: Jeder hat sein eigenes „Weiterschauen“ und seine gesehenen Videos. Kinderprofil: nur Filme für das jeweilige Alter.
 
 Eine echte Fernbedienung
-Abspielen, Pause, zurück- und vorspulen, Fortschrittsleiste, Lautstärke des Fernsehers. „Weiterschauen" macht dort weiter, wo du aufgehört hast. Kein Fernseher in der Nähe? Schau auf dem iPhone.
+Abspielen, Pause, ±10 s, Suchleiste, Lautstärke des Fernsehers, Steuerung auf dem Sperrbildschirm. Untertitel (SRT, VTT, ASS) mit Verzögerung, Audiosprache, überspringbare Intros.
+
+Und außerdem
+Deine Fotos und Videos als Diashow, „Teilen“ aus anderen Apps, Favoriten und Widgets für den Startbildschirm.
+
+Kostenlose Sender aus deinem Land
+Kostenlose Sender aus deinem Land oder deine eigene Liste (M3U) mit ihren Filmen und Serien. Programmführer, schnelles Zappen, Live-Pause. Die App liefert keine Sender und keine kostenpflichtigen Filme.
+
+Ambiente: Mach deinen Fernseher zum lebendigen Bilderrahmen
+Schöne kostenlose Fotos mit der Uhrzeit und Radio im Hintergrund, oder Visualisierungen, die zur Musik tanzen (Polarlicht, Synthwave, Kaleidoskop …).
+
+Unterstützer-Paket, wenn du magst
+Nichts Wichtiges hängt davon ab: Die App bleibt vollständig. Ein einmaliger Kauf schaltet die Extras frei: dein eigenes Ambiente, Akzentfarben, echtes Schwarz für OLED, Wartebildschirme für den Fernseher, App-Symbole.
 
 Fragen
-• Bezahldienste für Filme und Serien? Sie schützen ihre Videos (DRM): Keine Cast-App kann sie an einen DLNA-Fernseher schicken.
-• Mein Fernseher erscheint nicht? Prüfe, ob er eingeschaltet und im selben WLAN wie dein iPhone ist, ob die App das lokale Netzwerk nutzen darf (Einstellungen › Datenschutz › Lokales Netzwerk), oder füge ihn über seine IP-Adresse hinzu.
-• Lass die App offen, während der Fernseher abspielt: Das iPhone leitet manche Videos an den Fernseher weiter, und iOS pausiert Apps im Hintergrund.
+• Kostenpflichtige Film- und Serienanbieter? Sie schützen ihre Videos (DRM): Keine Cast-App kann sie an einen DLNA-Fernseher schicken. Die App sagt dir das ehrlich.
+• Mein Fernseher erscheint nicht? Prüfe, ob er eingeschaltet und im selben WLAN wie dein iPhone ist, ob die App auf das lokale Netzwerk zugreifen darf (Einstellungen › Datenschutz & Sicherheit › Lokales Netzwerk), oder füge ihn über seine IP-Adresse hinzu.
+• Ein Video läuft nicht auf dem Fernseher? Manche Fernseher spielen nicht jedes Format ab (HEVC, AV1, manche Audioformate). Es läuft dann auf deinem iPhone.
 
-Tivicast ist eine unabhängige App, ohne Verbindung zu Fernsehherstellern, Google oder den besuchten Seiten. Du bist für die abgespielten Inhalte verantwortlich.
+Gemacht von Rollando Studio. Einfach, effizient, hochwertig.
+Tivicast ist eine unabhängige App und steht in keiner Verbindung zu TV-Herstellern oder den Websites, die du besuchst. Du bist selbst für die Inhalte verantwortlich, die du abspielst.
